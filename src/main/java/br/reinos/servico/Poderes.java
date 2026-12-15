@@ -126,6 +126,12 @@ public final class Poderes implements Listener,CommandExecutor {
     }
     public void limparFuria(Player pl){AttributeInstance at=pl.getAttribute(Attribute.ATTACK_DAMAGE);if(at!=null)at.getModifiers().stream().filter(m->m.getKey().equals(furia)).toList().forEach(at::removeModifier);furiosos.remove(pl.getUniqueId());}
     public void limpar(){for(Player pl:Bukkit.getOnlinePlayers())limparFuria(pl);preparados.clear();marcas.clear();}
+    /** Atalho do poder racial: agachar + clique esquerdo no ar (nada mais usa essa combinação). */
+    @EventHandler(priority=EventPriority.NORMAL) public void atalho(org.bukkit.event.player.PlayerInteractEvent e){
+        if(e.getAction()!=org.bukkit.event.block.Action.LEFT_CLICK_AIR||e.getHand()!=org.bukkit.inventory.EquipmentSlot.HAND||!e.getPlayer().isSneaking())return;
+        if(!p.getConfig().getBoolean("poderes.atalho-agachar-clique-esquerdo",true)||raca(e.getPlayer())==null||raca(e.getPlayer())==Raca.HUMANO||!p.aventura.jogando(e.getPlayer()))return;
+        usar(e.getPlayer());
+    }
     @EventHandler public void saiu(PlayerQuitEvent e){UUID id=e.getPlayer().getUniqueId();limparFuria(e.getPlayer());marcas.remove(id);preparados.remove(id);mantos.remove(id);}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void danoRecebido(EntityDamageEvent e){if(e.getEntity() instanceof Player pl){if(furiosos.getOrDefault(pl.getUniqueId(),0L)>System.currentTimeMillis())e.setDamage(e.getDamage()*1.2);if(raca(pl)==Raca.MUMIA&&Set.of(EntityDamageEvent.DamageCause.FIRE,EntityDamageEvent.DamageCause.FIRE_TICK,EntityDamageEvent.DamageCause.LAVA).contains(e.getCause()))e.setDamage(e.getDamage()*1.25);}}
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)public void mordida(EntityDamageByEntityEvent e){if(e.getDamager() instanceof Player pl&&raca(pl)==Raca.VAMPIRO&&preparados.getOrDefault(pl.getUniqueId(),0L)>System.currentTimeMillis()&&e.getEntity() instanceof LivingEntity alvo&&p.combate.pode(pl,alvo))e.setDamage(e.getDamage()+2);}
@@ -153,5 +159,5 @@ public final class Poderes implements Listener,CommandExecutor {
         e.setCancelled(true);ajustando.add(chave);
         Bukkit.getScheduler().runTask(p,()->{try{if(pl.isOnline())pl.addPotionEffect(new PotionEffect(efeito.getType(),duracaoHumana(efeito.getDuration()),efeito.getAmplifier(),efeito.isAmbient(),efeito.hasParticles(),efeito.hasIcon()));}finally{ajustando.remove(chave);}});
     }
-    @Override public boolean onCommand(CommandSender s,Command c,String l,String[] args){if(!(s instanceof Player pl)){s.sendMessage("Use dentro do jogo.");return true;}Raca r=raca(pl);if(r==null){msg(pl,"Escolha sua origem primeiro.");return true;}if(args.length>0&&args[0].equalsIgnoreCase("morcego")){if(r==Raca.VAMPIRO)p.morcego.alternar(pl);else msg(pl,"A forma de morcego pertence ao vampiro.");}else if(args.length>0){Descricao d=descricao(r);msg(pl,d.nome()+": "+d.texto()+(r==Raca.HUMANO?"":" Recarga: "+recarga(r)+"s. Use /poder."));}else usar(pl);return true;}
+    @Override public boolean onCommand(CommandSender s,Command c,String l,String[] args){if(!(s instanceof Player pl)){s.sendMessage("Use dentro do jogo.");return true;}Raca r=raca(pl);if(r==null){msg(pl,"Escolha sua origem primeiro.");return true;}if(args.length>0&&args[0].equalsIgnoreCase("morcego")){if(r==Raca.VAMPIRO)p.morcego.alternar(pl);else msg(pl,"A forma de morcego pertence ao vampiro.");}else if(args.length>0){Descricao d=descricao(r);msg(pl,d.nome()+": "+d.texto()+(r==Raca.HUMANO?"":" Recarga: "+recarga(r)+"s. Use /poder ou agache + clique esquerdo no ar."));}else usar(pl);return true;}
 }

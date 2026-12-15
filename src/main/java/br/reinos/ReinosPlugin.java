@@ -274,7 +274,7 @@ implements Listener {
         Player pl = e.getPlayer();
         Dados.Jogador j = this.armazem.jogador(pl.getUniqueId(), pl.getName());
         j.nome = pl.getName();
-        pl.sendMessage(Component.text("Missões: /missoes · Nível: /nivel · Talentos: /talentos · Poder racial: /poder",NamedTextColor.GOLD));
+        pl.sendMessage(Component.text("Missões: /missoes · Nível: /nivel · Talentos: /talentos · Poder racial: /poder (ou agache + clique esquerdo no ar)",NamedTextColor.GOLD));
         j.ultimoLogin = this.armazem.agora();
         this.racas.aplicar(pl);
         String url = this.servidorPack.url(pl);

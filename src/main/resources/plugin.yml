@@ -1,5 +1,5 @@
 name: Reinos
-version: '0.4.1'
+version: '0.4.2'
 main: br.reinos.ReinosPlugin
 api-version: '26.3'
 description: Reinos, raças, classes, cidadãos e dinastias para o servidor REINOS.
@@ -7,7 +7,7 @@ authors: [Miguel]
 commands:
   reino:
     description: Fundar e administrar o seu reino.
-    usage: /reino <fundar|info|cidadaos|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>
+    usage: /reino <fundar|info|pedidos|cronica|cidadaos|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>
   casar:
     description: Casamento, herdeiros e casamentos arranjados.
     usage: /casar <pedir|aceitar|recusar|nobre|divorciar|herdeiro|intrigas|info>
@@ -24,6 +24,9 @@ commands:
   espiao:
     description: Mandar espiões e ver os seus.
     usage: /espiao <enviar <reino>|lista>
+  titulo:
+    description: Ver e escolher seus títulos (aparecem no chat).
+    usage: /titulo [nome|nenhum]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

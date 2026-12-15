@@ -44,6 +44,12 @@ cidadaos:
   trabalho-real: true
   # cidadãos e reis aparecem com o corpo e a skin da raça (manequins), em vez de cara de aldeão
   corpo-da-raca: true
+  # rotina dos moradores:
+  #   horario   = expediente 7h-12h e 13h-17h, almoço na praça, folga no fim da tarde, casa à noite
+  #               (elfos sombrios, mortos-vivos e licantropos vivem o horário invertido)
+  #   livre     = trabalham quando der: ~6 min de trabalho e ~2 min de pausa, sem horário
+  #   desligada = comportamento antigo (só trabalho)
+  rotina: horario
 
 npc:
   gerar-automatico: true
@@ -62,3 +68,17 @@ construcoes:
   blocos-por-etapa: 12
   intervalo-ticks: 4
   moradores-constroem: true
+
+# 0.4.2 — conteúdo do mundo (tudo por dia real, nada acumula por jogar mais)
+eventos:
+  # cidadãos pedem itens; entregar dá coroas e lealdade
+  pedidos: true
+  pedidos-por-dia: 3
+  # um reino NPC manda uma caravana por dia real, quando alguém do reino está perto do centro
+  caravanas: true
+  chance-caravana: 0.025
+  chance-emboscada: 0.45
+
+diplomacia:
+  # reinos recém-fundados ficam este número de dias reais sem guerra/raid de NPC
+  protecao-novato-dias: 3

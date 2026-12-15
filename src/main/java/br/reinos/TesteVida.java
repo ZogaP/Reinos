@@ -294,7 +294,7 @@ public final class TesteVida {
         int yOriginal;
         int z;
         int x;
-        this.w.setTime(1000L);
+        this.w.setTime(3000L);   // 9h: expediente da rotina
         this.p.trabalho.feito.remove(this.vila.id);
         int raioT = Regras.raioTerritorio(this.vila.nivel) + 20;
         for (x = this.vila.x - raioT; x <= this.vila.x + raioT; ++x) {

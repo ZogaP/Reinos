@@ -1,0 +1,1590 @@
+{
+ "criaturas": {
+  "cervo_astral": {
+   "escala_base": 1.0,
+   "nome": "Cervo Astral",
+   "base": "HORSE",
+   "vida": 16,
+   "comportamento": "passivo",
+   "especial": [
+    "foge",
+    "brilho_noturno"
+   ],
+   "escala": 1.0,
+   "altura_modelo": 0.0,
+   "sons": "CAMEL",
+   "drops": [
+    [
+     "chifre_estelar",
+     1,
+     1,
+     0.6
+    ],
+    [
+     "LEATHER",
+     0,
+     2,
+     1.0
+    ],
+    [
+     "MUTTON",
+     1,
+     2,
+     1.0
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "reinos_mundo:bosque_prateado",
+     "minecraft:forest",
+     "minecraft:birch_forest",
+     "minecraft:old_growth_birch_forest",
+     "minecraft:meadow",
+     "minecraft:plains"
+    ],
+    "lugar": "superficie",
+    "hora": "qualquer",
+    "peso": 10,
+    "grupo": [
+     1,
+     3
+    ]
+   },
+   "acordado": false
+  },
+  "javali": {
+   "escala_base": 0.75,
+   "nome": "Javali Selvagem",
+   "base": "HORSE",
+   "vida": 22,
+   "comportamento": "montaria",
+   "especial": [
+    "manada",
+    "domavel:CARROT"
+   ],
+   "escala": 1.0,
+   "sons": "HOGLIN",
+   "velocidade": 0.24,
+   "pulo": 0.5,
+   "drops": [
+    [
+     "carne_javali",
+     1,
+     3,
+     1.0
+    ],
+    [
+     "LEATHER",
+     1,
+     2,
+     1.0
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "minecraft:forest",
+     "minecraft:dark_forest",
+     "minecraft:taiga",
+     "minecraft:old_growth_pine_taiga",
+     "minecraft:plains",
+     "reinos_mundo:terras_das_criptas"
+    ],
+    "lugar": "superficie",
+    "hora": "qualquer",
+    "peso": 8,
+    "grupo": [
+     2,
+     4
+    ]
+   },
+   "acordado": false
+  },
+  "caracol_musgo": {
+   "escala_base": 1.5,
+   "nome": "Caracol Gigante de Musgo",
+   "base": "ARMADILLO",
+   "vida": 20,
+   "comportamento": "passivo",
+   "especial": [
+    "tosquiavel_cogumelo"
+   ],
+   "escala": 1.0,
+   "sons": "TURTLE",
+   "drops": [
+    [
+     "RED_MUSHROOM",
+     1,
+     3,
+     1.0
+    ],
+    [
+     "BROWN_MUSHROOM",
+     1,
+     3,
+     1.0
+    ],
+    [
+     "SLIME_BALL",
+     0,
+     1,
+     0.5
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "minecraft:swamp",
+     "minecraft:mangrove_swamp",
+     "minecraft:dark_forest",
+     "reinos_mundo:pantano_goblin",
+     "reinos_mundo:clareira_das_fadas"
+    ],
+    "lugar": "superficie",
+    "hora": "qualquer",
+    "peso": 6,
+    "grupo": [
+     1,
+     2
+    ]
+   },
+   "acordado": false
+  },
+  "vagalume_arcano": {
+   "escala_base": 0.5,
+   "nome": "Vaga-lume Arcano",
+   "base": "BAT",
+   "vida": 4,
+   "comportamento": "passivo",
+   "especial": [
+    "capturavel:GLASS_BOTTLE",
+    "luz"
+   ],
+   "escala": 0.6,
+   "sons": "BEE",
+   "brilho": 15,
+   "drops": [
+    [
+     "GLOWSTONE_DUST",
+     1,
+     1,
+     0.5
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "minecraft:swamp",
+     "minecraft:mangrove_swamp",
+     "reinos_mundo:pantano_goblin",
+     "reinos_mundo:clareira_das_fadas",
+     "reinos_mundo:bosque_prateado"
+    ],
+    "lugar": "ar",
+    "hora": "noite",
+    "peso": 12,
+    "grupo": [
+     3,
+     6
+    ]
+   },
+   "acordado": false
+  },
+  "rastejador_cristal": {
+   "escala_base": 0.5,
+   "nome": "Rastejador de Cristal",
+   "base": "ZOMBIE",
+   "vida": 24,
+   "comportamento": "hostil",
+   "especial": [
+    "reflete_flechas",
+    "explode_estilhacos"
+   ],
+   "escala": 1.0,
+   "sons": "SPIDER",
+   "dano": 4,
+   "drops": [
+    [
+     "AMETHYST_SHARD",
+     2,
+     4,
+     1.0
+    ],
+    [
+     "estilhaco_arcano",
+     0,
+     1,
+     0.35
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "*"
+    ],
+    "lugar": "caverna",
+    "hora": "qualquer",
+    "peso": 7,
+    "grupo": [
+     1,
+     2
+    ]
+   },
+   "acordado": false
+  },
+  "mimic": {
+   "escala_base": 0.55,
+   "nome": "Mimic",
+   "base": "ZOMBIE",
+   "vida": 40,
+   "comportamento": "hostil",
+   "especial": [
+    "disfarce_bau"
+   ],
+   "escala": 1.0,
+   "sons": "ZOMBIE",
+   "dano": 6,
+   "drops": [
+    [
+     "GOLD_INGOT",
+     1,
+     3,
+     1.0
+    ],
+    [
+     "fragmento_filacterio",
+     1,
+     1,
+     0.4
+    ],
+    [
+     "EMERALD",
+     1,
+     4,
+     0.8
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "*"
+    ],
+    "lugar": "caverna",
+    "hora": "qualquer",
+    "peso": 2,
+    "grupo": [
+     1,
+     1
+    ]
+   },
+   "acordado": true
+  },
+  "gargula": {
+   "escala_base": 0.8,
+   "nome": "Gárgula de Vigia",
+   "base": "ZOMBIE",
+   "vida": 30,
+   "comportamento": "hostil",
+   "especial": [
+    "estatua_de_dia"
+   ],
+   "escala": 1.0,
+   "sons": "PHANTOM",
+   "dano": 5,
+   "drops": [
+    [
+     "COBBLESTONE",
+     2,
+     5,
+     1.0
+    ],
+    [
+     "fragmento_filacterio",
+     1,
+     1,
+     0.25
+    ],
+    [
+     "estilhaco_arcano",
+     0,
+     1,
+     0.3
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "reinos_mundo:terras_das_criptas",
+     "minecraft:dark_forest",
+     "reinos_mundo:picos_anoes",
+     "minecraft:windswept_hills"
+    ],
+    "lugar": "superficie",
+    "hora": "qualquer",
+    "peso": 4,
+    "grupo": [
+     1,
+     1
+    ]
+   },
+   "acordado": false
+  },
+  "duende_ladrao": {
+   "escala_base": 0.6,
+   "nome": "Duende Ladrão",
+   "base": "ZOMBIE",
+   "vida": 10,
+   "comportamento": "hostil",
+   "especial": [
+    "rouba_item",
+    "bebe"
+   ],
+   "escala": 1.0,
+   "sons": "PIGLIN",
+   "dano": 1,
+   "velocidade": 0.33,
+   "drops": [
+    [
+     "GOLD_NUGGET",
+     1,
+     4,
+     1.0
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "reinos_mundo:pantano_goblin",
+     "minecraft:swamp",
+     "minecraft:taiga",
+     "minecraft:forest",
+     "minecraft:plains"
+    ],
+    "lugar": "superficie",
+    "hora": "noite",
+    "peso": 5,
+    "grupo": [
+     2,
+     4
+    ]
+   },
+   "acordado": false
+  },
+  "grifo": {
+   "escala_base": 1.3,
+   "nome": "Grifo",
+   "base": "HORSE",
+   "vida": 40,
+   "comportamento": "montaria",
+   "especial": [
+    "voa",
+    "domavel:COD",
+    "sem_queda"
+   ],
+   "escala": 1.6,
+   "sons": "PARROT",
+   "velocidade": 0.3,
+   "pulo": 0.9,
+   "drops": [
+    [
+     "pena_grifo",
+     1,
+     3,
+     1.0
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "reinos_mundo:picos_anoes",
+     "minecraft:jagged_peaks",
+     "minecraft:stony_peaks",
+     "minecraft:windswept_hills",
+     "minecraft:meadow"
+    ],
+    "lugar": "superficie",
+    "hora": "dia",
+    "peso": 3,
+    "grupo": [
+     1,
+     1
+    ]
+   },
+   "acordado": false
+  },
+  "lobo_gigante": {
+   "escala_base": 1.0,
+   "nome": "Lobo Gigante",
+   "base": "HORSE",
+   "vida": 34,
+   "comportamento": "montaria",
+   "especial": [
+    "domavel:BONE",
+    "uiva"
+   ],
+   "escala": 1.4,
+   "sons": "WOLF",
+   "velocidade": 0.34,
+   "pulo": 0.75,
+   "drops": [
+    [
+     "LEATHER",
+     1,
+     3,
+     1.0
+    ],
+    [
+     "BONE",
+     1,
+     2,
+     1.0
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "minecraft:taiga",
+     "minecraft:snowy_taiga",
+     "minecraft:old_growth_spruce_taiga",
+     "minecraft:grove",
+     "reinos_mundo:terras_das_criptas"
+    ],
+    "lugar": "superficie",
+    "hora": "noite",
+    "peso": 4,
+    "grupo": [
+     1,
+     2
+    ]
+   },
+   "acordado": false
+  },
+  "ent_guardiao": {
+   "escala_base": 1.15,
+   "nome": "Ent Guardião",
+   "base": "IRON_GOLEM",
+   "vida": 80,
+   "comportamento": "neutro",
+   "especial": [
+    "protege_floresta"
+   ],
+   "escala": 1.6,
+   "sons": "IRON_GOLEM",
+   "dano": 10,
+   "drops": [
+    [
+     "casca_ent",
+     1,
+     2,
+     1.0
+    ],
+    [
+     "OAK_SAPLING",
+     1,
+     3,
+     1.0
+    ]
+   ],
+   "spawn": {
+    "biomas": [
+     "reinos_mundo:bosque_prateado",
+     "minecraft:old_growth_birch_forest",
+     "minecraft:dark_forest"
+    ],
+    "lugar": "superficie",
+    "hora": "qualquer",
+    "peso": 1,
+    "grupo": [
+     1,
+     1
+    ]
+   },
+   "acordado": false
+  },
+  "rei_lich": {
+   "escala_base": 1.5,
+   "nome": "Rei Lich",
+   "base": "EVOKER",
+   "vida": 420,
+   "comportamento": "chefe",
+   "especial": [
+    "invoca_mortos",
+    "teleporta",
+    "barra_chefe"
+   ],
+   "escala": 1.5,
+   "sons": "WITHER",
+   "dano": 9,
+   "drops": [
+    [
+     "coroa_lich",
+     1,
+     1,
+     1.0
+    ],
+    [
+     "essencia_arcana",
+     4,
+     8,
+     1.0
+    ],
+    [
+     "DIAMOND",
+     2,
+     5,
+     1.0
+    ]
+   ],
+   "spawn": {
+    "biomas": [],
+    "lugar": "ritual",
+    "hora": "noite",
+    "peso": 0,
+    "grupo": [
+     1,
+     1
+    ]
+   },
+   "acordado": false
+  }
+ },
+ "biomas": {
+  "bosque_prateado": {
+   "nome": "Bosque Prateado",
+   "raca": "Elfo",
+   "fonte": "birch_forest",
+   "substitui": [
+    "forest",
+    "birch_forest",
+    "old_growth_birch_forest"
+   ],
+   "cores": {
+    "grama": "#9cc9b0",
+    "folhas": "#b4d8cf",
+    "agua": "#5fb8d9",
+    "neblina": "#cfe9f2",
+    "ceu": "#9fd2ff",
+    "neblina_agua": "#2f6f8f"
+   },
+   "particulas": [
+    [
+     "minecraft:end_rod",
+     0.0009
+    ]
+   ],
+   "musica": "minecraft:music.overworld.forest",
+   "superficie": null
+  },
+  "pantano_goblin": {
+   "nome": "Pântano Goblin",
+   "raca": "Goblin",
+   "fonte": "swamp",
+   "substitui": [
+    "swamp",
+    "mangrove_swamp"
+   ],
+   "cores": {
+    "grama": "#5b7a2a",
+    "folhas": "#4f6b1f",
+    "agua": "#4c6b1a",
+    "neblina": "#8a9a5a",
+    "ceu": "#93a86a",
+    "neblina_agua": "#2c3a10"
+   },
+   "particulas": [
+    [
+     "minecraft:spore_blossom_air",
+     0.004
+    ]
+   ],
+   "musica": "minecraft:music.overworld.swamp",
+   "superficie": [
+    [
+     "MUD",
+     0.35
+    ],
+    [
+     "MOSS_BLOCK",
+     0.25
+    ]
+   ]
+  },
+  "picos_anoes": {
+   "nome": "Picos Anões",
+   "raca": "Anão",
+   "fonte": "stony_peaks",
+   "substitui": [
+    "stony_peaks",
+    "jagged_peaks",
+    "windswept_hills",
+    "windswept_gravelly_hills"
+   ],
+   "cores": {
+    "grama": "#7d8f6a",
+    "folhas": "#6f8a5a",
+    "agua": "#4a6a8a",
+    "neblina": "#b7bfc9",
+    "ceu": "#8fa4c2",
+    "neblina_agua": "#2d3d52"
+   },
+   "particulas": [
+    [
+     "minecraft:white_ash",
+     0.002
+    ]
+   ],
+   "musica": "minecraft:music.overworld.stony_peaks",
+   "superficie": [
+    [
+     "STONE",
+     0.45
+    ],
+    [
+     "ANDESITE",
+     0.2
+    ],
+    [
+     "GRAVEL",
+     0.1
+    ]
+   ]
+  },
+  "recife_tritao": {
+   "nome": "Recife dos Tritões",
+   "raca": "Tritão",
+   "fonte": "warm_ocean",
+   "substitui": [
+    "warm_ocean",
+    "lukewarm_ocean",
+    "deep_lukewarm_ocean"
+   ],
+   "cores": {
+    "grama": "#5fcf8f",
+    "folhas": "#4fbf7f",
+    "agua": "#29e0d0",
+    "neblina": "#c0f0f0",
+    "ceu": "#8fe0ff",
+    "neblina_agua": "#1fa0b0"
+   },
+   "particulas": [],
+   "musica": null,
+   "superficie": [
+    [
+     "SAND",
+     0.85
+    ],
+    [
+     "SMOOTH_SANDSTONE",
+     0.15
+    ]
+   ],
+   "visibilidade_agua": 96
+  },
+  "ermos_cinzentos": {
+   "nome": "Ermos Cinzentos",
+   "raca": "Draconiano",
+   "fonte": "savanna_plateau",
+   "substitui": [
+    "badlands",
+    "wooded_badlands",
+    "eroded_badlands",
+    "savanna_plateau",
+    "windswept_savanna"
+   ],
+   "cores": {
+    "grama": "#8a7a5a",
+    "folhas": "#7a6a4a",
+    "agua": "#6a5a4a",
+    "neblina": "#c98a5a",
+    "ceu": "#d9845a",
+    "neblina_agua": "#4a2a1a"
+   },
+   "particulas": [
+    [
+     "minecraft:ash",
+     0.02
+    ],
+    [
+     "minecraft:lava",
+     2e-05
+    ]
+   ],
+   "musica": "minecraft:music.overworld.badlands",
+   "superficie": [
+    [
+     "COARSE_DIRT",
+     0.35
+    ],
+    [
+     "TUFF",
+     0.2
+    ],
+    [
+     "BLACKSTONE",
+     0.1
+    ],
+    [
+     "MAGMA_BLOCK",
+     0.02
+    ]
+   ]
+  },
+  "clareira_das_fadas": {
+   "nome": "Clareira das Fadas",
+   "raca": "Fada",
+   "fonte": "flower_forest",
+   "substitui": [
+    "flower_forest",
+    "meadow",
+    "cherry_grove"
+   ],
+   "cores": {
+    "grama": "#8fe07a",
+    "folhas": "#f2a6d9",
+    "agua": "#9fd0ff",
+    "neblina": "#f6d6f0",
+    "ceu": "#b9c8ff",
+    "neblina_agua": "#6a7fd0"
+   },
+   "particulas": [
+    [
+     "minecraft:cherry_leaves",
+     0.01
+    ],
+    [
+     "minecraft:end_rod",
+     0.0006
+    ]
+   ],
+   "musica": "minecraft:music.overworld.cherry_grove",
+   "superficie": null
+  },
+  "terras_das_criptas": {
+   "nome": "Terras das Criptas",
+   "raca": "Morto-vivo",
+   "fonte": "dark_forest",
+   "substitui": [
+    "dark_forest",
+    "pale_garden"
+   ],
+   "cores": {
+    "grama": "#5a5a4a",
+    "folhas": "#4a4a3f",
+    "agua": "#3a3a4a",
+    "neblina": "#3a3042",
+    "ceu": "#5a5068",
+    "neblina_agua": "#1a1424"
+   },
+   "particulas": [
+    [
+     "minecraft:ash",
+     0.01
+    ],
+    [
+     "minecraft:soul",
+     0.00015
+    ]
+   ],
+   "musica": "minecraft:music.overworld.deep_dark",
+   "superficie": [
+    [
+     "PODZOL",
+     0.3
+    ],
+    [
+     "COARSE_DIRT",
+     0.25
+    ],
+    [
+     "SOUL_SOIL",
+     0.06
+    ]
+   ]
+  }
+ },
+ "itens": {
+  "chifre_estelar": {
+   "nome": "Chifre Estelar",
+   "tipo": "material",
+   "base": "BONE",
+   "icone": [
+    "chifre",
+    "#f2e6a6",
+    "#fff8c8"
+   ]
+  },
+  "carne_javali": {
+   "nome": "Carne de Javali",
+   "tipo": "comida",
+   "base": "PORKCHOP",
+   "fome": 3,
+   "saturacao": 1.8,
+   "icone": [
+    "carne",
+    "#c45a4a",
+    "#f0b0a0"
+   ]
+  },
+  "estilhaco_arcano": {
+   "nome": "Estilhaço Arcano",
+   "tipo": "material",
+   "base": "AMETHYST_SHARD",
+   "icone": [
+    "cristal",
+    "#b77cff",
+    "#efd6ff"
+   ]
+  },
+  "fragmento_filacterio": {
+   "nome": "Fragmento de Filactério",
+   "tipo": "material",
+   "base": "ECHO_SHARD",
+   "icone": [
+    "cristal",
+    "#4dff9a",
+    "#c8ffe0"
+   ]
+  },
+  "pena_grifo": {
+   "nome": "Pena de Grifo",
+   "tipo": "material",
+   "base": "FEATHER",
+   "icone": [
+    "pena",
+    "#c79a46",
+    "#f0ece0"
+   ]
+  },
+  "casca_ent": {
+   "nome": "Casca de Ent",
+   "tipo": "material",
+   "base": "OAK_LOG",
+   "icone": [
+    "tora",
+    "#5a4228",
+    "#9fc4b8"
+   ]
+  },
+  "coroa_lich": {
+   "nome": "Coroa do Rei Lich",
+   "tipo": "material",
+   "base": "GOLD_INGOT",
+   "icone": [
+    "coroa",
+    "#e6b93c",
+    "#4dff9a"
+   ]
+  },
+  "essencia_arcana": {
+   "nome": "Essência Arcana",
+   "tipo": "material",
+   "base": "GLOWSTONE_DUST",
+   "icone": [
+    "orbe",
+    "#7f6bff",
+    "#e0d8ff"
+   ]
+  },
+  "fragmento_celeste": {
+   "nome": "Fragmento Celeste",
+   "tipo": "material",
+   "base": "AMETHYST_SHARD",
+   "icone": [
+    "estrela",
+    "#8fd8ff",
+    "#ffffff"
+   ]
+  },
+  "pote_vagalume": {
+   "nome": "Pote de Vaga-lume",
+   "tipo": "movel",
+   "base": "GLASS_BOTTLE",
+   "luz": 13,
+   "icone": [
+    "pote",
+    "#d8ff7a",
+    "#e8f4ff"
+   ]
+  },
+  "varinha_faiscas": {
+   "nome": "Varinha de Faíscas",
+   "tipo": "magia",
+   "base": "STICK",
+   "mana": 12,
+   "recarga": 0.6,
+   "icone": [
+    "varinha",
+    "#8b5a2b",
+    "#ff7a2a"
+   ]
+  },
+  "varinha_brisa": {
+   "nome": "Varinha de Brisa",
+   "tipo": "magia",
+   "base": "STICK",
+   "mana": 18,
+   "recarga": 2.5,
+   "icone": [
+    "varinha",
+    "#b58a55",
+    "#bff6ff"
+   ]
+  },
+  "cajado_glacial": {
+   "nome": "Cajado Glacial",
+   "tipo": "magia",
+   "base": "STICK",
+   "mana": 30,
+   "recarga": 6,
+   "icone": [
+    "cajado",
+    "#d8e8f0",
+    "#6fd6ff"
+   ]
+  },
+  "cajado_cura": {
+   "nome": "Cajado de Cura Natural",
+   "tipo": "magia",
+   "base": "STICK",
+   "mana": 40,
+   "recarga": 15,
+   "icone": [
+    "cajado",
+    "#5c3d22",
+    "#6dff8f"
+   ]
+  },
+  "grimorio_teleporte": {
+   "nome": "Grimório de Teleporte",
+   "tipo": "magia",
+   "base": "BOOK",
+   "mana": 35,
+   "recarga": 8,
+   "icone": [
+    "livro",
+    "#3a2a6a",
+    "#bf9fff"
+   ]
+  },
+  "adaga": {
+   "nome": "Adaga",
+   "tipo": "arma",
+   "base": "IRON_SWORD",
+   "dano": 4.5,
+   "velocidade": 2.6,
+   "alcance": 2.6,
+   "icone": [
+    "adaga",
+    "#c9ccd1",
+    "#5c3d22"
+   ]
+  },
+  "alabarda": {
+   "nome": "Alabarda",
+   "tipo": "arma",
+   "base": "IRON_SWORD",
+   "dano": 7.5,
+   "velocidade": 0.9,
+   "alcance": 4.5,
+   "icone": [
+    "alabarda",
+    "#c9ccd1",
+    "#8b5a2b"
+   ]
+  },
+  "martelo_guerra": {
+   "nome": "Martelo de Guerra",
+   "tipo": "arma",
+   "base": "IRON_AXE",
+   "dano": 10,
+   "velocidade": 0.7,
+   "alcance": 3.0,
+   "icone": [
+    "martelo",
+    "#9a9da3",
+    "#5c3d22"
+   ]
+  },
+  "foice": {
+   "nome": "Foice",
+   "tipo": "arma",
+   "base": "IRON_HOE",
+   "dano": 6.5,
+   "velocidade": 1.0,
+   "alcance": 3.2,
+   "icone": [
+    "foice",
+    "#c9ccd1",
+    "#5c3d22"
+   ]
+  },
+  "semente_tomate": {
+   "nome": "Sementes de Tomate",
+   "tipo": "semente",
+   "base": "WHEAT_SEEDS",
+   "planta": "tomate",
+   "icone": [
+    "sementes",
+    "#c9a86a",
+    "#e0362c"
+   ]
+  },
+  "semente_milho": {
+   "nome": "Sementes de Milho",
+   "tipo": "semente",
+   "base": "WHEAT_SEEDS",
+   "planta": "milho",
+   "icone": [
+    "sementes",
+    "#c9a86a",
+    "#f2c94c"
+   ]
+  },
+  "semente_uva": {
+   "nome": "Muda de Uva",
+   "tipo": "semente",
+   "base": "WHEAT_SEEDS",
+   "planta": "uva",
+   "icone": [
+    "sementes",
+    "#7a5a3a",
+    "#6a2c8f"
+   ]
+  },
+  "tomate": {
+   "nome": "Tomate",
+   "tipo": "comida",
+   "base": "APPLE",
+   "fome": 3,
+   "saturacao": 2.0,
+   "icone": [
+    "fruta",
+    "#e0362c",
+    "#4f9a32"
+   ]
+  },
+  "milho": {
+   "nome": "Milho",
+   "tipo": "comida",
+   "base": "APPLE",
+   "fome": 3,
+   "saturacao": 2.4,
+   "icone": [
+    "milho",
+    "#f2c94c",
+    "#4f9a32"
+   ]
+  },
+  "uva": {
+   "nome": "Cacho de Uva",
+   "tipo": "comida",
+   "base": "APPLE",
+   "fome": 2,
+   "saturacao": 1.2,
+   "icone": [
+    "uva",
+    "#6a2c8f",
+    "#4f9a32"
+   ]
+  },
+  "ensopado_javali": {
+   "nome": "Ensopado de Javali",
+   "tipo": "comida",
+   "base": "RABBIT_STEW",
+   "fome": 10,
+   "saturacao": 12,
+   "efeitos": [
+    [
+     "STRENGTH",
+     120,
+     0
+    ],
+    [
+     "REGENERATION",
+     30,
+     0
+    ]
+   ],
+   "icone": [
+    "tigela",
+    "#8b5a2b",
+    "#c45a4a"
+   ]
+  },
+  "torta_silvestre": {
+   "nome": "Torta de Frutas Silvestres",
+   "tipo": "comida",
+   "base": "PUMPKIN_PIE",
+   "fome": 8,
+   "saturacao": 6,
+   "efeitos": [
+    [
+     "HASTE",
+     180,
+     0
+    ],
+    [
+     "SPEED",
+     180,
+     0
+    ]
+   ],
+   "icone": [
+    "torta",
+    "#c99a5a",
+    "#a0304a"
+   ]
+  },
+  "vinho_elfico": {
+   "nome": "Vinho Élfico",
+   "tipo": "comida",
+   "base": "HONEY_BOTTLE",
+   "fome": 2,
+   "saturacao": 2,
+   "efeitos": [
+    [
+     "RESISTANCE",
+     120,
+     0
+    ],
+    [
+     "NAUSEA",
+     6,
+     0
+    ]
+   ],
+   "icone": [
+    "garrafa",
+    "#6a2c8f",
+    "#e8f4ff"
+   ]
+  },
+  "pao_de_milho": {
+   "nome": "Pão de Milho",
+   "tipo": "comida",
+   "base": "BREAD",
+   "fome": 6,
+   "saturacao": 7,
+   "icone": [
+    "pao",
+    "#f2c94c",
+    "#c99a5a"
+   ]
+  },
+  "cadeira": {
+   "nome": "Cadeira",
+   "tipo": "movel",
+   "base": "OAK_STAIRS",
+   "modelo": "cadeira",
+   "sentar": 0.45,
+   "icone": [
+    "cadeira",
+    "#b58a55",
+    "#8b5a2b"
+   ]
+  },
+  "banco": {
+   "nome": "Banco de Taverna",
+   "tipo": "movel",
+   "base": "OAK_SLAB",
+   "modelo": "banco",
+   "sentar": 0.35,
+   "icone": [
+    "banco",
+    "#8b5a2b",
+    "#5c3d22"
+   ]
+  },
+  "mesa": {
+   "nome": "Mesa",
+   "tipo": "movel",
+   "base": "OAK_PLANKS",
+   "modelo": "mesa",
+   "icone": [
+    "mesa",
+    "#b58a55",
+    "#5c3d22"
+   ]
+  },
+  "barril_taverna": {
+   "nome": "Barril de Taverna",
+   "tipo": "movel",
+   "base": "BARREL",
+   "modelo": "barril_taverna",
+   "icone": [
+    "barril",
+    "#8b5a2b",
+    "#4a4a4a"
+   ]
+  },
+  "lustre": {
+   "nome": "Lustre de Velas",
+   "tipo": "movel",
+   "base": "IRON_CHAIN",
+   "modelo": "lustre",
+   "luz": 15,
+   "teto": true,
+   "icone": [
+    "lustre",
+    "#4a4a4a",
+    "#ffcf4a"
+   ]
+  },
+  "cristal_azul": {
+   "nome": "Cristal Luminoso Azul",
+   "tipo": "movel",
+   "base": "AMETHYST_CLUSTER",
+   "modelo": "cristal_azul",
+   "luz": 12,
+   "icone": [
+    "cristal",
+    "#5fd3ff",
+    "#d8f6ff"
+   ]
+  },
+  "cristal_rosa": {
+   "nome": "Cristal Luminoso Rosa",
+   "tipo": "movel",
+   "base": "AMETHYST_CLUSTER",
+   "modelo": "cristal_rosa",
+   "luz": 12,
+   "icone": [
+    "cristal",
+    "#ff7ad9",
+    "#ffe0f6"
+   ]
+  },
+  "cristal_verde": {
+   "nome": "Cristal Luminoso Verde",
+   "tipo": "movel",
+   "base": "AMETHYST_CLUSTER",
+   "modelo": "cristal_verde",
+   "luz": 12,
+   "icone": [
+    "cristal",
+    "#6dff8f",
+    "#e0ffe8"
+   ]
+  },
+  "runa_impulso": {
+   "nome": "Runa de Impulso",
+   "tipo": "movel",
+   "base": "POLISHED_ANDESITE_SLAB",
+   "modelo": "runa_impulso",
+   "runa": "velocidade",
+   "luz": 6,
+   "icone": [
+    "runa",
+    "#3a3f52",
+    "#7fe9ff"
+   ]
+  },
+  "runa_salto": {
+   "nome": "Runa de Salto",
+   "tipo": "movel",
+   "base": "POLISHED_ANDESITE_SLAB",
+   "modelo": "runa_salto",
+   "runa": "salto",
+   "luz": 6,
+   "icone": [
+    "runa",
+    "#3a3f52",
+    "#ffd27f"
+   ]
+  }
+ },
+ "plantas": {
+  "tomate": {
+   "fruto": "tomate",
+   "semente": "semente_tomate",
+   "minutos": 18,
+   "rende": [
+    2,
+    4
+   ],
+   "estagios": 3
+  },
+  "milho": {
+   "fruto": "milho",
+   "semente": "semente_milho",
+   "minutos": 22,
+   "rende": [
+    2,
+    3
+   ],
+   "estagios": 3
+  },
+  "uva": {
+   "fruto": "uva",
+   "semente": "semente_uva",
+   "minutos": 26,
+   "rende": [
+    1,
+    3
+   ],
+   "estagios": 3
+  }
+ },
+ "receitas": {
+  "varinha_faiscas": {
+   "forma": [
+    "  B",
+    " S ",
+    "S  "
+   ],
+   "legenda": {
+    "B": "BLAZE_POWDER",
+    "S": "STICK"
+   }
+  },
+  "varinha_brisa": {
+   "forma": [
+    "  P",
+    " S ",
+    "S  "
+   ],
+   "legenda": {
+    "P": "pena_grifo",
+    "S": "STICK"
+   }
+  },
+  "cajado_glacial": {
+   "forma": [
+    " G ",
+    " S ",
+    " S "
+   ],
+   "legenda": {
+    "G": "estilhaco_arcano",
+    "S": "PACKED_ICE"
+   }
+  },
+  "cajado_cura": {
+   "forma": [
+    " G ",
+    " S ",
+    " S "
+   ],
+   "legenda": {
+    "G": "essencia_arcana",
+    "S": "casca_ent"
+   }
+  },
+  "grimorio_teleporte": {
+   "forma": [
+    "EEE",
+    "EBE",
+    "EEE"
+   ],
+   "legenda": {
+    "E": "ENDER_PEARL",
+    "B": "BOOK"
+   }
+  },
+  "adaga": {
+   "forma": [
+    "  I",
+    " I ",
+    "S  "
+   ],
+   "legenda": {
+    "I": "IRON_INGOT",
+    "S": "STICK"
+   }
+  },
+  "alabarda": {
+   "forma": [
+    " II",
+    " SI",
+    "S  "
+   ],
+   "legenda": {
+    "I": "IRON_INGOT",
+    "S": "STICK"
+   }
+  },
+  "martelo_guerra": {
+   "forma": [
+    "III",
+    "ISI",
+    " S "
+   ],
+   "legenda": {
+    "I": "IRON_BLOCK",
+    "S": "STICK"
+   }
+  },
+  "foice": {
+   "forma": [
+    "II ",
+    "  S",
+    "  S"
+   ],
+   "legenda": {
+    "I": "IRON_INGOT",
+    "S": "STICK"
+   }
+  },
+  "cadeira": {
+   "forma": [
+    "P  ",
+    "PPP",
+    "S S"
+   ],
+   "legenda": {
+    "P": "OAK_PLANKS",
+    "S": "STICK"
+   }
+  },
+  "banco": {
+   "forma": [
+    "   ",
+    "PPP",
+    "S S"
+   ],
+   "legenda": {
+    "P": "SPRUCE_PLANKS",
+    "S": "STICK"
+   }
+  },
+  "mesa": {
+   "forma": [
+    "PPP",
+    "S S",
+    "S S"
+   ],
+   "legenda": {
+    "P": "OAK_PLANKS",
+    "S": "STICK"
+   }
+  },
+  "barril_taverna": {
+   "forma": [
+    " I ",
+    "PBP",
+    " I "
+   ],
+   "legenda": {
+    "I": "IRON_NUGGET",
+    "P": "OAK_PLANKS",
+    "B": "BARREL"
+   }
+  },
+  "lustre": {
+   "forma": [
+    " C ",
+    "TTT",
+    "III"
+   ],
+   "legenda": {
+    "C": "IRON_CHAIN",
+    "T": "TORCH",
+    "I": "IRON_NUGGET"
+   }
+  },
+  "cristal_azul": {
+   "forma": [
+    " A ",
+    "AGA",
+    " A "
+   ],
+   "legenda": {
+    "A": "AMETHYST_SHARD",
+    "G": "LIGHT_BLUE_DYE"
+   }
+  },
+  "cristal_rosa": {
+   "forma": [
+    " A ",
+    "AGA",
+    " A "
+   ],
+   "legenda": {
+    "A": "AMETHYST_SHARD",
+    "G": "PINK_DYE"
+   }
+  },
+  "cristal_verde": {
+   "forma": [
+    " A ",
+    "AGA",
+    " A "
+   ],
+   "legenda": {
+    "A": "AMETHYST_SHARD",
+    "G": "LIME_DYE"
+   }
+  },
+  "runa_impulso": {
+   "forma": [
+    "   ",
+    "ESE",
+    "AAA"
+   ],
+   "legenda": {
+    "E": "estilhaco_arcano",
+    "S": "SUGAR",
+    "A": "POLISHED_ANDESITE"
+   }
+  },
+  "runa_salto": {
+   "forma": [
+    "   ",
+    "ESE",
+    "AAA"
+   ],
+   "legenda": {
+    "E": "estilhaco_arcano",
+    "S": "SLIME_BALL",
+    "A": "POLISHED_ANDESITE"
+   }
+  },
+  "ensopado_javali": {
+   "forma": [
+    "   ",
+    "CTB",
+    " W "
+   ],
+   "legenda": {
+    "C": "carne_javali",
+    "T": "tomate",
+    "B": "CARROT",
+    "W": "BOWL"
+   }
+  },
+  "torta_silvestre": {
+   "forma": [
+    "   ",
+    "USU",
+    " E "
+   ],
+   "legenda": {
+    "U": "uva",
+    "S": "SUGAR",
+    "E": "EGG"
+   }
+  },
+  "vinho_elfico": {
+   "forma": [
+    "   ",
+    "UUU",
+    " G "
+   ],
+   "legenda": {
+    "U": "uva",
+    "G": "GLASS_BOTTLE"
+   }
+  },
+  "pao_de_milho": {
+   "forma": [
+    "   ",
+    "MMM",
+    "   "
+   ],
+   "legenda": {
+    "M": "milho"
+   }
+  },
+  "essencia_arcana": {
+   "forma": [
+    "FF ",
+    "FF ",
+    "   "
+   ],
+   "legenda": {
+    "F": "fragmento_celeste"
+   }
+  }
+ }
+}

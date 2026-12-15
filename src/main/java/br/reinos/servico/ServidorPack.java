@@ -115,6 +115,44 @@ public class ServidorPack {
         }
     }
 
+    private final java.util.Map<String, byte[]> extras = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Outro plugin (ex.: REINOS Mundo) pede para servir um pack extra na mesma porta. */
+    public boolean servirExtra(String nome, byte[] dados) {
+        if (this.http == null || nome == null || !nome.matches("[A-Za-z0-9._-]+") || nome.equals(ARQUIVO)) {
+            return false;
+        }
+        boolean novo = this.extras.put(nome, dados) == null;
+        if (novo) {
+            this.http.createContext("/" + nome, ex -> {
+                try (HttpExchange twrVar0$ = ex;){
+                    byte[] b = this.extras.get(nome);
+                    if (b == null || !ex.getRequestMethod().equals("GET") && !ex.getRequestMethod().equals("HEAD")) {
+                        ex.sendResponseHeaders(b == null ? 404 : 405, -1L);
+                        return;
+                    }
+                    ex.getResponseHeaders().add("Content-Type", "application/zip");
+                    ex.getResponseHeaders().add("Cache-Control", "no-cache");
+                    if (ex.getRequestMethod().equals("HEAD")) {
+                        ex.sendResponseHeaders(200, -1L);
+                        return;
+                    }
+                    ex.sendResponseHeaders(200, b.length);
+                    ex.getResponseBody().write(b);
+                }
+            });
+        }
+        return true;
+    }
+
+    public String urlExtra(Player pl, String nome) {
+        if (this.externo() || !this.ativo() || !this.extras.containsKey(nome)) {
+            return "";
+        }
+        String u = this.url(pl);
+        return u.isBlank() ? "" : u.substring(0, u.lastIndexOf('/') + 1) + nome;
+    }
+
     public String url(Player pl) {
         if (this.externo()) {
             return this.p.getConfig().getString("pack.url");

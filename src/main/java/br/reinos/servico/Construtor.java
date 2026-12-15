@@ -30,6 +30,9 @@ public final class Construtor implements org.bukkit.event.Listener {
     public static int[] posFazenda() { return new int[]{8,18}; }
     public boolean emObra(Dados.Reino r) { return emObra.contains(r.id); }
     public boolean ocupadoEmObra(UUID id) { return operarios.contains(id); }
+    /** Usado pelas obras dos trabalhadores (Evolucao): a rotina e o trabalho deixam o morador em paz enquanto ajuda. */
+    public void reservar(UUID id) { operarios.add(id); }
+    public void liberar(UUID id) { operarios.remove(id); }
     public String estado(Dados.Reino r) { return emObra(r)?progresso.getOrDefault(r.id,0)+"%":"sem obra"; }
     private String base(Dados.Reino r) { return "reinos."+r.id+"."; }
     private String identidade(Dados.Reino r) { return r.mundo+":"+r.x+","+r.y+","+r.z+":"+r.fundadoEm; }

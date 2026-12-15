@@ -64,10 +64,20 @@ territorio:
   mostrar-combate: true
 
 construcoes:
+  # false = os jogadores constroem o próprio reino (os reinos NPC continuam com aldeia automática)
+  aldeia-automatica: false
   # 12 mudanças a cada 4 ticks: até 60 blocos por segundo.
   blocos-por-etapa: 12
   intervalo-ticks: 4
   moradores-constroem: true
+
+evolucao:
+  # cada nível exige construções de verdade no território e uma missão do reino (/reino requisitos)
+  exigir-construcoes: true
+  # tábuas e pedregulhos que os ajudantes levam ao baú da obra por minuto (saem do estoque do reino)
+  ajudantes-por-minuto: 32
+  # largura/profundidade máxima de um molde
+  molde-tamanho-maximo: 21
 
 poderes:
   ativos: true

@@ -142,8 +142,16 @@ TabCompleter {
         switch (sub) {
             case "projeto":
             case "obras": { Comandos.info(pl, r == null ? "Você não tem reino." : "Obras de "+r.nome+": "+this.p.materiais.estado(r)); break; }
+            case "requisitos":
+            case "obra":
+            case "molde":
+            case "ajudantes": {
+                this.p.evolucao.comando(pl, r, a[0].toLowerCase(java.util.Locale.ROOT), a);
+                break;
+            }
             case "construir": {
                 if (r == null || !pl.getUniqueId().equals(r.dono)) { Comandos.info(pl,"Só o soberano pode iniciar a aldeia automática."); break; }
+                if (!this.p.materiais.automatica(r)) { Comandos.info(pl,"Neste servidor os jogadores constroem o reino. Os trabalhadores ajudam: /reino obra, /reino molde, /reino ajudantes. O que falta: /reino requisitos"); break; }
                 this.p.materiais.solicitar(r,false);
                 Comandos.info(pl,this.p.materiais.estado(r));break;
             }
@@ -388,6 +396,7 @@ TabCompleter {
                     return;
                 }
                 this.p.materiais.solicitar(r,true);
+                if (!this.p.materiais.automatica(r)) { Comandos.info(pl,"Pedido de evolução salvo: o reino sobe para " + br.reinos.regras.Regras.nomeNivel(r.nivel + 1) + " sozinho quando tudo abaixo estiver pronto."); this.p.evolucao.comando(pl, r, "requisitos", a); break; }
                 Comandos.info(pl,this.p.materiais.estado(r)+" O pedido fica salvo e começa quando materiais e tempo estiverem prontos.");
                 break;
             }
@@ -444,7 +453,7 @@ TabCompleter {
                 break;
             }
             default: {
-                Comandos.info(pl, "/reino fundar|info|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira");
+                Comandos.info(pl, "/reino fundar|info|requisitos|obra|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira");
             }
         }
     }
@@ -847,11 +856,16 @@ TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String alias, String[] a) {
+        if (a.length == 2 && cmd.getName().equalsIgnoreCase("reino")) {
+            String ult = a[1].toLowerCase(Locale.ROOT);
+            List<String> l = br.reinos.servico.Evolucao.sugestoes(a[0].toLowerCase(Locale.ROOT), 1);
+            if (!l.isEmpty()) return l.stream().filter(x -> x.startsWith(ult)).toList();
+        }
         if (a.length != 1) {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "info", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar");

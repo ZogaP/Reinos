@@ -20,6 +20,17 @@ criaturas:
   # se o modelo aparecer de costas, troque para 0
   girar-modelo: 180
 
+spawn:
+  ativo: true
+  # constrói a praça do spawn sozinho na primeira vez que o servidor liga (mundo novo)
+  construir: true
+  # ninguém quebra, coloca, abre baú, acende fogo ou briga dentro deste raio (em blocos)
+  raio-protecao: 80
+  # ninguém funda reino a menos desta distância do spawn
+  raio-sem-reino: 400
+  # /spawn espera estes segundos parado (0 = na hora)
+  espera-segundos: 5
+
 magia:
   mana-maxima: 100
   mana-por-segundo: 2.5

@@ -28,6 +28,7 @@ public final class MundoPlugin extends JavaPlugin {
     public EventosMundo eventos;
     public PackMundo pack;
     public Blocos blocos;
+    public Spawn spawn;
     private Object combateReinos;
     private Method podeReinos;
 
@@ -49,8 +50,9 @@ public final class MundoPlugin extends JavaPlugin {
         eventos = new EventosMundo(this);
         pack = new PackMundo(this);
         blocos = new Blocos(this);
+        spawn = new Spawn(this);
         var pm = getServer().getPluginManager();
-        for (var l : List.of(itens, criaturas, magia, moveis, eventos, pack, blocos)) pm.registerEvents(l, this);
+        for (var l : List.of(itens, criaturas, magia, moveis, eventos, pack, blocos, spawn)) pm.registerEvents(l, this);
         itens.registrarReceitas();
         var sch = getServer().getScheduler();
         sch.runTaskTimer(this, criaturas::tique, 1, 1);
@@ -66,8 +68,12 @@ public final class MundoPlugin extends JavaPlugin {
             moveis.varrerMundos();
             blocos.varrerMundos();
             ligarReinos();
+            spawn.iniciar();
         });
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, ev -> ev.registrar().register("mundo", "Comandos do REINOS Mundo", List.of("rm"), new Comando()));
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, ev -> {
+            ev.registrar().register("mundo", "Comandos do REINOS Mundo", List.of("rm"), new Comando());
+            ev.registrar().register("spawn", "Volta ao spawn protegido", List.of(), spawn.new ComandoSpawn());
+        });
         getLogger().info("REINOS Mundo: " + catalogo.biomas.size() + " biomas, " + catalogo.criaturas.size() + " criaturas, "
                 + catalogo.itens.size() + " itens, " + itens.totalReceitas() + " receitas");
     }
@@ -116,6 +122,7 @@ public final class MundoPlugin extends JavaPlugin {
                 case "guia" -> guia(s);
                 case "creditos" -> creditos(s);
                 case "verificar" -> verificar(s);
+                case "spawn" -> spawn.comandoAdmin(s, a, adm);
                 case "dar" -> {
                     if (!adm) { negar(s); return; }
                     if (a.length < 2 || !catalogo.itens.containsKey(a[1])) { s.sendMessage(Component.text("Uso: /mundo dar <item> [quantidade] [jogador]", NamedTextColor.RED)); return; }
@@ -161,9 +168,10 @@ public final class MundoPlugin extends JavaPlugin {
         @Override
         public Collection<String> suggest(CommandSourceStack src, String[] a) {
             List<String> op = new ArrayList<>();
-            if (a.length <= 1) op.addAll(List.of("ajuda", "guia", "creditos", "mana", "pack", "verificar", "dar", "itens", "invocar", "evento"));
+            if (a.length <= 1) op.addAll(List.of("ajuda", "guia", "creditos", "mana", "pack", "spawn", "verificar", "dar", "itens", "invocar", "evento"));
             else if (a.length == 2 && a[0].equals("dar")) op.addAll(catalogo.itens.keySet());
             else if (a.length == 2 && a[0].equals("invocar")) op.addAll(catalogo.criaturas.keySet());
+            else if (a.length == 2 && a[0].equals("spawn")) op.addAll(List.of("info", "reconstruir", "aqui"));
             else if (a.length == 2 && a[0].equals("evento")) op.addAll(List.of("lua", "estrelas", "parar"));
             String ult = a.length == 0 ? "" : a[a.length - 1].toLowerCase(Locale.ROOT);
             return op.stream().filter(x -> x.startsWith(ult)).toList();
@@ -177,7 +185,7 @@ public final class MundoPlugin extends JavaPlugin {
 
     private void ajuda(CommandSender s, boolean adm) {
         s.sendMessage(Component.text("REINOS Mundo", NamedTextColor.GOLD));
-        s.sendMessage(Component.text("/mundo guia · o que existe e onde achar  ·  /mundo mana  ·  /mundo pack  ·  /mundo creditos", NamedTextColor.YELLOW));
+        s.sendMessage(Component.text("/mundo guia · o que existe e onde achar  ·  /spawn  ·  /mundo spawn  ·  /mundo mana  ·  /mundo pack  ·  /mundo creditos", NamedTextColor.YELLOW));
         if (adm) s.sendMessage(Component.text("/mundo dar|itens|invocar|evento|verificar", NamedTextColor.GRAY));
     }
 
@@ -212,6 +220,7 @@ public final class MundoPlugin extends JavaPlugin {
             s.sendMessage(Component.text("Mundo " + w.getName() + ": gerador " + (w.getGenerator() instanceof Gerador ? "REINOS Mundo" : "vanilla (biomas de raça não aparecem)"), NamedTextColor.GRAY));
         s.sendMessage(Component.text("Pack: " + pack.modo() + " · " + pack.tamanhoKb() + " KB · SHA-1 " + pack.sha1(), NamedTextColor.GRAY));
         s.sendMessage(Component.text("Blocos novos: " + blocos.total() + " (" + blocos.registrados() + " colocados) · criaturas com ossos: " + catalogo.criaturas.values().stream().filter(c -> c.has("ossos")).count(), NamedTextColor.GRAY));
+        s.sendMessage(Component.text("Spawn: " + (spawn.construido() ? "praça construída" : "sem praça") + " · protegido " + spawn.raioProtecao() + " · reinos a " + spawn.raioSemReino() + "+", NamedTextColor.GRAY));
         s.sendMessage(Component.text("Criaturas ativas: " + criaturas.vivos() + " · plantações carregadas: " + moveis.plantacoes(), NamedTextColor.GRAY));
         s.sendMessage(Component.text("REINOS Mundo verificar: " + ok + "/" + total + (falhas.isEmpty() ? "" : " · falhas: " + falhas), falhas.isEmpty() ? NamedTextColor.GREEN : NamedTextColor.RED));
     }

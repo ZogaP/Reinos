@@ -9,11 +9,11 @@ Plugin de fantasia medieval para Minecraft Java 26.3, Paper e Java 25. O mundo d
 | Branch | Base e situação |
 | --- | --- |
 | `main` | Código 0.4.1 reconstruído do JAR e validado na rodada anterior; referência comum |
-| `claude/rotina-0.4.2` | Parte da mesma 0.4.1; aguardando importar o código/patch 0.4.2 que está com o Cowork |
+| `claude/rotina-0.4.2` | Parte Claude 0.4.2 preservada, integrada na branch abaixo |
 | `codex/aventura-0.5.0` | Missões, níveis, talentos, poderes, armas, materiais e arquitetura em desenvolvimento; não instalar |
-| `integracao/0.5.0` | Ponto de integração, inicialmente igual à branch do Codex; ainda sem a 0.4.2 |
+| `integracao/0.5.0` | União das duas frentes, com rotina/eventos e aventura; validação automática em docs/VALIDACAO-INTEGRACAO.md; ainda não distribuir |
 
-O código original 0.4.0 não foi recebido como repositório: a base foi reconstruída do plugin e corrigida. O relatório da parte Claude foi recebido, mas os arquivos 0.4.2 ainda precisam ser importados. Não chamar a 0.5.0 de pronta apenas porque compila.
+O código original 0.4.0 não foi recebido como repositório: a base foi reconstruída do plugin e corrigida. A parte Claude 0.4.2 foi unida à aventura em `integracao/0.5.0`, preservando as duas branches de origem. Não chamar a 0.5.0 de pronta apenas porque compila.
 
 ## Compilar
 
@@ -24,6 +24,8 @@ python compilar.py --java 'C:\caminho\java.exe' --libraries 'C:\caminho\servidor
 ```
 
 O script usa ECJ e gera bytecode Java 21 contra a API do Paper. O resultado fica em `target`. O Maven também tem declaração das dependências; o caminho de build validado foi o script.
+
+Os testes JUnit podem ser executados com `python testar.py --java <java25> --libraries <libraries-do-Paper>`. Esse comando compila o projeto e testa regras, dados e pack; não altera um mundo de servidor.
 
 ## Trabalho conjunto
 

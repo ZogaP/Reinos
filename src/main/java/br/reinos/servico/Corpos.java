@@ -144,17 +144,33 @@ implements Listener {
                 continue;
             }
             la = a.getLocation();
-            if (!((Location)la).getWorld().equals((lc = c.getLocation()).getWorld()) || ((Location)la).distanceSquared(lc) > 0.0025 || Math.abs(((Location)la).getYaw() - lc.getYaw()) > 3.0f) {
-                c.teleport((Location)la);
+            lc = c.getLocation();
+            if (!((Location)la).getWorld().equals(lc.getWorld()) || ((Location)la).distanceSquared(lc) > 4.0) {
+                c.teleport((Location)la);   // salto grande (teleporte do aldeão, outro mundo): vai direto
+            } else if (((Location)la).distanceSquared(lc) > 0.0004) {
+                // segue o aldeão com suavização: metade do caminho por tick quando está perto, tudo quando ficou para trás
+                Location alvo = (Location)la;
+                double d2 = alvo.distanceSquared(lc);
+                double k = d2 < 0.04 ? 0.5 : (d2 < 0.36 ? 0.75 : 1.0);
+                Location nova = lc.clone().add(alvo.clone().subtract(lc).toVector().multiply(k));
+                nova.setYaw(lc.getYaw());
+                nova.setPitch(lc.getPitch());
+                c.teleport(nova);
             }
             if (!(a instanceof LivingEntity)) continue;
             LivingEntity viva = (LivingEntity)a;
             if (!(c instanceof Mannequin)) continue;
             Mannequin m = (Mannequin)c;
-            m.setBodyYaw(viva.getBodyYaw());
+            // gira aos poucos (no máximo 30° por tick) em vez de estalar a cabeça
+            float yaw = Corpos.aproximar(lc.getYaw(), ((Location)la).getYaw(), 30.0f);
+            float pitch = Corpos.aproximar(lc.getPitch(), ((Location)la).getPitch(), 15.0f);
+            if (Math.abs(yaw - lc.getYaw()) > 0.5f || Math.abs(pitch - lc.getPitch()) > 0.5f) m.setRotation(yaw, pitch);
+            m.setBodyYaw(Corpos.aproximar(m.getBodyYaw(), viva.getBodyYaw(), 20.0f));
             boolean dorme = a instanceof Villager && (v = (Villager)a).isSleeping();
-            if (dorme != (m.getPose() == Pose.SLEEPING)) {
-                m.setPose(dorme ? Pose.SLEEPING : Pose.STANDING, true);
+            boolean nada = !dorme && this.p.rotina != null && this.p.rotina.nadando(a);
+            Pose pose = dorme ? Pose.SLEEPING : (nada ? Pose.SWIMMING : Pose.STANDING);
+            if (m.getPose() != pose) {
+                m.setPose(pose, true);
             }
             if (!Objects.equals((mao = viva.getEquipment() == null ? null : viva.getEquipment().getItemInMainHand()) == null || mao.isEmpty() ? null : mao.getType(), (atualMao = m.getEquipment().getItemInMainHand()).isEmpty() ? null : atualMao.getType())) {
                 m.getEquipment().setItemInMainHand(mao == null ? null : mao.clone());
@@ -164,6 +180,12 @@ implements Listener {
             }
             c.setGlowing(a.isGlowing());
         }
+    }
+
+    static float aproximar(float de, float para, float passo) {
+        float d = ((para - de) % 360.0f + 540.0f) % 360.0f - 180.0f;
+        if (Math.abs(d) <= passo) return para;
+        return de + Math.signum(d) * passo;
     }
 
     public void balancar(Entity aldeao) {
@@ -204,6 +226,9 @@ implements Listener {
             return;
         }
         e.setCancelled(true);
+        if (e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) {
+            return;   // o evento vem uma vez por mão: responde só à principal
+        }
         this.p.vida.interagirCom(e.getPlayer(), dono);
     }
 

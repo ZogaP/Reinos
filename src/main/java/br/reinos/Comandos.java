@@ -90,7 +90,13 @@ TabCompleter {
                 this.habilidades(pl);
                 break;
             }
+            case "titulo": {
+                this.p.eventos.comandoTitulo(pl, a);
+                break;
+            }
             case "reino": {
+                if (a.length > 0 && (a[0].equalsIgnoreCase("cronica") || a[0].equalsIgnoreCase("crônica"))) { this.p.eventos.comandoCronica(pl, a); break; }
+                if (a.length > 0 && a[0].equalsIgnoreCase("pedidos")) { this.p.eventos.comandoPedidos(pl); break; }
                 this.reino(pl, a);
                 break;
             }
@@ -707,6 +713,24 @@ TabCompleter {
         }
         switch (sub = a.length == 0 ? "ajuda" : a[0].toLowerCase(Locale.ROOT)) {
             case "verificar": { new Verificar(this.p, s).rodar(); break; }
+            case "testerotina": { new TesteRotina(this.p).rodar(s); break; }
+            case "caravana": {
+                int dist = 0; int fim = a.length;
+                if (a.length > 2 && a[a.length - 1].matches("\\d+")) { dist = Integer.parseInt(a[a.length - 1]); fim--; }
+                Dados.Reino alvo = fim > 1 ? this.acharReinoAdmin(String.join(" ", java.util.Arrays.copyOfRange(a, 1, fim))) : (s instanceof Player x ? this.p.armazem.reinoDe(x.getUniqueId()) : null);
+                if (alvo == null) { s.sendMessage("Uso: /reinos caravana <reino> [distancia]"); break; }
+                String erro = this.p.eventos.enviarCaravana(alvo, null, dist);
+                s.sendMessage(erro == null ? "Caravana enviada para " + alvo.nome + "." : erro);
+                break;
+            }
+            case "pedidos": {
+                Dados.Reino alvo = a.length > 1 ? this.acharReinoAdmin(String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length))) : (s instanceof Player x ? this.p.armazem.reinoDe(x.getUniqueId()) : null);
+                if (alvo == null) { s.sendMessage("Uso: /reinos pedidos <reino>"); break; }
+                var cid = this.p.vida.entidades(alvo, "cidadao");
+                this.p.eventos.gerarPedidos(alvo, cid, Math.floorDiv(this.p.armazem.agora(), br.reinos.regras.Regras.DIA));
+                s.sendMessage("Pedidos renovados em " + alvo.nome + " (" + Math.min(cid.size(), this.p.eventos.pedidosPorDia()) + ").");
+                break;
+            }
             case "autoteste": {
                 new AutoTeste(this.p).rodar(s);
                 break;
@@ -827,16 +851,21 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "projeto", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "info", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar");
             case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "info");
-            case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir");
+            case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir", "caravana", "pedidos", "testerotina");
             case "origem" -> List.of("classe", "skin", "salao", "sair");
+            case "titulo" -> s instanceof Player x ? this.p.eventos.titulosTab(x) : List.of();
             default -> List.of();
         };
         return op.stream().filter(x -> x.startsWith(a[0].toLowerCase(Locale.ROOT))).toList();
     }
-}
 
+    private Dados.Reino acharReinoAdmin(String nome) {
+        for (Dados.Reino r : this.p.armazem.reinos.values()) if (r.nome.equalsIgnoreCase(nome)) return r;
+        return null;
+    }
+}

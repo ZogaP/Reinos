@@ -24,6 +24,9 @@ public final class Diplomacia {
     private static final String[] NOMES_REINO = new String[]{"Valdoria", "Khazrim", "Brennar", "Ulthar", "Grakmor", "Sylvanor", "Morvath", "Ostrega", "Tharnis", "Elderan"};
     private static final String[] NOMES_REI = new String[]{"Aldric", "Brunhilda", "Corvin", "Dagna", "Eldrin", "Freya", "Gorm", "Hilda", "Ivar", "Jorunn"};
 
+    /** Dias reais em que um reino recém-fundado não sofre declaração de guerra nem raid de NPC. */
+    public double protecaoNovatoDias = 3.0;
+
     public Diplomacia(Armazem a, Random rnd) {
         this.a = a;
         this.rnd = rnd;
@@ -374,15 +377,18 @@ public final class Diplomacia {
             for (Dados.Reino j : js) {
                 long trega;
                 int antes = this.rep(npc, j);
-                npc.reputacao.put(j.id, Mundo.deriva(antes, npc.personalidade, dias, Mundo.disparou(j.nivel, niveis)));
+                // a deriva só conta o tempo em que o reino já existia (antes, um reino recém-fundado "herdava" horas de antipatia)
+                double diasJ = Math.max(0.0, Math.min(dias, (double)(t - j.fundadoEm) / 8.64E7));
+                npc.reputacao.put(j.id, Mundo.deriva(antes, npc.personalidade, diasJ, Mundo.disparou(j.nivel, niveis)));
+                boolean novato = t - j.fundadoEm < (long)(this.protecaoNovatoDias * 8.64E7);
                 Dados.Tratado tr = this.a.tratados.get(Dados.chave(npc.id, j.id));
                 Mundo.Relacao rel = tr == null ? Mundo.Relacao.NEUTRO : tr.relacao;
                 long l = trega = tr == null ? 0L : tr.tregaAte;
-                if (Mundo.declaraGuerra(npc.personalidade, this.rep(npc, j), npc.nivel, j.nivel, rel, trega, t)) {
+                if (!novato && Mundo.declaraGuerra(npc.personalidade, this.rep(npc, j), npc.nivel, j.nivel, rel, trega, t)) {
                     this.declarar(npc, j);
                     ev.add(new Evento(this.titulo(npc) + " de " + npc.nome + " declarou guerra a " + j.nome + "!", null, null));
                 }
-                if (this.relacao(npc, j) != Mundo.Relacao.GUERRA || !raidsPermitidas.contains(j.id) || !(dias > 0.0) || !(this.rnd.nextDouble() < Math.min(1.0, Mundo.raidsPorDia(npc.personalidade) * dias))) continue;
+                if (novato || this.relacao(npc, j) != Mundo.Relacao.GUERRA || !raidsPermitidas.contains(j.id) || !(dias > 0.0) || !(this.rnd.nextDouble() < Math.min(1.0, Mundo.raidsPorDia(npc.personalidade) * dias))) continue;
                 ev.add(new Evento("Uma raid de " + npc.nome + " est\u00e1 chegando em " + j.nome + "!", npc.id, j.id));
             }
         }

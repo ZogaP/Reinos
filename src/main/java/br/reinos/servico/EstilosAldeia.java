@@ -77,7 +77,7 @@ public final class EstilosAldeia {
     }
     private void planta(){
         grupo="praca";for(int x=-3;x<=3;x++)for(int z=-3;z<=3;z++)b(x,0,z,p.piso());luz(0,1,0);
-        if(n==1){int[][] pos={{-9,-7},{9,-7},{0,10}};for(int i=0;i<3;i++){casa(pos[i][0],pos[i][1],i,false);caminho(pos[i][0],pos[i][1]+3);}}
+        if(n==1){b(0,1,-3,p.telhado()+"[facing=south]");int[][] pos={{-9,-7},{9,-7},{0,10}};for(int i=0;i<3;i++){casa(pos[i][0],pos[i][1],i,false);caminho(pos[i][0],pos[i][1]+3);}}
         else{casa(0,0,0,true);for(int i=0;i<Construtor.casasPara(n);i++){int[] c=PlantaAldeia.casa(i);casa(c[0],c[1],i,false);caminho(c[0],c[1]+3);}if(n>=3)defesa();}
         grupo="fazenda";int fx=n==1?7:8,fz=n==1?8:18,raio=n==1?2:3;
         for(int x=fx-raio;x<=fx+raio;x++)for(int z=fz-raio;z<=fz+raio;z++){

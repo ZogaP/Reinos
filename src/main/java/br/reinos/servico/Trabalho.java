@@ -419,6 +419,11 @@ implements Listener {
                 if (!(e instanceof Mob) || this.p.construtor.ocupadoEmObra(e.getUniqueId())) continue;
                 Mob m = (Mob)e;
                 if (!"cidadao".equals(papel) && !"guarda".equals(papel) || m instanceof Villager && (v = (Villager)m).isSleeping()) continue;
+                if (this.p.rotina != null && !this.p.rotina.podeTrabalhar(m)) {
+                    // fora do expediente: larga a tarefa e a ferramenta (a Rotina cuida do resto)
+                    if (this.tarefas.remove(e.getUniqueId()) != null) m.getEquipment().setItemInMainHand(null);
+                    continue;
+                }
                 Tarefa t = this.tarefas.get(e.getUniqueId());
                 if (t == null || System.currentTimeMillis() - t.criada > 45000L) {
                     t = this.novaTarefa(r, m);
@@ -440,7 +445,7 @@ implements Listener {
             case COLHEITA -> Material.IRON_HOE;
             case FRUTO -> Material.SWEET_BERRIES;
             case PEDREIRA -> Material.IRON_PICKAXE;
-            case CACA -> Material.CROSSBOW;
+            case CACA -> Material.BOW;   // besta carregada derrubava clientes 26.3 (pacote set_equipment)
             case FORJA -> Material.IRON_INGOT;
             default -> Material.IRON_SWORD;
         };
@@ -550,7 +555,7 @@ implements Listener {
             return;
         }
         r.estoque.merge(cat, q, Integer::sum);
-        this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap()).merge(cat, q, Integer::sum);
+        this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<String, Integer>()).merge(cat, q, Integer::sum);
     }
 
     private void quebrar(Block b) {

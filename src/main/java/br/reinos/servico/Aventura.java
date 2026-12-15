@@ -183,11 +183,11 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
         case ALQUIMISTA->new String[]{"Preparo eficiente","Mistura expansiva","Fórmula persistente"};
         case ENGENHEIRO->new String[]{"Mecanismo eficiente","Área de operação","Construção duradoura"};
     };}
-    private record Talentos(UUID dono) implements InventoryHolder {public Inventory getInventory(){throw new UnsupportedOperationException();}}
+    private record Talentos(UUID dono,Classe classe) implements InventoryHolder {public Inventory getInventory(){throw new UnsupportedOperationException();}}
     private ItemStack item(Material mat,String nome,String...linhas){ItemStack it=new ItemStack(mat);it.editMeta(meta->{meta.displayName(Component.text(nome,NamedTextColor.GOLD));meta.lore(Arrays.stream(linhas).map(s->Component.text(s,NamedTextColor.GRAY)).toList());});return it;}
     public void talentos(Player pl){
         Dados.Jogador j=jogador(pl);if(j.classe==null){mensagem(pl,"Escolha uma classe primeiro.");return;}
-        Progresso a=j.aventura;String[] nomes=nomes(j.classe);Inventory inv=Bukkit.createInventory(new Talentos(j.id),27,Component.text(j.classe.nome+" · talentos"));
+        Progresso a=j.aventura;String[] nomes=nomes(j.classe);Inventory inv=Bukkit.createInventory(new Talentos(j.id,j.classe),27,Component.text(j.classe.nome+" · talentos"));
         inv.setItem(4,item(Material.EXPERIENCE_BOTTLE,"Nível "+a.nivel()+" · "+a.pontos(j.classe)+" pontos", "1 ponto a cada 2 níveis; até 10 por classe.","Seus talentos são guardados ao trocar de classe."));
         String[] efeitos={"-4% de recarga por ponto (máximo 12%).","+5% de alcance/área por ponto (máximo 15%).","+10% de duração por ponto (máximo 30%)."};
         for(int i=0;i<3;i++)inv.setItem(10+i*3,item(new Material[]{Material.CLOCK,Material.SPYGLASS,Material.REDSTONE}[i],nomes[i]+" "+a.arvore(j.classe)[i]+"/3",efeitos[i],"Clique para investir 1 ponto."));
@@ -204,7 +204,7 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
         a.concluir(id);p.armazem.salvar();mensagem(pl,"Prova de "+j.classe.nome+" concluída! Especialização disponível a partir do nível 10.");
     }
     private void redefinir(Player pl){Dados.Jogador j=jogador(pl);if(emCombate(pl)){mensagem(pl,"Espere sair de combate para redistribuir pontos.");return;}Arrays.fill(j.aventura.arvore(j.classe),0);j.aventura.especializacoes.remove(j.classe.name());p.armazem.salvar();mensagem(pl,"Pontos devolvidos. As recargas continuam valendo.");}
-    @EventHandler public void clique(InventoryClickEvent e){if(!(e.getView().getTopInventory().getHolder() instanceof Talentos h))return;e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player pl)||!h.dono().equals(pl.getUniqueId())||e.getRawSlot()<0||e.getRawSlot()>=27)return;int slot=e.getRawSlot();if(slot==10||slot==13||slot==16)investir(pl,(slot-10)/3);else if(slot==21||slot==23)especializar(pl,slot==21?"disciplina":"versatilidade");else if(slot==18)prova(pl);else if(slot==26)redefinir(pl);Bukkit.getScheduler().runTask(p,()->{if(pl.isOnline()&&pl.getOpenInventory().getTopInventory().getHolder() instanceof Talentos)talentos(pl);});}
+    @EventHandler public void clique(InventoryClickEvent e){if(!(e.getView().getTopInventory().getHolder() instanceof Talentos h))return;e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player pl)||!h.dono().equals(pl.getUniqueId())||e.getRawSlot()<0||e.getRawSlot()>=27)return;if(!jogando(pl)||jogador(pl).classe!=h.classe())return;int slot=e.getRawSlot();if(slot==10||slot==13||slot==16)investir(pl,(slot-10)/3);else if(slot==21||slot==23)especializar(pl,slot==21?"disciplina":"versatilidade");else if(slot==18)prova(pl);else if(slot==26)redefinir(pl);Bukkit.getScheduler().runTask(p,()->{if(pl.isOnline()&&pl.getOpenInventory().getTopInventory().getHolder() instanceof Talentos)talentos(pl);});}
     @EventHandler public void arrastar(InventoryDragEvent e){if(e.getView().getTopInventory().getHolder() instanceof Talentos)e.setCancelled(true);}
     @Override public boolean onCommand(CommandSender s,Command cmd,String label,String[] args){
         if(!(s instanceof Player pl)){s.sendMessage("Use dentro do jogo.");return true;}

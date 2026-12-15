@@ -249,16 +249,16 @@ public final class TesteVida {
         long t0 = System.currentTimeMillis();
         this.p.construtor.construir(this.aldeia, () -> {
             this.s.sendMessage("  (obra conclu\u00edda em " + (System.currentTimeMillis() - t0) + " ms)");
-            this.checar("Acampamento usa assento simples, sem palácio de ouro", this.w.getBlockAt(this.aldeia.x, this.aldeia.y + 1, this.aldeia.z - 3).getType() == Material.SPRUCE_STAIRS);
+            this.checar("Acampamento anão usa assento de pedra, sem palácio de ouro", this.w.getBlockAt(this.aldeia.x, this.aldeia.y + 1, this.aldeia.z - 3).getType() == Material.DEEPSLATE_BRICK_STAIRS && this.contar(this.aldeia, 30, b -> b.getType() == Material.GOLD_BLOCK) == 0);
             int camas = this.contar(this.aldeia, 30, b -> b.getType() == Material.WHITE_BED) / 2;
             this.checar("Acampamento NPC tem " + camas + " casas com cama (esperado " + Construtor.casasPara(1) + ")", camas == Construtor.casasPara(1));
             int fazenda = this.contar(this.aldeia, 30, b -> b.getType() == Material.FARMLAND);
             this.checar("Fazenda com " + fazenda + " blocos de terra arada", fazenda >= 20);
             this.checar("Acampamento não recebe pedreira industrial", this.aldeia.pedreira == null);
-            this.checar("Acampamento tem abrigos leves de lã", this.contar(this.aldeia, 30, b -> b.getType() == Material.WHITE_WOOL) > 30);
+            this.checar("Abrigos anões usam pedra e têm cobertura baixa", this.contar(this.aldeia, 30, b -> b.getType() == Material.DEEPSLATE_BRICKS) > 30 && this.w.getBlockAt(this.aldeia.x - 9, this.aldeia.y + 4, this.aldeia.z - 7).getType() == Material.POLISHED_TUFF);
             int estantes = this.contar(this.aldeia, 30, b -> b.getType() == Material.BOOKSHELF);
             int baus = this.contar(this.aldeia, 30, b -> b.getType() == Material.CHEST);
-            this.checar("Interior mobiliado: " + estantes + " estantes e " + baus + " ba\u00fas (pal\u00e1cio e casas)", this.contar(this.aldeia, 30, b -> b.getType() == Material.BARREL) >= 3);
+            this.checar("Interior mobiliado: " + estantes + " estantes e " + baus + " ba\u00fas (pal\u00e1cio e casas)", estantes >= 3 && baus >= 3);
             this.checar("Acampamento ainda não tem forja completa", this.contar(this.aldeia, 16, b -> b.getType() == Material.ANVIL) == 0);
             this.depois(40L, () -> {
                 this.p.vida.sincronizar();
@@ -294,7 +294,7 @@ public final class TesteVida {
         int yOriginal;
         int z;
         int x;
-        this.w.setTime(1000L);
+        this.w.setTime(3000L);   // 9h: expediente da rotina
         this.p.trabalho.feito.remove(this.vila.id);
         int raioT = Regras.raioTerritorio(this.vila.nivel) + 20;
         for (x = this.vila.x - raioT; x <= this.vila.x + raioT; ++x) {

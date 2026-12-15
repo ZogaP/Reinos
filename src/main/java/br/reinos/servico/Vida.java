@@ -355,6 +355,9 @@ implements Listener {
 
     public int passear() {
         int movidos = 0;
+        if (this.p.rotina != null && this.p.rotina.ativa()) {
+            return 0;   // a Rotina decide para onde cada morador vai
+        }
         for (Dados.Reino r : this.p.armazem.reinos.values()) {
             Location c = this.centro(r);
             if (!this.carregado(c)) continue;
@@ -571,7 +574,7 @@ implements Listener {
                 int premio = 20 * Mundo.tamanhoRaid(npc.nivel);
                 alvo.tesouro += (double)premio;
                 alvo.raidVencidaEm = this.p.armazem.agora();
-                Bukkit.broadcast(Component.text("\ud83d\udee1 " + alvo.nome + " repeliu a raid de " + npc.nome + "! +" + premio + " coroas ao tesouro.", (TextColor)NamedTextColor.GREEN));
+                Bukkit.broadcast(Component.text("\u26e8 " + alvo.nome + " repeliu a raid de " + npc.nome + "! +" + premio + " coroas ao tesouro.", (TextColor)NamedTextColor.GREEN));
                 continue;
             }
             if (System.currentTimeMillis() - raid.inicio > this.p.getConfig().getLong("guerra.duracao-raid-segundos", 600L) * 1000L) {
@@ -632,6 +635,9 @@ implements Listener {
             return;
         }
         e.setCancelled(true);
+        if (e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) {
+            return;
+        }
         this.interagirCom(e.getPlayer(), en);
     }
 
@@ -647,8 +653,11 @@ implements Listener {
         if ("rei".equals(pa)) {
             this.p.menus.abrirDiplomacia(pl, r);
         } else if ("cidadao".equals(pa) && en.customName() != null) {
+            if (this.p.eventos != null && this.p.eventos.clicouCidadao(pl, en, r)) {
+                return;
+            }
             boolean olhoTreinado;
-            pl.sendMessage((Component)((TextComponent)Component.text("\u00bb ", (TextColor)NamedTextColor.GOLD).append(en.customName())).append(Component.text(" de " + r.nome + " (" + this.racaDo((Dados.Reino)r).masculino + "). Trabalhando para o reino.", (TextColor)NamedTextColor.GRAY)));
+            pl.sendMessage((Component)((TextComponent)Component.text("\u00bb ", (TextColor)NamedTextColor.GOLD).append(en.customName())).append(Component.text(" de " + r.nome + " (" + this.racaDo((Dados.Reino)r).masculino + "). " + (this.p.rotina == null ? "Trabalhando para o reino." : this.p.rotina.descricao(en)), (TextColor)NamedTextColor.GRAY)));
             Dados.Jogador j = this.p.armazem.jogadores.get(pl.getUniqueId());
             boolean bl = olhoTreinado = j != null && (j.classe == Classe.LADINO || j.classe == Classe.ASSASSINO);
             if (olhoTreinado && r.membros.contains(pl.getUniqueId())) {

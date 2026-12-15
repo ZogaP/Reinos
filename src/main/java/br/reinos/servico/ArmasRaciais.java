@@ -24,7 +24,7 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
         case GNOMO->new Arma("Chave de Engrenagens","STONE_PICKAXE",3,2.2,0);
         case ELFO->new Arma("Arco do Bosque","BOW",0,0,0);
         case ELFO_SOMBRIO->new Arma("Lâmina da Penumbra","WOODEN_SWORD",3.5,2,0);
-        case GOBLIN->new Arma("Besta de Engenhocas","CROSSBOW",0,0,0);
+        case GOBLIN->new Arma("Besta de Engenhocas","BOW",0,0,0);
         case ORC->new Arma("Machado da Horda","STONE_AXE",5.5,.9,0);
         case MEIO_GIGANTE->new Arma("Clava Monumental","WOODEN_AXE",6,.7,.5);
         case DRACONIANO->new Arma("Lança Dracônica","STONE_SPEAR",4,1.1,.4);
@@ -55,8 +55,8 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
                 m.setAttributeModifiers(mods);
             }
         });
-        // Bow/crossbow retain their vanilla animation definitions; other weapons get voxel models.
-        if(r!=Raca.ELFO&&r!=Raca.GOBLIN)it.setData(DataComponentTypes.ITEM_MODEL,Key.key("reinos","armas/"+r.chave()+"_"+n));
+        // O arco élfico preserva animações vanilla; goblin usa BOW com visual de besta, sem besta carregada.
+        if(r!=Raca.ELFO)it.setData(DataComponentTypes.ITEM_MODEL,Key.key("reinos","armas/"+r.chave()+"_"+n));
         return it;
     }
     public boolean entregar(Player pl){

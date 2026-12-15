@@ -300,6 +300,7 @@ implements Listener {
                 Bukkit.broadcast(Component.text("\u00bb " + r3.msg(), (TextColor)(a.equals("guerra") ? NamedTextColor.RED : NamedTextColor.GREEN)));
             }
         }
+        if(ok&&p.aventura!=null){if(a.equals("comprar")||a.equals("vender"))p.aventura.evento(pl,"mercado");else if(a.equals("missao"))p.aventura.evento(pl,"encomenda");}
         pl.sendMessage(Component.text((String)msg, (TextColor)(ok ? NamedTextColor.GREEN : NamedTextColor.RED)));
         this.p.armazem.salvar();
         this.abrirDiplomacia(pl, npc);

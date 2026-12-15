@@ -18,7 +18,7 @@ public final class Verificar {
     public Verificar(ReinosPlugin p,CommandSender s){this.p=p;this.s=s;}
     private void teste(String n,boolean b){if(b)ok++;else falhas++;s.sendMessage((b?"[OK] ":"[FALHOU] ")+n);}
     public void rodar(){
-        s.sendMessage("=== REINOS verificação 0.4.1 ===");
+        s.sendMessage("=== REINOS verificação 0.5.0 ===");
         Set<String> tipos=new HashSet<>();
         for(Raca r:Raca.values()){
             boolean valido=true,camas=true,dentro=true,cresce=true;int ultimo=0;
@@ -54,7 +54,7 @@ public final class Verificar {
         try(var in=p.getResource("REINOS-pack.zip");var z=new java.util.zip.ZipInputStream(in)){
             int skins=0;java.util.zip.ZipEntry e;
             while((e=z.getNextEntry())!=null)if(e.getName().contains("textures/entity/raca/")&&e.getName().endsWith(".png"))skins++;
-            teste("163 texturas de skin no pacote distribuído",skins==163);
+            teste("165 texturas de skin no pacote distribuído",skins==165);
         }catch(Exception ex){teste("Pacote de texturas pode ser lido",false);}
         Dados.Reino economia=new Dados.Reino("teste_validacao_041","Economia");
         teste("Imposto NaN é rejeitado sem corromper dados",!p.intrigas.taxa(economia,Double.NaN).ok()&&Double.isFinite(economia.taxa));
@@ -67,7 +67,7 @@ public final class Verificar {
             Bukkit.getPluginManager().callEvent(evento);
             teste("Afogado não consegue ferir um cidadão",evento.isCancelled());
         }finally{v.remove();d.remove();}
-        s.sendMessage("=== Verificação 0.4.1: "+ok+" ok, "+falhas+" falhas; "+tipos.size()+" estados de bloco validados ===");
+        s.sendMessage("=== Verificação 0.5.0: "+ok+" ok, "+falhas+" falhas; "+tipos.size()+" estados de bloco validados ===");
     }
     private void titulos(){
         UUID id=UUID.randomUUID();String rid="_verificacao_entrada_041",nid="_verificacao_npc_041";

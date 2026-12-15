@@ -12,7 +12,7 @@ public final class Combate {
     public Combate(ReinosPlugin p){this.p=p;}
     public boolean aliado(Player a,Player b){return a.getUniqueId().equals(b.getUniqueId())||p.reinos.mesmoLado(a.getUniqueId(),b.getUniqueId());}
     public boolean pode(Player a,LivingEntity b){
-        if(a==null||b==null||b.isDead()||!b.isValid()||b instanceof ArmorStand||a.getUniqueId().equals(b.getUniqueId())||!a.getWorld().equals(b.getWorld())||p.salao.dentro(a)||b.getWorld().getName().equals(Salao.MUNDO))return false;
+        if(a==null||b==null||b.isDead()||!b.isValid()||b instanceof ArmorStand||b instanceof Mannequin||b.isInvulnerable()||a.getUniqueId().equals(b.getUniqueId())||!a.getWorld().equals(b.getWorld())||p.salao.dentro(a)||b.getWorld().getName().equals(Salao.MUNDO))return false;
         if(b instanceof Player o){
             if(o.getGameMode()==GameMode.SPECTATOR||o.getGameMode()==GameMode.CREATIVE||aliado(a,o))return false;
             return entreReinos(p.armazem.reinoDe(a.getUniqueId()),p.armazem.reinoDe(o.getUniqueId()));

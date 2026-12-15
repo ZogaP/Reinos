@@ -3,11 +3,15 @@
 ## O que está guardado
 
 - Base 0.4.1 na branch `main`: base comum, sem alterações do Claude 0.4.2 nem da aventura 0.5.0.
-- Branch Claude: reservada para importar o trabalho 0.4.2, que já existe no PC do Miguel.
-- Branch Codex: checkpoint compilável da aventura, ainda sem validação e com pendências abaixo.
-- Branch integração: começa no checkpoint Codex. Depois recebe os commits do Claude por merge.
+- Branch Claude (`claude/rotina-0.4.2`): trabalho 0.4.2 importado sobre a 0.4.1. Detalhes, arquivos tocados e testes em `docs/CLAUDE-0.4.2.md`.
+- Branch Codex: checkpoint original da aventura, preservado como referência.
+- Branch integração: merge do checkpoint Codex com Claude `773e5d9`, incluindo correções de união e testes da aventura. Consulte `VALIDACAO-INTEGRACAO.md` para os resultados e limites.
 
-## Importar a parte Claude
+## Importação já concluída
+
+As instruções abaixo são referência histórica. A 0.4.2 já foi importada e unida na integração; não reaplicar o patch sobre a versão integrada.
+
+### Procedimento original
 
 Na pasta de trabalho do Claude, confirme `git status` e `git branch --show-current`. Deve ser `claude/rotina-0.4.2`. Não há alterações 0.5.0 nessa branch.
 
@@ -39,13 +43,13 @@ A versão final deve conter as duas frentes. Uma substituição pelo JAR 0.4.2 p
 
 ## Pendências do checkpoint Codex
 
-- Modelos das armas ainda precisam ser adicionados ao pack; o Java já referencia esses modelos.
+- Modelos das armas adicionados ao pack: 42 modelos/definições para 14 raças e 3 tiers; elfo mantém o arco vanilla para preservar a animação. Aparência ainda exige inspeção no cliente.
 - Múmia e vampiro usam temporariamente skins de morto-vivo; arte própria ainda pendente.
 - Geração por locais raciais (mar, cavernas, montanhas e biomas) ainda não concluída.
 - Plantas raciais em código ainda não foram validadas no terreno real nem comparadas com a nova rotina.
 - Cultivo subterrâneo/marinho e receitas correspondentes ainda em definição/integração.
-- Poderes, árvore, missões, pagamentos, migração e retomada precisam de testes completos.
-- A suspeita `set_equipment` ligada a bestas afeta a arma goblin: conferir antes de liberar. A causa não está confirmada.
+- Regras de XP/talentos, pagamento único e migração têm cobertura JUnit. Poderes, livro, GUI, retomada de obra durante reinício e jogabilidade precisam de testes com jogadores.
+- Arma goblin usa BOW com visual próprio de besta para evitar a besta carregada durante esta investigação; segue a mecânica de arco. A causa original de `set_equipment` continua não confirmada.
 
 ## Validação antes de distribuir
 

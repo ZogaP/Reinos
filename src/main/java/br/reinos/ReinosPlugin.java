@@ -79,6 +79,9 @@ implements Listener {
     public br.reinos.servico.MateriaisObras materiais;
     public br.reinos.servico.ArmasRaciais armas;
     public br.reinos.servico.FormaMorcego morcego;
+
+    public br.reinos.servico.Eventos eventos;
+    public br.reinos.servico.Rotina rotina;
     public final Set<UUID> aguardandoPack = ConcurrentHashMap.newKeySet();
 
     @Override
@@ -96,6 +99,7 @@ implements Listener {
         this.armazem.carregar();
         this.reinos = new Reinos(this.armazem);
         this.diplomacia = new Diplomacia(this.armazem, new Random());
+        this.diplomacia.protecaoNovatoDias = this.getConfig().getDouble("diplomacia.protecao-novato-dias", 3.0);
         this.vida = new Vida(this);
         this.intrigas = new Intrigas(this.armazem, this.diplomacia, new Random());
         this.intrigas.pr = this.reinos;
@@ -131,6 +135,11 @@ implements Listener {
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::tique,20L,20L);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::salvar,600L,600L);
         Bukkit.getScheduler().runTaskTimer(this,this.poderes::tique,10L,10L);
+
+        this.eventos = new br.reinos.servico.Eventos(this);
+        this.eventos.iniciar();
+        this.rotina = new br.reinos.servico.Rotina(this);
+        this.rotina.iniciar();
         Bukkit.getPluginManager().registerEvents(this.salao, this);
         Bukkit.getScheduler().runTaskLater(this, this.salao::iniciar, 2L);
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -142,7 +151,7 @@ implements Listener {
         Bukkit.getPluginManager().registerEvents(this.provador, this);
         Bukkit.getScheduler().runTaskTimer((Plugin)this, this.corpos::tique, 1L, 1L);
         Comandos cmds = new Comandos(this);
-        for (String c : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao"}) {
+        for (String c : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo"}) {
             PluginCommand pc = this.getCommand(c);
             if (pc == null) continue;
             pc.setExecutor(cmds);
@@ -185,6 +194,8 @@ implements Listener {
             this.servidorPack.parar();
         }
         if (this.salao != null) this.salao.fechar();
+        if (this.eventos != null) this.eventos.desligar();
+        if (this.rotina != null) this.rotina.desligar();
         if (this.construtor != null) this.construtor.salvar();
         if (this.corpos != null) {
             this.corpos.removerTodos();
@@ -349,7 +360,8 @@ implements Listener {
             return;
         }
         Dados.Reino r = this.armazem.reinoDe(j.id);
-        String t = j.titulo(r) + (j.traidor ? "[Traidor] " : "");
+        String esc = this.eventos == null ? null : this.eventos.tituloEscolhido(j);
+        String t = j.titulo(r) + (j.traidor ? "[Traidor] " : "") + (esc == null ? "" : "«" + esc + "» ");
         if (t.isEmpty()) {
             return;
         }

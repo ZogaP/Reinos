@@ -15,6 +15,10 @@ function criar(nome) {
   const b = mineflayer.createBot({ host: '127.0.0.1', port: PORTA, username: nome, version: '26.1', auth: 'offline' })
   b.msgs = []; b.on('messagestr', m => b.msgs.push(m)); b.on('error', e => console.log(nome, 'erro', e.message)); aceitarPack(b)
   b.livros = 0; b._client.on('open_book', () => b.livros++)
+  // o Paper manda a barra de ação num pacote próprio (action_bar), que o mineflayer não repassa como mensagem
+  const textoDe = x => { try { return typeof x === 'string' ? x : JSON.stringify(x) } catch { return '' } }
+  b._client.on('action_bar', d => b.msgs.push('[barra] ' + textoDe(d.text)))
+  b.barras = []; b.on('bossBarCreated', x => b.barras.push(String(x.title))); b.on('bossBarUpdated', x => b.barras.push(String(x.title)))
   return b
 }
 const spawn = b => new Promise(r => b.once('spawn', r))
@@ -65,7 +69,8 @@ async function bater(b, alvo, vezes = 1) { for (let k = 0; k < vezes; k++) { con
   checar('Concluir "origem" de novo é recusado e não dá XP', viu(ana, i, 'indisponível') && !viu(ana, i, 'XP de aventura'))
   i = await cmd(ana, '/missoes concluir madeira', 1200)
   checar('Missão bloqueada (requer anterior) é recusada', viu(ana, i, 'indisponível'))
-  i = await cmd(ana, '/reino fundar Pedraforte', 2500)
+  i = await cmd(ana, '/reino fundar Pedraforte', 3500)
+  checar('Aviso clicável de missão pronta aparece sozinho (' + ultimas(ana, i) + ')', viu(ana, i, 'Missão pronta: Um lugar para chamar de lar'))
   i = await cmd(ana, '/missoes concluir cidadao', 1500)
   checar('Fundar reino libera "cidadao" (+180 XP)', viu(ana, i, '+180 XP'))
 
@@ -82,6 +87,8 @@ async function bater(b, alvo, vezes = 1) { for (let k = 0; k < vezes; k++) { con
   checar('Só 32 troncos saem do inventário (64 → ' + contar(ana, 'oak_log') + ')', contar(ana, 'oak_log') === 32)
   const xpAna = await xpDe(ana)
   checar('XP total da Ana = 100 + 180 + 200 = 480 (' + xpAna + ')', xpAna === 480)
+  checar('Barra de XP mostra nível e progresso (' + ana.barras.slice(-1)[0] + ')', ana.barras.some(t => t.includes('Nível pessoal')))
+  checar('Ao chegar no nível pessoal 4, avisa que a habilidade 1 da classe foi liberada', viu(ana, 0, 'Habilidade liberada'))
 
   // recuperação: Bia está 3+ níveis atrás de Ana → +50% (100 → 150)
   i = await cmd(bia, '/missoes concluir origem', 1500)
@@ -159,6 +166,19 @@ async function bater(b, alvo, vezes = 1) { for (let k = 0; k < vezes; k++) { con
   if (martelo) await ana.equip(martelo, 'hand')
   i = await cmd(ana, '/arma melhorar', 1000)
   checar('Melhorar no Acampamento é recusado (precisa de Cidade)', viu(ana, i, 'precisa ser Cidade'))
+  // habilidade 1 da classe no Acampamento, liberada pelo nível pessoal 5
+  { const tora = ana.inventory.items().find(it => it.name === 'oak_log'); if (tora) await ana.equip(tora, 'hand') }
+  await ana.look(0, -0.2, true); ana.setControlState('sneak', true); await w(400)
+  i = desde(ana); ana.activateItem(); await w(1500); ana.setControlState('sneak', false)
+  checar('Engenheira usa a Torreta ainda no Acampamento, pelo nível pessoal (' + ultimas(ana, i) + ')', !!ana.nearestEntity(e => e.name === 'snow_golem') && !viu(ana, i, 'libera com'))
+  // recuperar arma: uma vez por dia
+  { const m = ana.inventory.items().find(it => JSON.stringify(it).includes('Martelo da Montanha')); if (m) { await ana.tossStack(m); await w(300); consola('kill @e[type=minecraft:item]'); await w(600) } }
+  consola('give Ana_Teste minecraft:iron_ingot 4'); consola('give Ana_Teste minecraft:oak_log 16'); await w(1000)
+  i = await cmd(ana, '/arma recuperar', 1200)
+  checar('Sem a arma, /arma recuperar fabrica outra (' + ultimas(ana, i) + ')', viu(ana, i, 'nova versão inicial'))
+  { const m = ana.inventory.items().find(it => JSON.stringify(it).includes('Martelo da Montanha')); if (m) { await ana.tossStack(m); await w(300); consola('kill @e[type=minecraft:item]'); await w(600) } }
+  i = await cmd(ana, '/arma recuperar', 1200)
+  checar('Recuperar de novo no mesmo dia é recusado (' + ultimas(ana, i) + ')', viu(ana, i, 'daqui a'))
   checar('Goblin recebe a besta de engenhocas como ARCO (sem besta carregada)', bia.inventory.items().some(it => it.name === 'bow' && JSON.stringify(it).includes('Besta de Engenhocas')))
 
   // ---------------- poderes raciais
@@ -172,6 +192,10 @@ async function bater(b, alvo, vezes = 1) { for (let k = 0; k < vezes; k++) { con
   consola('execute in minecraft:overworld positioned 400 320 400 positioned over motion_blocking run tp Bia_Teste ~ ~ ~'); await w(5000)
   i = await cmd(bia, '/reino fundar Folhaverde', 2500)
   checar('Bia funda Folhaverde longe da Ana (' + ultimas(bia, i) + ' · pos ' + bia.entity.position.floored() + ')', viu(bia, i, 'Folhaverde foi fundado'))
+  // arena: plataforma de pedra no alto, sem árvores nem desníveis entre as duas
+  consola('execute in minecraft:overworld run forceload add 200 200'); await w(3000)
+  consola('execute in minecraft:overworld run fill 194 150 194 206 150 206 minecraft:stone'); consola('execute in minecraft:overworld run fill 194 151 194 206 156 206 minecraft:air'); await w(1000)
+  consola('execute in minecraft:overworld run tp Ana_Teste 200.5 151 200.5 0 0'); await w(2500)
   const pos = ana.entity.position
   perto(bia, pos.x.toFixed(1), pos.y.toFixed(1), (pos.z + 2.5).toFixed(1)); await w(2500)
   consola('effect clear Ana_Teste'); await w(500)
@@ -183,6 +207,7 @@ async function bater(b, alvo, vezes = 1) { for (let k = 0; k < vezes; k++) { con
   checar('Sem guerra, Truque Sujo da goblin não cega a Ana (' + ultimas(bia, i) + ')', !efeito(ana, 'blindness') && !viu(bia, i, 'recarregando'))
   await arremessar(bia, ana, 'poison')
   checar('Sem guerra, poção de veneno arremessada pela Bia não envenena a Ana', !efeito(ana, 'poison'))
+  checar('Bia é avisada de que a poção não afeta quem ela não pode atacar', viu(bia, 0, 'A poção não afeta'))
   consola('effect give Ana_Teste minecraft:instant_damage 1 0'); await w(1500)
   const ferida = ana.health
   await arremessar(bia, ana, 'healing')
@@ -201,6 +226,12 @@ async function bater(b, alvo, vezes = 1) { for (let k = 0; k < vezes; k++) { con
   { const p = ana.entity.position; consola(`tp Bia_Teste ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${(p.z + 2).toFixed(2)}`); await w(1500) }
   i = await cmd(bia, '/poder', 1500)
   checar('Em guerra, Truque Sujo cega a Ana (' + ultimas(bia, i) + ')', efeito(ana, 'blindness'))
+
+  // atalho do poder racial: agachar + clique esquerdo no ar
+  consola('effect clear Ana_Teste'); consola('tp Bia_Teste ~ ~ ~20'); await w(1200)
+  await ana.look(0, Math.PI / 2, true); ana.setControlState('sneak', true); await w(400)
+  i = desde(ana); ana.swingArm('right'); await w(1500); ana.setControlState('sneak', false)
+  checar('Agachar + clique esquerdo no ar usa o poder racial (' + ultimas(ana, i) + ')', efeito(ana, 'resistance') || viu(ana, i, 'recarregando'))
 
   const ok = res.filter(x => x).length
   console.log(`=== Jogabilidade 0.5.0: ${ok} ok, ${res.length - ok} falhas ===`)

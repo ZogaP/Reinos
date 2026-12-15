@@ -18,7 +18,7 @@ Detalhes da correção 2:
 - **Poção benéfica** (cura, regeneração) continua pegando em qualquer um.
 - **Monstros comuns** não são protegidos.
 
-## Teste com jogadores-robô: 41/41
+## Teste com jogadores-robô: 49/49 (41 da validação + 8 das melhorias)
 
 `testes/robos/jogabilidade.js`, em Paper 26.1.2 com o mesmo código (`api-version` 26.1), mundo novo. Dois jogadores: Ana (anã engenheira) e Bia (goblin arqueira), sem op.
 
@@ -72,6 +72,35 @@ Detalhes da correção 2:
 
 Cada "não pega" tem contraprova de que o arremesso ou o poder acertou: a cura acertou o mesmo alvo, e em guerra o mesmo arremesso e o mesmo Truque fazem efeito. A primeira versão do teste errou o arremesso e foi corrigida antes de valer.
 
+
+## Melhorias de jogabilidade (segunda rodada)
+
+| Melhoria | Por quê | Onde |
+|---|---|---|
+| **Habilidades de classe liberam também por nível pessoal**, o que vier primeiro: 1ª no reino Vila **ou** nível 4, 2ª em Cidade **ou** 9, 3ª em Reino **ou** 15. | Antes, quem estava num Acampamento passava dias sem nenhuma habilidade de classe, e a prova da classe ficava inalcançável. O XP pessoal tem teto diário e missões únicas, então não quebra o anti-grind. | `Regras.habilidadeLiberada(hab, nivelReino, nivelPessoal)`, `Habilidades`, `/habilidades` (mostra o requisito), aviso "✦ Habilidade liberada" ao subir de nível |
+| **Barra de XP temporária**: "Nível pessoal N · XP/próximo · descanso", some 6 s depois. | O jogador via só "+N XP", sem saber quanto falta. | `Aventura.barra` |
+| **Aviso de missão pronta**: "✔ Missão pronta: … [Concluir]", clicável, com som, uma vez por sessão por missão. | Antes só a missão acompanhada aparecia, na barra de ação; as outras ficavam escondidas no livro. | `Aventura.tique` |
+| **Atalho do poder racial**: agachar + clique esquerdo no ar (`poderes.atalho-agachar-clique-esquerdo`). | Digitar `/poder` no meio da luta é inviável. A combinação não era usada por nada. | `Poderes.atalho` |
+| **Aviso de PvP indireto**: quem arremessa poção ou tem animal barrado fica sabendo o motivo. | A poção "sumia" sem explicação. | `RegrasPvp` |
+| **`/arma recuperar` uma vez por dia real**. | Antes dava para guardar a arma num baú e fabricar várias. | `ArmasRaciais` (PDC do jogador) |
+| **Bigorna não funde nem conserta com outra arma tradicional**. Renomear e encantar com livro continuam. | Fechava o caminho de somar atributos de duas armas raciais. | `ArmasRaciais.bigorna` |
+
+Confirmado pelos robôs:
+- "Missão pronta" aparece sozinho ao fundar o reino;
+- a barra de XP mostra "Nível pessoal 5 · 480/500 XP";
+- o aviso da habilidade liberada no nível 4;
+- **a Engenheira usa a Torreta ainda no Acampamento**;
+- recuperar a arma funciona e a segunda vez no dia é recusada;
+- a Bia é avisada de que a poção não afetou;
+- agachar + clique esquerdo usa Pele de Pedra.
+
+A bigorna depende do cliente (não testada pelos robôs).
+
+Ajustes do próprio teste nesta rodada:
+- a barra de ação do Paper usa o pacote `action_bar`, lido direto;
+- a arma jogada no chão é removida antes de recuperar, porque o robô a pegava de volta;
+- a parte de PvP acontece numa plataforma de pedra no alto, para que árvores e desníveis do mundo aleatório não bloqueiem a linha de visão do Truque Sujo.
+
 ## Regressão (Paper 26.3 build 273, Java 25, ECJ via `compilar.py`)
 
 | Verificação | Resultado |
@@ -95,11 +124,11 @@ Cada "não pega" tem contraprova de que o arremesso ou o poder acertou: a cura a
   - passam pelo mesmo `Combate.pode` já exercitado;
   - efeitos visuais, sons e a forma de morcego precisam de olho no cliente.
 - **Visual das armas:** modelos 3D das 14 raças e 3 tiers, animação do arco élfico, arco com cara de besta do goblin. Tier 2/3 exige reino Cidade/Reino.
-- **Bloqueio de criar ou fundir arma** em bancada e mesa de ferraria. A bigorna **não** é bloqueada (renomear ou consertar continua possível; avaliar se é desejado).
+- **Bloqueio de criar ou fundir arma** em bancada, mesa de ferraria e bigorna. Renomear e encantar com livro continuam permitidos.
 - **PvP indireto não coberto:** TNT/cama/âncora explodidas por jogador, lava/fogo colocados, empurrar para queda. Seguem as regras vanilla.
 - **`set_equipment`:** a suspeita da besta carregada continua não confirmada no cliente real.
 
 ## Observações (não corrigidas, para decidir)
 
-- `/arma recuperar` fabrica uma arma tier 1 se a pessoa não estiver carregando a própria. Guardar a arma num baú e repetir gera várias armas tier 1 (custo 2 ferros + 8 troncos cada). Não duplica tiers altos.
+- ~~`/arma recuperar` repetível~~: agora uma vez por dia real.
 - O XP de aventura usa o relógio real, e o reino usa o relógio com deslocamento (`/reinos tempo`). Só afeta testes; em produção o deslocamento é zero.

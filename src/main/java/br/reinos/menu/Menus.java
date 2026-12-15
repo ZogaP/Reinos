@@ -106,7 +106,11 @@ implements Listener {
         int[] slots = disponiveis.size() <= 5 ? SLOTS_RACAS_F1 : SLOTS_RACAS;
         for (int i = 0; i < disponiveis.size() && i < slots.length; ++i) {
             Raca r2 = disponiveis.get(i);
-            inv.setItem(slots[i], Menus.emblema(r2, r2.masculino, List.of("Tamanho: " + Math.round(r2.escala * 100.0) + "%", "+ " + r2.vantagem, "\u2212 " + r2.desvantagem, "", "\u25b6 Clique para escolher")));
+            Dados.Reino dono = this.p.reinos.umaRacaPorReino ? this.p.reinos.reinoDaRaca(r2) : null;
+            List<String> lore = new ArrayList<>(List.of("Tamanho: " + Math.round(r2.escala * 100.0) + "%", "+ " + r2.vantagem, "\u2212 " + r2.desvantagem, ""));
+            if (dono != null) { lore.add("\u2691 J\u00e1 existe o reino desta ra\u00e7a: " + dono.nome); lore.add("Com ela voc\u00ea s\u00f3 pode entrar nele (pe\u00e7a convite)."); lore.add(""); }
+            lore.add("\u25b6 Clique para escolher");
+            inv.setItem(slots[i], Menus.emblema(r2, r2.masculino, lore));
             h.acoes.put(slots[i], (Object)r2);
         }
         pl.openInventory(inv);

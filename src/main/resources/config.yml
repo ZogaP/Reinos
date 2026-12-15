@@ -63,6 +63,10 @@ territorio:
   mostrar-nivel: true
   mostrar-combate: true
 
+reinos:
+  # cada raça tem um só reino de jogadores; quem entra num reino passa a ser da raça dele
+  uma-raca-por-reino: true
+
 construcoes:
   # false = os jogadores constroem o próprio reino (os reinos NPC continuam com aldeia automática)
   aldeia-automatica: false

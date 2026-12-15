@@ -421,7 +421,24 @@ TabCompleter {
                     Comandos.info(pl, "Use /reino entrar <reino>");
                     return;
                 }
-                Comandos.msg(pl, this.p.reinos.entrar(pl.getUniqueId(), pl.getName(), a[1].toLowerCase(Locale.ROOT)));
+                Dados.Reino alvoR = this.p.armazem.reinos.get(a[1].toLowerCase(Locale.ROOT));
+                Dados.Jogador eu = this.p.armazem.jogador(pl.getUniqueId(), pl.getName());
+                br.reinos.modelo.Raca racaReino = alvoR == null || alvoR.npc ? null : this.p.vida.racaDo(alvoR);
+                boolean muda = this.p.reinos.umaRacaPorReino && racaReino != null && eu.raca != racaReino && eu.reino == null && alvoR.convites.contains(pl.getUniqueId());
+                if (muda && !(a.length > 2 && a[2].equalsIgnoreCase("confirmar"))) {
+                    Comandos.info(pl, "Cada raça tem um só reino. Ao entrar em " + alvoR.nome + " você vira " + (eu.sexo == 'F' ? racaReino.feminino : racaReino.masculino)
+                            + " (a raça do reino). Sua classe, seu nível e seus itens continuam. Para confirmar: /reino entrar " + alvoR.id + " confirmar");
+                    return;
+                }
+                Reinos.R entrada = this.p.reinos.entrar(pl.getUniqueId(), pl.getName(), a[1].toLowerCase(Locale.ROOT));
+                Comandos.msg(pl, entrada);
+                if (entrada.ok() && muda) {
+                    eu.raca = racaReino;
+                    this.p.racas.aplicar(pl);
+                    this.p.skins.aplicar(pl);
+                    this.p.armazem.salvar();
+                    Comandos.info(pl, "Agora você é " + (eu.sexo == 'F' ? racaReino.feminino : racaReino.masculino) + ", como o resto de " + alvoR.nome + ".");
+                }
                 break;
             }
             case "sair": {

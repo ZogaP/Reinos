@@ -100,6 +100,7 @@ implements Listener {
         this.armazem = new Armazem(this.getDataFolder(), this.getLogger());
         this.armazem.carregar();
         this.reinos = new Reinos(this.armazem);
+        this.reinos.umaRacaPorReino = this.getConfig().getBoolean("reinos.uma-raca-por-reino", true);
         this.diplomacia = new Diplomacia(this.armazem, new Random());
         this.diplomacia.protecaoNovatoDias = this.getConfig().getDouble("diplomacia.protecao-novato-dias", 3.0);
         this.vida = new Vida(this);

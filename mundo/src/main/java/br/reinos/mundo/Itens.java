@@ -85,8 +85,11 @@ public final class Itens implements Listener {
             case "semente" -> lore.add(linha("Plante em terra arada (clique direito)", NamedTextColor.GRAY));
             case "bloco" -> lore.add(linha("Bloco do REINOS Mundo" + (d.has("luz") && d.get("luz").getAsBoolean() ? " · brilha" : ""), NamedTextColor.GRAY));
             case "movel" -> lore.add(linha(Catalogo.txt(d, "teto", "").equals("true") || d.has("teto") ? "Clique embaixo de um bloco para pendurar" : "Clique direito num bloco para colocar", NamedTextColor.GRAY));
-            default -> lore.add(linha("Material do REINOS Mundo", NamedTextColor.DARK_GRAY));
+            case "equipamento", "ferramenta" -> it.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
+            default -> { if (!d.has("descricao")) lore.add(linha("Material do REINOS Mundo", NamedTextColor.DARK_GRAY)); }
         }
+        if (d.has("descricao")) lore.add(linha(Catalogo.txt(d, "descricao", ""), NamedTextColor.GRAY));
+        if (d.has("tingir")) it.setData(DataComponentTypes.DYED_COLOR, io.papermc.paper.datacomponent.item.DyedItemColor.dyedItemColor(Color.fromRGB(Integer.parseInt(Catalogo.txt(d, "tingir", "#000000").substring(1), 16))));
         it.setData(DataComponentTypes.LORE, ItemLore.lore(lore));
         it.editMeta(m -> m.getPersistentDataContainer().set(chave, PersistentDataType.STRING, id));
         return it;

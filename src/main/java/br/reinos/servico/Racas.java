@@ -118,9 +118,7 @@ public final class Racas {
             }
             case ELFO_SOMBRIO: {
                 this.efeito(pl, PotionEffectType.NIGHT_VISION, 0);
-                if (Racas.sobOSol(pl)) {
-                    this.efeito(pl, PotionEffectType.WEAKNESS, 0);
-                }
+                // o sol (ofuscamento) fica em Exposicao
                 if (Racas.noite(pl)) {
                     this.efeito(pl, PotionEffectType.STRENGTH, 0);
                 }
@@ -133,9 +131,7 @@ public final class Racas {
                 if (pl.getFoodLevel() < 20) {
                     pl.setFoodLevel(20);
                 }
-                if (!Racas.sobOSol(pl) || !Racas.vazio(pl.getInventory().getHelmet())) break;
-                pl.setFireTicks(Math.max(pl.getFireTicks(), 60));
-                break;
+                break;   // a queima no sol fica em Exposicao
             }
             case MUMIA: {
                 if(pl.getFoodLevel()<20)pl.setFoodLevel(20);
@@ -144,7 +140,6 @@ public final class Racas {
             }
             case VAMPIRO: {
                 this.efeito(pl,PotionEffectType.NIGHT_VISION,0);
-                if(Racas.sobOSol(pl)&&Racas.vazio(pl.getInventory().getHelmet()))pl.setFireTicks(Math.max(pl.getFireTicks(),60));
                 break;
             }
             case TRITAO: {
@@ -152,11 +147,7 @@ public final class Racas {
                     this.efeito(pl, PotionEffectType.DOLPHINS_GRACE, 0);
                     this.efeito(pl, PotionEffectType.WATER_BREATHING, 0);
                 }
-                int seco = pl.isInWater() || pl.getWorld().hasStorm() ? 0 : pl.getPersistentDataContainer().getOrDefault(new NamespacedKey(this.p, "seco"), PersistentDataType.INTEGER, 0) + 2;
-                pl.getPersistentDataContainer().set(new NamespacedKey(this.p, "seco"), PersistentDataType.INTEGER, seco);
-                if (seco <= 600) break;
-                this.efeito(pl, PotionEffectType.WEAKNESS, 0);
-                break;
+                break;   // a hidratação fica em Exposicao
             }
             case FADA: {
                 this.efeito(pl, PotionEffectType.SLOW_FALLING, 0);

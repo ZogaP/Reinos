@@ -187,6 +187,27 @@ def icone(forma, c1, c2, semente):
         ret(7, 0, 8, 6, a); ret(2, 7, 13, 8, a); ret(2, 4, 3, 6, b); ret(12, 4, 13, 6, b); ret(7, 4, 8, 5, b)
     elif forma == "runa":
         ret(1, 9, 14, 13, a); ret(4, 10, 11, 11, b); ret(7, 9, 8, 12, b)
+    elif forma == "capuz":
+        disco(8, 8, 6, a); ret(4, 9, 11, 15, a); ret(5, 7, 10, 12, (20, 16, 26)); p(6, 9, b); p(9, 9, b)
+    elif forma == "sombrinha":
+        for x in range(1, 15):
+            h = 6 - int(((x - 7.5) ** 2) / 10)
+            for y in range(max(1, h), 7): p(x, y, a)
+            if x % 4 == 1: p(x, 7, b)
+        ret(7, 7, 8, 14, b); p(6, 14, b); p(5, 13, b)
+    elif forma == "faixas":
+        for k in range(4): ret(2 + k, 3 + 3 * k, 13 - k, 4 + 3 * k, a if k % 2 == 0 else b)
+    elif forma == "po":
+        for y in range(9, 15):
+            w = (y - 8)
+            ret(8 - w, y, 7 + w, y, a)
+        for k in range(6): p(3 + (k * 5) % 10, 2 + (k * 3) % 7, b)
+    elif forma == "cantil":
+        disco(8, 10, 5, a); ret(7, 2, 8, 5, b); ret(6, 1, 9, 2, (120, 80, 50)); ret(4, 9, 11, 10, b)
+    elif forma == "peitoral":
+        ret(3, 2, 12, 13, a); ret(6, 2, 9, 4, (0, 0, 0)); ret(1, 2, 3, 7, a); ret(12, 2, 14, 7, a)
+        for y in range(5, 13, 2):
+            for x in range(4 + (y % 4) // 2, 12, 2): p(x, y, b)
     else:
         disco(8, 8, 5, a)
     # contorno escuro

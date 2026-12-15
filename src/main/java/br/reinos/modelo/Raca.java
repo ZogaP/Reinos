@@ -8,17 +8,17 @@ public enum Raca {
     ANAO("An\u00e3o", "An\u00e3", 0.7, 2, -0.05, 0, 0.3, 1, null, "Minera mais r\u00e1pido; resiste a fogo e lava.", "Mais lento."),
     GNOMO("Gnomo", "Gnoma", 0.6, -4, 0.05, 0, 0.0, 2, "touca_gnomo", "R\u00e1pido; constr\u00f3i mais barato.", "Pouca vida."),
     ELFO("Elfo", "Elfa", 1.05, -2, 0.08, 0, 0.0, 1, "orelhas_elfo", "R\u00e1pido, pula alto, enxerga no escuro.", "Menos vida."),
-    ELFO_SOMBRIO("Elfo Sombrio", "Elfa Sombria", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_elfo_sombrio", "Invis\u00edvel no escuro; mais forte \u00e0 noite.", "Fraco sob o sol."),
+    ELFO_SOMBRIO("Elfo Sombrio", "Elfa Sombria", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_elfo_sombrio", "Invis\u00edvel no escuro; mais forte \u00e0 noite.", "Ofuscado pelo sol (fica fraco, lento e sem vista)."),
     GOBLIN("Goblin", "Goblin", 0.55, -6, 0.05, 0, 0.0, 1, "orelhas_goblin", "Passa em buracos de 1 bloco; rouba mais em invas\u00f5es.", "Muito pouca vida."),
     ORC("Orc", "Orc", 1.2, 6, -0.06, 1, 0.0, 1, "presas_orc", "Muita for\u00e7a e vida.", "Lento."),
     MEIO_GIGANTE("Meio-gigante", "Meio-gigante", 1.5, 10, -0.08, 2, 0.0, 2, null, "Derruba muralhas, muita vida.", "Alvo f\u00e1cil; n\u00e3o cabe em porta comum."),
     DRACONIANO("Draconiano", "Draconiana", 1.15, 2, 0.0, 0, 0.0, 2, "chifres_draconiano", "Imune a fogo.", "Sofre na \u00e1gua."),
-    MORTO_VIVO("Morto-vivo", "Morta-viva", 1.0, 0, 0.0, 0, 0.0, 2, null, "N\u00e3o se afoga; n\u00e3o passa fome.", "Queima no sol sem capacete."),
-    TRITAO("Trit\u00e3o", "Trit\u00e3", 1.0, 0, 0.0, 0, 0.0, 2, "barbatanas_tritao", "Respira e nada r\u00e1pido na \u00e1gua.", "Fica fraco longe da \u00e1gua."),
+    MORTO_VIVO("Morto-vivo", "Morta-viva", 1.0, 0, 0.0, 0, 0.0, 2, null, "N\u00e3o se afoga; n\u00e3o passa fome.", "Queima no sol; capacete s\u00f3 atrasa."),
+    TRITAO("Trit\u00e3o", "Trit\u00e3", 1.0, 0, 0.0, 0, 0.0, 2, "barbatanas_tritao", "Respira e nada r\u00e1pido na \u00e1gua.", "Seca longe da \u00e1gua (barra de hidrata\u00e7\u00e3o)."),
     LICANTROPO("Licantropo", "Licantropa", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_licantropo", "\u00c0 noite vira fera: maior, r\u00e1pido e forte.", "Forma de fera s\u00f3 \u00e0 noite."),
     FADA("Fada", "Fada", 0.4, -10, 0.1, 0, 0.0, 2, "halo_fada", "Cai devagar; quase imposs\u00edvel de acertar.", "Vida m\u00ednima."),
     MUMIA("Múmia", "Múmia",1.0,0,0,0,0,2,null,"Corpo preservado; faixas prendem um inimigo.","Vulnerável ao fogo."),
-    VAMPIRO("Vampiro", "Vampira",1.0,0,0,0,0,2,null,"Visão noturna; morcego à noite fora de combate; mordida vampírica.","Queima no sol sem capacete.");
+    VAMPIRO("Vampiro", "Vampira",1.0,0,0,0,0,2,null,"Visão noturna; morcego à noite fora de combate; mordida vampírica.","Queima no sol; capacete s\u00f3 atrasa.");
 
     public final String masculino;
     public final String feminino;

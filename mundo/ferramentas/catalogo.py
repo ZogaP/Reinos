@@ -409,3 +409,38 @@ MOVEIS["flor_de_lua"] = [caixa([7.5, 0, 7.5], [8.5, 9, 8.5], "caule_lua"), caixa
                          caixa([11, 9, 7], [12, 11, 9], "petala_lua"), caixa([7, 9, 4], [9, 11, 5], "petala_lua"), caixa([7, 9, 11], [9, 11, 12], "petala_lua")]
 ITENS["flor_de_lua"] = dict(nome="Flor de Lua", tipo="movel", base="PAPER", modelo="flor_de_lua", luz=9, icone=("cristal", "#dff4ff", "#9fe8ff"))
 RECEITAS["flor_de_lua"] = (["   ", " G ", " F "], {"G": "GLOWSTONE_DUST", "F": "LILY_OF_THE_VALLEY"})
+
+# ---------------------------------------------------------------- sol e hidratação (usados pelas regras de raça do REINOS)
+ITENS.update({
+    "capuz_sombrio": dict(nome="Capuz das Sombras", tipo="equipamento", base="LEATHER_HELMET", tingir="#2b2238", icone=("capuz", "#3a2d52", "#7f6bff"),
+                          descricao="Bloqueia o sol por completo (vampiros, mortos-vivos e elfos sombrios)"),
+    "sombrinha": dict(nome="Sombrinha Mágica", tipo="ferramenta", base="PAPER", icone=("sombrinha", "#1c1626", "#c9a14a"),
+                      descricao="Na mão secundária: protege do sol. Ocupa o lugar do escudo e impede arcos"),
+    "ataduras_mumia": dict(nome="Ataduras de Múmia", tipo="ferramenta", base="PAPER", icone=("faixas", "#e8dcc0", "#a8946a"),
+                           descricao="Clique direito: enfaixa o corpo e protege do sol por 20 minutos. Só múmias fazem"),
+    "po_de_fada": dict(nome="Pó de Fada", tipo="material", base="GLOWSTONE_DUST", icone=("po", "#ff9fe0", "#fff0ff"),
+                       descricao="Ingrediente de toda magia. Só fadas fazem"),
+    "cinzas_vampiro": dict(nome="Cinzas de Vampiro", tipo="material", base="GUNPOWDER", icone=("po", "#4a4448", "#a03040"),
+                           descricao="Restos de quem queimou no sol. Raras"),
+    "elixir_filtro_solar": dict(nome="Elixir de Filtro Solar", tipo="comida", base="HONEY_BOTTLE", fome=0, saturacao=0, efeitos=[], icone=("garrafa", "#ffcf4a", "#fff3c0"),
+                                descricao="Imune ao sol por 6 minutos"),
+    "elixir_filtro_forte": dict(nome="Elixir de Filtro Solar Forte", tipo="comida", base="HONEY_BOTTLE", fome=0, saturacao=0, efeitos=[], icone=("garrafa", "#a03040", "#ffcf4a"),
+                                descricao="Imune ao sol por 20 minutos (um dia inteiro)"),
+    "cantil_mares": dict(nome="Cantil das Marés", tipo="ferramenta", base="PAPER", icone=("cantil", "#2fa8a0", "#c9e8f0"),
+                         descricao="3 goles: cada um devolve 50% de hidratação. Encha no mar ou num rio"),
+    "peitoral_escamas": dict(nome="Peitoral de Escamas de Tritão", tipo="equipamento", base="CHAINMAIL_CHESTPLATE", icone=("peitoral", "#2fa8a0", "#7fe9ff"),
+                             descricao="Tritões perdem metade da hidratação em terra"),
+    "pocao_pele_anfibia": dict(nome="Poção de Pele Anfíbia", tipo="comida", base="HONEY_BOTTLE", fome=0, saturacao=0, efeitos=[], icone=("garrafa", "#2fa8a0", "#d8fff4"),
+                               descricao="Hidratação travada em 100% por 8 minutos"),
+})
+RECEITAS.update({
+    "capuz_sombrio": (["LML", "L L", "   "], {"L": "LEATHER", "M": "PHANTOM_MEMBRANE"}),
+    "sombrinha": (["WWW", " S ", " S "], {"W": "BLACK_WOOL", "S": "STICK"}),
+    "ataduras_mumia": (["PSP", "SPS", "PSP"], {"P": "PAPER", "S": "STRING"}, 2),
+    "po_de_fada": (["GPG", " S ", "   "], {"G": "GLOWSTONE_DUST", "P": "PINK_PETALS", "S": "SUGAR"}, 4),
+    "elixir_filtro_solar": ([" F ", "PBP", "   "], {"F": "flor_de_lua", "P": "po_de_fada", "B": "GLASS_BOTTLE"}),
+    "elixir_filtro_forte": ([" F ", "PBP", " C "], {"F": "flor_de_lua", "P": "po_de_fada", "B": "GLASS_BOTTLE", "C": "cinzas_vampiro"}),
+    "cantil_mares": ([" M ", "PGP", " P "], {"M": "PHANTOM_MEMBRANE", "P": "PRISMARINE_SHARD", "G": "GLASS_BOTTLE"}),
+    "peitoral_escamas": (["P P", "PTP", "PCP"], {"P": "PRISMARINE_SHARD", "T": "TURTLE_SCUTE", "C": "PRISMARINE_CRYSTALS"}),
+    "pocao_pele_anfibia": ([" K ", "CBC", " U "], {"K": "KELP", "C": "PRISMARINE_CRYSTALS", "B": "GLASS_BOTTLE", "U": "PUFFERFISH"}),
+})

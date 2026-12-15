@@ -83,6 +83,7 @@ implements Listener {
     public br.reinos.servico.Eventos eventos;
     public br.reinos.servico.Rotina rotina;
     public br.reinos.servico.Evolucao evolucao;
+    public br.reinos.servico.Exposicao exposicao;
     public final Set<UUID> aguardandoPack = ConcurrentHashMap.newKeySet();
 
     @Override
@@ -114,6 +115,7 @@ implements Listener {
         Bukkit.getScheduler().runTaskTimer(this,this.materiais::tique,100L,100L);
         this.trabalho = new Trabalho(this);
         this.racas = new Racas(this);
+        this.exposicao = new br.reinos.servico.Exposicao(this);
         this.skins = new Skins(this);
         this.habilidades = new Habilidades(this);
         this.menus = new Menus(this);

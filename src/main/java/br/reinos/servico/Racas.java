@@ -137,6 +137,16 @@ public final class Racas {
                 pl.setFireTicks(Math.max(pl.getFireTicks(), 60));
                 break;
             }
+            case MUMIA: {
+                if(pl.getFoodLevel()<20)pl.setFoodLevel(20);
+                this.efeito(pl,PotionEffectType.WATER_BREATHING,0);
+                break;
+            }
+            case VAMPIRO: {
+                this.efeito(pl,PotionEffectType.NIGHT_VISION,0);
+                if(Racas.sobOSol(pl)&&Racas.vazio(pl.getInventory().getHelmet()))pl.setFireTicks(Math.max(pl.getFireTicks(),60));
+                break;
+            }
             case TRITAO: {
                 if (pl.isInWater()) {
                     this.efeito(pl, PotionEffectType.DOLPHINS_GRACE, 0);

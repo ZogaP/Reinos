@@ -55,6 +55,7 @@ implements Listener {
     }
 
     public static String skinCidadao(Raca r, boolean mulher, int variacao) {
+        if(r==Raca.MUMIA||r==Raca.VAMPIRO)r=Raca.MORTO_VIVO;
         return "reinos_" + r.chave() + "_" + (mulher ? "f" : "m") + "_v0" + (1 + Math.floorMod(variacao, 4));
     }
 

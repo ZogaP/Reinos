@@ -1,10 +1,21 @@
 name: Reinos
-version: '0.4.1'
+version: '0.5.0'
 main: br.reinos.ReinosPlugin
 api-version: '26.3'
 description: Reinos, raças, classes, cidadãos e dinastias para o servidor REINOS.
 authors: [Miguel]
 commands:
+  arma:
+    description: Arma tradicional da raça, melhorias e recuperação.
+  missoes:
+    description: Livro pessoal de missões de REINOS.
+    aliases: [quests,livro]
+  nivel:
+    description: Nível pessoal, experiência descansada e pontos.
+  talentos:
+    description: Melhorias e especializações da classe.
+  poder:
+    description: Usar o poder da raça ou consultar /poder info.
   reino:
     description: Fundar e administrar o seu reino.
     usage: /reino <fundar|info|cidadaos|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>

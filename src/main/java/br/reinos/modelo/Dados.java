@@ -93,6 +93,8 @@ public final class Dados {
     }
 
     public static final class Reino {
+        public boolean obraAutomatica;
+        public int pedidoObra,obraPagaAte;
         public final String id;
         public String nome;
         public UUID dono;
@@ -167,6 +169,8 @@ public final class Dados {
         public long divorciadoEm;
         public boolean traidor;
         public double coroas;
+        public final Progresso aventura = new Progresso();
+        public boolean armaRecebida;
 
         public Jogador(UUID id, String nome) {
             this.id = id;

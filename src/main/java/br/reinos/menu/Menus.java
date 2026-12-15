@@ -46,7 +46,7 @@ import org.bukkit.plugin.Plugin;
 public final class Menus
 implements Listener {
     private static final TextColor OURO = TextColor.color(14725194);
-    private static final int[] SLOTS_RACAS = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
+    private static final int[] SLOTS_RACAS = new int[]{10,11,12,13,14,15,16,19,20,21,22,23,24,25,28};
     private static final int[] SLOTS_RACAS_F1 = new int[]{11, 12, 13, 14, 15};
     private static final int[] SLOTS_CLASSES = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29};
     private static final int VOLTAR = 45;

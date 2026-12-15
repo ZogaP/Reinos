@@ -58,7 +58,7 @@ public final class Skins {
         if (fera) {
             return "reinos_licantropo_" + sexo + "_fera_v0" + j.variacao;
         }
-        return "reinos_" + j.raca.chave() + "_" + sexo + "_v0" + j.variacao;
+        return "reinos_" + (j.raca==Raca.MUMIA||j.raca==Raca.VAMPIRO?Raca.MORTO_VIVO:j.raca).chave() + "_" + sexo + "_v0" + j.variacao;
     }
 
     public boolean usaPropria(Player pl) {

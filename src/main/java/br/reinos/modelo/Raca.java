@@ -16,7 +16,9 @@ public enum Raca {
     MORTO_VIVO("Morto-vivo", "Morta-viva", 1.0, 0, 0.0, 0, 0.0, 2, null, "N\u00e3o se afoga; n\u00e3o passa fome.", "Queima no sol sem capacete."),
     TRITAO("Trit\u00e3o", "Trit\u00e3", 1.0, 0, 0.0, 0, 0.0, 2, "barbatanas_tritao", "Respira e nada r\u00e1pido na \u00e1gua.", "Fica fraco longe da \u00e1gua."),
     LICANTROPO("Licantropo", "Licantropa", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_licantropo", "\u00c0 noite vira fera: maior, r\u00e1pido e forte.", "Forma de fera s\u00f3 \u00e0 noite."),
-    FADA("Fada", "Fada", 0.4, -10, 0.1, 0, 0.0, 2, "halo_fada", "Cai devagar; quase imposs\u00edvel de acertar.", "Vida m\u00ednima.");
+    FADA("Fada", "Fada", 0.4, -10, 0.1, 0, 0.0, 2, "halo_fada", "Cai devagar; quase imposs\u00edvel de acertar.", "Vida m\u00ednima."),
+    MUMIA("Múmia", "Múmia",1.0,0,0,0,0,2,null,"Corpo preservado; faixas prendem um inimigo.","Vulnerável ao fogo."),
+    VAMPIRO("Vampiro", "Vampira",1.0,0,0,0,0,2,null,"Visão noturna; morcego à noite fora de combate; mordida vampírica.","Queima no sol sem capacete.");
 
     public final String masculino;
     public final String feminino;

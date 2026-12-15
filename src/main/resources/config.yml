@@ -1,4 +1,4 @@
-versao-config: "0.4.1"
+versao-config: "0.5.0"
 # REINOS — configuração
 origem:
   salao-fisico: true
@@ -62,3 +62,21 @@ construcoes:
   blocos-por-etapa: 12
   intervalo-ticks: 4
   moradores-constroem: true
+
+poderes:
+  ativos: true
+  tenacidade-humana: true
+  # Valores por raça em segundos, limitados a 5..600.
+  recarga-segundos:
+    anao: 60
+    gnomo: 35
+    elfo: 45
+    elfo_sombrio: 50
+    goblin: 45
+    orc: 60
+    meio_gigante: 45
+    draconiano: 50
+    morto_vivo: 55
+    tritao: 45
+    licantropo: 65
+    fada: 50

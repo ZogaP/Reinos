@@ -26,13 +26,13 @@ if not classpath:
     raise SystemExit('No Paper libraries found')
 sources = sorted((root/'src/main/java').rglob('*.java'))
 subprocess.run([opts.java, '-jar', str(opts.ecj), '-21', '-encoding', 'UTF-8', '-proc:none', '-warn:none', '-cp', classpath, '-d', str(classes), *map(str,sources)], check=True)
-jar = root/'target/Reinos-0.4.1.jar'
+jar = root/'target/Reinos-0.5.0.jar'
 with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED) as z:
     for base in [classes, root/'src/main/resources']:
         for p in sorted(base.rglob('*')):
             if p.is_file():
                 z.write(p, p.relative_to(base).as_posix())
     z.writestr('META-INF/maven/br.reinos/reinos/pom.xml',(root/'pom.xml').read_bytes())
-    z.writestr('META-INF/maven/br.reinos/reinos/pom.properties','groupId=br.reinos\nartifactId=reinos\nversion=0.4.1\n')
+    z.writestr('META-INF/maven/br.reinos/reinos/pom.properties','groupId=br.reinos\nartifactId=reinos\nversion=0.5.0\n')
 print(jar)
 print('SHA-256', hashlib.sha256(jar.read_bytes()).hexdigest())

@@ -68,9 +68,9 @@ public final class Salao implements Listener {
                 if(r.acessorio!=null)mm.getEquipment().setHelmet(p.racas.itemAcessorio(r.acessorio));
             });estatuas.add(m.getUniqueId());
         }
-        p.getLogger().info("Salão das Origens pronto: 13 pedestais, mundo separado.");
+        p.getLogger().info("Salão das Origens pronto: "+Raca.values().length+" pedestais, mundo separado.");
     }
-    private int[] pedestal(int i){return i<6?new int[]{-12,-12+i*4}:i<12?new int[]{12,-12+(i-6)*4}:new int[]{0,-12};}
+    private int[] pedestal(int i){return i<6?new int[]{-12,-12+i*4}:i<12?new int[]{12,-12+(i-6)*4}:new int[]{(i-13)*5,-12};}
     private void bloco(int x,int y,int z,String bd){mundo.getBlockAt(x,y,z).setBlockData(Bukkit.createBlockData(bd),false);}
     public boolean dentro(Player pl){return pl.getWorld().getName().equals(MUNDO);}
     public void entrar(Player pl){

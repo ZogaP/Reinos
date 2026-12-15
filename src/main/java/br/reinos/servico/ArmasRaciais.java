@@ -74,8 +74,10 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
         if(p.aventura.emCombate(pl)){pl.sendMessage("Espere sair de combate.");return true;}
         if(a[0].equalsIgnoreCase("recuperar")){
             if(Arrays.stream(pl.getInventory().getContents()).anyMatch(it->raca(it)==j.raca)){pl.sendMessage("Você já está carregando sua arma tradicional.");return true;}
+            NamespacedKey kRec=new NamespacedKey(p,"arma_recuperada_em");long ultima=pl.getPersistentDataContainer().getOrDefault(kRec,PersistentDataType.LONG,0L),espera=86400000L-(System.currentTimeMillis()-ultima);
+            if(espera>0){pl.sendMessage("Os ferreiros só fabricam outra arma tradicional daqui a "+br.reinos.regras.Regras.duracao(espera)+".");return true;}
             if(pl.getInventory().firstEmpty()<0||!pagar(pl,Map.of(Material.IRON_INGOT,2,Material.OAK_LOG,8))){pl.sendMessage("Requer espaço livre, 2 ferros e 8 troncos de carvalho.");return true;}
-            pl.getInventory().addItem(criar(j.raca,1));pl.sendMessage("Uma nova versão inicial foi fabricada.");return true;
+            pl.getInventory().addItem(criar(j.raca,1));pl.getPersistentDataContainer().set(new NamespacedKey(p,"arma_recuperada_em"),PersistentDataType.LONG,System.currentTimeMillis());pl.sendMessage("Uma nova versão inicial foi fabricada. A próxima, só em 24 horas.");return true;
         }
         if(!a[0].equalsIgnoreCase("melhorar")){pl.sendMessage("/arma melhorar | recuperar");return true;}
         ItemStack atual=pl.getInventory().getItemInMainHand();int n=nivel(atual);Raca origem=raca(atual);
@@ -88,5 +90,7 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void disparo(EntityShootBowEvent e){if(!(e.getProjectile() instanceof AbstractArrow a))return;Raca r=raca(e.getBow());int n=nivel(e.getBow());if(r==Raca.ELFO){a.setVelocity(a.getVelocity().multiply(1.05));a.setDamage(a.getDamage()*(.85+.075*(n-1)));}else if(r==Raca.GOBLIN)a.setDamage(a.getDamage()*(.8+.075*(n-1)));}
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true) public void tridente(EntityDamageByEntityEvent e){if(e.getDamager() instanceof Trident t&&ehArma(t.getItemStack()))e.setDamage(3+nivel(t.getItemStack()));}
     @EventHandler public void receita(PrepareItemCraftEvent e){for(ItemStack it:e.getInventory().getMatrix())if(ehArma(it)){e.getInventory().setResult(null);return;}}
+    /** Bigorna: renomear e encantar com livro continuam; fundir com outra arma tradicional ou consertar com ela, não. */
+    @EventHandler public void bigorna(PrepareAnvilEvent e){ItemStack a=e.getInventory().getFirstItem(),b=e.getInventory().getSecondItem();if(ehArma(b)||(ehArma(a)&&b!=null&&!b.isEmpty()&&b.getType()==a.getType()))e.setResult(null);}
     @EventHandler public void ferraria(PrepareSmithingEvent e){for(ItemStack it:e.getInventory().getContents())if(ehArma(it)){e.setResult(null);return;}}
 }

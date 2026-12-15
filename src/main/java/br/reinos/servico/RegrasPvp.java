@@ -36,10 +36,12 @@ public final class RegrasPvp implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void pocao(PotionSplashEvent e) {
         if (!(e.getPotion().getShooter() instanceof Player autor) || !nociva(e.getPotion().getEffects())) return;
+        int barrados = 0;
         for (LivingEntity alvo : e.getAffectedEntities()) {
             if (alvo.equals(autor) || !protegido(alvo)) continue;
-            if (!p.combate.pode(autor, alvo)) e.setIntensity(alvo, 0);
+            if (!p.combate.pode(autor, alvo)) { e.setIntensity(alvo, 0); barrados++; }
         }
+        if (barrados > 0) autor.sendActionBar(net.kyori.adventure.text.Component.text("A poção não afeta quem você não pode atacar (sem guerra, aliado ou reino pequeno).", net.kyori.adventure.text.format.NamedTextColor.RED));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -64,6 +66,7 @@ public final class RegrasPvp implements Listener {
         if (!p.combate.pode(dono, alvo)) {
             e.setCancelled(true);
             if (bicho instanceof Mob m) m.setTarget(null);
+            dono.sendActionBar(net.kyori.adventure.text.Component.text("Seu animal não ataca " + alvo.getName() + ": vocês não estão em guerra.", net.kyori.adventure.text.format.NamedTextColor.RED));
         }
     }
 

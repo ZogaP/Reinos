@@ -3,7 +3,7 @@
 ## O que está guardado
 
 - Base 0.4.1 na branch `main`: base comum, sem alterações do Claude 0.4.2 nem da aventura 0.5.0.
-- Branch Claude: reservada para importar o trabalho 0.4.2, que já existe no PC do Miguel.
+- Branch Claude (`claude/rotina-0.4.2`): trabalho 0.4.2 importado sobre a 0.4.1. Detalhes, arquivos tocados e testes em `docs/CLAUDE-0.4.2.md`.
 - Branch Codex: checkpoint compilável da aventura, ainda sem validação e com pendências abaixo.
 - Branch integração: começa no checkpoint Codex. Depois recebe os commits do Claude por merge.
 

@@ -9,11 +9,11 @@ Plugin de fantasia medieval para Minecraft Java 26.3, Paper e Java 25. O mundo d
 | Branch | Base e situação |
 | --- | --- |
 | `main` | Código 0.4.1 reconstruído do JAR e validado na rodada anterior; referência comum |
-| `claude/rotina-0.4.2` | Parte da mesma 0.4.1; aguardando importar o código/patch 0.4.2 que está com o Cowork |
+| `claude/rotina-0.4.2` | 0.4.1 + parte Claude 0.4.2 importada (rotina por raça e horário, pedidos, caravanas, títulos, crônica, proteção de novatos, correções); compilada e testada em servidor de teste, ainda não integrada |
 | `codex/aventura-0.5.0` | Missões, níveis, talentos, poderes, armas, materiais e arquitetura em desenvolvimento; não instalar |
 | `integracao/0.5.0` | Ponto de integração, inicialmente igual à branch do Codex; ainda sem a 0.4.2 |
 
-O código original 0.4.0 não foi recebido como repositório: a base foi reconstruída do plugin e corrigida. O relatório da parte Claude foi recebido, mas os arquivos 0.4.2 ainda precisam ser importados. Não chamar a 0.5.0 de pronta apenas porque compila.
+O código original 0.4.0 não foi recebido como repositório: a base foi reconstruída do plugin e corrigida. A parte Claude 0.4.2 está na branch `claude/rotina-0.4.2`; falta integrá-la em `integracao/0.5.0`. Não chamar a 0.5.0 de pronta apenas porque compila.
 
 ## Compilar
 

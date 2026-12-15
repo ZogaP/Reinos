@@ -1,5 +1,7 @@
 # REINOS — desenvolvimento compartilhado
 
+[Acesso e instruções para o Cowork](docs/CONEXAO-GITHUB.md).
+
 Plugin de fantasia medieval para Minecraft Java 26.3, Paper e Java 25. O mundo de produção fica fora deste repositório. Classes mudam habilidades; raças definem aparência, poderes e cultura. Atualizações devem preservar mundos e dados.
 
 ## Estado das frentes

@@ -1,0 +1,393 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package br.reinos;
+
+import br.reinos.Comandos;
+import br.reinos.dados.Armazem;
+import br.reinos.menu.Menus;
+import br.reinos.modelo.Dados;
+import br.reinos.regras.Mundo;
+import br.reinos.regras.Regras;
+import br.reinos.servico.Construtor;
+import br.reinos.servico.Fronteiras;
+import br.reinos.servico.Salao;
+import br.reinos.servico.Corpos;
+import br.reinos.servico.Diplomacia;
+import br.reinos.servico.Habilidades;
+import br.reinos.servico.Intrigas;
+import br.reinos.servico.Provador;
+import br.reinos.servico.Racas;
+import br.reinos.servico.Reinos;
+import br.reinos.servico.ServidorPack;
+import br.reinos.servico.Skins;
+import br.reinos.servico.Trabalho;
+import br.reinos.servico.Vida;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Container;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class ReinosPlugin
+extends JavaPlugin
+implements Listener {
+    public Armazem armazem;
+    public Reinos reinos;
+    public Racas racas;
+    public Skins skins;
+    public Habilidades habilidades;
+    public Menus menus;
+    public Diplomacia diplomacia;
+    public Vida vida;
+    public Intrigas intrigas;
+    public ServidorPack servidorPack;
+    public Corpos corpos;
+    public Provador provador;
+    public Construtor construtor;
+    public Trabalho trabalho;
+    public Salao salao;
+    public final Set<UUID> aguardandoPack = ConcurrentHashMap.newKeySet();
+
+    @Override
+    public void onEnable() {
+        this.saveDefaultConfig();
+        if (!"0.4.1".equals(this.getConfig().getString("versao-config", ""))) {
+            this.getConfig().set("origem.fases-liberadas", java.util.List.of(1,2));
+            this.getConfig().set("versao-config", "0.4.1");
+        }
+        this.getConfig().options().copyDefaults(true);
+        this.saveConfig();
+        this.armazem = new Armazem(this.getDataFolder(), this.getLogger());
+        this.armazem.carregar();
+        this.reinos = new Reinos(this.armazem);
+        this.diplomacia = new Diplomacia(this.armazem, new Random());
+        this.vida = new Vida(this);
+        this.intrigas = new Intrigas(this.armazem, this.diplomacia, new Random());
+        this.intrigas.pr = this.reinos;
+        this.corpos = new Corpos(this);
+        this.provador = new Provador(this);
+        this.servidorPack = new ServidorPack(this);
+        this.servidorPack.iniciar();
+        this.construtor = new Construtor(this);
+        this.trabalho = new Trabalho(this);
+        this.racas = new Racas(this);
+        this.skins = new Skins(this);
+        this.habilidades = new Habilidades(this);
+        this.menus = new Menus(this);
+        this.salao = new Salao(this);
+        Bukkit.getPluginManager().registerEvents(this.salao, this);
+        Bukkit.getScheduler().runTaskLater(this, this.salao::iniciar, 2L);
+        Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getPluginManager().registerEvents(this.habilidades, this);
+        Bukkit.getPluginManager().registerEvents(this.menus, this);
+        Bukkit.getPluginManager().registerEvents(this.vida, this);
+        Bukkit.getPluginManager().registerEvents(this.trabalho, this);
+        Bukkit.getPluginManager().registerEvents(this.corpos, this);
+        Bukkit.getPluginManager().registerEvents(this.provador, this);
+        Bukkit.getScheduler().runTaskTimer((Plugin)this, this.corpos::tique, 1L, 1L);
+        Comandos cmds = new Comandos(this);
+        for (String c : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao"}) {
+            PluginCommand pc = this.getCommand(c);
+            if (pc == null) continue;
+            pc.setExecutor(cmds);
+            pc.setTabCompleter(cmds);
+        }
+        Bukkit.getScheduler().runTaskTimer((Plugin)this, () -> Bukkit.getOnlinePlayers().forEach(this.racas::tique), 40L, 40L);
+        Bukkit.getScheduler().runTaskTimer((Plugin)this, () -> {
+            this.armazem.reinos.values().forEach(this.reinos::produzir);
+            this.armazem.salvar();
+        }, 6000L, 6000L);
+        Bukkit.getScheduler().runTaskTimer((Plugin)this, this.vida::sincronizar, 100L, 100L);
+        Bukkit.getScheduler().runTaskTimer((Plugin)this, this.vida::passear, 120L, 120L);
+        if (this.getConfig().getBoolean("cidadaos.trabalho-real", true)) {
+            Bukkit.getScheduler().runTaskTimer((Plugin)this, this.trabalho::tique, 30L, 20L);
+        }
+        Bukkit.getScheduler().runTaskTimer((Plugin)this, () -> {
+            for (Dados.Reino r : this.armazem.reinos.values()) {
+                if ((!r.npc && !this.construtor.temProjeto(r)) || !this.construtor.precisaConstruir(r)) continue;
+                this.construtor.construir(r, null);
+            }
+        }, 400L, 1200L);
+        Bukkit.getScheduler().runTaskTimer((Plugin)this, this.vida::conferirRaids, 40L, 40L);
+        Bukkit.getScheduler().runTaskTimer((Plugin)this, this::tiqueMundo, 6000L, 6000L);
+        if (this.getConfig().getBoolean("npc.gerar-automatico", true)) {
+            Bukkit.getScheduler().runTaskLater((Plugin)this, () -> {
+                World w = Bukkit.getWorlds().get(0);
+                this.vida.garantirNpcs(w, null);
+            }, 100L);
+        }
+        Bukkit.getOnlinePlayers().forEach(this.racas::aplicar);
+        this.getLogger().info("REINOS ativo: " + this.armazem.reinos.size() + " reinos.");
+    }
+
+    @Override
+    public void onDisable() {
+        if (this.servidorPack != null) {
+            this.servidorPack.parar();
+        }
+        if (this.salao != null) this.salao.fechar();
+        if (this.construtor != null) this.construtor.salvar();
+        if (this.corpos != null) {
+            this.corpos.removerTodos();
+        }
+        if (this.provador != null) {
+            this.provador.fecharTodos();
+        }
+        if (this.habilidades != null) {
+            this.habilidades.limpar();
+        }
+        if (this.vida != null) {
+            this.vida.limpar();
+        }
+        if (this.armazem != null) {
+            this.armazem.salvar();
+        }
+    }
+
+    public List<Diplomacia.Evento> tiqueMundo() {
+        List<Diplomacia.Evento> ev = this.diplomacia.tique(this.vida.reinosComDefensores());
+        for (Intrigas.Aviso aviso : this.intrigas.tique()) {
+            this.avisar(aviso);
+        }
+        for (Diplomacia.Evento e : ev) {
+            Bukkit.broadcast(Component.text("\u00bb " + e.texto(), (TextColor)(e.raidNpc() != null ? NamedTextColor.RED : NamedTextColor.GOLD)));
+            if (e.raidNpc() == null) continue;
+            this.vida.iniciarRaid(this.armazem.reinos.get(e.raidNpc()), this.armazem.reinos.get(e.raidAlvo()));
+        }
+        this.armazem.salvar();
+        return ev;
+    }
+
+    public void avisar(Intrigas.Aviso a) {
+        TextComponent msg = Component.text("\u00bb " + a.texto(), (TextColor)(a.reino() == null ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.YELLOW));
+        if (a.reino() == null) {
+            Bukkit.broadcast(msg);
+            return;
+        }
+        Dados.Reino r = this.armazem.reinos.get(a.reino());
+        if (r == null) {
+            return;
+        }
+        for (UUID u : r.membros) {
+            Player pl = Bukkit.getPlayer(u);
+            if (pl == null) continue;
+            pl.sendMessage(msg);
+        }
+        this.getLogger().info("[" + r.nome + "] " + a.texto());
+    }
+
+    public void concluirOrigem(Player pl, boolean primeiraVez) {
+        Dados.Jogador j = this.armazem.jogadores.get(pl.getUniqueId());
+        boolean mudouRaca = !j.raca.name().equals(pl.getPersistentDataContainer().get(this.racas.chave, org.bukkit.persistence.PersistentDataType.STRING));
+        this.racas.aplicar(pl);
+        this.skins.aplicar(pl);
+        if (this.salao != null) this.salao.sair(pl);
+        if (mudouRaca) this.racas.darAcessorio(pl, j.raca);
+        if (primeiraVez) {
+            this.racas.anunciar(pl, j);
+            pl.sendMessage(Component.text("Bem-vindo(a)! Funde seu reino com /reino fundar <nome>. Suas habilidades: /habilidades", (TextColor)NamedTextColor.GOLD));
+            String spawn = this.getConfig().getString("origem.mundo-apos-escolha");
+            if (spawn != null && Bukkit.getWorld(spawn) != null) {
+                pl.teleport(Bukkit.getWorld(spawn).getSpawnLocation());
+            }
+        } else {
+            pl.sendMessage(Component.text("Classe trocada para " + j.classe.nome + ". Sua apar\u00eancia n\u00e3o muda.", (TextColor)NamedTextColor.GOLD));
+        }
+        this.armazem.salvar();
+    }
+
+    @EventHandler
+    public void entrou(PlayerJoinEvent e) {
+        boolean mandouPack;
+        Player pl = e.getPlayer();
+        Dados.Jogador j = this.armazem.jogador(pl.getUniqueId(), pl.getName());
+        j.nome = pl.getName();
+        j.ultimoLogin = this.armazem.agora();
+        this.racas.aplicar(pl);
+        String url = this.servidorPack.url(pl);
+        boolean bl = mandouPack = !url.isBlank();
+        if (mandouPack) {
+            this.aguardandoPack.add(pl.getUniqueId());
+            pl.setResourcePack(url, this.servidorPack.sha1(), this.getConfig().getBoolean("pack.obrigatorio", true), Component.text("O REINOS usa um pacote de texturas pr\u00f3prio (acess\u00f3rios e menus).", (TextColor)NamedTextColor.GOLD));
+        }
+        if (!j.escolheuOrigem()) {
+            this.salao.entrar(pl);
+            String salao = this.getConfig().getString("origem.mundo-do-salao");
+            if (salao != null && Bukkit.getWorld(salao) != null) {
+                pl.teleport(Bukkit.getWorld(salao).getSpawnLocation());
+            }
+            if (!mandouPack) {
+                Bukkit.getScheduler().runTaskLater((Plugin)this, () -> {
+                    if (pl.isOnline()) {
+                        this.menus.abrirRacas(pl);
+                    }
+                }, 40L);
+            } else {
+                Bukkit.getScheduler().runTaskLater((Plugin)this, () -> {
+                    if (pl.isOnline() && this.aguardandoPack.remove(pl.getUniqueId())) {
+                        this.menus.abrirRacas(pl);
+                    }
+                }, 2400L);
+            }
+        } else {
+            this.salao.sair(pl);
+            this.skins.aplicar(pl);
+            Dados.Reino r = this.armazem.reinoDe(pl.getUniqueId());
+            if (r != null) {
+                this.reinos.produzir(r);
+                pl.sendMessage(Component.text("Seus cidad\u00e3os trabalharam enquanto voc\u00ea estava fora. /reino info", (TextColor)NamedTextColor.GOLD));
+            }
+        }
+    }
+
+    @EventHandler
+    public void statusPack(PlayerResourcePackStatusEvent e) {
+        Dados.Jogador j;
+        boolean fim;
+        Player pl = e.getPlayer();
+        PlayerResourcePackStatusEvent.Status st = e.getStatus();
+        this.getLogger().info("Pack de " + pl.getName() + ": " + String.valueOf((Object)st));
+        fim = switch (st) {
+            case SUCCESSFULLY_LOADED, DECLINED, FAILED_DOWNLOAD, INVALID_URL, FAILED_RELOAD, DISCARDED -> true;
+            default -> false;
+        };
+        if (!fim || !this.aguardandoPack.remove(pl.getUniqueId())) {
+            return;
+        }
+        if (st != PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
+            pl.sendMessage(Component.text("O pacote de texturas n\u00e3o carregou (" + String.valueOf((Object)st) + "). Os menus e acess\u00f3rios v\u00e3o aparecer sem arte. Use /reinos pack para tentar de novo.", (TextColor)NamedTextColor.RED));
+        }
+        if ((j = this.armazem.jogadores.get(pl.getUniqueId())) != null && !j.escolheuOrigem()) {
+            Bukkit.getScheduler().runTaskLater((Plugin)this, () -> {
+                if (pl.isOnline()) {
+                    this.menus.abrirRacas(pl);
+                }
+            }, 10L);
+        }
+    }
+
+    @EventHandler
+    public void saiu(PlayerQuitEvent e) {
+        this.aguardandoPack.remove(e.getPlayer().getUniqueId());
+        Dados.Jogador j = this.armazem.jogadores.get(e.getPlayer().getUniqueId());
+        if (j != null) {
+            j.ultimoLogin = this.armazem.agora();
+        }
+        this.armazem.salvar();
+    }
+
+    @EventHandler
+    public void renasceu(PlayerRespawnEvent e) {
+        Bukkit.getScheduler().runTask((Plugin)this, () -> this.racas.aplicar(e.getPlayer()));
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void chat(AsyncChatEvent e) {
+        Dados.Jogador j = this.armazem.jogadores.get(e.getPlayer().getUniqueId());
+        if (j == null) {
+            return;
+        }
+        Dados.Reino r = this.armazem.reinoDe(j.id);
+        String t = j.titulo(r) + (j.traidor ? "[Traidor] " : "");
+        if (t.isEmpty()) {
+            return;
+        }
+        TextComponent prefixo = Component.text(t, TextColor.color(14725194));
+        e.renderer((fonte, nome, mensagem, viewer) -> Component.textOfChildren(prefixo, nome.colorIfAbsent(NamedTextColor.WHITE), Component.text(": ", (TextColor)NamedTextColor.GRAY), mensagem.colorIfAbsent(NamedTextColor.WHITE)));
+    }
+
+    private boolean podeMexer(Player pl, Location l) {
+        if (pl.hasPermission("reinos.admin.territorio")) {
+            return true;
+        }
+        Dados.Reino dono = this.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ());
+        return this.reinos.temAcesso(pl.getUniqueId(), dono);
+    }
+
+    @EventHandler(ignoreCancelled=true)
+    public void quebrar(BlockBreakEvent e) {
+        if (!this.podeMexer(e.getPlayer(), e.getBlock().getLocation())) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("Territ\u00f3rio de outro reino.", (TextColor)NamedTextColor.RED));
+        }
+    }
+
+    @EventHandler(ignoreCancelled=true)
+    public void colocar(BlockPlaceEvent e) {
+        if (!this.podeMexer(e.getPlayer(), e.getBlock().getLocation())) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("Territ\u00f3rio de outro reino.", (TextColor)NamedTextColor.RED));
+        }
+    }
+
+    @EventHandler(ignoreCancelled=true)
+    public void abrir(PlayerInteractEvent e) {
+        if (e.getClickedBlock() == null || !(e.getClickedBlock().getState() instanceof Container)) {
+            return;
+        }
+        if (this.habilidades.arrombando.contains(e.getPlayer().getUniqueId())) {
+            return;
+        }
+        if (!this.podeMexer(e.getPlayer(), e.getClickedBlock().getLocation())) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("Ba\u00fa de outro reino. S\u00f3 um Ladino consegue arrombar.", (TextColor)NamedTextColor.RED));
+        }
+    }
+
+    @EventHandler(ignoreCancelled=true)
+    public void fogoAmigo(EntityDamageByEntityEvent e) {
+                Entity entity = e.getEntity();
+        if (!(entity instanceof Player)) {
+            return;
+        }
+        Player v = (Player)entity;
+        Player atk = e.getDamager() instanceof Player player ? player
+            : e.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player player ? player : null;
+        if (atk == null || atk.equals(v)) {
+            return;
+        }
+        Dados.Reino ra = this.armazem.reinoDe(atk.getUniqueId());
+        Dados.Reino rv = this.armazem.reinoDe(v.getUniqueId());
+        if (this.reinos.mesmoLado(atk.getUniqueId(), v.getUniqueId())) {
+            e.setCancelled(true);
+            return;
+        }
+        if (this.getConfig().getBoolean("guerra.pvp-so-em-guerra", true) && (ra == null || rv == null || this.armazem.relacao(ra.id, rv.id) != Mundo.Relacao.GUERRA)) {
+            e.setCancelled(true);
+            atk.sendActionBar(Component.text("Seus reinos n\u00e3o est\u00e3o em guerra.", (TextColor)NamedTextColor.RED));
+            return;
+        }
+        if (ra != null && rv != null && ra.nivel - rv.nivel >= 2 && this.getConfig().getBoolean("guerra.proteger-pequenos", true)) {
+            e.setCancelled(true);
+            atk.sendActionBar(Component.text(rv.nome + " \u00e9 pequeno demais para ser atacado por " + Regras.nomeNivel(ra.nivel) + ".", (TextColor)NamedTextColor.RED));
+        }
+    }
+}
+

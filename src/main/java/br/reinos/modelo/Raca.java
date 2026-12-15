@@ -1,0 +1,55 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package br.reinos.modelo;
+
+public enum Raca {
+    HUMANO("Humano", "Humana", 1.0, 0, 0.0, 0, 0.0, 1, null, "Equilibrado; reino evolui mais barato; diplomacia mais f\u00e1cil.", "Nada extremo."),
+    ANAO("An\u00e3o", "An\u00e3", 0.7, 2, -0.05, 0, 0.3, 1, null, "Minera mais r\u00e1pido; resiste a fogo e lava.", "Mais lento."),
+    GNOMO("Gnomo", "Gnoma", 0.6, -4, 0.05, 0, 0.0, 2, "touca_gnomo", "R\u00e1pido; constr\u00f3i mais barato.", "Pouca vida."),
+    ELFO("Elfo", "Elfa", 1.05, -2, 0.08, 0, 0.0, 1, "orelhas_elfo", "R\u00e1pido, pula alto, enxerga no escuro.", "Menos vida."),
+    ELFO_SOMBRIO("Elfo Sombrio", "Elfa Sombria", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_elfo_sombrio", "Invis\u00edvel no escuro; mais forte \u00e0 noite.", "Fraco sob o sol."),
+    GOBLIN("Goblin", "Goblin", 0.55, -6, 0.05, 0, 0.0, 1, "orelhas_goblin", "Passa em buracos de 1 bloco; rouba mais em invas\u00f5es.", "Muito pouca vida."),
+    ORC("Orc", "Orc", 1.2, 6, -0.06, 1, 0.0, 1, "presas_orc", "Muita for\u00e7a e vida.", "Lento."),
+    MEIO_GIGANTE("Meio-gigante", "Meio-gigante", 1.5, 10, -0.08, 2, 0.0, 2, null, "Derruba muralhas, muita vida.", "Alvo f\u00e1cil; n\u00e3o cabe em porta comum."),
+    DRACONIANO("Draconiano", "Draconiana", 1.15, 2, 0.0, 0, 0.0, 2, "chifres_draconiano", "Imune a fogo.", "Sofre na \u00e1gua."),
+    MORTO_VIVO("Morto-vivo", "Morta-viva", 1.0, 0, 0.0, 0, 0.0, 2, null, "N\u00e3o se afoga; n\u00e3o passa fome.", "Queima no sol sem capacete."),
+    TRITAO("Trit\u00e3o", "Trit\u00e3", 1.0, 0, 0.0, 0, 0.0, 2, "barbatanas_tritao", "Respira e nada r\u00e1pido na \u00e1gua.", "Fica fraco longe da \u00e1gua."),
+    LICANTROPO("Licantropo", "Licantropa", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_licantropo", "\u00c0 noite vira fera: maior, r\u00e1pido e forte.", "Forma de fera s\u00f3 \u00e0 noite."),
+    FADA("Fada", "Fada", 0.4, -10, 0.1, 0, 0.0, 2, "halo_fada", "Cai devagar; quase imposs\u00edvel de acertar.", "Vida m\u00ednima.");
+
+    public final String masculino;
+    public final String feminino;
+    public final double escala;
+    public final double velocidade;
+    public final double quebra;
+    public final int vidaExtra;
+    public final int danoExtra;
+    public final int fase;
+    public final String acessorio;
+    public final String vantagem;
+    public final String desvantagem;
+
+    private Raca(String m, String f, double escala, int vidaExtra, double velocidade, int danoExtra, double quebra, int fase, String acessorio, String vantagem, String desvantagem) {
+        this.masculino = m;
+        this.feminino = f;
+        this.escala = escala;
+        this.vidaExtra = vidaExtra;
+        this.velocidade = velocidade;
+        this.danoExtra = danoExtra;
+        this.quebra = quebra;
+        this.fase = fase;
+        this.acessorio = acessorio;
+        this.vantagem = vantagem;
+        this.desvantagem = desvantagem;
+    }
+
+    public String nome(char sexo) {
+        return sexo == 'F' ? this.feminino : this.masculino;
+    }
+
+    public String chave() {
+        return this.name().toLowerCase();
+    }
+}
+

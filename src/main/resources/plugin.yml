@@ -1,0 +1,36 @@
+name: Reinos
+version: '0.4.1'
+main: br.reinos.ReinosPlugin
+api-version: '26.3'
+description: Reinos, raças, classes, cidadãos e dinastias para o servidor REINOS.
+authors: [Miguel]
+commands:
+  reino:
+    description: Fundar e administrar o seu reino.
+    usage: /reino <fundar|info|cidadaos|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>
+  casar:
+    description: Casamento, herdeiros e casamentos arranjados.
+    usage: /casar <pedir|aceitar|recusar|nobre|divorciar|herdeiro|intrigas|info>
+  origem:
+    description: Abre o Salão das Origens (raça, aparência e classe).
+  habilidades:
+    description: Mostra as habilidades da sua classe.
+  coroas:
+    description: Suas coroas e pagamentos a outros jogadores.
+    usage: /coroas [pagar <jogador> <valor>]
+  diplomacia:
+    description: Relações entre reinos (aliança, guerra, paz, presentes, missões).
+    usage: /diplomacia <lista|aliar|guerra|paz|aceitar|romper|presente|missao> [reino]
+  espiao:
+    description: Mandar espiões e ver os seus.
+    usage: /espiao <enviar <reino>|lista>
+  reinos:
+    description: Administração do REINOS.
+    permission: reinos.admin
+permissions:
+  reinos.admin:
+    default: op
+  reinos.admin.territorio:
+    default: op
+  reinos.admin.habilidades:
+    default: false

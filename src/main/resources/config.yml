@@ -1,0 +1,64 @@
+versao-config: "0.4.1"
+# REINOS — configuração
+origem:
+  salao-fisico: true
+  # fases de raças liberadas no menu (1 = Humano, Anão, Elfo, Goblin, Orc; 2 = as outras 8)
+  fases-liberadas: [1, 2]
+  # mundo onde fica o Salão das Origens (vazio = onde o jogador já está)
+  mundo-do-salao: ""
+  # para onde o jogador vai depois de escolher (vazio = fica onde está)
+  mundo-apos-escolha: ""
+  dias-para-trocar-classe: 3
+
+pack:
+  # Por padrão o próprio plugin entrega o pack (vem dentro do .jar). Nada para configurar:
+  # o link usa o mesmo endereço que cada jogador digitou para entrar (abra também esta porta no roteador).
+  servidor-embutido:
+    ativo: true
+    porta: 8164
+    # deixe vazio para usar o endereço digitado pelo jogador; ou fixe um (ex.: meuserver.ddns.net)
+    endereco: ""
+  # Para hospedar fora (ex.: GitHub Releases), preencha url e sha1; o servidor embutido não sobe.
+  url: ""
+  sha1: ""
+  obrigatorio: true
+
+skins:
+  # As skins das raças já vêm assinadas dentro do plugin: não precisa de SkinsRestorer.
+  # Cada jogador pode voltar para a própria skin com /origem skin propria (e /origem skin raca).
+  ativo: true
+  usar-skin-da-raca: true
+
+guerra:
+  # reino 2 níveis acima não pode atacar jogadores de um reino menor
+  proteger-pequenos: true
+  # jogadores de reinos diferentes só lutam se os reinos estiverem em guerra
+  pvp-so-em-guerra: true
+  # quanto tempo os saqueadores ficam antes de fugir com parte do estoque
+  duracao-raid-segundos: 600
+
+cidadaos:
+  # quantos cidadãos aparecem andando de verdade por reino (o resto existe só como produção)
+  fisicos-maximo: 10
+  # cidadãos trabalham de verdade (cortam árvores naturais, colhem, cavam a pedreira marcada, caçam excedente)
+  trabalho-real: true
+  # cidadãos e reis aparecem com o corpo e a skin da raça (manequins), em vez de cara de aldeão
+  corpo-da-raca: true
+
+npc:
+  gerar-automatico: true
+  # reinos NPC, cada um numa aldeia real perto desse raio a partir do spawn
+  quantidade: 4
+  distancia: 700
+
+territorio:
+  aviso-entrada: true
+  intervalo-aviso-segundos: 12
+  mostrar-nivel: true
+  mostrar-combate: true
+
+construcoes:
+  # 12 mudanças a cada 4 ticks: até 60 blocos por segundo.
+  blocos-por-etapa: 12
+  intervalo-ticks: 4
+  moradores-constroem: true

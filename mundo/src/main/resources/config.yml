@@ -30,6 +30,23 @@ spawn:
   raio-sem-reino: 400
   # /spawn espera estes segundos parado (0 = na hora)
   espera-segundos: 5
+  # baú de boas-vindas perto do chafariz: cada jogador abre o seu e recebe o kit UMA vez (só tira, não guarda)
+  bau-inicial:
+    ativo: true
+    itens:
+      - bread 12
+      - apple 6
+      - cooked_beef 4
+      - torch 16
+      - oak_log 16
+      - stone_sword 1
+      - stone_pickaxe 1
+      - stone_axe 1
+      - stone_shovel 1
+      - leather_helmet 1
+      - leather_chestplate 1
+      - white_bed 1
+      - compass 1
 
 magia:
   mana-maxima: 100

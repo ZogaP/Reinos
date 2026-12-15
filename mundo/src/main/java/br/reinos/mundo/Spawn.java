@@ -106,7 +106,7 @@ public final class Spawn implements Listener {
             Location s = w.getSpawnLocation();
             Location c = acharTerra(w, s.getBlockX(), s.getBlockZ());
             carregarEConstruir(c.getBlockX(), c.getBlockZ(), null);
-        } else placa();
+        } else { placa(); p.bau.placa(mundo()); }
     }
 
     /** Se o spawn caiu no mar, procura terra firme em espiral (até ~600 blocos). */
@@ -172,6 +172,7 @@ public final class Spawn implements Listener {
         barracas();
         estradas();
         ligarMuros();
+        p.bau.colocar(w, cx, cy, cz);
 
         PersistentDataContainer d = w.getPersistentDataContainer();
         d.set(kX, PersistentDataType.INTEGER, cx);

@@ -87,6 +87,36 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   const est = []; for (let dx = -16; dx <= 16; dx++) for (let dz = -16; dz <= 16; dz++) for (let dy = 1; dy <= 3; dy++) { const b = ana.blockAt(new Vec3(cx + dx, cy + dy, cz + dz)); if (b && b.name.endsWith('_wall_banner')) est.push(b.name) }
   checar('estandartes das 15 raças em volta (' + new Set(est).size + ' cores)', new Set(est).size >= 14)
 
+
+  // baú de boas-vindas
+  {
+    const pos = new Vec3(cx - 2, cy, cz + 11)
+    checar('baú de boas-vindas ao lado da chegada', ana.blockAt(pos) && ana.blockAt(pos).name === 'chest')
+    checar('aviso do baú no chat', viu(ana, 0, 'baú de boas-vindas'))
+    const abrir = async b => { tp(b, cx - 0.5, cy, cz + 11.5, 90, 20); await w(1500); const j = janela(b); await b.activateBlock(b.blockAt(pos)).catch(() => {}); return j.catch(() => null) }
+    const itens = jan => jan.slots.slice(0, 27).filter(Boolean)
+    let jan = await abrir(ana)
+    const nA = jan ? itens(jan).length : 0
+    checar('Ana abre o próprio baú com o kit (' + (jan ? itens(jan).map(x => x.name + 'x' + x.count).join(' ').slice(0, 120) : 'não abriu') + ')', jan && itens(jan).some(x => x.name === 'bread') && itens(jan).some(x => x.name === 'stone_pickaxe'))
+    const pao = jan.slots.findIndex((x, k) => k < 27 && x && x.name === 'bread')
+    await ana.clickWindow(pao, 0, 1); await w(600)
+    const pedra = jan.slots.findIndex((x, k) => k >= 27 && x && x.name === 'cobblestone')
+    if (pedra >= 0) { await ana.clickWindow(pedra, 0, 1); await w(600) }
+    checar('não dá para guardar itens no baú', !jan.slots.slice(0, 27).some(x => x && x.name === 'cobblestone'))
+    ana.closeWindow(jan); await w(800)
+    checar('Ana pega o pão (' + contar(ana, 'bread') + ')', contar(ana, 'bread') >= 12)
+    jan = await abrir(ana)
+    checar('ao reabrir, o kit não volta (' + (jan ? itens(jan).length : '?') + ' de ' + nA + ')', jan && itens(jan).length === nA - 1 && !itens(jan).some(x => x.name === 'bread'))
+    for (let k = 0; k < 27; k++) if (jan.slots[k]) { await ana.clickWindow(k, 0, 1); await w(150) }
+    ana.closeWindow(jan); await w(800)
+    jan = await abrir(ana)
+    checar('depois de tirar tudo, o baú de Ana fica vazio', jan && itens(jan).length === 0); if (jan) ana.closeWindow(jan)
+    tp(ana, cx + 0.5, cy, cz + 3.5); await w(500)
+    jan = await abrir(bia)
+    checar('Bia abre o DELA, com o kit inteiro', jan && itens(jan).length === nA && itens(jan).some(x => x.name === 'bread')); if (jan) bia.closeWindow(jan)
+    const bauDepois = ana.blockAt(pos); checar('o baú continua lá e protegido', bauDepois && bauDepois.name === 'chest')
+  }
+
   // quebrar e colocar na praça
   tp(ana, cx + 0.5, cy, cz + 12.5, 0, 60); await w(1500)
   const chao = new Vec3(cx, cy - 1, cz + 13)
@@ -133,15 +163,17 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   consola(`forceload add ${cx + 440} ${cz - 8} ${cx + 460} ${cz + 8}`); await w(3000)
   consola(`fill ${cx + 448} 199 ${cz - 2} ${cx + 452} 199 ${cz + 2} minecraft:stone`); await w(1000)
   tp(ana, cx + 450.5, 200, cz + 0.5); await w(3000)
+  consola('effect give Ana_Teste saturation 600 5 true'); consola('effect give Ana_Teste resistance 600 5 true')
   i = desde(ana); ana.chat('/reino fundar Longinho'); await w(2500)
   checar('a 450 blocos pode fundar (' + ultimas(ana, i).slice(0, 90) + ')', !viu(ana, i, 'Muito perto do spawn') && viu(ana, i, 'fundado'))
   // /spawn
   i = desde(ana); ana.chat('/spawn'); await w(7000)
   const p = ana.entity.position
   checar('/spawn leva de volta à praça depois da espera', Math.hypot(p.x - cx - 0.5, p.z - cz - 10.5) < 3 && viu(ana, i, 'Indo ao spawn'))
+  consola(`forceload add ${cx + 192} ${cz - 8} ${cx + 212} ${cz + 8}`); await w(3000)
+  consola(`fill ${cx + 198} 199 ${cz - 2} ${cx + 208} 199 ${cz + 2} minecraft:stone`); await w(800)
   tp(ana, cx + 200.5, 200, cz + 0.5); await w(1500)
   i = desde(ana); ana.chat('/spawn'); await w(1200); tp(ana, cx + 205.5, 200, cz + 0.5); await w(5500)
-  console.log('pos', ana.entity.position, ultimas(ana, i))
   checar('/spawn cancela se andar', Math.hypot(ana.entity.position.x - cx, ana.entity.position.z - cz) > 150 && viu(ana, i, 'cancelada'))
   // admin em criativo pode
   consola('op Ana_Teste'); consola('gamemode creative Ana_Teste'); tp(ana, cx + 0.5, cy, cz + 12.5, 0, 60); await w(1800)

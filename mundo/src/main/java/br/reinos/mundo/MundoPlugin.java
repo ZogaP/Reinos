@@ -29,6 +29,7 @@ public final class MundoPlugin extends JavaPlugin {
     public PackMundo pack;
     public Blocos blocos;
     public Spawn spawn;
+    public BauInicial bau;
     private Object combateReinos;
     private Method podeReinos;
 
@@ -51,8 +52,9 @@ public final class MundoPlugin extends JavaPlugin {
         pack = new PackMundo(this);
         blocos = new Blocos(this);
         spawn = new Spawn(this);
+        bau = new BauInicial(this);
         var pm = getServer().getPluginManager();
-        for (var l : List.of(itens, criaturas, magia, moveis, eventos, pack, blocos, spawn)) pm.registerEvents(l, this);
+        for (var l : List.of(itens, criaturas, magia, moveis, eventos, pack, blocos, spawn, bau)) pm.registerEvents(l, this);
         itens.registrarReceitas();
         var sch = getServer().getScheduler();
         sch.runTaskTimer(this, criaturas::tique, 1, 1);

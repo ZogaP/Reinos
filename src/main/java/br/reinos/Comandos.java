@@ -128,11 +128,11 @@ TabCompleter {
         }
         Dados.Reino r = this.p.armazem.reinoDe(pl.getUniqueId());
         int nivel = r == null ? 1 : r.nivel;
-        Comandos.info(pl,"Poder racial: /poder · Missões: /missoes · Melhorias: /talentos");
+        Comandos.info(pl,"Poder racial: /poder ou agache + clique esquerdo no ar · Missões: /missoes · Melhorias: /talentos");
         Comandos.info(pl, "\u2014 " + j.classe.nome + " (" + j.classe.papel + ") \u2014");
         for (int k = 1; k <= 3; ++k) {
-            boolean ok = Regras.habilidadeLiberada(k, nivel);
-            pl.sendMessage(Component.text(k + ". " + j.classe.habilidades[k - 1] + " \u2014 " + Classe.COMANDOS[k - 1] + (ok ? "" : "  (bloqueada)"), (TextColor)(ok ? NamedTextColor.YELLOW : NamedTextColor.DARK_GRAY)));
+            boolean ok = Regras.habilidadeLiberada(k, nivel, j.aventura.nivel());
+            pl.sendMessage(Component.text(k + ". " + j.classe.habilidades[k - 1] + " \u2014 " + Classe.COMANDOS[k - 1] + (ok ? "" : "  (libera com " + Regras.requisitoHabilidade(k) + ")"), (TextColor)(ok ? NamedTextColor.YELLOW : NamedTextColor.DARK_GRAY)));
         }
     }
 

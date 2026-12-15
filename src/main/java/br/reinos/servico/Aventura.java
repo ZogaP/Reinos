@@ -52,6 +52,11 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
     private final Map<UUID,Long> combate=new HashMap<>(), ultimaVisita=new HashMap<>();
     private final Map<String,Long> ultimoUso=new HashMap<>();
     private boolean sujo;
+    /** Barra de XP temporária por jogador (some 6 s depois do último ganho). */
+    private final Map<UUID,net.kyori.adventure.bossbar.BossBar> barras=new HashMap<>();
+    private final Map<UUID,Integer> barraTarefa=new HashMap<>();
+    /** Missões já avisadas como prontas nesta sessão (evita repetir o aviso a cada tique). */
+    private final Map<UUID,Set<String>> avisadas=new HashMap<>();
     public Aventura(ReinosPlugin p){this.p=p;}
     public Dados.Jogador jogador(Player pl){return p.armazem.jogador(pl.getUniqueId(),pl.getName());}
     public boolean jogando(Player pl){Dados.Jogador j=p.armazem.jogadores.get(pl.getUniqueId());return j!=null&&j.escolheuOrigem()&&!p.salao.dentro(pl)&&pl.getGameMode()!=GameMode.CREATIVE&&pl.getGameMode()!=GameMode.SPECTATOR;}
@@ -65,7 +70,23 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
         if(xp<=0)return;
         Progresso a=jogador(pl).aventura;sujo=true;
         mensagem(pl,"+"+xp+" XP de aventura");
-        if(a.nivel()>anterior){mensagem(pl,"Nível pessoal "+a.nivel()+"! Veja seus pontos em /talentos.");pl.playSound(pl.getLocation(),Sound.ENTITY_PLAYER_LEVELUP,.6f,1.1f);}
+        if(a.nivel()>anterior){
+            mensagem(pl,"Nível pessoal "+a.nivel()+"! Veja seus pontos em /talentos.");pl.playSound(pl.getLocation(),Sound.ENTITY_PLAYER_LEVELUP,.6f,1.1f);
+            Dados.Jogador j=jogador(pl);
+            if(j.classe!=null)for(int k=1;k<=3;k++)if(br.reinos.regras.Regras.NIVEL_PESSOAL_HABILIDADE[k-1]>anterior&&br.reinos.regras.Regras.NIVEL_PESSOAL_HABILIDADE[k-1]<=a.nivel())
+                mensagem(pl,"✦ Habilidade liberada: "+j.classe.habilidades[k-1]+" ("+Classe.COMANDOS[k-1]+"). /habilidades");
+        }
+        barra(pl,a);
+    }
+    private void barra(Player pl,Progresso a){
+        int n=a.nivel();float prog;String txt;
+        if(n>=Progresso.NIVEL_MAXIMO){prog=1f;txt="Nível pessoal 20 (máximo)";}
+        else{int de=Progresso.limiar(n),ate=Progresso.limiar(n+1);prog=Math.max(0f,Math.min(1f,(a.xp-de)/(float)Math.max(1,ate-de)));txt="Nível pessoal "+n+" · "+a.xp+"/"+ate+" XP"+(a.descanso>0?" · descanso "+a.descanso:"");}
+        UUID id=pl.getUniqueId();
+        net.kyori.adventure.bossbar.BossBar b=barras.computeIfAbsent(id,k->net.kyori.adventure.bossbar.BossBar.bossBar(Component.empty(),0f,net.kyori.adventure.bossbar.BossBar.Color.YELLOW,net.kyori.adventure.bossbar.BossBar.Overlay.NOTCHED_10));
+        b.name(Component.text(txt,NamedTextColor.GOLD));b.progress(prog);pl.showBossBar(b);
+        Integer antiga=barraTarefa.remove(id);if(antiga!=null)Bukkit.getScheduler().cancelTask(antiga);
+        barraTarefa.put(id,Bukkit.getScheduler().runTaskLater(p,()->{barraTarefa.remove(id);Player o=Bukkit.getPlayer(id);if(o!=null)o.hideBossBar(b);},120L).getTaskId());
     }
     public void atividade(Player pl,String fonte){if(!jogando(pl))return;Progresso a=jogador(pl).aventura;int n=a.nivel();ganhou(pl,n,a.atividade(fonte,20,maiorNivel(),System.currentTimeMillis()));}
     public void evento(Player pl,String fonte){
@@ -94,12 +115,19 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
             if(r!=null&&r.npc&&a.locais.size()<100)sujo|=a.locais.add("npc_"+r.id);
             Missao m=missao(a.acompanhada);
             if(m!=null&&!a.concluidas.contains(m.id())&&liberada(j,m)&&pronta(pl,m))pl.sendActionBar(Component.text("Missão pronta: "+m.titulo()+" — /missoes",NamedTextColor.GOLD));
+            Set<String> ja=avisadas.computeIfAbsent(pl.getUniqueId(),k->new HashSet<>());
+            for(Missao x:MISSOES){
+                if(ja.contains(x.id())||a.concluidas.contains(x.id())||!liberada(j,x)||!pronta(pl,x))continue;
+                ja.add(x.id());
+                pl.sendMessage(Component.text("✔ Missão pronta: "+x.titulo()+" (+"+x.xp()+" XP) ",NamedTextColor.GOLD).append(botao("[Concluir]","/missoes concluir "+x.id())));
+                pl.playSound(pl.getLocation(),Sound.BLOCK_NOTE_BLOCK_CHIME,.6f,1.4f);
+            }
         }
     }
     public void salvar(){if(sujo){p.armazem.salvar();sujo=false;}}
     public void fechar(){for(Player pl:Bukkit.getOnlinePlayers())jogador(pl).aventura.saiuEm=System.currentTimeMillis();}
     @EventHandler(priority=EventPriority.MONITOR) public void entrou(PlayerJoinEvent e){jogador(e.getPlayer()).aventura.entrar(System.currentTimeMillis());sujo=true;}
-    @EventHandler(priority=EventPriority.MONITOR) public void saiu(PlayerQuitEvent e){jogador(e.getPlayer()).aventura.saiuEm=System.currentTimeMillis();ultimaVisita.remove(e.getPlayer().getUniqueId());sujo=true;p.armazem.salvar();}
+    @EventHandler(priority=EventPriority.MONITOR) public void saiu(PlayerQuitEvent e){jogador(e.getPlayer()).aventura.saiuEm=System.currentTimeMillis();ultimaVisita.remove(e.getPlayer().getUniqueId());avisadas.remove(e.getPlayer().getUniqueId());barras.remove(e.getPlayer().getUniqueId());Integer t=barraTarefa.remove(e.getPlayer().getUniqueId());if(t!=null)Bukkit.getScheduler().cancelTask(t);sujo=true;p.armazem.salvar();}
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void dano(EntityDamageByEntityEvent e){
         if(e.getFinalDamage()<=0)return;
         if(e.getEntity() instanceof Player pl)marcarCombate(pl);

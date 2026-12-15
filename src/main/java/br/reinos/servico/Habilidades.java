@@ -126,9 +126,9 @@ implements Listener {
         }
         Dados.Reino r = this.p.armazem.reinoDe(pl.getUniqueId());
         int n2 = nivel = r == null ? 1 : r.nivel;
-        if (!Regras.habilidadeLiberada(n, nivel) && !pl.hasPermission("reinos.admin.habilidades")) {
+        if (!Regras.habilidadeLiberada(n, nivel, j.aventura.nivel()) && !pl.hasPermission("reinos.admin.habilidades")) {
             if (n != 3) {
-                this.aviso(pl, j.classe.habilidades[n - 1] + " libera quando seu reino virar " + Regras.nomeNivel(n == 1 ? 2 : (n == 2 ? 3 : 5)) + ".");
+                this.aviso(pl, j.classe.habilidades[n - 1] + " libera com " + Regras.requisitoHabilidade(n) + " (você: nível " + j.aventura.nivel() + ").");
             }
             return false;
         }

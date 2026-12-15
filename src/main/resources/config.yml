@@ -86,6 +86,8 @@ evolucao:
 poderes:
   ativos: true
   tenacidade-humana: true
+  # agachar + clique esquerdo no ar usa o poder racial (além de /poder)
+  atalho-agachar-clique-esquerdo: true
   # Valores por raça em segundos, limitados a 5..600.
   recarga-segundos:
     anao: 60

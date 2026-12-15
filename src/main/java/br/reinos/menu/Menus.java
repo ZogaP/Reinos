@@ -380,6 +380,12 @@ implements Listener {
             if (!(a instanceof Classe)) return;
             Classe c = (Classe)((Object)a);
             boolean bl = primeiraVez = j.classe == null;
+            if (!primeiraVez && this.p.aventura != null && this.p.aventura.emCombate(pl)) {
+                // cada classe tem recargas próprias: trocar no meio da luta daria habilidades "novas" na hora
+                pl.sendMessage(Component.text("Espere sair de combate para trocar de classe.", (TextColor)NamedTextColor.RED));
+                pl.closeInventory();
+                return;
+            }
             if (!primeiraVez && !pl.hasPermission("reinos.admin") && (falta = (espera = this.p.getConfig().getLong("origem.dias-para-trocar-classe", 3L) * 86400000L) - (this.p.armazem.agora() - j.classeTrocadaEm)) > 0L) {
                 pl.sendMessage(Component.text("Voc\u00ea s\u00f3 pode trocar de classe daqui a " + Regras.duracao(falta) + ".", (TextColor)NamedTextColor.RED));
                 pl.closeInventory();

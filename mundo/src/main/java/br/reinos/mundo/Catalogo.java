@@ -12,12 +12,14 @@ public final class Catalogo {
     public final Map<String, JsonObject> itens = new LinkedHashMap<>();
     public final Map<String, JsonObject> plantas = new LinkedHashMap<>();
     public final Map<String, JsonObject> receitas = new LinkedHashMap<>();
+    public final List<JsonObject> creditos = new ArrayList<>();
 
     public Catalogo(MundoPlugin p) {
         try (var in = new InputStreamReader(Objects.requireNonNull(p.getResource("catalogo.json")), StandardCharsets.UTF_8)) {
             JsonObject raiz = JsonParser.parseReader(in).getAsJsonObject();
             ler(raiz, "criaturas", criaturas); ler(raiz, "biomas", biomas); ler(raiz, "itens", itens);
             ler(raiz, "plantas", plantas); ler(raiz, "receitas", receitas);
+            if (raiz.has("creditos")) for (JsonElement e : raiz.getAsJsonArray("creditos")) creditos.add(e.getAsJsonObject());
         } catch (Exception e) {
             throw new IllegalStateException("catalogo.json inválido", e);
         }

@@ -51,3 +51,17 @@ Bugs achados pelos robôs e corrigidos:
 - Cores de céu, neblina, água e folhas, as partículas e a música dos biomas.
 - Vinheta vermelha da Lua de Sangue (a borda virtual foi enviada).
 - Fluidez da montaria guiada pelo servidor (a posição foi verificada; a sensação, não).
+
+## Atualização: criaturas com ossos e blocos novos (robôs 56/56)
+
+- 15 criaturas com ossos: cada uma nasce com o número certo de partes (tigre 7, cabra 7, grifo 9, rastejador 10,
+  colosso 6, sapo 6; no 26.3: grifo + colosso + fênix = 20), as partes se mexem quando o bicho anda e somem quando ele morre.
+- Criaturas que nascem sozinhas em terra nova: 17/17 com o modelo junto.
+- Blocos: colocar vira o estado certo; trocar o bloco de baixo ou pôr cabeça em cima não estraga (o plugin corrige);
+  clique direito não afina; quebrar devolve o item.
+- Bugs achados e corrigidos: escaravelho sobre traça (sumia dentro da pedra), placa de proteção cancelava o próprio bloco novo,
+  mini-chefe raro virava 100% das trocas em biomas sem outras opções (agora compete com o mob vanilla e é 1 por área),
+  mensagem de morte com nome da criatura sem dar nome à entidade (evita o servidor registrar cada morte).
+- No 26.x as regras de jogo mudaram de nome (`spawn_mobs`, `advance_time`); o teste já usa os novos.
+
+Depende do cliente: o sentido do giro e a suavidade das partes (interpolação de 3 tiques), a cara dos blocos e das texturas.

@@ -33,7 +33,7 @@ public final class Itens implements Listener {
     private final MundoPlugin p;
     public final NamespacedKey chave;
     private final List<NamespacedKey> receitas = new ArrayList<>();
-    private static final Set<String> SEM_BLOCO = Set.of("movel", "semente", "material");
+    private static final Set<String> SEM_BLOCO = Set.of("movel", "semente", "material", "bloco");
 
     public Itens(MundoPlugin p) {
         this.p = p;
@@ -53,7 +53,7 @@ public final class Itens implements Listener {
         String tipo = Catalogo.txt(d, "tipo", "material");
         Material base = Material.matchMaterial(Catalogo.txt(d, "base", "PAPER"));
         // itens que viram bloco ou servem de ingrediente vanilla usam papel por baixo (não colocam bloco errado)
-        if (base == null || SEM_BLOCO.contains(tipo) && base.isBlock() || tipo.equals("semente") || tipo.equals("movel")) base = Material.PAPER;
+        if (base == null || SEM_BLOCO.contains(tipo) && base.isBlock() || tipo.equals("semente") || tipo.equals("movel") || tipo.equals("bloco")) base = Material.PAPER;
         ItemStack it = ItemStack.of(base, Math.max(1, qtd));
         it.setData(DataComponentTypes.ITEM_MODEL, Key.key(MundoPlugin.NS, id));
         it.setData(DataComponentTypes.ITEM_NAME, Component.text(Catalogo.txt(d, "nome", id), cor(tipo)));
@@ -83,6 +83,7 @@ public final class Itens implements Listener {
                 }
             }
             case "semente" -> lore.add(linha("Plante em terra arada (clique direito)", NamedTextColor.GRAY));
+            case "bloco" -> lore.add(linha("Bloco do REINOS Mundo" + (d.has("luz") && d.get("luz").getAsBoolean() ? " · brilha" : ""), NamedTextColor.GRAY));
             case "movel" -> lore.add(linha(Catalogo.txt(d, "teto", "").equals("true") || d.has("teto") ? "Clique embaixo de um bloco para pendurar" : "Clique direito num bloco para colocar", NamedTextColor.GRAY));
             default -> lore.add(linha("Material do REINOS Mundo", NamedTextColor.DARK_GRAY));
         }
@@ -103,7 +104,7 @@ public final class Itens implements Listener {
             case "magia" -> NamedTextColor.LIGHT_PURPLE;
             case "arma" -> NamedTextColor.GOLD;
             case "comida" -> NamedTextColor.GREEN;
-            case "movel" -> NamedTextColor.YELLOW;
+            case "movel", "bloco" -> NamedTextColor.YELLOW;
             default -> NamedTextColor.WHITE;
         };
     }
@@ -149,7 +150,7 @@ public final class Itens implements Listener {
             if (!p.catalogo.itens.containsKey(id)) continue;
             JsonObject r = e.getValue();
             NamespacedKey k = new NamespacedKey(p, id);
-            ShapedRecipe sr = new ShapedRecipe(k, criar(id, 1));
+            ShapedRecipe sr = new ShapedRecipe(k, criar(id, (int) Catalogo.num(r, "quantidade", 1)));
             List<String> forma = Catalogo.lista(r, "forma");
             sr.shape(forma.toArray(String[]::new));
             for (var l : r.getAsJsonObject("legenda").entrySet()) {
@@ -184,7 +185,11 @@ public final class Itens implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
     public void colocar(BlockPlaceEvent e) {
-        if (id(e.getItemInHand()) != null) e.setCancelled(true);
+        JsonObject d = dados(e.getItemInHand());
+        if (d == null) return;
+        // o bloco novo do REINOS Mundo é colocado pelo próprio plugin (Blocos), que chama este evento para respeitar proteções
+        if ("bloco".equals(Catalogo.txt(d, "tipo", "")) && e.getBlockPlaced().getType() == Material.NOTE_BLOCK) return;
+        e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)

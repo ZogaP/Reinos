@@ -39,6 +39,16 @@ Cervo Astral, Javali Selvagem (montaria), Caracol Gigante de Musgo (tosquia com 
 Gárgula de Vigia (estátua de dia), Duende Ladrão (rouba um item e foge; mate para recuperar), Grifo (montaria
 que voa), Lobo Gigante (montaria), Ent Guardião (defende a floresta de quem corta árvores) e o chefe **Rei Lich**.
 
+**Criaturas com partes que se mexem** (feitas do zero, no padrão dos mobs do Minecraft, com pernas, asas, cabeça e cauda animadas):
+Raposa Espiritual, Tigre-dente-de-sabre (montaria, carne crua), Cabra-Montês Blindada (montaria, trigo; sobe 1,5 bloco),
+Coruja das Neves, Fênix Filhote (pode renascer), Sapo-Boi, Escaravelho de Areia, Salamandra de Lava (montaria, creme de magma;
+imune a fogo), Cavaleiro Sem Cabeça (mini-chefe noturno), Espectro (atravessa paredes), Verme Escavador e o chefe Colosso de Bronze
+(Picos Anões; pisão em área). Grifo, Gárgula e Rastejador de Cristal também foram refeitos assim.
+
+**Blocos novos** (receita: 8 do bloco base em volta de 1 ingrediente = 8 blocos): Mármore Élfico, Pedra Rúnica Anã, Coral Luminoso,
+Basalto Dracônico, Pedra de Cripta, Chapéu e Caule de Cogumelo Gigante, Cristal Bruto. Mais a Flor de Lua (decoração que brilha).
+Eles usam estados de bloco de nota que o jogo normal não usa; o plugin guarda onde cada um está e corrige se um vizinho mudar o estado.
+
 Montarias: ofereça a comida até domar (Javali: cenoura, Grifo: bacalhau cru, Lobo: osso) e clique para montar.
 W/A/S/D anda, Ctrl corre, Espaço pula (no grifo, sobe), olhar para baixo desce, Shift desmonta. Grifo não dá dano de queda.
 
@@ -84,6 +94,11 @@ chance dos eventos e o pack (porta própria 8165 só é usada se o REINOS não e
   (`mundo-pack.zip`), o datapack de biomas e o `catalogo.json` lido pelo plugin.
 - `compilar.py --java <java 25> --libraries <libraries do Paper>` gera o jar (sem Maven; `pom.xml` também serve).
 - Criatura = mob vanilla invisível (corpo, IA, som, colisão) + ItemDisplay com o modelo, recriado quando o mob carrega.
+- Criatura com ossos (`ferramentas/rigs.py`, `rig.py`): um ItemDisplay por osso, matriz própria por osso (`Esqueleto.java`);
+  textura de 1 texel por pixel pintada face a face (padrões de pelo, penas, escamas, pedra, metal...).
+- Modelos do Sketchfab: `ferramentas/importar_bbmodel.py arquivo.bbmodel nome` gera `importados/<nome>/rig.json`;
+  créditos em `importados/escolhidos.json` e `/mundo creditos`.
+- Blocos: `ferramentas/blocos.py` (texturas + `note_block.json`) e `Blocos.java` (registro por chunk).
 - Móvel/planta = ItemDisplay + Interaction (salvos no mundo).
 - Biomas: datapack registrado no bootstrap; o gerador delega tudo ao vanilla e só troca o bioma por regiões de ruído.
 - Testes com robôs: `mundo/testes/mundo.js` (servidor 26.1.2 + variante 26.1 do datapack, ver `docs/VALIDACAO-MUNDO.md`).

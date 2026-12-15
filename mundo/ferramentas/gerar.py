@@ -14,6 +14,9 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 from catalogo import NS, MAT, BRILHAM, CRIATURAS, BIOMAS, ITENS, MOVEIS, PLANTAS, RECEITAS
+from rig import construir
+from rigs import RIGS
+from blocos import BLOCOS, blockstate_note_block, modelo_bloco
 
 FORMATO_PACK = 97
 FORMATO_DADOS = 121
@@ -247,7 +250,16 @@ def main():
         js(f"assets/{NS}/items/{grupo}_{ident}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:{grupo}/{ident}"}})
 
     semente = 1
+    ossos_meta = {}
     for ident, c in CRIATURAS.items():
+        if c.get("rig"):
+            img, mods, meta = construir(c["rig"], RIGS[c["rig"]], semente=semente + 6); semente += 1
+            png(f"assets/{NS}/textures/rig/{c['rig']}.png", img)
+            for osso, m in mods.items():
+                js(f"assets/{NS}/models/rig/{c['rig']}/{osso}.json", m)
+                js(f"assets/{NS}/items/rig_{c['rig']}_{osso}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:rig/{c['rig']}/{osso}"}})
+            ossos_meta[ident] = meta
+            continue
         criar_modelo("criatura", ident, c["modelo"], semente); semente += 1
         if c.get("modelo_acordado"):
             criar_modelo("criatura", ident + "_acordado", c["modelo_acordado"], semente); semente += 1
@@ -257,8 +269,19 @@ def main():
         for k, cx in enumerate(pl["estagios"]):
             criar_modelo("planta", f"{ident}_{k}", cx, semente); semente += 1
 
+    # blocos novos (estados de note_block com instrument=custom_head)
+    for ident, (nome, nota, pintor, luz, receita, qtd) in BLOCOS.items():
+        png(f"assets/{NS}/textures/block/{ident}.png", pintor(random.Random(semente))); semente += 1
+        js(f"assets/{NS}/models/block/{ident}.json", modelo_bloco(NS, ident, luz))
+        js(f"assets/{NS}/items/{ident}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/{ident}"}})
+        ITENS[ident] = dict(nome=nome, tipo="bloco", base="PAPER", nota=nota, luz=luz)
+        RECEITAS[ident] = (receita[0], receita[1], qtd)
+    js("assets/minecraft/blockstates/note_block.json", blockstate_note_block(NS))
+
     # itens: móveis usam o modelo 3D; o resto, ícone 2D
     for ident, it in ITENS.items():
+        if it["tipo"] == "bloco":
+            continue
         if it["tipo"] == "movel" and it.get("modelo"):
             js(f"assets/{NS}/items/{ident}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:movel/{it['modelo']}"}})
             continue
@@ -275,6 +298,12 @@ def main():
     for l in ("pt_br", "en_us", "pt_pt", "es_es"):
         js(f"assets/{NS}/lang/{l}.json", lang)
 
+    # créditos dos modelos importados (CC-BY pede o nome do autor)
+    esc = Path(__file__).parent / "importados" / "escolhidos.json"
+    creditos = [c for c in (json.loads(esc.read_text(encoding="utf-8")) if esc.exists() else []) if c.get("importado")]
+    linhas = ["REINOS Mundo — modelos de terceiros", ""] + [f"{c['nome']} — {c['autor']} — {c['licenca']} — {c['url']}" for c in creditos]
+    linhas += ["", "Demais modelos, texturas e blocos: feitos para o REINOS Mundo."]
+    arquivos["creditos.txt"] = "\n".join(linhas).encode("utf-8")
     js("pack.mcmeta", {"pack": {"description": "§2REINOS Mundo§r · criaturas, magia, móveis e plantas",
                                 "min_format": FORMATO_PACK, "max_format": FORMATO_PACK}})
     pack = saida / "mundo-pack.zip"
@@ -297,10 +326,11 @@ def main():
     # catálogo para o plugin (sem a geometria)
     cat = {
         "criaturas": {i: {k: v for k, v in c.items() if k not in ("modelo", "modelo_acordado")} | {"acordado": "modelo_acordado" in c}
-                      for i, c in CRIATURAS.items()},
+                      | ({"ossos": ossos_meta[i]} if i in ossos_meta else {}) for i, c in CRIATURAS.items()},
         "biomas": {i: {k: v for k, v in b.items()} for i, b in BIOMAS.items()},
         "itens": ITENS, "plantas": {i: {k: v for k, v in p.items() if k != "estagios"} | {"estagios": len(p["estagios"])} for i, p in PLANTAS.items()},
-        "receitas": {i: {"forma": f, "legenda": l} for i, (f, l) in RECEITAS.items()},
+        "creditos": creditos,
+        "receitas": {i: {"forma": r[0], "legenda": r[1], "quantidade": r[2] if len(r) > 2 else 1} for i, r in RECEITAS.items()},
     }
     (saida / "catalogo.json").write_text(json.dumps(cat, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"pack: {pack} ({pack.stat().st_size // 1024} KB, {len(arquivos)} arquivos); biomas: {len(BIOMAS)}; "

@@ -74,10 +74,10 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   await origem(bia, 'Goblin', 'Goblin', 14, menuBia)
   await w(3000)
   consola('op Ana_Teste'); consola('gamemode survival Ana_Teste'); consola('gamemode survival Bia_Teste')
-  consola('time set 1000'); consola('difficulty easy'); consola('gamerule doDaylightCycle false'); consola('weather clear 99999')
+  consola('time set 1000'); consola('difficulty easy'); consola('gamerule advance_time false'); consola('gamerule spawn_mobs false'); consola('weather clear 99999')
   // arena: plataforma de grama a 150 de altura
   consola('forceload add 160 160 260 260'); await w(1500)
-  consola('fill 170 149 170 250 149 250 minecraft:grass_block'); consola('fill 170 150 170 250 160 250 minecraft:air'); await w(1500)
+  consola('fill 170 149 170 250 149 250 minecraft:smooth_stone'); consola('fill 170 150 170 250 160 250 minecraft:air'); await w(1500)
   tp(ana, 200, 150, 200); tp(bia, 205, 150, 200); await w(2500)
 
   // ---------------- base: gerador, biomas, pack
@@ -143,14 +143,14 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   consola('kill @e[type=item]'); await w(500)
 
   // domar e montar o grifo
-  consola('mundo invocar grifo 200 150 204'); consola('give Ana_Teste minecraft:cod 40'); await w(2000)
+  consola('kill @e[type=horse]'); await w(500); consola('mundo invocar grifo 200 150 204'); consola('give Ana_Teste minecraft:cod 40'); await w(2000)
   await segurar(ana, 'cod'); let domou = false
   for (let k = 0; k < 30 && !domou; k++) {
-    const g = entidades(ana, 'horse', 10)[0]; if (!g) break
+    const g = entidades(ana, 'horse', 10).sort((p, q) => p.position.distanceTo(new Vec3(200, 150, 204)) - q.position.distanceTo(new Vec3(200, 150, 204)))[0]; if (!g) break
     i = desde(ana); await clicarEntidade(ana, g); domou = viu(ana, i, 'domou')
   }
   checar('Grifo é domado com bacalhau', domou)
-  const grifo = entidades(ana, 'horse', 10)[0]
+  const grifo = entidades(ana, 'horse', 10).sort((p, q) => p.position.distanceTo(new Vec3(200, 150, 204)) - q.position.distanceTo(new Vec3(200, 150, 204)))[0]
   await ana.equip(ana.inventory.items().find(x => x.name === 'book') || ana.inventory.items()[0], 'hand')
   ana.unequip('hand').catch(() => {}); await w(300)
   if (grifo) { await clicarEntidade(ana, grifo); await w(800) }
@@ -225,10 +225,10 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   if (cad) await baterEntidade(ana, cad); await w(1200)
   checar('Clique esquerdo desmonta a cadeira e devolve o item', !entidades(ana, 'interaction', 6).some(e => e.position.distanceTo(new Vec3(200.5, 150, 201.5)) < 0.6)
     && (ana.inventory.items().some(x => JSON.stringify(x).includes('reinos_mundo:cadeira')) || Object.values(ana.entities).some(e => e.name === 'item' && e.position.distanceTo(new Vec3(200.5, 150, 201.5)) < 2)))
-  await segurarMovel('cristal') || await ana.equip(papeis()[0], 'hand')
+  await segurarMovel('cristal') || (papeis()[0] && await ana.equip(papeis()[0], 'hand'))
   await clicarBlocoEmCima(ana, 202, 149, 201); await w(600)
   checar('Cristal luminoso acende luz no lugar (' + ana.blockAt(new Vec3(202, 150, 201))?.name + ')', ana.blockAt(new Vec3(202, 150, 201))?.name === 'light')
-  await segurarMovel('runa') || await ana.equip(papeis()[0], 'hand')
+  await segurarMovel('runa') || (papeis()[0] && await ana.equip(papeis()[0], 'hand'))
   await clicarBlocoEmCima(ana, 198, 149, 201); await w(600)
   tp(ana, 198.5, 150, 201.5); await w(1500)
   checar('Pisar na Runa de Impulso dá velocidade', efeito(ana, 'speed'))
@@ -242,6 +242,44 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   const z2 = entidades(ana, 'zombie', 8).filter(e => !(e.metadata[0] & 0x20)).sort((p, q) => p.position.distanceTo(new Vec3(200.5, 150, 206.5)) - q.position.distanceTo(new Vec3(200.5, 150, 206.5)))[0]; if (z2) await baterEntidade(ana, z2)
   checar('Adaga pelas costas dá golpe crítico (' + ultimas(ana, i) + ')', viu(ana, i, 'costas'))
   consola('kill @e[type=zombie]')
+
+  // ---------------- criaturas com ossos (partes que se mexem)
+  consola('time set 1000'); tp(ana, 230, 150, 230); await w(1500)
+  const ossosEsperados = { tigre: 7, cabra: 7, grifo: 9, rastejador_cristal: 10, colosso: 6, sapo_boi: 6 }
+  for (const [tipo, n] of Object.entries(ossosEsperados)) {
+    consola(`mundo invocar ${tipo} 236 150 236`); await w(2200)
+    const ds = entidades(ana, 'item_display', 9, new Vec3(236, 150.5, 236))
+    checar(`${tipo}: ${n} partes (achou ${ds.length})`, ds.length === n)
+    consola('kill @e[type=!player,type=!item_display,x=236,y=150,z=236,distance=..14]'); await w(1200)
+  }
+  checar('Partes somem quando a criatura morre', entidades(ana, 'item_display', 9, new Vec3(236, 150.5, 236)).length === 0)
+  // a pose muda com o tempo (animação): compara a metadata das partes de um tigre andando
+  consola('mundo invocar tigre 206 150 200'); await w(1500)
+  const foto = () => entidades(ana, 'item_display', 10, new Vec3(206, 150, 200)).map(e => JSON.stringify(e.metadata)).sort().join('|')
+  const f1 = foto(); consola('execute as @e[type=horse,x=206,y=150,z=200,distance=..4] run tp @s ~ ~ ~4'); await w(400)
+  let mexeu = false; for (let k = 0; k < 10 && !mexeu; k++) { await w(300); mexeu = foto() !== f1 }
+  checar('As partes se mexem (pose muda quando o bicho anda/vira)', mexeu)
+  consola('kill @e[type=horse]'); await w(800)
+
+  // ---------------- blocos novos
+  consola('mundo dar marmore_elfico 4 Ana_Teste'); consola('mundo dar cristal_bruto 2 Ana_Teste'); await w(1200)
+  tp(ana, 200, 150, 197, 0, 40); await w(1500)
+  await segurarId(ana, 'marmore_elfico'); await clicarBlocoEmCima(ana, 200, 149, 199); await w(800)
+  const props = () => { const b = ana.blockAt(new Vec3(200, 150, 199)); return b ? b.name + JSON.stringify(b.getProperties()) : 'nada' }
+  const nosso = () => { const b = ana.blockAt(new Vec3(200, 150, 199)); if (!b || b.name !== 'note_block') return false; const p = b.getProperties(); return p.instrument === 'custom_head' && String(p.note) === '0' }
+  checar('Mármore Élfico colocado = note_block custom_head nota 0 (' + props() + ')', nosso())
+  consola('setblock 200 149 199 minecraft:gold_block'); await w(400)
+  let volta = false; for (let k = 0; k < 30 && !volta; k++) { await w(250); volta = nosso() }
+  checar('Trocar o bloco de baixo não estraga o bloco novo (' + props() + ')', volta)
+  consola('setblock 200 151 199 minecraft:zombie_head'); await w(6500)
+  checar('Cabeça em cima também não estraga (' + props() + ')', nosso())
+  consola('setblock 200 151 199 minecraft:air'); await w(500)
+  i = desde(ana); await ana.unequip('hand').catch(() => {}); await clicarBlocoEmCima(ana, 200, 150, 199); await w(600)
+  checar('Clique direito não afina o bloco (' + props() + ')', nosso())
+  consola('gamemode survival Ana_Teste'); await w(300)
+  const bl = ana.blockAt(new Vec3(200, 150, 199)); if (bl) { await ana.lookAt(new Vec3(200.5, 150.5, 199.5), true); await ana.dig(bl, true).catch(e => console.log('dig', e.message)) }
+  await w(1200); consola('execute as Ana_Teste at @s run tp @e[type=item,distance=..6] @s'); await w(1500)
+  checar('Quebrar devolve o Mármore Élfico', ana.inventory.items().some(x => JSON.stringify(x).includes('reinos_mundo:marmore_elfico')) && ana.blockAt(new Vec3(200, 150, 199))?.name === 'air')
 
   // ---------------- eventos, aviso de bioma e ritual
   i = desde(ana); consola('mundo evento lua'); await w(1500)
@@ -269,12 +307,16 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   }
   consola('time set 1000')
 
+  consola('gamerule spawn_mobs true')
   // ---------------- criaturas nascendo sozinhas (chunks novos geram animais; parte vira criatura do Mundo)
   if (coords.bosque_prateado) {
-    const [x, z] = coords.bosque_prateado
-    i = desde(ana); consola(`execute in minecraft:overworld positioned ${x} 0 ${z} positioned over motion_blocking run tp Ana_Teste ~ ~ ~`)
-    await esperar(ana, i, 'Teleported Ana_Teste', 60000); await w(15000)
-    const invis = Object.values(ana.entities).filter(e => ['horse', 'zombie', 'armadillo', 'bat', 'iron_golem'].includes(e.name) && (e.metadata[0] & 0x20))
+    const invis = []
+    for (const b of ['bosque_prateado', 'clareira_das_fadas']) {
+      const [x, z] = coords[b]
+      i = desde(ana); consola(`execute in minecraft:overworld positioned ${x + 300} 0 ${z} positioned over motion_blocking run tp Ana_Teste ~ ~ ~`)
+      await esperar(ana, i, 'Teleported Ana_Teste', 60000); await w(14000)
+      for (const e of Object.values(ana.entities)) if (['horse', 'zombie', 'armadillo', 'bat', 'iron_golem', 'fox', 'parrot', 'frog', 'vex', 'evoker'].includes(e.name) && (e.metadata[0] & 0x20) && !invis.includes(e)) invis.push(e)
+    }
     const tipos = {}; for (const e of invis) tipos[e.name] = (tipos[e.name] || 0) + 1
     const comModelo = invis.filter(e => Object.values(ana.entities).some(d => d.name === 'item_display' && d.position.distanceTo(e.position) < 2.5)).length
     checar('Criaturas do Mundo nascem sozinhas em terra nova (' + JSON.stringify(tipos) + ')', invis.length >= 1)

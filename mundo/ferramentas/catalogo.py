@@ -275,6 +275,56 @@ ITENS = {
     "runa_salto": dict(nome="Runa de Salto", tipo="movel", base="POLISHED_ANDESITE_SLAB", modelo="runa_salto", runa="salto", luz=6, icone=("runa", "#3a3f52", "#ffd27f")),
 }
 
+
+# ---------------------------------------------------------------- criaturas com ossos (rigs.py) — novas
+CRIATURAS.update({
+    "raposa_espiritual": dict(escala_base=0.9, nome="Raposa Espiritual", base="FOX", vida=14, comportamento="passivo", especial=["luz", "foge"],
+        escala=1.0, rig="raposa_espiritual", drops=[("essencia_arcana", 1, 1, 0.35)],
+        spawn=dict(biomas=["minecraft:snowy_taiga", "minecraft:grove", "minecraft:snowy_plains", "reinos_mundo:bosque_prateado"], lugar="superficie", hora="noite", peso=6, grupo=[1, 2])),
+    "tigre": dict(escala_base=1.0, nome="Tigre-dente-de-sabre", base="HORSE", vida=30, comportamento="montaria", especial=["domavel:BEEF"],
+        escala=1.0, rig="tigre", velocidade=0.36, pulo=0.75, drops=[("LEATHER", 1, 3, 1.0), ("BONE", 0, 2, 1.0)],
+        spawn=dict(biomas=["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:savanna", "minecraft:bamboo_jungle"], lugar="superficie", hora="qualquer", peso=4, grupo=[1, 1])),
+    "cabra": dict(escala_base=0.95, nome="Cabra-Montês Blindada", base="HORSE", vida=26, comportamento="montaria", especial=["domavel:WHEAT", "salto_alto"],
+        escala=1.0, rig="cabra", velocidade=0.27, pulo=1.15, drops=[("MUTTON", 1, 2, 1.0), ("IRON_NUGGET", 1, 4, 1.0)],
+        spawn=dict(biomas=["reinos_mundo:picos_anoes", "minecraft:jagged_peaks", "minecraft:frozen_peaks", "minecraft:snowy_slopes", "minecraft:meadow"], lugar="superficie", hora="qualquer", peso=6, grupo=[1, 3])),
+    "coruja": dict(escala_base=1.0, nome="Coruja das Neves", base="PARROT", vida=8, comportamento="passivo", especial=["voa"],
+        escala=1.0, rig="coruja", drops=[("FEATHER", 1, 3, 1.0)],
+        spawn=dict(biomas=["minecraft:snowy_taiga", "minecraft:snowy_plains", "minecraft:grove", "minecraft:taiga", "minecraft:old_growth_spruce_taiga"], lugar="superficie", hora="noite", peso=6, grupo=[1, 2])),
+    "fenix": dict(escala_base=1.0, nome="Fênix Filhote", base="PARROT", vida=12, comportamento="passivo", especial=["voa", "luz", "renasce"],
+        escala=1.0, rig="fenix", drops=[("pena_fenix", 1, 1, 1.0)],
+        spawn=dict(biomas=["reinos_mundo:ermos_cinzentos", "minecraft:savanna_plateau", "minecraft:badlands"], lugar="superficie", hora="dia", peso=2, grupo=[1, 1])),
+    "sapo_boi": dict(escala_base=1.6, nome="Sapo-Boi", base="FROG", vida=18, comportamento="passivo", especial=[],
+        escala=1.0, rig="sapo_boi", drops=[("SLIME_BALL", 1, 2, 1.0)],
+        spawn=dict(biomas=["minecraft:swamp", "minecraft:mangrove_swamp", "reinos_mundo:pantano_goblin"], lugar="superficie", hora="qualquer", peso=7, grupo=[1, 3])),
+    "escaravelho": dict(escala_base=0.45, nome="Escaravelho de Areia", base="ZOMBIE", vida=10, comportamento="hostil", especial=[], dano=3, velocidade=0.3,
+        escala=1.0, rig="escaravelho", drops=[("GOLD_NUGGET", 1, 3, 1.0), ("estilhaco_arcano", 1, 1, 0.2)],
+        spawn=dict(biomas=["minecraft:desert", "minecraft:badlands", "reinos_mundo:ermos_cinzentos"], lugar="superficie", hora="qualquer", peso=6, grupo=[2, 3])),
+    "salamandra": dict(escala_base=1.0, nome="Salamandra de Lava", base="HORSE", vida=32, comportamento="montaria", especial=["domavel:MAGMA_CREAM", "imune_fogo", "salto_alto"],
+        escala=1.0, rig="salamandra", velocidade=0.3, pulo=0.6, drops=[("MAGMA_CREAM", 1, 2, 1.0)],
+        spawn=dict(biomas=["reinos_mundo:ermos_cinzentos", "minecraft:badlands", "minecraft:eroded_badlands"], lugar="superficie", hora="qualquer", peso=3, grupo=[1, 1])),
+    "colosso": dict(escala_base=1.1, nome="Colosso de Bronze", base="IRON_GOLEM", vida=500, comportamento="chefe", especial=["barra_chefe", "pisao", "cacador"], dano=16,
+        escala=1.0, rig="colosso", drops=[("coracao_bronze", 1, 1, 1.0), ("COPPER_BLOCK", 4, 8, 1.0), ("DIAMOND", 2, 4, 1.0)],
+        spawn=dict(biomas=["reinos_mundo:picos_anoes"], lugar="superficie", hora="qualquer", peso=1, grupo=[1, 1])),
+    "cavaleiro": dict(escala_base=1.0, nome="Cavaleiro Sem Cabeça", base="ZOMBIE", vida=60, comportamento="hostil", especial=["mini_chefe"], dano=8, velocidade=0.27,
+        escala=1.0, rig="cavaleiro", drops=[("IRON_INGOT", 2, 5, 1.0), ("fragmento_filacterio", 1, 1, 0.5)],
+        spawn=dict(biomas=["*"], lugar="superficie", hora="noite", peso=1, grupo=[1, 1])),
+    "espectro": dict(escala_base=2.0, nome="Espectro", base="VEX", vida=24, comportamento="hostil", especial=["flutua"], dano=5,
+        escala=1.0, rig="espectro", drops=[("PHANTOM_MEMBRANE", 1, 2, 1.0), ("essencia_arcana", 1, 1, 0.25)],
+        spawn=dict(biomas=["reinos_mundo:terras_das_criptas", "minecraft:dark_forest", "minecraft:pale_garden"], lugar="superficie", hora="noite", peso=4, grupo=[1, 2])),
+    "verme": dict(escala_base=1.3, nome="Verme Escavador", base="ZOMBIE", vida=40, comportamento="hostil", especial=[], dano=7, velocidade=0.2,
+        escala=1.0, rig="verme", drops=[("SAND", 2, 6, 1.0), ("estilhaco_arcano", 1, 2, 0.5)],
+        spawn=dict(biomas=["minecraft:desert"], lugar="superficie", hora="qualquer", peso=2, grupo=[1, 1])),
+})
+for k in ("rastejador_cristal", "gargula", "grifo"):
+    CRIATURAS[k]["rig"] = k
+CRIATURAS["grifo"]["escala"] = 1.0
+CRIATURAS["gargula"]["escala"] = 1.0
+CRIATURAS["rastejador_cristal"]["escala"] = 1.0
+ITENS.update({
+    "pena_fenix": dict(nome="Pena de Fênix", tipo="material", base="FEATHER", icone=("pena", "#ff7a1a", "#ffe066")),
+    "coracao_bronze": dict(nome="Coração de Bronze", tipo="material", base="COPPER_INGOT", icone=("orbe", "#b0783e", "#5ff2ff")),
+})
+
 # móveis e plantas: modelos de cubos (mesma convenção das criaturas, centro x=8 z=8)
 MOVEIS = {
     "cadeira": [caixa([3, 7, 3], [13, 9, 13], "madeira_clara"), caixa([3, 9, 3], [13, 20, 5], "madeira_clara"),
@@ -349,3 +399,13 @@ RECEITAS = {
     "pao_de_milho": (["   ", "MMM", "   "], {"M": "milho"}),
     "essencia_arcana": (["FF ", "FF ", "   "], {"F": "fragmento_celeste"}),
 }
+
+# ---------------------------------------------------------------- flor de lua (decoração que brilha)
+MAT.update({"caule_lua": ("#3f6b4a", 10), "petala_lua": ("#dff4ff", 8), "miolo_lua": ("#9fe8ff", 6)})
+BRILHAM.update({"petala_lua", "miolo_lua"})
+MOVEIS["flor_de_lua"] = [caixa([7.5, 0, 7.5], [8.5, 9, 8.5], "caule_lua"), caixa([5, 3, 7.5], [7.5, 4, 8.5], "caule_lua"),
+                         caixa([5, 9, 5], [11, 10, 11], "petala_lua"), caixa([6, 10, 6], [10, 12, 10], "petala_lua"),
+                         caixa([7, 12, 7], [9, 13, 9], "miolo_lua"), caixa([4, 9, 7], [5, 11, 9], "petala_lua"),
+                         caixa([11, 9, 7], [12, 11, 9], "petala_lua"), caixa([7, 9, 4], [9, 11, 5], "petala_lua"), caixa([7, 9, 11], [9, 11, 12], "petala_lua")]
+ITENS["flor_de_lua"] = dict(nome="Flor de Lua", tipo="movel", base="PAPER", modelo="flor_de_lua", luz=9, icone=("cristal", "#dff4ff", "#9fe8ff"))
+RECEITAS["flor_de_lua"] = (["   ", " G ", " F "], {"G": "GLOWSTONE_DUST", "F": "LILY_OF_THE_VALLEY"})

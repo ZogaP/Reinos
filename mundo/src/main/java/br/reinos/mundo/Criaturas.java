@@ -48,7 +48,7 @@ public final class Criaturas implements Listener {
     private long tique;
 
     static final class Vivo {
-        LivingEntity base; final String tipo; final JsonObject d; ItemDisplay modelo; String modeloAtual; float escala;
+        LivingEntity base; final String tipo; final JsonObject d; ItemDisplay modelo; String modeloAtual; float escala; Esqueleto esq;
         Vivo(LivingEntity base, String tipo, JsonObject d) { this.base = base; this.tipo = tipo; this.d = d; }
         boolean tem(String especial) { return Catalogo.lista(d, "especial").stream().anyMatch(s -> s.equals(especial) || s.startsWith(especial + ":")); }
         String param(String especial) {
@@ -101,6 +101,12 @@ public final class Criaturas implements Listener {
         if (e instanceof Hoglin hg) hg.setImmuneToZombification(true);
         if (e instanceof Evoker ev) ev.setPatrolLeader(false);
         if (tipo.equals("grifo")) atributo(e, Attribute.FALL_DAMAGE_MULTIPLIER, 0);
+        List<String> esp = Catalogo.lista(d, "especial");
+        if (esp.contains("imune_fogo")) { e.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, PotionEffect.INFINITE_DURATION, 0, false, false)); e.setVisualFire(false); }
+        if (esp.contains("salto_alto")) atributo(e, Attribute.STEP_HEIGHT, 1.6);
+        if (e instanceof Vex vx) { vx.setLimitedLifetime(false); vx.setCharging(false); }
+        if (e instanceof Fox fx) fx.setFoxType(Fox.Type.SNOW);
+        if (esp.contains("mini_chefe") || Catalogo.txt(d, "comportamento", "").equals("chefe")) e.setRemoveWhenFarAway(false);
         if (tipo.equals("mimic")) { e.setSilent(true); if (e instanceof Mob m) m.setAware(false); }
         if (Catalogo.lista(d, "especial").contains("barra_chefe")) e.setRemoveWhenFarAway(false);
     }
@@ -118,12 +124,22 @@ public final class Criaturas implements Listener {
         Vivo velho = vivos.get(e.getUniqueId());
         if (velho != null) {
             // o mesmo mob recarregado (chunk saiu e voltou): o Paper cria outro objeto com o mesmo UUID
-            if (velho.base != e) { velho.base = e; if (velho.modelo == null || !velho.modelo.isValid()) trocarModelo(velho, velho.modeloAtual == null ? tipo : velho.modeloAtual); }
+            if (velho.base != e) {
+                velho.base = e;
+                if (velho.esq != null) { if (!velho.esq.valido()) velho.esq.criar(e); }
+                else if (velho.modelo == null || !velho.modelo.isValid()) trocarModelo(velho, velho.modeloAtual == null ? tipo : velho.modeloAtual);
+            }
             return;
         }
         Vivo v = new Vivo(e, tipo, d);
         v.escala = (float) Catalogo.num(d, "escala", 1);
         vivos.put(e.getUniqueId(), v);
+        if (d.has("ossos")) {
+            boolean voa = v.tem("voa") || e instanceof Bat || e instanceof Parrot || e instanceof Vex || e instanceof Phantom;
+            v.esq = new Esqueleto(p, Catalogo.txt(d, "rig", tipo), d.getAsJsonArray("ossos"), v.escala, v.tem("luz"), voa);
+            v.esq.criar(e);
+            return;
+        }
         boolean acordado = e.getPersistentDataContainer().has(kAcordado);
         trocarModelo(v, acordado && d.has("acordado") && d.get("acordado").getAsBoolean() ? tipo + "_acordado" : tipo);
     }
@@ -164,9 +180,19 @@ public final class Criaturas implements Listener {
             if (!v.base.isValid() && !v.base.isDead() && Bukkit.getEntity(v.base.getUniqueId()) instanceof LivingEntity novo && novo.isValid()) v.base = novo;
             if (!v.base.isValid()) {
                 if (v.modelo != null) v.modelo.remove();
+                if (v.esq != null) v.esq.remover();
                 BossBar b = barras.remove(v.base.getUniqueId());
                 if (b != null) for (Player pl : Bukkit.getOnlinePlayers()) pl.hideBossBar(b);
                 it.remove();
+                continue;
+            }
+            if (v.esq != null) {
+                if (!v.esq.valido()) { v.esq.criar(v.base); continue; }
+                boolean perto = false;
+                for (Player pl : v.base.getWorld().getPlayers()) if (pl.getLocation().distanceSquared(v.base.getLocation()) < 56 * 56) { perto = true; break; }
+                boolean parado = v.tem("estatua_de_dia") && v.base.isInvulnerable();
+                v.esq.tique(v.base, tique, perto, parado);
+                if (tique % 40 == 0) comportamento(v);
                 continue;
             }
             if (v.modelo == null || !v.modelo.isValid()) { trocarModelo(v, v.modeloAtual == null ? v.tipo : v.modeloAtual); continue; }
@@ -199,6 +225,8 @@ public final class Criaturas implements Listener {
         if (v.tem("brilho_noturno") && noite) w.spawnParticle(Particle.END_ROD, v.base.getLocation().add(0, 1.9 * v.escala, 0), 2, 0.3, 0.2, 0.3, 0);
         if (v.tem("luz")) w.spawnParticle(Particle.GLOW, v.base.getLocation().add(0, 0.3, 0), 1, 0.1, 0.1, 0.1, 0);
         if (v.tem("barra_chefe")) chefe(v);
+        if (v.tem("cacador") && v.base instanceof Mob mc && mc.getTarget() == null)
+            for (Player pl : v.base.getLocation().getNearbyPlayers(24)) if (pl.getGameMode() == GameMode.SURVIVAL || pl.getGameMode() == GameMode.ADVENTURE) { mc.setTarget(pl); break; }
         if (v.tem("rouba_item") && v.base.getPersistentDataContainer().has(kRoubo) && v.base instanceof Mob m) {
             m.setTarget(null);
             Player perto = null;
@@ -239,6 +267,19 @@ public final class Criaturas implements Listener {
             b.getWorld().playSound(l, Sound.ENTITY_ENDERMAN_TELEPORT, 2f, 0.5f);
         }
         if (m.getTarget() == null) m.setTarget(perto.iterator().next());
+        if (v.tem("pisao") && tique % 160 == 0) {
+            List<Player> alvos = new ArrayList<>(b.getLocation().getNearbyPlayers(6));
+            if (!alvos.isEmpty()) {
+                b.getWorld().spawnParticle(Particle.BLOCK, b.getLocation(), 120, 3, 0.2, 3, b.getLocation().subtract(0, 0.5, 0).getBlock().getBlockData());
+                b.getWorld().playSound(b.getLocation(), Sound.ENTITY_IRON_GOLEM_DAMAGE, 2f, 0.5f);
+                b.getWorld().playSound(b.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1f, 0.6f);
+                for (Player pl : alvos) {
+                    if (pl.getGameMode() == GameMode.CREATIVE || pl.getGameMode() == GameMode.SPECTATOR) continue;
+                    pl.damage(6, b);
+                    pl.setVelocity(pl.getLocation().toVector().subtract(b.getLocation().toVector()).setY(0).normalize().multiply(1.1).setY(0.7));
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------ montarias
@@ -448,6 +489,26 @@ public final class Criaturas implements Listener {
         }
         if (comp.equals("chefe")) Bukkit.broadcast(Component.text("☠ " + Catalogo.txt(v.d, "nome", v.tipo) + " foi derrotado!", NamedTextColor.GOLD));
         if (v.modelo != null) v.modelo.remove();
+        if (v.esq != null) v.esq.remover();
+        if (v.tem("renasce") && r.nextDouble() < 0.3) renascer(e.getEntity().getLocation(), v.tipo);
+    }
+
+    private void renascer(Location l, String tipo) {
+        l.getWorld().spawnParticle(Particle.FLAME, l.clone().add(0, 0.5, 0), 60, 0.4, 0.5, 0.4, 0.05);
+        l.getWorld().playSound(l, Sound.ITEM_FIRECHARGE_USE, 1, 0.8f);
+        Bukkit.getScheduler().runTaskLater(p, () -> { if (l.isChunkLoaded()) { invocar(tipo, l); l.getWorld().spawnParticle(Particle.LAVA, l, 20, 0.3, 0.3, 0.3); } }, 50);
+    }
+
+    /** Mensagem de morte com o nome da criatura (sem dar nome à entidade, que faria o servidor registrar cada morte). */
+    @EventHandler(ignoreCancelled = true)
+    public void morteJogador(org.bukkit.event.entity.PlayerDeathEvent e) {
+        if (!(e.getEntity().getLastDamageCause() instanceof EntityDamageByEntityEvent ev)) return;
+        Entity d = ev.getDamager();
+        if (d instanceof Projectile pr && pr.getShooter() instanceof Entity atirador) d = atirador;
+        String tipo = tipo(d);
+        if (tipo == null) return;
+        String nome = Catalogo.txt(p.catalogo.criaturas.get(tipo), "nome", tipo);
+        e.deathMessage(Component.text(e.getEntity().getName() + " foi derrotado por " + nome));
     }
 
     /** O Ent defende a floresta: quem derruba árvores perto dele vira alvo. */
@@ -494,8 +555,8 @@ public final class Criaturas implements Listener {
             String comp = Catalogo.txt(d, "comportamento", "passivo");
             boolean ok = switch (grupo) {
                 case "ar" -> lugar.equals("ar");
-                case "animal" -> lugar.equals("superficie") && !comp.equals("hostil");
-                default -> comp.equals("hostil") && (caverna ? lugar.equals("caverna") : lugar.equals("superficie"));
+                case "animal" -> lugar.equals("superficie") && !comp.equals("hostil") && !comp.equals("chefe");
+                default -> (comp.equals("hostil") || comp.equals("chefe")) && (caverna ? lugar.equals("caverna") : lugar.equals("superficie"));
             };
             if (!ok) continue;
             if (h.equals("noite") && !noite && !caverna || h.equals("dia") && noite) continue;
@@ -505,12 +566,18 @@ public final class Criaturas implements Listener {
             soma += peso;
         }
         if (cand.isEmpty()) return;
+        // compete com o mob vanilla: uma criatura rara sozinha (peso 1) quase nunca substitui
+        if (r.nextDouble() >= Math.min(1, soma / 10.0)) return;
         double x = r.nextDouble(soma);
         String escolhido = cand.get(cand.size() - 1).getKey();
         for (var c : cand) { x -= c.getValue(); if (x < 0) { escolhido = c.getKey(); break; } }
         int limite = p.getConfig().getInt("criaturas.limite-por-area", 4);
         String fin = escolhido;
-        long perto = vivos.values().stream().filter(v -> v.tipo.equals(fin) && v.base.getWorld() == l.getWorld() && v.base.getLocation().distanceSquared(l) < 64 * 64).count();
+        JsonObject dEsc = p.catalogo.criaturas.get(fin);
+        boolean chefao = Catalogo.lista(dEsc, "especial").contains("mini_chefe") || Catalogo.txt(dEsc, "comportamento", "").equals("chefe");
+        if (chefao) limite = 1;
+        double raio = chefao ? 160 : 64;
+        long perto = vivos.values().stream().filter(v -> v.tipo.equals(fin) && v.base.getWorld() == l.getWorld() && v.base.getLocation().distanceSquared(l) < raio * raio).count();
         if (perto >= limite) return;
         if (motivo == CreatureSpawnEvent.SpawnReason.CHUNK_GEN) {
             // chunk ainda gerando: marca o animal e troca quando o chunk terminar de carregar
@@ -560,7 +627,7 @@ public final class Criaturas implements Listener {
     }
 
     public void desligar() {
-        for (Vivo v : vivos.values()) if (v.modelo != null) v.modelo.remove();
+        for (Vivo v : vivos.values()) { if (v.modelo != null) v.modelo.remove(); if (v.esq != null) v.esq.remover(); }
         for (BossBar b : barras.values()) for (Player pl : Bukkit.getOnlinePlayers()) pl.hideBossBar(b);
         vivos.clear();
     }

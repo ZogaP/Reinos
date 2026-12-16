@@ -38,6 +38,14 @@ commands:
   titulo:
     description: Ver e escolher seus títulos (aparecem no chat).
     usage: /titulo [nome|nenhum]
+  rc:
+    description: Chat só do seu reino. Com mensagem manda uma vez; sem mensagem liga e desliga.
+    usage: /rc [mensagem]
+    aliases: [chatreino]
+  ac:
+    description: Chat do seu reino com os aliados. Com mensagem manda uma vez; sem mensagem liga e desliga.
+    usage: /ac [mensagem]
+    aliases: [chataliados]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

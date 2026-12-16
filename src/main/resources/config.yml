@@ -73,6 +73,13 @@ casa:
   espera-segundos: 5
   recarga-minutos: 5
 
+# mercado entre jogadores (/mercado); a taxa vai para o tesouro do reino do vendedor
+mercado:
+  ativo: true
+  taxa-percentual: 5
+  max-ofertas: 10
+  dias-validade: 7
+
 # o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
 # Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
 protecao:

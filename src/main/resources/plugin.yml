@@ -38,6 +38,10 @@ commands:
   titulo:
     description: Ver e escolher seus títulos (aparecem no chat).
     usage: /titulo [nome|nenhum]
+  mercado:
+    description: Mercado entre jogadores, pago em coroas.
+    usage: /mercado [vender <preço>|minhas]
+    aliases: [loja]
   rc:
     description: Chat só do seu reino. Com mensagem manda uma vez; sem mensagem liga e desliga.
     usage: /rc [mensagem]

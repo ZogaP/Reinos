@@ -155,6 +155,9 @@ implements Listener {
         Bukkit.getPluginManager().registerEvents(this.painel, this);
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.Discord(this), this);
         this.casa = new br.reinos.servico.Casa(this);
+        br.reinos.servico.Mercado mercado = new br.reinos.servico.Mercado(this);
+        this.getCommand("mercado").setExecutor(mercado);
+        Bukkit.getPluginManager().registerEvents(mercado, this);
         Bukkit.getPluginManager().registerEvents(this.casa, this);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::tique,20L,20L);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::salvar,600L,600L);

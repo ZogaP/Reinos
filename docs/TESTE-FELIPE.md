@@ -45,3 +45,12 @@ Só em servidor de teste, nunca no dos amigos. Precisa de dois jogadores (ou uma
 - [ ] Com `discord.webhook` preenchido e `/reinos recarregar` (ou reinício), uma declaração de guerra aparece no canal em até 5 s.
 
 Anote o que falhar com print e a mensagem do console.
+
+## Mercado e casa (branch `felipe/mercado-e-casa`)
+
+- [ ] `/reino casa`: depois de 5 s parado, vai para o centro do reino. Andar ou levar dano no meio cancela. Em combate, recusa. Recarga de 5 min.
+- [ ] `/mercado vender 50` com uma pilha na mão: a pilha some da mão e aparece em `/mercado`.
+- [ ] Outro jogador com 50+ coroas clica e compra: recebe o item; o vendedor recebe 48 (taxa de 5% vai para o tesouro do reino dele), mesmo offline.
+- [ ] Sem coroas ou com inventário cheio, a compra é recusada e o item continua à venda.
+- [ ] `/mercado minhas`: clicar retira a oferta de volta. Mais de 10 ofertas é recusado.
+- [ ] Reiniciar o servidor: as ofertas continuam (`mercado.yml`). Não dá para tirar itens da vitrine arrastando ou com shift.

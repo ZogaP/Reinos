@@ -12,6 +12,9 @@ Plugin de fantasia medieval para Minecraft Java 26.3, Paper e Java 25. O mundo d
 | `claude/rotina-0.4.2` | Parte Claude 0.4.2 preservada, integrada na branch abaixo |
 | `codex/aventura-0.5.0` | Missões, níveis, talentos, poderes, armas, materiais e arquitetura em desenvolvimento; não instalar |
 | `integracao/0.5.0` | União das duas frentes, com rotina/eventos e aventura; validação automática em docs/VALIDACAO-INTEGRACAO.md; ainda não distribuir |
+| `claude/mundo` | Integração + validação de jogabilidade + plugin REINOS Mundo |
+| `claude/visual-felipe` (fork `lipefp/Reinos`) | Sobre `claude/mundo`: skins redesenhadas de todas as raças, acessórios 3D, proteção do território, chat do reino, painel, ranking e Discord; roteiro em docs/TESTE-FELIPE.md |
+| `felipe/fase3-mapa-defesa`, `felipe/fase4-cerco` | Propostas sobre a anterior: torres de defesa, BlueMap e cerco; dependem do aval do Miguel |
 
 O código original 0.4.0 não foi recebido como repositório: a base foi reconstruída do plugin e corrigida. A parte Claude 0.4.2 foi unida à aventura em `integracao/0.5.0`, preservando as duas branches de origem. Não chamar a 0.5.0 de pronta apenas porque compila.
 
@@ -26,6 +29,20 @@ python compilar.py --java 'C:\caminho\java.exe' --libraries 'C:\caminho\servidor
 O script usa ECJ e gera bytecode Java 21 contra a API do Paper. O resultado fica em `target`. O Maven também tem declaração das dependências; o caminho de build validado foi o script.
 
 Os testes JUnit podem ser executados com `python testar.py --java <java25> --libraries <libraries-do-Paper>`. Esse comando compila o projeto e testa regras, dados e pack; não altera um mundo de servidor.
+
+## Comandos novos da frente do Felipe
+
+| Comando | O que faz |
+| --- | --- |
+| `/rc [mensagem]` | Chat só do reino; sem mensagem, liga e desliga o modo |
+| `/ac [mensagem]` | Chat do reino com os aliados |
+| `/reino painel` | Liga ou desliga o painel lateral |
+| `/reino ranking [nivel\|populacao\|riqueza]` | Ranking dos reinos |
+| `/reino torre`, `/reino torres` | Comprar e listar torres de defesa (Fase 3) |
+| `/reino cerco` | Comprar o estandarte de cerco, em guerra (Fase 4) |
+
+Configuração nova no `config.yml`: `protecao.*`, `painel.*`, `discord.*` e, nas fases 3 e 4, `torres.*`, `mapa.*` e `cerco.*`.
+Arte: `scripts/skins_racas.py` gera todas as skins, `scripts/acessorios_racas.py` os acessórios e `scripts/assinar_skins.py` assina as de jogador no MineSkin.
 
 ## Trabalho conjunto
 

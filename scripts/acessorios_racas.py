@@ -181,6 +181,10 @@ def gola_vampiro():
         cubo([-3.2, -3.2, 12.0], [-2.0, 11.2, 15.2], 'preto', t, {'east': 'forro'}),
         cubo([18.0, -3.2, 12.0], [19.2, 11.2, 15.2], 'preto', t, {'west': 'forro'}),
         cubo([-4.0, 12.8, 15.2], [20.0, 13.6, 17.2], 'forro', t),
+        # borda vermelha vista de trás
+        cubo([-3.2, -3.2, 16.4], [-2.4, 12.8, 16.8], 'forro', t),
+        cubo([18.4, -3.2, 16.4], [19.2, 12.8, 16.8], 'forro', t),
+        cubo([-2.4, -3.2, 16.4], [18.4, -2.4, 16.8], 'forro', t),
         # broche de ouro com rubi preso no pescoço
         cubo([6.4, -4.8, -0.2], [9.6, -1.6, 0.8], 'ouro', t),
         cubo([7.2, -4.0, -0.6], [8.8, -2.4, -0.2], 'rubi', t),

@@ -102,7 +102,7 @@ def mumia(var, mulher, rei=False):
         k = alt * 2 + volta // 3 + deslocar
         if k % 4 == 3:
             return p.ruido(sombra, 4)
-        if p.rnd.random() < 0.025:
+        if p.rnd.random() < 0.008:
             return p.ruido(pele, 4)  # buraco mostrando a pele seca
         luz = 1.06 if nome in ('frente', 'cima') else 0.92 if nome == 'costas' else 1.0
         return p.ruido(escurece(linho, luz), 7)
@@ -152,6 +152,13 @@ def mumia(var, mulher, rei=False):
             return p.ruido(OURO if (alt * 2 + y) % 2 else LAPIS, 6)
         p.pinta('cabeca', toucado, fora=True)
         p.no_rosto_fora(3, 0, (190, 30, 40)); p.no_rosto_fora(4, 0, (190, 30, 40))  # cobra na testa
+        # abas do toucado caindo nos ombros: frente e costas do corpo, camada de fora
+        for y in range(5):
+            for x in (0, 1, 6, 7):
+                cor = OURO if y % 2 == 0 else LAPIS
+                p.img.putpixel((20 + x, 36 + y), clamp(p.ruido(cor, 6)) + (255,))
+            for x in range(8):
+                p.img.putpixel((32 + x, 36 + y), clamp(p.ruido(OURO if y % 2 == 0 else LAPIS, 6)) + (255,))
         for x in range(8):
             for y in (8, 9):
                 p.img.putpixel((20 + x, 20 + y), clamp(p.ruido(OURO, 6)) + (255,))

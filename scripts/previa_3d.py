@@ -132,7 +132,8 @@ def personagem(skin_path, modelo=None, tex=None):
         faces += [(c, r, n, sk) for c, r, n in faces_caixa(o, s, uv)]
         faces += [(c, r, n, sk) for c, r, n in faces_caixa(o, s, uv2, 0.5 if s[0] == 8 and s[1] == 8 else 0.25)]
     if modelo:
-        faces += faces_modelo(json.load(open(modelo)), Image.open(tex).convert('RGBA'))
+        t = Image.open(tex).convert('RGBA')
+        faces += faces_modelo(json.load(open(modelo)), t.crop((0, 0, t.width, t.width)))  # textura animada: primeiro quadro
     return faces
 
 if __name__ == '__main__':

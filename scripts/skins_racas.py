@@ -393,6 +393,169 @@ def humano(var, mulher, rei=False, anciao=False):
     return p.img
 
 
+# ---------------------------------------------------------------- elfo, orc e anão (mesmo molde, traços próprios)
+
+RACAS = {
+    'elfo': dict(
+        pele=[(240, 216, 192), (226, 198, 170), (202, 172, 140), (176, 146, 122)],
+        cabelo=[(232, 226, 204), (214, 182, 104), (122, 74, 42), (32, 30, 36)],
+        olho=[(80, 170, 110), (70, 130, 190), (130, 90, 170), (200, 160, 60)],
+        roupa=[(52, 96, 64), (40, 90, 96), (150, 156, 150), (96, 72, 120)],
+        calca=(70, 84, 56), detalhe=(200, 176, 96), cabelo_longo_homem=True,
+        rei_roupa=(226, 226, 216), rei_detalhe=(60, 120, 76)),
+    'orc': dict(
+        pele=[(104, 146, 72), (86, 126, 62), (112, 132, 82), (74, 104, 64)],
+        cabelo=[(30, 28, 26), (60, 40, 30), (30, 28, 26), (120, 40, 30)],
+        olho=[(230, 190, 40), (210, 60, 40), (230, 190, 40), (240, 140, 40)],
+        roupa=[(102, 70, 44), (72, 58, 46), (124, 42, 34), (132, 126, 112)],
+        calca=(62, 48, 36), detalhe=(150, 150, 156), moicano=True, presas=True, bracos_nus=True,
+        rei_roupa=(70, 62, 60), rei_detalhe=(150, 30, 30)),
+    'anao': dict(
+        pele=[(228, 182, 150), (208, 158, 122), (182, 132, 98), (152, 106, 78)],
+        cabelo=[(156, 74, 36), (96, 60, 36), (34, 30, 28), (206, 168, 92)],
+        olho=[(70, 100, 150), (90, 62, 40), (70, 110, 70), (90, 62, 40)],
+        roupa=[(130, 52, 40), (52, 76, 120), (96, 98, 104), (74, 98, 60)],
+        calca=(66, 50, 38), detalhe=(110, 74, 46), barba_longa=True, avental=True,
+        rei_roupa=(40, 60, 120), rei_detalhe=OURO),
+}
+
+
+def figura(raca, var, mulher, rei=False, anciao=False):
+    e = RACAS[raca]
+    p = Pintor(4000 + list(RACAS).index(raca) * 1000
+               + var * 7 + (500 if mulher else 0) + (99 if rei else 0) + (55 if anciao else 0), mulher)
+    pele = e['pele'][var]
+    cabelo = (178, 174, 170) if anciao else e['cabelo'][var]
+    roupa = e['rei_roupa'] if rei else e['roupa'][var]
+    det = e['rei_detalhe'] if rei else e['detalhe']
+    sombra_pele = escurece(pele, 0.82)
+    longo = mulher or e.get('cabelo_longo_homem')
+    moicano = e.get('moicano') and not mulher
+
+    def cabeca(nome, x, y, fw, fh, alt, volta):
+        if nome == 'baixo':
+            return p.ruido(sombra_pele, 3)
+        if moicano:
+            if nome == 'cima':
+                return p.ruido(cabelo, 6) if 3 <= x <= 4 else p.ruido(escurece(pele, 0.95), 4)
+            if nome == 'costas':
+                return p.ruido(cabelo, 6) if 3 <= x <= 4 and y < 5 else p.ruido(escurece(pele, 0.9), 4)
+            if nome == 'frente' and y == 0 and 3 <= x <= 4:
+                return p.ruido(cabelo, 6)
+            return p.ruido(pele if nome == 'frente' else escurece(pele, 0.95), 3)
+        if nome == 'cima' or nome == 'costas':
+            return p.ruido(cabelo, 7)
+        if nome in ('esq', 'dir'):
+            perto = (nome == 'esq' and x < 2) or (nome == 'dir' and x > 5)
+            if y < 2 or (not perto and y < (8 if longo else 5)):
+                return p.ruido(cabelo, 7)
+            return p.ruido(pele if y < 7 else sombra_pele, 3)
+        if y == 0 or (y == 1 and (x < 2 or x > 5 or mulher)):
+            return p.ruido(cabelo, 7)
+        if longo and x in (0, 7) and y < 7:
+            return p.ruido(cabelo, 7)
+        return p.ruido(pele, 3)
+
+    p.pinta('cabeca', cabeca)
+    sobr = escurece(cabelo, 0.8) if not moicano else escurece(pele, 0.6)
+    for x in (1, 2, 5, 6):
+        p.no_rosto(x, 2 if not mulher else 3, sobr)
+    olho = e['olho'][var]
+    branco = (240, 240, 236) if raca != 'orc' else (220, 210, 150)
+    p.no_rosto(1, 4, branco); p.no_rosto(2, 4, olho); p.no_rosto(5, 4, olho); p.no_rosto(6, 4, branco)
+    p.no_rosto(3, 5, escurece(pele, 0.86)); p.no_rosto(4, 5, escurece(pele, 0.78))
+    boca = (150, 70, 70) if mulher and raca != 'orc' else escurece(pele, 0.6)
+    p.no_rosto(3, 6, boca); p.no_rosto(4, 6, boca)
+    if e.get('presas'):
+        p.no_rosto(2, 6, (236, 228, 200)); p.no_rosto(5, 6, (236, 228, 200))
+        p.no_rosto(2, 5, (236, 228, 200)); p.no_rosto(5, 5, (236, 228, 200))
+        if var in (1, 3):
+            p.no_rosto(6, 2, (70, 40, 34)); p.no_rosto(6, 3, (70, 40, 34))  # cicatriz
+    barba = e.get('barba_longa') and not mulher
+    if barba or (not mulher and raca == 'elfo' and False):
+        for x in range(8):
+            for y in (5, 6, 7):
+                if y == 5 and 2 <= x <= 5:
+                    continue
+                if y == 6 and x in (3, 4):
+                    continue
+                p.no_rosto(x, y, p.ruido(escurece(cabelo, 0.95), 6))
+        p.no_rosto(3, 5, escurece(cabelo, 0.75)); p.no_rosto(4, 5, escurece(cabelo, 0.75))  # bigode
+    if mulher and raca == 'anao':
+        # tranças laterais em vez de barba
+        for y in range(2, 8):
+            p.no_rosto_fora(0, y, p.ruido(cabelo, 7)); p.no_rosto_fora(7, y, p.ruido(cabelo, 7))
+        p.no_rosto_fora(0, 6, OURO); p.no_rosto_fora(7, 6, OURO)
+    if longo:
+        for x in range(8):
+            for y in range(7 if mulher else 4):
+                p.img.putpixel((32 + x, 36 + y), clamp(p.ruido(cabelo, 7)) + (255,))
+        if mulher:
+            for x in range(8):
+                p.no_rosto_fora(x, 0, p.ruido(cabelo, 7))
+    if anciao:
+        p.no_rosto(1, 3, escurece(pele, 0.85)); p.no_rosto(6, 3, escurece(pele, 0.85))
+    if rei and raca == 'elfo':
+        for x in range(8):
+            p.no_rosto_fora(x, 1, p.ruido((210, 210, 214), 6))  # diadema de prata
+        p.no_rosto_fora(3, 1, (80, 170, 110)); p.no_rosto_fora(4, 1, (80, 170, 110))
+
+    def corpo(nome, x, y, fw, fh, alt, volta):
+        if y == 7 and nome != 'cima':
+            return (66, 44, 28) if not (nome == 'frente' and x in (3, 4)) else (200, 164, 70)
+        if nome == 'frente':
+            if barba and y <= 4 and 1 <= x <= 6 and not (y == 4 and x in (1, 6)):
+                return p.ruido(escurece(cabelo, 0.92 - 0.03 * y), 6)  # barba descendo no peito
+            if e.get('avental') and not rei and 2 <= x <= 5 and y >= 3:
+                return p.ruido((120, 84, 54), 5)  # avental de couro
+            if rei and x in (2, 5):
+                return p.ruido(det, 6)
+            if raca == 'elfo' and y < 7 and x in (3, 4) and y % 2 == 1:
+                return det  # botões
+            if raca == 'orc' and not rei and y < 7 and (x + y) % 5 == 0:
+                return p.ruido(escurece(roupa, 0.75), 4)  # remendos
+            return p.ruido(roupa, 6)
+        if nome == 'costas':
+            if rei:
+                return p.ruido(det if raca != 'anao' else (130, 30, 34), 6)
+            return p.ruido(escurece(roupa, 0.94), 6)
+        return p.ruido(roupa, 6)
+
+    p.pinta('corpo', corpo)
+
+    def braco(nome, x, y, fw, fh, alt, volta):
+        if nome == 'baixo' or (nome != 'cima' and y >= fh - 3):
+            return p.ruido(pele, 3)
+        if e.get('bracos_nus') and not rei and nome != 'cima' and y >= 4:
+            if y == fh - 4:
+                return p.ruido((90, 64, 44), 4)  # bracelete de couro
+            return p.ruido(pele, 4)
+        if nome != 'cima' and y == fh - 4:
+            return p.ruido(det, 4)
+        return p.ruido(roupa, 6)
+
+    p.pinta('braco_d', braco); p.pinta('braco_e', braco)
+
+    def perna(nome, x, y, fw, fh, alt, volta):
+        if alt <= 2:
+            return p.ruido((54, 40, 30), 4)
+        if mulher and raca == 'elfo' and alt >= 4:
+            return p.ruido(escurece(roupa, 0.9 if alt % 3 else 0.82), 5)
+        return p.ruido(e['calca'], 5)
+
+    p.pinta('perna_d', perna); p.pinta('perna_e', perna)
+
+    if raca == 'orc' and not mulher:
+        # ombreiras de pele na camada de fora
+        for x in range(8):
+            p.img.putpixel((20 + x, 36), clamp(p.ruido((140, 130, 112), 10)) + (255,))
+        for x in range(4):
+            for y in range(2):
+                p.img.putpixel((44 + x, 36 + y), clamp(p.ruido((140, 130, 112), 10)) + (255,))
+                p.img.putpixel((52 + x, 52 + y), clamp(p.ruido((140, 130, 112), 10)) + (255,))
+    return p.img
+
+
 def png(im):
     b = io.BytesIO(); im.save(b, 'PNG'); return b.getvalue()
 
@@ -421,6 +584,12 @@ def gerar():
             arquivos[f'reinos_humano_{"f" if mulher else "m"}_v0{var + 1}'] = sombrear(humano(var, mulher), f'humano{var}{mulher}')
         arquivos[f'reinos_humano_{"f" if mulher else "m"}_anciao'] = sombrear(humano(0, mulher, anciao=True), f'humano-anciao{mulher}')
     arquivos['reinos_rei_humano'] = sombrear(humano(2, False, rei=True), 'rei-humano')
+    for r in RACAS:
+        for mulher in (False, True):
+            for var in range(4):
+                arquivos[f'reinos_{r}_{"f" if mulher else "m"}_v0{var + 1}'] = sombrear(figura(r, var, mulher), f'{r}{var}{mulher}')
+            arquivos[f'reinos_{r}_{"f" if mulher else "m"}_anciao'] = sombrear(figura(r, 0, mulher, anciao=True), f'{r}-anciao{mulher}')
+        arquivos[f'reinos_rei_{r}'] = sombrear(figura(r, 0, False, rei=True), f'rei-{r}')
     return arquivos
 
 

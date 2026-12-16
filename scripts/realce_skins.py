@@ -3,7 +3,7 @@
 
 A cor e o desenho de cada skin continuam os mesmos; o script só dá volume. Trabalha sempre a partir das
 originais guardadas em arte/skins-originais/ (copiadas do pack na primeira vez), então rodar de novo não
-acumula efeito. Múmia, vampiro e humano ficam de fora: são redesenhadas por scripts/skins_racas.py.
+acumula efeito. Múmia, vampiro, humano, elfo, orc e anão ficam de fora: são redesenhadas por scripts/skins_racas.py.
 
 Vale para os cidadãos na hora (eles usam o pack). Para os jogadores, as skins precisam ser assinadas de novo
 (ver arte/skins/LEIA.md); até lá eles continuam com a versão assinada antiga.
@@ -91,6 +91,17 @@ def cabelo_3d(src, im):
                     im.putpixel(alvo, mult(c, 1.08 if nome == 'cima' else 1.0))
 
 
+REDESENHADAS = ('humano', 'elfo', 'orc', 'anao')
+
+
+def redesenhada(nome):
+    """Skins comuns, ancião e rei das raças que scripts/skins_racas.py redesenha (não bárbaro, espião, mercador)."""
+    for r in REDESENHADAS:
+        if nome in (f'reinos_rei_{r}.png',) or any(nome == f'reinos_{r}_{s}_{v}.png' for s in 'mf' for v in ('v01', 'v02', 'v03', 'v04', 'anciao')):
+            return True
+    return False
+
+
 def png(im):
     b = io.BytesIO(); im.save(b, 'PNG'); return b.getvalue()
 
@@ -100,7 +111,7 @@ def main():
         data = {n: z.read(n) for n in z.namelist() if not n.endswith('/')}
     alvos = sorted(n for n in data if n.startswith(PREFIXO) and n.endswith('.png')
                    and 'mumia' not in n and 'vampiro' not in n
-                   and not n.endswith(('humano_m_v01.png', 'humano_m_v02.png', 'humano_m_v03.png', 'humano_m_v04.png', 'humano_f_v01.png', 'humano_f_v02.png', 'humano_f_v03.png', 'humano_f_v04.png', 'humano_m_anciao.png', 'humano_f_anciao.png', 'rei_humano.png')))
+                   and not redesenhada(n[len(PREFIXO):]))
     ORIG.mkdir(parents=True, exist_ok=True)
     for n in alvos:
         nome = n[len(PREFIXO):]

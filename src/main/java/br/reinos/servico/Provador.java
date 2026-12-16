@@ -159,6 +159,12 @@ implements Listener {
             return;
         }
         Dados.Jogador j = this.p.armazem.jogador(pl.getUniqueId(), pl.getName());
+        if (this.p.reinos.quemTemRaca(r, pl.getUniqueId()) != null) {
+            pl.sendMessage(net.kyori.adventure.text.Component.text("Algu\u00e9m acabou de escolher essa ra\u00e7a. Escolha outra.", net.kyori.adventure.text.format.NamedTextColor.RED));
+            this.fechar(pl);
+            this.p.menus.abrirRacas(pl);
+            return;
+        }
         j.raca = r;
         j.sexo = parte[1].charAt(0);
         j.variacao = parte[1].charAt(1) - 48;

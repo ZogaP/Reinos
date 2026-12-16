@@ -108,6 +108,14 @@ implements Listener {
             Raca r2 = disponiveis.get(i);
             Dados.Reino dono = this.p.reinos.umaRacaPorReino ? this.p.reinos.reinoDaRaca(r2) : null;
             List<String> lore = new ArrayList<>(List.of("Tamanho: " + Math.round(r2.escala * 100.0) + "%", "+ " + r2.vantagem, "\u2212 " + r2.desvantagem, ""));
+            Dados.Jogador quem = this.p.reinos.quemTemRaca(r2, pl.getUniqueId());
+            if (quem != null) {
+                lore.add("\ud83d\udd12 J\u00e1 escolhida por " + quem.nome + ".");
+                lore.add(dono != null ? "Para ser " + r2.masculino + ", pe\u00e7a convite ao reino " + dono.nome + "." : "Para ser " + r2.masculino + ", entre no reino de " + quem.nome + " quando ele fundar.");
+                inv.setItem(slots[i], Menus.emblema(r2, "\u00a77" + r2.masculino + " (j\u00e1 escolhida)", lore));
+                h.acoes.put(slots[i], "ocupada:" + r2.name());
+                continue;
+            }
             if (dono != null) { lore.add("\u2691 J\u00e1 existe o reino desta ra\u00e7a: " + dono.nome); lore.add("Com ela voc\u00ea s\u00f3 pode entrar nele (pe\u00e7a convite)."); lore.add(""); }
             lore.add("\u25b6 Clique para escolher");
             inv.setItem(slots[i], Menus.emblema(r2, r2.masculino, lore));
@@ -356,8 +364,16 @@ implements Listener {
                 this.abrirRacas(pl);
                 return;
             }
+            if (a instanceof String oc && oc.startsWith("ocupada:")) {
+                Raca r = Raca.valueOf(oc.substring(8));
+                Dados.Jogador quem = this.p.reinos.quemTemRaca(r, pl.getUniqueId());
+                pl.sendMessage(net.kyori.adventure.text.Component.text("A ra\u00e7a " + r.masculino + " j\u00e1 foi escolhida" + (quem != null ? " por " + quem.nome : "") + ". Escolha outra ou pe\u00e7a para entrar no reino dele.", net.kyori.adventure.text.format.NamedTextColor.RED));
+                this.abrirRacas(pl);
+                return;
+            }
             if (a instanceof Raca) {
                 Raca r = (Raca)((Object)a);
+                if (this.p.reinos.quemTemRaca(r, pl.getUniqueId()) != null) { this.abrirRacas(pl); return; }
                 this.racaEscolhida.put(pl.getUniqueId(), r);
                 if (this.p.getConfig().getBoolean("origem.provador", true)) {
                     this.p.provador.abrir(pl, r);
@@ -370,7 +386,9 @@ implements Listener {
                 String s = (String)a;
                 if (h.tela == Tela.APARENCIA) {
                     Raca r;
-                    j.raca = r = this.racaEscolhida.get(pl.getUniqueId());
+                    r = this.racaEscolhida.get(pl.getUniqueId());
+                    if (this.p.reinos.quemTemRaca(r, pl.getUniqueId()) != null) { pl.sendMessage("Algu\u00e9m acabou de escolher essa ra\u00e7a. Escolha outra."); this.abrirRacas(pl); return; }
+                    j.raca = r;
                     j.sexo = s.charAt(0);
                     j.variacao = s.charAt(1) - 48;
                     this.abrirClasses(pl);

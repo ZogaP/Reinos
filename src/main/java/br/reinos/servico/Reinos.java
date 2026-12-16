@@ -31,6 +31,17 @@ public final class Reinos {
     /** Cada raça tem um só reino de jogadores: quem quiser a mesma raça entra no reino que já existe. */
     public boolean umaRacaPorReino = true;
 
+    /** Raça única: depois que alguém escolhe uma raça no Salão, ela some do menu dos outros (só entrando no reino dele). */
+    public boolean racaUnica = true;
+
+    /** Quem já escolheu a raça r (fora o próprio jogador), ou null. */
+    public Dados.Jogador quemTemRaca(br.reinos.modelo.Raca r, UUID exceto) {
+        if (r == null || !this.racaUnica) return null;
+        for (Dados.Jogador o : this.a.jogadores.values())
+            if (o.raca == r && !o.id.equals(exceto)) return o;
+        return null;
+    }
+
     /** Reino de jogadores (não NPC) cuja raça é r: a raça do soberano. */
     public Dados.Reino reinoDaRaca(br.reinos.modelo.Raca r) {
         if (r == null) return null;

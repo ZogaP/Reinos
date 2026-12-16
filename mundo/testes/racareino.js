@@ -78,15 +78,21 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   tp(ana, 3000.5, 120, 0.5); tp(bia, 3002.5, 120, 0.5); await w(2500)
   let i = desde(ana); ana.chat('/reino fundar Toca Verde'); await esperar(ana, i, 'fundado', 8000)
   checar('Ana (gnoma) funda o reino dos gnomos', viu(ana, i, 'fundado'))
-  // Caio escolhe gnomo: o menu avisa que já existe o reino
+  // Caio: a raça Gnomo já foi escolhida, então fica bloqueada no menu
   const caio = criar('Caio_Teste'); const menuCaio = janela(caio, 30000)
   await spawn(caio); const jan = await menuCaio
   const gnomo = jan.slots.find(it => it && JSON.stringify(it).includes('Gnomo'))
-  checar('menu de raças avisa que já existe o reino dos gnomos', gnomo && JSON.stringify(gnomo).includes('Toca Verde'))
-  await origem(caio, 'Gnomo', 'Gnom', 29, jan)
+  checar('menu mostra Gnomo bloqueado (já escolhida por Ana)', gnomo && JSON.stringify(gnomo).includes('escolhida') && JSON.stringify(gnomo).includes('Ana_Teste'))
+  const elfo = jan.slots.find(it => it && JSON.stringify(it).includes('Elfo') && !JSON.stringify(it).includes('Sombrio'))
+  checar('Elfo também bloqueado (Bia escolheu)', elfo && JSON.stringify(elfo).includes('escolhida'))
+  let iC = desde(caio); const reaberto = janela(caio, 8000)
+  await caio.clickWindow(jan.slots.indexOf(gnomo), 0, 0); await w(1500)
+  checar('clicar na raça bloqueada não deixa escolher', viu(caio, iC, 'já foi escolhida'))
+  const jan2 = await reaberto.catch(() => caio.currentWindow)
+  await origem(caio, 'Anão', 'Anã', 29, jan2)
+  const n0 = linhasLog(); consola('data get entity Caio_Teste BukkitValues."reinos:raca"'); await w(1200)
+  checar('Caio fica com Anão', logDesde(n0).some(l => l.includes('ANAO')))
   consola('gamemode survival Caio_Teste'); tp(caio, 3004.5, 120, 0.5); await w(2500)
-  i = desde(caio); caio.chat('/reino fundar Outra Toca'); await w(2500)
-  checar('segundo reino de gnomos é recusado (' + ultimas(caio, i).slice(0, 90) + ')', viu(caio, i, 'Cada raça tem um só reino') && !viu(caio, i, 'fundado'))
   // Bia (elfa) é convidada e vira gnoma ao entrar
   i = desde(ana); ana.chat('/reino convidar Bia_Teste'); await w(1500)
   i = desde(bia); bia.chat('/reino entrar toca_verde'); await w(1500)
@@ -95,10 +101,6 @@ const input = (b, i) => b._client.write('player_input', { inputs: Object.assign(
   checar('ao confirmar, Bia entra e vira gnoma', viu(bia, i, 'Agora você é Gnoma'))
   const n = linhasLog(); consola('data get entity Bia_Teste BukkitValues."reinos:raca"'); await w(1200)
   checar('a raça salva no jogador mudou', logDesde(n).some(l => l.includes('GNOMO')))
-  // Caio, convidado, entra sem precisar confirmar (já é gnomo)
-  ana.chat('/reino convidar Caio_Teste'); await w(1200)
-  i = desde(caio); caio.chat('/reino entrar toca_verde'); await w(2000)
-  checar('Caio (já gnomo) entra direto', !viu(caio, i, 'confirmar') && !viu(caio, i, 'vira'))
   const ok = res.filter(x => x).length
   console.log(`RESULTADO RAÇA POR REINO: ${ok}/${res.length}`)
   ana.quit(); bia.quit(); caio.quit(); await w(1000); process.exit(0)

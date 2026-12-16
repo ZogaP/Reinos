@@ -6,7 +6,7 @@ package br.reinos.modelo;
 public enum Raca {
     HUMANO("Humano", "Humana", 1.0, 0, 0.0, 0, 0.0, 1, null, "Equilibrado; reino evolui mais barato; diplomacia mais f\u00e1cil.", "Nada extremo."),
     ANAO("An\u00e3o", "An\u00e3", 0.7, 2, -0.05, 0, 0.3, 1, null, "Minera mais r\u00e1pido; resiste a fogo e lava.", "Mais lento."),
-    GNOMO("Gnomo", "Gnoma", 0.6, -4, 0.05, 0, 0.0, 2, "touca_gnomo", "R\u00e1pido; engenhoso: 25% de chance de n\u00e3o gastar o bloco ao construir no reino e obras dos trabalhadores pela metade.", "Pouca vida."),
+    GNOMO("Gnomo", "Gnoma", 0.75, -4, 0.05, 0, 0.0, 2, "touca_gnomo", "Corpo compacto: passa em v\u00e3os de 1,5 bloco, cai melhor e \u00e9 dif\u00edcil de acertar; Olho de Joalheiro: acha pepitas e gemas ao cavar.", "Pouca vida (8 cora\u00e7\u00f5es) e alcance corpo a corpo menor."),
     ELFO("Elfo", "Elfa", 1.05, -2, 0.08, 0, 0.0, 1, "orelhas_elfo", "R\u00e1pido, pula alto, enxerga no escuro.", "Menos vida."),
     ELFO_SOMBRIO("Elfo Sombrio", "Elfa Sombria", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_elfo_sombrio", "Invis\u00edvel no escuro; mais forte \u00e0 noite.", "Ofuscado pelo sol (fica fraco, lento e sem vista)."),
     GOBLIN("Goblin", "Goblin", 0.55, -6, 0.05, 0, 0.0, 1, "orelhas_goblin", "Passa em buracos de 1 bloco; rouba mais em invas\u00f5es.", "Muito pouca vida."),

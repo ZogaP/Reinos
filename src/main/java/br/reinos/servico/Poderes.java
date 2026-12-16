@@ -124,6 +124,10 @@ public final class Poderes implements Listener,CommandExecutor {
         controles.entrySet().removeIf(entry->{Entity alvo=Bukkit.getEntity(entry.getKey());if(!(alvo instanceof LivingEntity le))return true;
             entry.getValue().removeIf(c->{if(c.ate()<agora)return true;Player autor=Bukkit.getPlayer(c.autor());if(autor!=null&&p.combate.pode(autor,le))return false;PotionEffect ef=le.getPotionEffect(c.tipo());if(ef!=null&&ef.getAmplifier()==c.amp()&&ef.getDuration()<=Math.max(0,(c.ate()-agora)/50+5))le.removePotionEffect(c.tipo());return true;});return entry.getValue().isEmpty();});
     }
+    /** Armas raciais: abates do Orc estendem a fúria ativa. */
+    public boolean estenderFuria(Player pl,long ms){Long ate=furiosos.get(pl.getUniqueId());if(ate==null||ate<=System.currentTimeMillis())return false;furiosos.put(pl.getUniqueId(),ate+ms);return true;}
+    /** Armas raciais: zera (ou adianta) a recarga do poder racial. */
+    public void adiantarRecarga(Player pl,long ms){Progresso a=p.aventura.jogador(pl).aventura;a.recargaRacial=ms<0?0:Math.max(0,a.recargaRacial-ms);}
     public void limparFuria(Player pl){AttributeInstance at=pl.getAttribute(Attribute.ATTACK_DAMAGE);if(at!=null)at.getModifiers().stream().filter(m->m.getKey().equals(furia)).toList().forEach(at::removeModifier);furiosos.remove(pl.getUniqueId());}
     public void limpar(){for(Player pl:Bukkit.getOnlinePlayers())limparFuria(pl);preparados.clear();marcas.clear();}
     /** Atalho do poder racial: agachar + clique esquerdo no ar (nada mais usa essa combinação). */

@@ -58,7 +58,7 @@ public final class Racas {
             pl.getPersistentDataContainer().remove(this.chave);
             pl.getPersistentDataContainer().remove(new NamespacedKey(this.p, "fera"));
             pl.getPersistentDataContainer().remove(new NamespacedKey(this.p, "seco"));
-            for (Attribute at : new Attribute[]{Attribute.SCALE, Attribute.MAX_HEALTH, Attribute.MOVEMENT_SPEED, Attribute.ATTACK_DAMAGE, Attribute.BLOCK_BREAK_SPEED, Attribute.JUMP_STRENGTH, Attribute.SAFE_FALL_DISTANCE, Attribute.WATER_MOVEMENT_EFFICIENCY, Attribute.OXYGEN_BONUS}) {
+            for (Attribute at : new Attribute[]{Attribute.SCALE, Attribute.MAX_HEALTH, Attribute.MOVEMENT_SPEED, Attribute.ATTACK_DAMAGE, Attribute.BLOCK_BREAK_SPEED, Attribute.JUMP_STRENGTH, Attribute.SAFE_FALL_DISTANCE, Attribute.WATER_MOVEMENT_EFFICIENCY, Attribute.OXYGEN_BONUS, Attribute.FALL_DAMAGE_MULTIPLIER, Attribute.ENTITY_INTERACTION_RANGE}) {
                 this.mod(pl, at, 0.0, AttributeModifier.Operation.ADD_NUMBER);
             }
             return;
@@ -72,6 +72,9 @@ public final class Racas {
         this.mod(pl, Attribute.BLOCK_BREAK_SPEED, r.quebra, AttributeModifier.Operation.ADD_SCALAR);
         this.mod(pl, Attribute.JUMP_STRENGTH, r == Raca.ELFO ? 0.1 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
         this.mod(pl, Attribute.SAFE_FALL_DISTANCE, r == Raca.FADA ? 10.0 : (double)(r == Raca.ELFO ? 2 : 0), AttributeModifier.Operation.ADD_NUMBER);
+        // Gnomo — Corpo Compacto: cai melhor; braço curto (alcance corpo a corpo menor)
+        this.mod(pl, Attribute.FALL_DAMAGE_MULTIPLIER, r == Raca.GNOMO ? -0.4 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
+        this.mod(pl, Attribute.ENTITY_INTERACTION_RANGE, r == Raca.GNOMO ? -0.5 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
         this.mod(pl, Attribute.WATER_MOVEMENT_EFFICIENCY, r == Raca.TRITAO ? 1.0 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
         this.mod(pl, Attribute.OXYGEN_BONUS, r == Raca.TRITAO || r == Raca.MORTO_VIVO ? 1000.0 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
         if (pl.getHealth() > pl.getAttribute(Attribute.MAX_HEALTH).getValue()) {

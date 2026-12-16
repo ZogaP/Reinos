@@ -15,15 +15,19 @@ def pecas(tipo):
         ponta=([7.4,14,7.4],[8.6,16,8.6],'metal')
         return [cabo,([4,7,6.5],[12,8.5,9.5],'acento'),lamina,ponta]
     if tipo=='anao':return [([7,0,7],[9,12,9],'cabo'),([3,10,5],[13,15,11],'metal'),([2,11,6],[3,14,10],'acento'),([13,11,6],[14,14,10],'acento')]
-    if tipo=='gnomo':return [cabo,([5,8,6],[11,11,10],'metal'),([4,10,6],[6,15,10],'metal'),([10,10,6],[12,15,10],'metal')]
+    # picareta-adaga: lâmina curta para cima e cabeça de picareta atravessada
+    if tipo=='gnomo':return [([7,0,7],[9,8,9],'cabo'),([4,7,6.5],[12,8.5,9.5],'acento'),([7.2,8.5,7.2],[8.8,14,8.8],'metal'),([7.6,14,7.6],[8.4,16,8.4],'metal'),([2,11,7.3],[14,12.5,8.7],'metal'),([1,10,7.4],[2.5,11.5,8.6],'metal'),([13.5,10,7.4],[15,11.5,8.6],'metal')]
     if tipo=='orc':return [([7,0,7],[9,15,9],'cabo'),([2,9,6],[7,15,10],'metal'),([1,10,6],[3,14,10],'metal'),([9,11,7],[11,14,9],'acento')]
     if tipo=='meio_gigante':return [cabo,([4,7,4],[12,15,12],'cabo'),([3,10,3],[13,12,13],'acento')]
     if tipo=='draconiano':return [([7.3,0,7.3],[8.7,13,8.7],'cabo'),([6,10,7],[10,14,9],'metal'),([7,13,7],[9,16,9],'metal'),([4,9,7],[12,10,9],'acento')]
     if tipo=='tritao':return [cabo,([3,8,6.5],[13,10,9.5],'metal'),([3,9,7],[5,15,9],'metal'),([7,9,7],[9,16,9],'metal'),([11,9,7],[13,15,9],'metal')]
     if tipo=='morto_vivo':return [([7,0,7],[9,15,9],'cabo'),([2,13,7],[8,16,9],'metal'),([1,10,7],[3,15,9],'metal')]
     if tipo=='licantropo':return [([4,4,5],[12,7,10],'cabo'),*([ [x,7,6],[x+1,15,8],'metal'] for x in [4,7,10])]
-    if tipo in ['fada','mumia']:return [([7.2,0,7.2],[8.8,12,8.8],'cabo'),([5,10,6],[11,15,10],'acento'),([7,13,7],[9,16,9],'metal')]
-    if tipo=='goblin':return [([7,0,7],[9,13,9],'cabo'),([1,9,6],[15,11,9],'metal'),([1,7,6],[3,10,9],'cabo'),([13,7,6],[15,10,9],'cabo'),([2,7,7.8],[14,7.3,8.1],'acento')]
+    # khopesh: lâmina reta que faz o gancho no alto
+    if tipo=='mumia':return [([7,0,7],[9,6,9],'cabo'),([5,5.5,6.5],[11,6.5,9.5],'acento'),([7.2,6.5,7.5],[8.8,12,8.5],'metal'),([8.2,11,7.5],[10.5,14,8.5],'metal'),([9.5,13,7.5],[12,15,8.5],'metal'),([11,12,7.5],[12.5,13.5,8.5],'metal')]
+    if tipo=='fada':return [([7.2,0,7.2],[8.8,12,8.8],'cabo'),([5,10,6],[11,15,10],'acento'),([7,13,7],[9,16,9],'metal')]
+    # faca dentada: lâmina larga com dentes num lado
+    if tipo=='goblin':return [([7.2,0,7.2],[8.8,6,8.8],'cabo'),([6,6,6.8],[10,7,9.2],'cabo'),([7,7,7.6],[9.6,14,8.4],'metal'),([7.3,14,7.7],[8.8,15.5,8.3],'metal'),([9.6,8,7.7],[10.4,9,8.3],'metal'),([9.6,10,7.7],[10.4,11,8.3],'metal'),([9.6,12,7.7],[10.4,13,8.3],'metal')]
     return [cabo,lamina]
 
 def main():

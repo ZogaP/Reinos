@@ -102,8 +102,9 @@ class PackTest {
                     assertTrue(modelo.contains("minecraft:block/"), "texturas vanilla do item " + chave);
                 }
             }
-            assertEquals("BOW", br.reinos.servico.ArmasRaciais.perfil(Raca.GOBLIN).material(),
-                "não reintroduzir besta carregada enquanto set_equipment está sob investigação");
+            for (Raca r : Raca.values()) for (int t = 1; t <= 3; t++)
+                assertNotEquals("CROSSBOW", br.reinos.servico.ArmasRaciais.perfil(r).material(t),
+                    "não reintroduzir besta carregada enquanto set_equipment está sob investigação");
         }
     }
 }

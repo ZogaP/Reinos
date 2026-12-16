@@ -33,6 +33,8 @@ public final class PackMundo implements Listener {
     private HttpServer http;
     private Object servidorReinos;
     private final Map<UUID, Long> enviado = new HashMap<>();
+    /** Jogadores que já estão com o nosso pack carregado (evita reenviar em laço). */
+    private final java.util.Set<UUID> carregado = new java.util.HashSet<>();
 
     public PackMundo(MundoPlugin p) { this.p = p; }
 
@@ -119,13 +121,17 @@ public final class PackMundo implements Listener {
     }
 
     @EventHandler
-    public void saiu(PlayerQuitEvent e) { enviado.remove(e.getPlayer().getUniqueId()); }
+    public void saiu(PlayerQuitEvent e) { enviado.remove(e.getPlayer().getUniqueId()); carregado.remove(e.getPlayer().getUniqueId()); }
 
     /** Quando o pack do REINOS termina (ele usa "substituir"), soma o nosso por cima. */
     @EventHandler
     public void status(PlayerResourcePackStatusEvent e) {
         Player pl = e.getPlayer();
         if (id != null && id.equals(e.getID())) {
+            if (e.getStatus() == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) carregado.add(pl.getUniqueId());
+            else if (e.getStatus() == PlayerResourcePackStatusEvent.Status.DISCARDED || e.getStatus() == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD
+                    || e.getStatus() == PlayerResourcePackStatusEvent.Status.INVALID_URL || e.getStatus() == PlayerResourcePackStatusEvent.Status.FAILED_RELOAD
+                    || e.getStatus() == PlayerResourcePackStatusEvent.Status.DECLINED) carregado.remove(pl.getUniqueId());
             if (e.getStatus() == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD || e.getStatus() == PlayerResourcePackStatusEvent.Status.INVALID_URL)
                 pl.sendMessage(Component.text("O pack do REINOS Mundo não baixou (" + e.getStatus() + "). As criaturas vão aparecer como papel. Use /mundo pack.", NamedTextColor.RED));
             return;
@@ -135,8 +141,10 @@ public final class PackMundo implements Listener {
             default -> false;
         };
         if (!fim) return;
+        // o nosso pack já está aplicado: o cliente só recarregou tudo (isso gera status de novo para o outro pack) — não reenviar
+        if (carregado.contains(pl.getUniqueId())) return;
         Long ult = enviado.get(pl.getUniqueId());
         if (ult != null && System.currentTimeMillis() - ult < 3000) return;
-        Bukkit.getScheduler().runTaskLater(p, () -> { if (pl.isOnline()) enviar(pl); }, 2);
+        Bukkit.getScheduler().runTaskLater(p, () -> { if (pl.isOnline() && !carregado.contains(pl.getUniqueId())) enviar(pl); }, 10);
     }
 }

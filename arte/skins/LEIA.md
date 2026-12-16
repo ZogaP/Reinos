@@ -13,3 +13,10 @@ vampiro deixarem de usar a skin do morto-vivo:
 
 O plugin passa a usar a skin própria assim que a chave existir; as que faltarem continuam caindo no morto-vivo.
 As skins `reinos_rei_*` são só de cidadão e não precisam ser assinadas.
+
+## Realce das outras raças
+
+`scripts/realce_skins.py` deu volume (sombra por face, sombra embaixo de cabelo e cinto, cabelo em 3D) às skins
+das outras 13 raças no pack. As originais ficam em `arte/skins-originais/`. Os cidadãos já usam a versão realçada.
+Os jogadores continuam com a versão assinada antiga até alguém assinar as novas; para isso, use os PNGs de
+`assets/reinos/textures/entity/raca/` dentro do `REINOS-pack.zip`, seguindo os mesmos passos acima.

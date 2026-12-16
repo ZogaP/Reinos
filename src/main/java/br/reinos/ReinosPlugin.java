@@ -60,6 +60,9 @@ extends JavaPlugin
 implements Listener {
     public Armazem armazem;
     public Reinos reinos;
+    public br.reinos.servico.Painel painel;
+    public br.reinos.servico.Casa casa;
+    public br.reinos.servico.Perfil perfil;
     public Racas racas;
     public Skins skins;
     public Habilidades habilidades;
@@ -73,21 +76,38 @@ implements Listener {
     public Construtor construtor;
     public Trabalho trabalho;
     public Salao salao;
+    public br.reinos.servico.Aventura aventura;
+    public br.reinos.servico.Poderes poderes;
+    public br.reinos.servico.Combate combate;
+    public br.reinos.servico.MateriaisObras materiais;
+    public br.reinos.servico.ArmasRaciais armas;
+    public br.reinos.servico.PassivasArmas passivasArmas;
+    public br.reinos.servico.TritaoBlocos tritaoBlocos;
+    public br.reinos.servico.FormaMorcego morcego;
+
+    public br.reinos.servico.Eventos eventos;
+    public br.reinos.servico.Rotina rotina;
+    public br.reinos.servico.Evolucao evolucao;
+    public br.reinos.servico.Exposicao exposicao;
     public final Set<UUID> aguardandoPack = ConcurrentHashMap.newKeySet();
 
     @Override
     public void onEnable() {
+        try { br.reinos.dados.Migracao.preparar(this.getDataFolder()); }
+        catch (java.io.IOException e) { throw new IllegalStateException("Backup da migração falhou; os dados não serão alterados.",e); }
         this.saveDefaultConfig();
-        if (!"0.4.1".equals(this.getConfig().getString("versao-config", ""))) {
+        if (this.getConfig().getString("versao-config", "").isBlank()) {
             this.getConfig().set("origem.fases-liberadas", java.util.List.of(1,2));
-            this.getConfig().set("versao-config", "0.4.1");
         }
+        this.getConfig().set("versao-config", "0.5.0");
         this.getConfig().options().copyDefaults(true);
         this.saveConfig();
         this.armazem = new Armazem(this.getDataFolder(), this.getLogger());
         this.armazem.carregar();
         this.reinos = new Reinos(this.armazem);
+        this.reinos.umaRacaPorReino = this.getConfig().getBoolean("reinos.uma-raca-por-reino", true);
         this.diplomacia = new Diplomacia(this.armazem, new Random());
+        this.diplomacia.protecaoNovatoDias = this.getConfig().getDouble("diplomacia.protecao-novato-dias", 3.0);
         this.vida = new Vida(this);
         this.intrigas = new Intrigas(this.armazem, this.diplomacia, new Random());
         this.intrigas.pr = this.reinos;
@@ -96,12 +116,66 @@ implements Listener {
         this.servidorPack = new ServidorPack(this);
         this.servidorPack.iniciar();
         this.construtor = new Construtor(this);
+        this.materiais = new br.reinos.servico.MateriaisObras(this);
+        this.evolucao = new br.reinos.servico.Evolucao(this);
+        Bukkit.getScheduler().runTaskTimer(this,this.materiais::tique,100L,100L);
         this.trabalho = new Trabalho(this);
         this.racas = new Racas(this);
+        this.exposicao = new br.reinos.servico.Exposicao(this);
         this.skins = new Skins(this);
         this.habilidades = new Habilidades(this);
         this.menus = new Menus(this);
         this.salao = new Salao(this);
+        this.combate = new br.reinos.servico.Combate(this);
+        Bukkit.getPluginManager().registerEvents(new br.reinos.servico.RegrasPvp(this), this);
+        Bukkit.getPluginManager().registerEvents(new br.reinos.servico.ProtecaoTerritorio(this), this);
+        this.aventura = new br.reinos.servico.Aventura(this);
+        this.poderes = new br.reinos.servico.Poderes(this);
+        this.morcego = new br.reinos.servico.FormaMorcego(this);
+        Bukkit.getPluginManager().registerEvents(this.morcego,this);
+        Bukkit.getScheduler().runTaskTimer(this,this.morcego::tique,2L,2L);
+        this.armas = new br.reinos.servico.ArmasRaciais(this);
+        Bukkit.getPluginManager().registerEvents(this.armas,this);
+        this.getCommand("arma").setExecutor(this.armas);
+        this.passivasArmas = new br.reinos.servico.PassivasArmas(this);
+        Bukkit.getPluginManager().registerEvents(this.passivasArmas,this);
+        this.tritaoBlocos = new br.reinos.servico.TritaoBlocos(this);
+        Bukkit.getPluginManager().registerEvents(this.tritaoBlocos,this);
+        Bukkit.getPluginManager().registerEvents(this.aventura,this);
+        Bukkit.getPluginManager().registerEvents(this.poderes,this);
+        for (String nome : new String[]{"missoes","nivel","talentos"}) {
+            this.getCommand(nome).setExecutor(this.aventura);
+            this.getCommand(nome).setTabCompleter(this.aventura);
+        }
+        this.getCommand("poder").setExecutor(this.poderes);
+        br.reinos.servico.ChatReino chatReino = new br.reinos.servico.ChatReino(this);
+        this.getCommand("rc").setExecutor(chatReino);
+        this.getCommand("ac").setExecutor(chatReino);
+        Bukkit.getPluginManager().registerEvents(chatReino, this);
+        this.painel = new br.reinos.servico.Painel(this);
+        Bukkit.getPluginManager().registerEvents(this.painel, this);
+        Bukkit.getPluginManager().registerEvents(new br.reinos.servico.Discord(this), this);
+        this.casa = new br.reinos.servico.Casa(this);
+        this.perfil = new br.reinos.servico.Perfil(this);
+        this.getCommand("perfil").setExecutor(this.perfil);
+        this.getCommand("recompensa").setExecutor(this.perfil);
+        Bukkit.getPluginManager().registerEvents(this.perfil, this);
+        br.reinos.servico.Correio correio = new br.reinos.servico.Correio(this);
+        this.getCommand("carta").setExecutor(correio);
+        this.getCommand("cartas").setExecutor(correio);
+        Bukkit.getPluginManager().registerEvents(correio, this);
+        br.reinos.servico.Mercado mercado = new br.reinos.servico.Mercado(this);
+        this.getCommand("mercado").setExecutor(mercado);
+        Bukkit.getPluginManager().registerEvents(mercado, this);
+        Bukkit.getPluginManager().registerEvents(this.casa, this);
+        Bukkit.getScheduler().runTaskTimer(this,this.aventura::tique,20L,20L);
+        Bukkit.getScheduler().runTaskTimer(this,this.aventura::salvar,600L,600L);
+        Bukkit.getScheduler().runTaskTimer(this,this.poderes::tique,10L,10L);
+
+        this.eventos = new br.reinos.servico.Eventos(this);
+        this.eventos.iniciar();
+        this.rotina = new br.reinos.servico.Rotina(this);
+        this.rotina.iniciar();
         Bukkit.getPluginManager().registerEvents(this.salao, this);
         Bukkit.getScheduler().runTaskLater(this, this.salao::iniciar, 2L);
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -113,7 +187,7 @@ implements Listener {
         Bukkit.getPluginManager().registerEvents(this.provador, this);
         Bukkit.getScheduler().runTaskTimer((Plugin)this, this.corpos::tique, 1L, 1L);
         Comandos cmds = new Comandos(this);
-        for (String c : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao"}) {
+        for (String c : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo"}) {
             PluginCommand pc = this.getCommand(c);
             if (pc == null) continue;
             pc.setExecutor(cmds);
@@ -131,7 +205,7 @@ implements Listener {
         }
         Bukkit.getScheduler().runTaskTimer((Plugin)this, () -> {
             for (Dados.Reino r : this.armazem.reinos.values()) {
-                if ((!r.npc && !this.construtor.temProjeto(r)) || !this.construtor.precisaConstruir(r)) continue;
+                if (!r.npc || !this.construtor.precisaConstruir(r)) continue;
                 this.construtor.construir(r, null);
             }
         }, 400L, 1200L);
@@ -149,10 +223,17 @@ implements Listener {
 
     @Override
     public void onDisable() {
+        if (this.perfil != null) this.perfil.encerrar();
+        if(this.aventura!=null)this.aventura.fechar();
+        if(this.poderes!=null)this.poderes.limpar();
+        if(this.morcego!=null)this.morcego.limpar();
         if (this.servidorPack != null) {
             this.servidorPack.parar();
         }
         if (this.salao != null) this.salao.fechar();
+        if (this.eventos != null) this.eventos.desligar();
+        if (this.evolucao != null) this.evolucao.pararTudo();
+        if (this.rotina != null) this.rotina.desligar();
         if (this.construtor != null) this.construtor.salvar();
         if (this.corpos != null) {
             this.corpos.removerTodos();
@@ -209,6 +290,7 @@ implements Listener {
         this.racas.aplicar(pl);
         this.skins.aplicar(pl);
         if (this.salao != null) this.salao.sair(pl);
+        this.armas.entregar(pl);
         if (mudouRaca) this.racas.darAcessorio(pl, j.raca);
         if (primeiraVez) {
             this.racas.anunciar(pl, j);
@@ -229,8 +311,10 @@ implements Listener {
         Player pl = e.getPlayer();
         Dados.Jogador j = this.armazem.jogador(pl.getUniqueId(), pl.getName());
         j.nome = pl.getName();
+        pl.sendMessage(Component.text("Missões: /missoes · Nível: /nivel · Talentos: /talentos · Poder racial: /poder (ou agache + clique esquerdo no ar)",NamedTextColor.GOLD));
         j.ultimoLogin = this.armazem.agora();
         this.racas.aplicar(pl);
+        this.racas.entregarAcessorioNovo(pl, j);
         String url = this.servidorPack.url(pl);
         boolean bl = mandouPack = !url.isBlank();
         if (mandouPack) {
@@ -315,7 +399,8 @@ implements Listener {
             return;
         }
         Dados.Reino r = this.armazem.reinoDe(j.id);
-        String t = j.titulo(r) + (j.traidor ? "[Traidor] " : "");
+        String esc = this.eventos == null ? null : this.eventos.tituloEscolhido(j);
+        String t = j.titulo(r) + (j.traidor ? "[Traidor] " : "") + (esc == null ? "" : "«" + esc + "» ");
         if (t.isEmpty()) {
             return;
         }

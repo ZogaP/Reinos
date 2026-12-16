@@ -141,6 +141,20 @@ public final class Regras {
         return r;
     }
 
+    /** Nível pessoal (aventura) que também libera cada habilidade de classe, para quem ainda está num reino pequeno. */
+    public static final int[] NIVEL_PESSOAL_HABILIDADE = {4, 9, 15};
+
+    /** Libera pelo reino (Vila/Cidade/Reino) ou pelo nível pessoal, o que vier primeiro. */
+    public static boolean habilidadeLiberada(int habilidade, int nivelReino, int nivelPessoal) {
+        if (habilidadeLiberada(habilidade, nivelReino)) return true;
+        return habilidade >= 1 && habilidade <= 3 && nivelPessoal >= NIVEL_PESSOAL_HABILIDADE[habilidade - 1];
+    }
+
+    public static String requisitoHabilidade(int habilidade) {
+        int reino = habilidade == 1 ? 2 : habilidade == 2 ? 3 : 5;
+        return "reino " + nomeNivel(reino) + " ou nível pessoal " + NIVEL_PESSOAL_HABILIDADE[Math.max(0, Math.min(2, habilidade - 1))];
+    }
+
     public static boolean habilidadeLiberada(int habilidade, int nivelReino) {
         return switch (habilidade) {
             case 1 -> {

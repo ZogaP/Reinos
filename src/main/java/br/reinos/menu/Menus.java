@@ -46,7 +46,7 @@ import org.bukkit.plugin.Plugin;
 public final class Menus
 implements Listener {
     private static final TextColor OURO = TextColor.color(14725194);
-    private static final int[] SLOTS_RACAS = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24};
+    private static final int[] SLOTS_RACAS = new int[]{10,11,12,13,14,15,16,19,20,21,22,23,24,25,28};
     private static final int[] SLOTS_RACAS_F1 = new int[]{11, 12, 13, 14, 15};
     private static final int[] SLOTS_CLASSES = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29};
     private static final int VOLTAR = 45;
@@ -106,7 +106,11 @@ implements Listener {
         int[] slots = disponiveis.size() <= 5 ? SLOTS_RACAS_F1 : SLOTS_RACAS;
         for (int i = 0; i < disponiveis.size() && i < slots.length; ++i) {
             Raca r2 = disponiveis.get(i);
-            inv.setItem(slots[i], Menus.emblema(r2, r2.masculino, List.of("Tamanho: " + Math.round(r2.escala * 100.0) + "%", "+ " + r2.vantagem, "\u2212 " + r2.desvantagem, "", "\u25b6 Clique para escolher")));
+            Dados.Reino dono = this.p.reinos.umaRacaPorReino ? this.p.reinos.reinoDaRaca(r2) : null;
+            List<String> lore = new ArrayList<>(List.of("Tamanho: " + Math.round(r2.escala * 100.0) + "%", "+ " + r2.vantagem, "\u2212 " + r2.desvantagem, ""));
+            if (dono != null) { lore.add("\u2691 J\u00e1 existe o reino desta ra\u00e7a: " + dono.nome); lore.add("Com ela voc\u00ea s\u00f3 pode entrar nele (pe\u00e7a convite)."); lore.add(""); }
+            lore.add("\u25b6 Clique para escolher");
+            inv.setItem(slots[i], Menus.emblema(r2, r2.masculino, lore));
             h.acoes.put(slots[i], (Object)r2);
         }
         pl.openInventory(inv);
@@ -300,6 +304,7 @@ implements Listener {
                 Bukkit.broadcast(Component.text("\u00bb " + r3.msg(), (TextColor)(a.equals("guerra") ? NamedTextColor.RED : NamedTextColor.GREEN)));
             }
         }
+        if(ok&&p.aventura!=null){if(a.equals("comprar")||a.equals("vender"))p.aventura.evento(pl,"mercado");else if(a.equals("missao"))p.aventura.evento(pl,"encomenda");}
         pl.sendMessage(Component.text((String)msg, (TextColor)(ok ? NamedTextColor.GREEN : NamedTextColor.RED)));
         this.p.armazem.salvar();
         this.abrirDiplomacia(pl, npc);
@@ -375,6 +380,12 @@ implements Listener {
             if (!(a instanceof Classe)) return;
             Classe c = (Classe)((Object)a);
             boolean bl = primeiraVez = j.classe == null;
+            if (!primeiraVez && this.p.aventura != null && this.p.aventura.emCombate(pl)) {
+                // cada classe tem recargas próprias: trocar no meio da luta daria habilidades "novas" na hora
+                pl.sendMessage(Component.text("Espere sair de combate para trocar de classe.", (TextColor)NamedTextColor.RED));
+                pl.closeInventory();
+                return;
+            }
             if (!primeiraVez && !pl.hasPermission("reinos.admin") && (falta = (espera = this.p.getConfig().getLong("origem.dias-para-trocar-classe", 3L) * 86400000L) - (this.p.armazem.agora() - j.classeTrocadaEm)) > 0L) {
                 pl.sendMessage(Component.text("Voc\u00ea s\u00f3 pode trocar de classe daqui a " + Regras.duracao(falta) + ".", (TextColor)NamedTextColor.RED));
                 pl.closeInventory();

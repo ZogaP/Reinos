@@ -90,7 +90,13 @@ TabCompleter {
                 this.habilidades(pl);
                 break;
             }
+            case "titulo": {
+                this.p.eventos.comandoTitulo(pl, a);
+                break;
+            }
             case "reino": {
+                if (a.length > 0 && (a[0].equalsIgnoreCase("cronica") || a[0].equalsIgnoreCase("crônica"))) { this.p.eventos.comandoCronica(pl, a); break; }
+                if (a.length > 0 && a[0].equalsIgnoreCase("pedidos")) { this.p.eventos.comandoPedidos(pl); break; }
                 this.reino(pl, a);
                 break;
             }
@@ -122,10 +128,11 @@ TabCompleter {
         }
         Dados.Reino r = this.p.armazem.reinoDe(pl.getUniqueId());
         int nivel = r == null ? 1 : r.nivel;
+        Comandos.info(pl,"Poder racial: /poder ou agache + clique esquerdo no ar · Missões: /missoes · Melhorias: /talentos");
         Comandos.info(pl, "\u2014 " + j.classe.nome + " (" + j.classe.papel + ") \u2014");
         for (int k = 1; k <= 3; ++k) {
-            boolean ok = Regras.habilidadeLiberada(k, nivel);
-            pl.sendMessage(Component.text(k + ". " + j.classe.habilidades[k - 1] + " \u2014 " + Classe.COMANDOS[k - 1] + (ok ? "" : "  (bloqueada)"), (TextColor)(ok ? NamedTextColor.YELLOW : NamedTextColor.DARK_GRAY)));
+            boolean ok = Regras.habilidadeLiberada(k, nivel, j.aventura.nivel());
+            pl.sendMessage(Component.text(k + ". " + j.classe.habilidades[k - 1] + " \u2014 " + Classe.COMANDOS[k - 1] + (ok ? "" : "  (libera com " + Regras.requisitoHabilidade(k) + ")"), (TextColor)(ok ? NamedTextColor.YELLOW : NamedTextColor.DARK_GRAY)));
         }
     }
 
@@ -133,11 +140,23 @@ TabCompleter {
         String sub = a.length == 0 ? "info" : a[0].toLowerCase(Locale.ROOT);
         Dados.Reino r = this.p.armazem.reinoDe(pl.getUniqueId());
         switch (sub) {
-            case "obras": { Comandos.info(pl, r == null ? "Você não tem reino." : "Obras de "+r.nome+": "+this.p.construtor.estado(r)); break; }
+            case "painel": { this.p.painel.alternar(pl); break; }
+            case "ranking": { this.p.painel.ranking(pl, a); break; }
+            case "casa": { this.p.casa.voltar(pl); break; }
+            case "projeto":
+            case "obras": { Comandos.info(pl, r == null ? "Você não tem reino." : "Obras de "+r.nome+": "+this.p.materiais.estado(r)); break; }
+            case "requisitos":
+            case "obra":
+            case "molde":
+            case "ajudantes": {
+                this.p.evolucao.comando(pl, r, a[0].toLowerCase(java.util.Locale.ROOT), a);
+                break;
+            }
             case "construir": {
                 if (r == null || !pl.getUniqueId().equals(r.dono)) { Comandos.info(pl,"Só o soberano pode iniciar a aldeia automática."); break; }
-                this.p.construtor.construir(r, () -> Comandos.info(pl,"Obra finalizada. Áreas dos jogadores foram preservadas."));
-                Comandos.info(pl,"Projeto solicitado. Acompanhe com /reino obras.");break;
+                if (!this.p.materiais.automatica(r)) { Comandos.info(pl,"Neste servidor os jogadores constroem o reino. Os trabalhadores ajudam: /reino obra, /reino molde, /reino ajudantes. O que falta: /reino requisitos"); break; }
+                this.p.materiais.solicitar(r,false);
+                Comandos.info(pl,this.p.materiais.estado(r));break;
             }
             case "fundar": {
                 if (a.length < 2) {
@@ -145,7 +164,9 @@ TabCompleter {
                     return;
                 }
                 Location l = pl.getLocation();
-                Comandos.msg(pl, this.p.reinos.fundar(pl.getUniqueId(), pl.getName(), String.join((CharSequence)" ", Arrays.copyOfRange(a, 1, a.length)), l.getWorld().getName(), l.getBlockX(), l.getBlockY(), l.getBlockZ()));
+                Reinos.R fundacao=this.p.reinos.fundar(pl.getUniqueId(),pl.getName(),String.join(" ",Arrays.copyOfRange(a,1,a.length)),l.getWorld().getName(),l.getBlockX(),l.getBlockY(),l.getBlockZ());
+                Comandos.msg(pl,fundacao);
+                if(fundacao.ok()){Dados.Reino novo=this.p.armazem.reinoDe(pl.getUniqueId());this.p.materiais.solicitar(novo,false);Comandos.info(pl,this.p.materiais.estado(novo));}
                 break;
             }
             case "info": {
@@ -295,7 +316,8 @@ TabCompleter {
                     return;
                 }
                 int q = Integer.parseInt(a[3]);
-                Comandos.msg(pl, sub.equals("vender") ? this.p.diplomacia.venderDoEstoque(r, npc, a[2].toLowerCase(Locale.ROOT), q) : this.p.diplomacia.comprarParaEstoque(r, npc, a[2].toLowerCase(Locale.ROOT), q));
+                Reinos.R troca=sub.equals("vender") ? this.p.diplomacia.venderDoEstoque(r, npc, a[2].toLowerCase(Locale.ROOT), q) : this.p.diplomacia.comprarParaEstoque(r, npc, a[2].toLowerCase(Locale.ROOT), q);
+                Comandos.msg(pl,troca);if(troca.ok())this.p.aventura.evento(pl,"mercado");
                 break;
             }
             case "festa": {
@@ -327,7 +349,8 @@ TabCompleter {
                     Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
                     return;
                 }
-                Comandos.msg(pl, this.p.intrigas.investigar(pl.getUniqueId(), r, this.p.armazem.jogador((UUID)pl.getUniqueId(), (String)pl.getName()).classe));
+                Reinos.R pesquisa=this.p.intrigas.investigar(pl.getUniqueId(),r,this.p.armazem.jogador(pl.getUniqueId(),pl.getName()).classe);
+                Comandos.msg(pl,pesquisa);if(pesquisa.ok())this.p.aventura.evento(pl,"investigar");
                 break;
             }
             case "espiao": {
@@ -375,10 +398,9 @@ TabCompleter {
                     Comandos.info(pl, "S\u00f3 o soberano pode evoluir o reino.");
                     return;
                 }
-                Reinos.R res = this.p.reinos.evoluir(r);
-                Comandos.msg(pl, res);
-                if (!res.ok()) break;
-                Bukkit.broadcast(Component.text("\u00bb " + res.msg(), (TextColor)NamedTextColor.GOLD));
+                this.p.materiais.solicitar(r,true);
+                if (!this.p.materiais.automatica(r)) { Comandos.info(pl,"Pedido de evolução salvo: o reino sobe para " + br.reinos.regras.Regras.nomeNivel(r.nivel + 1) + " sozinho quando tudo abaixo estiver pronto."); this.p.evolucao.comando(pl, r, "requisitos", a); break; }
+                Comandos.info(pl,this.p.materiais.estado(r)+" O pedido fica salvo e começa quando materiais e tempo estiverem prontos.");
                 break;
             }
             case "convidar": {
@@ -402,7 +424,24 @@ TabCompleter {
                     Comandos.info(pl, "Use /reino entrar <reino>");
                     return;
                 }
-                Comandos.msg(pl, this.p.reinos.entrar(pl.getUniqueId(), pl.getName(), a[1].toLowerCase(Locale.ROOT)));
+                Dados.Reino alvoR = this.p.armazem.reinos.get(a[1].toLowerCase(Locale.ROOT));
+                Dados.Jogador eu = this.p.armazem.jogador(pl.getUniqueId(), pl.getName());
+                br.reinos.modelo.Raca racaReino = alvoR == null || alvoR.npc ? null : this.p.vida.racaDo(alvoR);
+                boolean muda = this.p.reinos.umaRacaPorReino && racaReino != null && eu.raca != racaReino && eu.reino == null && alvoR.convites.contains(pl.getUniqueId());
+                if (muda && !(a.length > 2 && a[2].equalsIgnoreCase("confirmar"))) {
+                    Comandos.info(pl, "Cada raça tem um só reino. Ao entrar em " + alvoR.nome + " você vira " + (eu.sexo == 'F' ? racaReino.feminino : racaReino.masculino)
+                            + " (a raça do reino). Sua classe, seu nível e seus itens continuam. Para confirmar: /reino entrar " + alvoR.id + " confirmar");
+                    return;
+                }
+                Reinos.R entrada = this.p.reinos.entrar(pl.getUniqueId(), pl.getName(), a[1].toLowerCase(Locale.ROOT));
+                Comandos.msg(pl, entrada);
+                if (entrada.ok() && muda) {
+                    eu.raca = racaReino;
+                    this.p.racas.aplicar(pl);
+                    this.p.skins.aplicar(pl);
+                    this.p.armazem.salvar();
+                    Comandos.info(pl, "Agora você é " + (eu.sexo == 'F' ? racaReino.feminino : racaReino.masculino) + ", como o resto de " + alvoR.nome + ".");
+                }
                 break;
             }
             case "sair": {
@@ -434,7 +473,7 @@ TabCompleter {
                 break;
             }
             default: {
-                Comandos.info(pl, "/reino fundar|info|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira");
+                Comandos.info(pl, "/reino fundar|info|requisitos|obra|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira");
             }
         }
     }
@@ -580,6 +619,7 @@ TabCompleter {
             default -> new Reinos.R(false, "A\u00e7\u00e3o desconhecida.");
         };
         Comandos.msg(pl, r);
+        if(r.ok()&&sub.equals("missao")&&a.length>2&&a[2].equalsIgnoreCase("cumprir"))this.p.aventura.evento(pl,"encomenda");
         if (r.ok() && (sub.equals("guerra") || sub.equals("aceitar") || sub.equals("romper") || sub.equals("aliar") && alvo.npc)) {
             Bukkit.broadcast(Component.text("\u00bb " + r.msg(), (TextColor)(sub.equals("guerra") ? NamedTextColor.RED : NamedTextColor.GOLD)));
         }
@@ -702,6 +742,24 @@ TabCompleter {
         }
         switch (sub = a.length == 0 ? "ajuda" : a[0].toLowerCase(Locale.ROOT)) {
             case "verificar": { new Verificar(this.p, s).rodar(); break; }
+            case "testerotina": { new TesteRotina(this.p).rodar(s); break; }
+            case "caravana": {
+                int dist = 0; int fim = a.length;
+                if (a.length > 2 && a[a.length - 1].matches("\\d+")) { dist = Integer.parseInt(a[a.length - 1]); fim--; }
+                Dados.Reino alvo = fim > 1 ? this.acharReinoAdmin(String.join(" ", java.util.Arrays.copyOfRange(a, 1, fim))) : (s instanceof Player x ? this.p.armazem.reinoDe(x.getUniqueId()) : null);
+                if (alvo == null) { s.sendMessage("Uso: /reinos caravana <reino> [distancia]"); break; }
+                String erro = this.p.eventos.enviarCaravana(alvo, null, dist);
+                s.sendMessage(erro == null ? "Caravana enviada para " + alvo.nome + "." : erro);
+                break;
+            }
+            case "pedidos": {
+                Dados.Reino alvo = a.length > 1 ? this.acharReinoAdmin(String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length))) : (s instanceof Player x ? this.p.armazem.reinoDe(x.getUniqueId()) : null);
+                if (alvo == null) { s.sendMessage("Uso: /reinos pedidos <reino>"); break; }
+                var cid = this.p.vida.entidades(alvo, "cidadao");
+                this.p.eventos.gerarPedidos(alvo, cid, Math.floorDiv(this.p.armazem.agora(), br.reinos.regras.Regras.DIA));
+                s.sendMessage("Pedidos renovados em " + alvo.nome + " (" + Math.min(cid.size(), this.p.eventos.pedidosPorDia()) + ").");
+                break;
+            }
             case "autoteste": {
                 new AutoTeste(this.p).rodar(s);
                 break;
@@ -818,20 +876,30 @@ TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String alias, String[] a) {
+        if (a.length == 2 && cmd.getName().equalsIgnoreCase("reino")) {
+            String ult = a[1].toLowerCase(Locale.ROOT);
+            List<String> l = br.reinos.servico.Evolucao.sugestoes(a[0].toLowerCase(Locale.ROOT), 1);
+            if (!l.isEmpty()) return l.stream().filter(x -> x.startsWith(ult)).toList();
+        }
         if (a.length != 1) {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "info", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar");
             case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "info");
-            case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir");
+            case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir", "caravana", "pedidos", "testerotina");
             case "origem" -> List.of("classe", "skin", "salao", "sair");
+            case "titulo" -> s instanceof Player x ? this.p.eventos.titulosTab(x) : List.of();
             default -> List.of();
         };
         return op.stream().filter(x -> x.startsWith(a[0].toLowerCase(Locale.ROOT))).toList();
     }
-}
 
+    private Dados.Reino acharReinoAdmin(String nome) {
+        for (Dados.Reino r : this.p.armazem.reinos.values()) if (r.nome.equalsIgnoreCase(nome)) return r;
+        return null;
+    }
+}

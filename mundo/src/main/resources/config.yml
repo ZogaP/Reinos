@@ -1,0 +1,75 @@
+# REINOS Mundo — tudo vem pronto. Para usar os biomas novos, o mundo precisa ser NOVO e o bukkit.yml precisa ter:
+#   worlds:
+#     world:            (o nome do seu mundo, o mesmo de level-name no server.properties)
+#       generator: ReinosMundo
+biomas:
+  # 0.0 = cerca de metade das florestas/pântanos/picos... vira bioma de raça; 0.3 = menos; -0.3 = mais
+  limiar: 0.0
+  # tamanho das regiões (maior = biomas de raça mais largos)
+  escala: 520
+  aviso-ao-entrar: true
+
+criaturas:
+  ativo: true
+  # chance de um animal/monstro/morcego que nasceria naturalmente virar uma criatura do REINOS Mundo
+  chance-animal: 0.35
+  chance-monstro: 0.18
+  chance-morcego: 0.5
+  # máximo de criaturas iguais num raio de 64 blocos
+  limite-por-area: 4
+  # se o modelo aparecer de costas, troque para 0
+  girar-modelo: 180
+
+spawn:
+  ativo: true
+  # constrói a praça do spawn sozinho na primeira vez que o servidor liga (mundo novo)
+  construir: true
+  # ninguém quebra, coloca, abre baú, acende fogo ou briga dentro deste raio (em blocos)
+  raio-protecao: 80
+  # ninguém funda reino a menos desta distância do spawn
+  raio-sem-reino: 400
+  # /spawn espera estes segundos parado (0 = na hora)
+  espera-segundos: 5
+  # baú de boas-vindas perto do chafariz: cada jogador abre o seu e recebe o kit UMA vez (só tira, não guarda)
+  bau-inicial:
+    ativo: true
+    itens:
+      - bread 12
+      - apple 6
+      - cooked_beef 4
+      - torch 16
+      - oak_log 16
+      - stone_sword 1
+      - stone_pickaxe 1
+      - stone_axe 1
+      - stone_shovel 1
+      - leather_helmet 1
+      - leather_chestplate 1
+      - white_bed 1
+      - compass 1
+
+magia:
+  mana-maxima: 100
+  mana-por-segundo: 2.5
+
+plantas:
+  # chance de sair semente ao quebrar mato
+  chance-semente-mato: 0.04
+
+moveis:
+  # ajuste fino da altura de quem senta (em blocos)
+  ajuste-assento: 0.0
+
+eventos:
+  chance-lua-de-sangue: 0.08
+  chance-chuva-de-estrelas: 0.12
+
+pack:
+  # O pack vai pelo mesmo servidor do REINOS (porta 8164) quando ele está instalado.
+  # Sem o REINOS, este plugin abre a porta abaixo.
+  porta: 8165
+  endereco: ""
+  # para hospedar fora, preencha url e sha1
+  url: ""
+  sha1: ""
+  obrigatorio: false

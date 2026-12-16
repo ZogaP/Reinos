@@ -59,7 +59,7 @@ public final class Salao implements Listener {
         mundo.setSpawnLocation(0,81,12,180);
         for(Entity e:mundo.getEntities())if(e.getPersistentDataContainer().has(figura,PersistentDataType.STRING))e.remove();
         for(int i=0;i<Raca.values().length;i++){
-            Raca r=Raca.values()[i];int[] c=pedestal(i);
+            Raca r=Raca.values()[i];int[] c=pedestal(i);bloco(c[0],81,c[1],"chiseled_stone_bricks");
             var m=mundo.spawn(new Location(mundo,c[0]+.5,82,c[1]+.5,c[0]<0?-90:c[0]>0?90:0,0),Mannequin.class,mm->{
                 mm.setPersistent(false);mm.setInvulnerable(true);mm.setImmovable(true);mm.setGravity(false);mm.setCollidable(false);
                 mm.setProfile(Corpos.perfil(Corpos.skinCidadao(r,false,0),false));p.vida.escalar(mm,r.escala);
@@ -68,9 +68,9 @@ public final class Salao implements Listener {
                 if(r.acessorio!=null)mm.getEquipment().setHelmet(p.racas.itemAcessorio(r.acessorio));
             });estatuas.add(m.getUniqueId());
         }
-        p.getLogger().info("Salão das Origens pronto: 13 pedestais, mundo separado.");
+        p.getLogger().info("Salão das Origens pronto: "+Raca.values().length+" pedestais, mundo separado.");
     }
-    private int[] pedestal(int i){return i<6?new int[]{-12,-12+i*4}:i<12?new int[]{12,-12+(i-6)*4}:new int[]{0,-12};}
+    private int[] pedestal(int i){return i<6?new int[]{-12,-12+i*4}:i<12?new int[]{12,-12+(i-6)*4}:new int[]{(i-13)*5,-12};}
     private void bloco(int x,int y,int z,String bd){mundo.getBlockAt(x,y,z).setBlockData(Bukkit.createBlockData(bd),false);}
     public boolean dentro(Player pl){return pl.getWorld().getName().equals(MUNDO);}
     public void entrar(Player pl){

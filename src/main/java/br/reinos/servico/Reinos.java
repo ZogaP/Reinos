@@ -28,10 +28,30 @@ public final class Reinos {
         return nome.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
     }
 
+    /** Cada raça tem um só reino de jogadores: quem quiser a mesma raça entra no reino que já existe. */
+    public boolean umaRacaPorReino = true;
+
+    /** Reino de jogadores (não NPC) cuja raça é r: a raça do soberano. */
+    public Dados.Reino reinoDaRaca(br.reinos.modelo.Raca r) {
+        if (r == null) return null;
+        for (Dados.Reino o : this.a.reinos.values()) {
+            if (o.npc || o.dono == null) continue;
+            Dados.Jogador d = this.a.jogadores.get(o.dono);
+            if (d != null && d.raca == r) return o;
+        }
+        return null;
+    }
+
     public R fundar(UUID dono, String nomeJogador, String nome, String mundo, int x, int y, int z) {
         Dados.Jogador j = this.a.jogador(dono, nomeJogador);
         if (j.reino != null) {
             return R.erro("Voc\u00ea j\u00e1 faz parte de um reino.");
+        }
+        Dados.Reino mesmaRaca = this.umaRacaPorReino ? this.reinoDaRaca(j.raca) : null;
+        if (mesmaRaca != null) {
+            Dados.Jogador soberano = this.a.jogadores.get(mesmaRaca.dono);
+            return R.erro("J\u00e1 existe o reino da ra\u00e7a " + j.raca.masculino + ": " + mesmaRaca.nome + (soberano != null && soberano.nome != null ? " (soberano " + soberano.nome + ")" : "")
+                    + ". Cada ra\u00e7a tem um s\u00f3 reino: pe\u00e7a um convite e use /reino entrar " + mesmaRaca.id + ", ou escolha outra ra\u00e7a.");
         }
         if (nome == null || nome.isBlank() || nome.length() > 24) {
             return R.erro("Escolha um nome de at\u00e9 24 letras.");

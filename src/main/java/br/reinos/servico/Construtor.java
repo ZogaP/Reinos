@@ -30,6 +30,9 @@ public final class Construtor implements org.bukkit.event.Listener {
     public static int[] posFazenda() { return new int[]{8,18}; }
     public boolean emObra(Dados.Reino r) { return emObra.contains(r.id); }
     public boolean ocupadoEmObra(UUID id) { return operarios.contains(id); }
+    /** Usado pelas obras dos trabalhadores (Evolucao): a rotina e o trabalho deixam o morador em paz enquanto ajuda. */
+    public void reservar(UUID id) { operarios.add(id); }
+    public void liberar(UUID id) { operarios.remove(id); }
     public String estado(Dados.Reino r) { return emObra(r)?progresso.getOrDefault(r.id,0)+"%":"sem obra"; }
     private String base(Dados.Reino r) { return "reinos."+r.id+"."; }
     private String identidade(Dados.Reino r) { return r.mundo+":"+r.x+","+r.y+","+r.z+":"+r.fundadoEm; }
@@ -51,8 +54,17 @@ public final class Construtor implements org.bukkit.event.Listener {
     }
     public void reconstruir(Dados.Reino r,Runnable fim) { planejar(r,fim,true); }
     public void construir(Dados.Reino r,Runnable fim) { planejar(r,fim,false); }
-    private boolean natural(Material m) {
-        return org.bukkit.Tag.BASE_STONE_OVERWORLD.isTagged(m)||m.name().endsWith("_ORE")||m==Material.BEDROCK||m.isAir()||m==Material.GRASS_BLOCK||m==Material.DIRT||m==Material.STONE||m==Material.SAND||m==Material.GRAVEL||m==Material.WATER||m==Material.SHORT_GRASS||m==Material.TALL_GRASS||m==Material.SNOW||m==Material.PODZOL||m==Material.COARSE_DIRT||org.bukkit.Tag.LEAVES.isTagged(m)||org.bukkit.Tag.LOGS.isTagged(m);
+    private static final String[] FEITO_PELO_HOMEM={"PLANKS","BRICK","GLASS","DOOR","BED","TORCH","LANTERN","FENCE","WOOL","CARPET","SLAB","STAIRS","_WALL","CHEST","BARREL","CRAFTING","FURNACE","SMOKER","SIGN","CONCRETE","RAIL","LADDER","POLISHED","SMOOTH","CHISELED","CUT_","BOOKSHELF","HAY_BLOCK","DIRT_PATH","FARMLAND","COBBLESTONE","STRIPPED","BANNER","BELL","ANVIL","LECTERN","COMPOSTER","CAULDRON","PRESSURE_PLATE","BUTTON","LEVER","TRAPDOOR","CAMPFIRE","SHULKER","HOPPER","SPAWNER","TABLE","LOOM","STONECUTTER","GRINDSTONE","JUKEBOX","NOTE_BLOCK","CANDLE","POT","SCAFFOLDING","IRON_BARS","CHAIN","BEACON","_BLOCK_OF","OBSIDIAN"};
+    /** Natural terrain (any vegetation, ores, mud, ice, clay...) may be replaced; anything built by hands is preserved. */
+    static boolean natural(Material m) {
+        if(m.isAir())return true;
+        String n=m.name();
+        if(n.endsWith("_LOG")||n.endsWith("_WOOD")&&!n.startsWith("STRIPPED"))return true;
+        if(n.equals("MOSSY_COBBLESTONE"))return true;
+        if(m==Material.CRYING_OBSIDIAN)return false;
+        for(String f:FEITO_PELO_HOMEM)if(n.contains(f))return false;
+        if(m==Material.GOLD_BLOCK||m==Material.IRON_BLOCK||m==Material.DIAMOND_BLOCK||m==Material.EMERALD_BLOCK||m==Material.NETHERITE_BLOCK)return false;
+        return true;
     }
     private void planejar(Dados.Reino r,Runnable fim,boolean reformaManual) {
         World w=r.mundo==null?null:Bukkit.getWorld(r.mundo);
@@ -74,7 +86,7 @@ public final class Construtor implements org.bukkit.event.Listener {
                 org.bukkit.configuration.ConfigurationSection antigos=registro.getConfigurationSection(prefixo+"blocos");
                 Map<String,String> anteriores=new HashMap<>();
                 if(antigos!=null)for(String k:antigos.getKeys(false))anteriores.put(k,antigos.getString(k));
-                Set<String> impedidos=new HashSet<>();
+                Set<String> impedidos=new HashSet<>();Map<String,String> motivos=new TreeMap<>();
                 Map<String,PlantaAldeia.Bloco> alvos=new java.util.LinkedHashMap<>();
                 for(var op:planta) alvos.put(op.pos(),op);
                 // Remove only our previous state: edited and occupied blocks are preserved.
@@ -86,25 +98,26 @@ public final class Construtor implements org.bukkit.event.Listener {
                 }
                 for(var op:planta){
                     Block b=w.getBlockAt(r.x+op.x(),r.y+op.y(),r.z+op.z());
-                    if(alterados.contains(chave(b))||p.trabalho.colocadoPorJogador(b)||b.getState() instanceof org.bukkit.block.Container c&&!c.getInventory().isEmpty())impedidos.add(op.grupo());
+                    if(alterados.contains(chave(b))||p.trabalho.colocadoPorJogador(b)){impedidos.add(op.grupo());motivos.putIfAbsent(op.grupo(),"bloco de jogador "+b.getType().name().toLowerCase()+" em "+b.getX()+","+b.getY()+","+b.getZ());}
+                    if(b.getState() instanceof org.bukkit.block.Container c&&!c.getInventory().isEmpty()){impedidos.add(op.grupo());motivos.putIfAbsent(op.grupo(),"baú com itens em "+b.getX()+","+b.getY()+","+b.getZ());}
                     String antes=anteriores.get(op.pos());
-                    if(antes!=null&&!b.getBlockData().getAsString().equals(antes)&&!b.getBlockData().equals(dados.get(op.estado())))impedidos.add(op.grupo());
-                    if(antes==null&&!reformaManual&&!natural(b.getType())&&!b.getBlockData().equals(dados.get(op.estado())))impedidos.add(op.grupo());
+                    if(antes!=null&&!b.getBlockData().getAsString().equals(antes)&&!b.getBlockData().equals(dados.get(op.estado()))){impedidos.add(op.grupo());motivos.putIfAbsent(op.grupo(),"bloco mudado desde a última obra: "+b.getType().name().toLowerCase()+" em "+b.getX()+","+b.getY()+","+b.getZ());}
+                    if(antes==null&&!reformaManual&&!natural(b.getType())&&!b.getBlockData().equals(dados.get(op.estado()))){impedidos.add(op.grupo());motivos.putIfAbsent(op.grupo(),"construção existente: "+b.getType().name().toLowerCase()+" em "+b.getX()+","+b.getY()+","+b.getZ());}
                 }
                 // Foundations go down to natural ground; reject slopes too steep instead of floating buildings.
                 for(var op:planta)if(op.y()==0&&!op.estado().equals("air")){
                     int x=r.x+op.x(),z=r.z+op.z();
                     int y=w.getHighestBlockYAt(x,z,HeightMap.MOTION_BLOCKING_NO_LEAVES);
-                    if(y<r.y-12)impedidos.add(op.grupo());
+                    if(y<r.y-12){impedidos.add(op.grupo());motivos.putIfAbsent(op.grupo(),"terreno 12+ blocos abaixo em "+x+","+z);}
                     for(int yy=Math.max(y,r.y-12);yy<r.y;yy++){
                         Block b=w.getBlockAt(x,yy,z);
-                        if(alterados.contains(chave(b))||b.getState() instanceof org.bukkit.block.Container)impedidos.add(op.grupo());
+                        if(alterados.contains(chave(b))||b.getState() instanceof org.bukkit.block.Container){impedidos.add(op.grupo());motivos.putIfAbsent(op.grupo(),"fundação sobre bloco de jogador/baú em "+x+","+yy+","+z);}
                         if(b.getType().isAir()||b.getType()==Material.WATER)fila.add(new PlantaAldeia.Bloco(op.x(),yy-r.y,op.z(),paleta(p.vida.racaDo(r)).base(),op.grupo()));
                     }
                 }
                 fila.addAll(planta);
                 fila.removeIf(op->impedidos.contains(op.grupo()));
-                if(!impedidos.isEmpty())p.getLogger().warning("Obra de "+r.nome+": áreas preservadas por edição, armazenamento ou terreno: "+impedidos);
+                if(!impedidos.isEmpty())p.getLogger().warning("Obra de "+r.nome+": áreas puladas "+motivos);
                 aplicar(w,r,nivelAlvo,fila,dados,tickets,impedidos.isEmpty(),fim);
             } catch(Exception ex){for(var ch:tickets)ch.removePluginChunkTicket(p);emObra.remove(r.id);p.getLogger().log(Level.SEVERE,"Plano inválido; nenhuma obra iniciada em "+r.nome,ex);}
         })).exceptionally(ex->{Bukkit.getScheduler().runTask(p,()->emObra.remove(r.id));p.getLogger().log(Level.SEVERE,"Falha ao carregar terreno de "+r.nome,ex);return null;});
@@ -130,6 +143,7 @@ public final class Construtor implements org.bukkit.event.Listener {
                     registro.set(prefixo+"grupos."+op.pos(),op.grupo());
                     if(op.estado().equals("air")){registro.set(prefixo+"blocos."+op.pos(),null);registro.set(prefixo+"grupos."+op.pos(),null);}
                 }
+                if(mudados>0)desenterrar(w,r);
                 progresso.put(r.id,fila.isEmpty()?100:indice[0]*100/fila.size());
                 if(indice[0]<fila.size()&&indice[0]>0&&p.getServer().getCurrentTick()%20<periodo){
                     var op=fila.get(indice[0]-1);var alvo=new org.bukkit.Location(w,r.x+op.x()+0.5,r.y+1,r.z+op.z()+0.5);
@@ -148,6 +162,21 @@ public final class Construtor implements org.bukkit.event.Listener {
                 }
             }catch(Exception ex){tarefa.cancel();emObra.remove(r.id);equipe.forEach(operarios::remove);tickets.forEach(ch->ch.removePluginChunkTicket(p));salvar();p.getLogger().log(Level.SEVERE,"Obra pausada; será replanejada no reinício: "+r.nome,ex);}
         },1L,periodo);
+    }
+    /** Ninguém fica preso dentro da obra: quem ficou com pés ou cabeça num bloco sólido sobe para a superfície. */
+    private void desenterrar(World w,Dados.Reino r){
+        org.bukkit.Location c=new org.bukkit.Location(w,r.x+.5,r.y,r.z+.5);
+        for(org.bukkit.entity.Entity e:w.getNearbyEntities(c,48,48,48)){
+            if(!(e instanceof org.bukkit.entity.Player)&&p.vida.papel(e)==null)continue;
+            if(!(e instanceof org.bukkit.entity.LivingEntity le))continue;
+            Block pes=le.getLocation().getBlock(),cabeca=le.getEyeLocation().getBlock();
+            if(pes.isPassable()&&cabeca.isPassable())continue;
+            int x=pes.getX(),z=pes.getZ();
+            int y=w.getHighestBlockYAt(x,z,HeightMap.MOTION_BLOCKING_NO_LEAVES)+1;
+            org.bukkit.Location alvo=new org.bukkit.Location(w,x+.5,y,z+.5,le.getLocation().getYaw(),le.getLocation().getPitch());
+            le.teleport(alvo);
+            if(e instanceof org.bukkit.entity.Player pl)pl.sendActionBar(net.kyori.adventure.text.Component.text("Cuidado: obra em andamento em "+r.nome+"!"));
+        }
     }
     record Paleta(String parede,String tronco,String base,String telhado,String laje,String piso,String vidro,String porta,String luz) {}
     static Paleta paleta(Raca r) {

@@ -1,13 +1,24 @@
 name: Reinos
-version: '0.4.1'
+version: '${project.version}'
 main: br.reinos.ReinosPlugin
 api-version: '26.3'
 description: Reinos, raças, classes, cidadãos e dinastias para o servidor REINOS.
 authors: [Miguel]
 commands:
+  arma:
+    description: Arma tradicional da raça, melhorias e recuperação.
+  missoes:
+    description: Livro pessoal de missões de REINOS.
+    aliases: [quests,livro]
+  nivel:
+    description: Nível pessoal, experiência descansada e pontos.
+  talentos:
+    description: Melhorias e especializações da classe.
+  poder:
+    description: Usar o poder da raça ou consultar /poder info.
   reino:
     description: Fundar e administrar o seu reino.
-    usage: /reino <fundar|info|cidadaos|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>
+    usage: /reino <fundar|info|painel|ranking|casa|pedidos|cronica|cidadaos|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>
   casar:
     description: Casamento, herdeiros e casamentos arranjados.
     usage: /casar <pedir|aceitar|recusar|nobre|divorciar|herdeiro|intrigas|info>
@@ -24,6 +35,34 @@ commands:
   espiao:
     description: Mandar espiões e ver os seus.
     usage: /espiao <enviar <reino>|lista>
+  titulo:
+    description: Ver e escolher seus títulos (aparecem no chat).
+    usage: /titulo [nome|nenhum]
+  perfil:
+    description: Estatísticas de um jogador e ranking de jogadores.
+    usage: /perfil [jogador|top <pvp|monstros|tempo|vendas>]
+  recompensa:
+    description: Coroas pela cabeça de um jogador, pagas a quem o matar.
+    usage: /recompensa <jogador> <valor> | /recompensa lista
+    aliases: [cabeca]
+  carta:
+    description: Deixa uma carta para um jogador, mesmo offline.
+    usage: /carta <jogador> <mensagem>
+  cartas:
+    description: Lê as cartas recebidas.
+    usage: /cartas [limpar]
+  mercado:
+    description: Mercado entre jogadores, pago em coroas.
+    usage: /mercado [vender <preço>|minhas]
+    aliases: [loja]
+  rc:
+    description: Chat só do seu reino. Com mensagem manda uma vez; sem mensagem liga e desliga.
+    usage: /rc [mensagem]
+    aliases: [chatreino]
+  ac:
+    description: Chat do seu reino com os aliados. Com mensagem manda uma vez; sem mensagem liga e desliga.
+    usage: /ac [mensagem]
+    aliases: [chataliados]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

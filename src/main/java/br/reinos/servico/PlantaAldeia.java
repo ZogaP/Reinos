@@ -20,6 +20,7 @@ public final class PlantaAldeia {
     private PlantaAldeia(Raca r, int nivel) { this.p = Construtor.paleta(r); this.nivel = Math.max(1,nivel); }
     public static int[] casa(int i) { return CASAS[Math.floorMod(i,CASAS.length)].clone(); }
     public static List<Bloco> desenhar(Raca r, int nivel) {
+        if(r!=null&&r!=Raca.HUMANO)return EstilosAldeia.desenhar(r,nivel);
         PlantaAldeia a = new PlantaAldeia(r,nivel); a.planejar(); a.blocos.values().removeIf(b -> Math.hypot(b.x(),b.z()) > br.reinos.regras.Regras.raioTerritorio(nivel)); return new ArrayList<>(a.blocos.values());
     }
     private void b(int x,int y,int z,String s) { Bloco v = new Bloco(x,y,z,s,grupo); blocos.put(v.pos(),v); }

@@ -58,7 +58,7 @@ public final class Racas {
             pl.getPersistentDataContainer().remove(this.chave);
             pl.getPersistentDataContainer().remove(new NamespacedKey(this.p, "fera"));
             pl.getPersistentDataContainer().remove(new NamespacedKey(this.p, "seco"));
-            for (Attribute at : new Attribute[]{Attribute.SCALE, Attribute.MAX_HEALTH, Attribute.MOVEMENT_SPEED, Attribute.ATTACK_DAMAGE, Attribute.BLOCK_BREAK_SPEED, Attribute.JUMP_STRENGTH, Attribute.SAFE_FALL_DISTANCE, Attribute.WATER_MOVEMENT_EFFICIENCY, Attribute.OXYGEN_BONUS}) {
+            for (Attribute at : new Attribute[]{Attribute.SCALE, Attribute.MAX_HEALTH, Attribute.MOVEMENT_SPEED, Attribute.ATTACK_DAMAGE, Attribute.BLOCK_BREAK_SPEED, Attribute.JUMP_STRENGTH, Attribute.SAFE_FALL_DISTANCE, Attribute.WATER_MOVEMENT_EFFICIENCY, Attribute.OXYGEN_BONUS, Attribute.FALL_DAMAGE_MULTIPLIER, Attribute.ENTITY_INTERACTION_RANGE}) {
                 this.mod(pl, at, 0.0, AttributeModifier.Operation.ADD_NUMBER);
             }
             return;
@@ -72,6 +72,9 @@ public final class Racas {
         this.mod(pl, Attribute.BLOCK_BREAK_SPEED, r.quebra, AttributeModifier.Operation.ADD_SCALAR);
         this.mod(pl, Attribute.JUMP_STRENGTH, r == Raca.ELFO ? 0.1 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
         this.mod(pl, Attribute.SAFE_FALL_DISTANCE, r == Raca.FADA ? 10.0 : (double)(r == Raca.ELFO ? 2 : 0), AttributeModifier.Operation.ADD_NUMBER);
+        // Gnomo — Corpo Compacto: cai melhor; braço curto (alcance corpo a corpo menor)
+        this.mod(pl, Attribute.FALL_DAMAGE_MULTIPLIER, r == Raca.GNOMO ? -0.4 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
+        this.mod(pl, Attribute.ENTITY_INTERACTION_RANGE, r == Raca.GNOMO ? -0.5 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
         this.mod(pl, Attribute.WATER_MOVEMENT_EFFICIENCY, r == Raca.TRITAO ? 1.0 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
         this.mod(pl, Attribute.OXYGEN_BONUS, r == Raca.TRITAO || r == Raca.MORTO_VIVO ? 1000.0 : 0.0, AttributeModifier.Operation.ADD_NUMBER);
         if (pl.getHealth() > pl.getAttribute(Attribute.MAX_HEALTH).getValue()) {
@@ -118,9 +121,7 @@ public final class Racas {
             }
             case ELFO_SOMBRIO: {
                 this.efeito(pl, PotionEffectType.NIGHT_VISION, 0);
-                if (Racas.sobOSol(pl)) {
-                    this.efeito(pl, PotionEffectType.WEAKNESS, 0);
-                }
+                // o sol (ofuscamento) fica em Exposicao
                 if (Racas.noite(pl)) {
                     this.efeito(pl, PotionEffectType.STRENGTH, 0);
                 }
@@ -133,8 +134,15 @@ public final class Racas {
                 if (pl.getFoodLevel() < 20) {
                     pl.setFoodLevel(20);
                 }
-                if (!Racas.sobOSol(pl) || !Racas.vazio(pl.getInventory().getHelmet())) break;
-                pl.setFireTicks(Math.max(pl.getFireTicks(), 60));
+                break;   // a queima no sol fica em Exposicao
+            }
+            case MUMIA: {
+                if(pl.getFoodLevel()<20)pl.setFoodLevel(20);
+                this.efeito(pl,PotionEffectType.WATER_BREATHING,0);
+                break;
+            }
+            case VAMPIRO: {
+                this.efeito(pl,PotionEffectType.NIGHT_VISION,0);
                 break;
             }
             case TRITAO: {
@@ -142,11 +150,7 @@ public final class Racas {
                     this.efeito(pl, PotionEffectType.DOLPHINS_GRACE, 0);
                     this.efeito(pl, PotionEffectType.WATER_BREATHING, 0);
                 }
-                int seco = pl.isInWater() || pl.getWorld().hasStorm() ? 0 : pl.getPersistentDataContainer().getOrDefault(new NamespacedKey(this.p, "seco"), PersistentDataType.INTEGER, 0) + 2;
-                pl.getPersistentDataContainer().set(new NamespacedKey(this.p, "seco"), PersistentDataType.INTEGER, seco);
-                if (seco <= 600) break;
-                this.efeito(pl, PotionEffectType.WEAKNESS, 0);
-                break;
+                break;   // a hidratação fica em Exposicao
             }
             case FADA: {
                 this.efeito(pl, PotionEffectType.SLOW_FALLING, 0);
@@ -200,12 +204,39 @@ public final class Racas {
         if (r.acessorio == null) {
             return;
         }
+        pl.getPersistentDataContainer().set(new NamespacedKey(this.p, "acessorio_entregue"), PersistentDataType.STRING, r.acessorio);
         ItemStack it = this.itemAcessorio(r.acessorio);
         if (Racas.vazio(pl.getInventory().getHelmet())) {
             pl.getInventory().setHelmet(it);
         } else {
             pl.getInventory().addItem(it);
         }
+    }
+
+    /** Quem já era da raça antes do acessório existir recebe uma vez ao entrar; quem jogou fora não recebe de novo. */
+    public void entregarAcessorioNovo(Player pl, Dados.Jogador j) {
+        if (j == null || !j.escolheuOrigem() || j.raca.acessorio == null) {
+            return;
+        }
+        NamespacedKey k = new NamespacedKey(this.p, "acessorio_entregue");
+        if (j.raca.acessorio.equals(pl.getPersistentDataContainer().get(k, PersistentDataType.STRING))) {
+            return;
+        }
+        if (this.temAcessorio(pl, j.raca.acessorio)) {
+            pl.getPersistentDataContainer().set(k, PersistentDataType.STRING, j.raca.acessorio);
+            return;
+        }
+        this.darAcessorio(pl, j.raca);
+    }
+
+    private boolean temAcessorio(Player pl, String chave) {
+        PlayerInventory inv = pl.getInventory();
+        for (ItemStack it : inv.getContents()) {
+            if (this.ehAcessorio(it) && chave.equals(it.getItemMeta().getPersistentDataContainer().get(this.chaveAcessorio, PersistentDataType.STRING))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void anunciar(Player pl, Dados.Jogador j) {

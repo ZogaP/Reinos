@@ -1,4 +1,4 @@
-versao-config: "0.4.1"
+versao-config: "0.5.0"
 # REINOS — configuração
 origem:
   salao-fisico: true
@@ -44,6 +44,12 @@ cidadaos:
   trabalho-real: true
   # cidadãos e reis aparecem com o corpo e a skin da raça (manequins), em vez de cara de aldeão
   corpo-da-raca: true
+  # rotina dos moradores:
+  #   horario   = expediente 7h-12h e 13h-17h, almoço na praça, folga no fim da tarde, casa à noite
+  #               (elfos sombrios, mortos-vivos e licantropos vivem o horário invertido)
+  #   livre     = trabalham quando der: ~6 min de trabalho e ~2 min de pausa, sem horário
+  #   desligada = comportamento antigo (só trabalho)
+  rotina: horario
 
 npc:
   gerar-automatico: true
@@ -51,14 +57,135 @@ npc:
   quantidade: 4
   distancia: 700
 
+# painel na lateral da tela; cada jogador liga/desliga o seu com /reino painel
+painel:
+  ligado-por-padrao: true
+
+# anúncios do servidor (a crônica) também num canal do Discord.
+# No Discord: Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL, e cole aqui.
+discord:
+  webhook: ""
+  nome: "Crônica de REINOS"
+
+# /reino casa: volta ao centro do próprio reino; mexer-se, levar dano ou estar em combate cancela
+casa:
+  ativo: true
+  espera-segundos: 5
+  recarga-minutos: 5
+
+# mercado entre jogadores (/mercado); a taxa vai para o tesouro do reino do vendedor
+mercado:
+  ativo: true
+  taxa-percentual: 5
+  max-ofertas: 10
+  dias-validade: 7
+
+# /recompensa: coroas pela cabeça de um jogador; não paga a quem é do mesmo reino do alvo
+recompensa:
+  ativo: true
+  minimo: 50
+
+# correio entre jogadores (/carta, /cartas)
+correio:
+  max-por-jogador: 20
+
+# dicas no chat a cada intervalo, uma linha por vez
+dicas:
+  ativo: true
+  intervalo-minutos: 10
+  lista:
+    - "/rc fala só com o seu reino; /ac fala com os aliados."
+    - "/reino casa leva você de volta ao centro do reino."
+    - "/mercado vende e compra itens de outros jogadores em coroas."
+    - "/reino ranking mostra os reinos mais fortes, populosos e ricos."
+    - "/perfil mostra suas estatísticas; /perfil top compara com os outros."
+    - "/carta deixa recado para quem está offline."
+    - "/reino painel liga ou desliga o painel na lateral da tela."
+    - "Território de reino protege contra TNT, lava, fogo e pistão de quem não é aliado."
+
+# o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
+# Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
+protecao:
+  # TNT, creeper, cama no Nether: não destroem blocos de território (TNT do próprio reino, dentro dele, destrói)
+  explosoes: true
+  # balde de lava/água no território alheio
+  baldes: true
+  # isqueiro no território alheio; fogo espalhando, lava e raio não queimam blocos de território
+  fogo: true
+  # pistão não empurra nem puxa blocos através da fronteira
+  pistoes: true
+  # molduras, suportes de armadura, animais de criação e domesticados
+  entidades: true
+
 territorio:
   aviso-entrada: true
   intervalo-aviso-segundos: 12
   mostrar-nivel: true
   mostrar-combate: true
 
+reinos:
+  # cada raça tem um só reino de jogadores; quem entra num reino passa a ser da raça dele
+  uma-raca-por-reino: true
+
 construcoes:
+  # false = os jogadores constroem o próprio reino (os reinos NPC continuam com aldeia automática)
+  aldeia-automatica: false
   # 12 mudanças a cada 4 ticks: até 60 blocos por segundo.
   blocos-por-etapa: 12
   intervalo-ticks: 4
   moradores-constroem: true
+
+racas:
+  gnomo:
+    # Olho de Joalheiro: chance de achar pepita/gema ao cavar pedra, terra, cascalho, argila ou areia (dobra com a arma racial)
+    olho-de-joalheiro: 0.02
+    # Corpo Compacto: chance de esquivar de um golpe ou flecha
+    esquiva: 0.12
+  tritao:
+    # embaixo d'água quebra e coloca blocos normalmente; fora d'água fica desajeitado
+    blocos-invertidos: true
+    # velocidade de quebrar blocos fora d'água (0.2 = 5x mais devagar, como um humano submerso)
+    mineracao-fora-dagua: 0.2
+    # tempo mínimo entre dois blocos colocados fora d'água
+    intervalo-colocar-fora-dagua-ms: 500
+evolucao:
+  # cada nível exige construções de verdade no território e uma missão do reino (/reino requisitos)
+  exigir-construcoes: true
+  # tábuas e pedregulhos que os ajudantes levam ao baú da obra por minuto (saem do estoque do reino)
+  ajudantes-por-minuto: 32
+  # largura/profundidade máxima de um molde
+  molde-tamanho-maximo: 21
+
+poderes:
+  ativos: true
+  tenacidade-humana: true
+  # agachar + clique esquerdo no ar usa o poder racial (além de /poder)
+  atalho-agachar-clique-esquerdo: true
+  # Valores por raça em segundos, limitados a 5..600.
+  recarga-segundos:
+    anao: 60
+    gnomo: 35
+    elfo: 45
+    elfo_sombrio: 50
+    goblin: 45
+    orc: 60
+    meio_gigante: 45
+    draconiano: 50
+    morto_vivo: 55
+    tritao: 45
+    licantropo: 65
+    fada: 50
+
+# 0.4.2 — conteúdo do mundo (tudo por dia real, nada acumula por jogar mais)
+eventos:
+  # cidadãos pedem itens; entregar dá coroas e lealdade
+  pedidos: true
+  pedidos-por-dia: 3
+  # um reino NPC manda uma caravana por dia real, quando alguém do reino está perto do centro
+  caravanas: true
+  chance-caravana: 0.025
+  chance-emboscada: 0.45
+
+diplomacia:
+  # reinos recém-fundados ficam este número de dias reais sem guerra/raid de NPC
+  protecao-novato-dias: 3

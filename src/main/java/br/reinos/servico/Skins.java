@@ -58,7 +58,13 @@ public final class Skins {
         if (fera) {
             return "reinos_licantropo_" + sexo + "_fera_v0" + j.variacao;
         }
-        return "reinos_" + j.raca.chave() + "_" + sexo + "_v0" + j.variacao;
+        String propria = "reinos_" + j.raca.chave() + "_" + sexo + "_v0" + j.variacao;
+        // Skin de jogador precisa de assinatura da Mojang; enquanto múmia e vampiro não forem assinados
+        // (arte em arte/skins/), o jogador usa a do morto-vivo. Os cidadãos já usam a arte própria do pack.
+        if (!this.assinadas.containsKey(propria) && (j.raca == Raca.MUMIA || j.raca == Raca.VAMPIRO)) {
+            return "reinos_" + Raca.MORTO_VIVO.chave() + "_" + sexo + "_v0" + j.variacao;
+        }
+        return propria;
     }
 
     public boolean usaPropria(Player pl) {

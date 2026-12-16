@@ -98,6 +98,8 @@ public final class Armazem {
                 jogador.divorciadoEm = s.getLong("divorciadoEm");
                 jogador.traidor = s.getBoolean("traidor");
                 jogador.coroas = s.getDouble("coroas");
+                ProgressoYaml.carregar(s.getConfigurationSection("aventura"),jogador.aventura);
+                jogador.armaRecebida=s.getBoolean("armaRecebida");
                 this.jogadores.put(jogador.id, jogador);
             }
         }
@@ -111,6 +113,9 @@ public final class Armazem {
                 r.dono = d == null ? null : UUID.fromString(d);
                 configurationSection2.getStringList("membros").forEach(m -> r.membros.add(UUID.fromString(m)));
                 r.nivel = configurationSection2.getInt("nivel", 1);
+                r.obraAutomatica=configurationSection2.getBoolean("obraAutomatica");
+                r.pedidoObra=configurationSection2.getInt("pedidoObra");
+                r.obraPagaAte=configurationSection2.getInt("obraPagaAte");
                 r.fundadoEm = configurationSection2.getLong("fundadoEm");
                 r.nivelDesde = configurationSection2.getLong("nivelDesde");
                 r.ultimaProducao = configurationSection2.getLong("ultimaProducao");
@@ -241,6 +246,8 @@ public final class Armazem {
             y.set(string + "divorciadoEm", jogador.divorciadoEm);
             y.set(string + "traidor", jogador.traidor);
             y.set(string + "coroas", jogador.coroas);
+            ProgressoYaml.salvar(y.createSection(string + "aventura"),jogador.aventura);
+            y.set(string+"armaRecebida",jogador.armaRecebida);
         }
         for (Dados.Reino reino : this.reinos.values()) {
             String string = "reinos." + reino.id + ".";
@@ -248,6 +255,9 @@ public final class Armazem {
             y.set(string + "dono", reino.dono == null ? null : reino.dono.toString());
             y.set(string + "membros", reino.membros.stream().map(UUID::toString).toList());
             y.set(string + "nivel", reino.nivel);
+            y.set(string+"obraAutomatica",reino.obraAutomatica);
+            y.set(string+"pedidoObra",reino.pedidoObra);
+            y.set(string+"obraPagaAte",reino.obraPagaAte);
             y.set(string + "fundadoEm", reino.fundadoEm);
             y.set(string + "nivelDesde", reino.nivelDesde);
             y.set(string + "ultimaProducao", reino.ultimaProducao);

@@ -325,6 +325,11 @@ def main():
     linhas = ["REINOS Mundo — modelos de terceiros", ""] + [f"{c['nome']} — {c['autor']} — {c['licenca']} — {c['url']}" for c in creditos]
     linhas += ["", "Demais modelos, texturas e blocos: feitos para o REINOS Mundo."]
     arquivos["creditos.txt"] = "\n".join(linhas).encode("utf-8")
+    # Pastas de textura próprias precisam entrar nos atlas do jogo; sem isso o cliente mostra roxo e preto.
+    pastas = sorted({c.split("/")[3] for c in arquivos if c.startswith(f"assets/{NS}/textures/") and c.count("/") >= 4} - {"block", "item"})
+    fontes = [{"type": "minecraft:directory", "source": d, "prefix": d + "/"} for d in pastas]
+    js("assets/minecraft/atlases/blocks.json", {"sources": fontes})
+    js("assets/minecraft/atlases/items.json", {"sources": fontes})
     js("pack.mcmeta", {"pack": {"description": "§2REINOS Mundo§r · criaturas, magia, móveis e plantas",
                                 "min_format": FORMATO_PACK, "max_format": FORMATO_PACK}})
     pack = saida / "mundo-pack.zip"

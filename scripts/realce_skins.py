@@ -96,6 +96,8 @@ REDESENHADAS = ('humano', 'elfo', 'orc', 'anao', 'gnomo', 'elfo_sombrio', 'gobli
 
 def redesenhada(nome):
     """Skins comuns, ancião e rei das raças que scripts/skins_racas.py redesenha (não bárbaro, espião, mercador)."""
+    if '_fera_' in nome or nome.startswith(('reinos_espiao_', 'reinos_mercador_', 'reinos_barbaro_', 'reinos_chefe_', 'reinos_capitao_')):
+        return True
     for r in REDESENHADAS:
         if nome in (f'reinos_rei_{r}.png',) or any(nome == f'reinos_{r}_{s}_{v}.png' for s in 'mf' for v in ('v01', 'v02', 'v03', 'v04', 'anciao')):
             return True

@@ -663,6 +663,120 @@ def figura(raca, var, mulher, rei=False, anciao=False):
     return p.img
 
 
+# ---------------------------------------------------------------- personagens especiais (NPCs de eventos)
+
+def _por_cima(p, parte, fn):
+    p.pinta(parte, fn, fora=True)
+
+
+def especial(tipo, raca):
+    base_raca = raca if raca in RACAS else None
+    im = figura(raca, 2, False) if base_raca else humano(2, False)
+    p = Pintor(9000 + hash(tipo + raca) % 997 if False else 9000 + len(tipo) * 31 + len(raca) * 7, False)
+    p.img = im
+    if tipo == 'espiao':
+        capuz = (46, 44, 52)
+        def hood(nome, x, y, fw, fh, alt, volta):
+            if nome == 'baixo':
+                return None
+            if nome == 'frente' and 1 <= x <= 6 and y >= 2:
+                return None
+            return p.ruido(capuz, 5)
+        _por_cima(p, 'cabeca', hood)
+        def capa(nome, x, y, fw, fh, alt, volta):
+            if nome in ('costas', 'esq', 'dir') or (nome == 'frente' and x in (0, 7)):
+                return p.ruido(escurece(capuz, 0.9), 4)
+            return None
+        _por_cima(p, 'corpo', capa)
+        for x in range(1, 7):
+            p.no_rosto(x, 6, (30, 30, 34)); p.no_rosto(x, 7, (30, 30, 34))  # lenço sobre a boca
+    elif tipo == 'mercador':
+        for y in range(8):
+            for x in range(8):
+                if x in (0, 1, 6, 7):
+                    p.img.putpixel((20 + x, 20 + y), clamp(p.ruido((110, 40, 110), 6)) + (255,))  # casaco aberto roxo
+        for y in (8, 9):
+            for x in (5, 6):
+                p.img.putpixel((20 + x, 20 + y), clamp(p.ruido((150, 110, 60), 6)) + (255,))  # bolsa de moedas
+        p.img.putpixel((20 + 5, 20 + 10), OURO + (255,))
+        for x in range(8):
+            p.no_rosto_fora(x, 0, p.ruido((110, 40, 110), 6)); p.no_rosto_fora(x, 1, OURO if x % 2 else (110, 40, 110))  # chapéu
+    elif tipo == 'barbaro':
+        for x in (1, 2, 5, 6):
+            p.no_rosto(x, 3, (170, 30, 30))  # pintura de guerra
+        p.no_rosto(3, 6, (170, 30, 30)); p.no_rosto(4, 6, (170, 30, 30))
+        def pelagem(nome, x, y, fw, fh, alt, volta):
+            if nome == 'baixo' or y > 3:
+                return None
+            return p.ruido((120, 104, 84), 14)
+        _por_cima(p, 'corpo', pelagem)
+    elif tipo == 'capitao':
+        def armadura(nome, x, y, fw, fh, alt, volta):
+            if nome == 'frente' and 2 <= x <= 5 and 1 <= y <= 9:
+                return p.ruido((150, 30, 34), 5) if not (y == 3 and x in (3, 4)) else OURO  # tabardo com brasão
+            return p.ruido((150, 152, 160), 8) if y < 8 else p.ruido((110, 112, 120), 6)
+        p.pinta('corpo', armadura)
+        def elmo(nome, x, y, fw, fh, alt, volta):
+            if nome == 'baixo' or (nome == 'frente' and 1 <= x <= 6 and y >= 2) or (nome != 'cima' and y > 4):
+                return None
+            return p.ruido((160, 162, 170), 8)
+        _por_cima(p, 'cabeca', elmo)
+    elif tipo == 'chefe':
+        def armadura(nome, x, y, fw, fh, alt, volta):
+            return p.ruido((50, 46, 52), 6) if (x + y) % 6 else p.ruido((120, 30, 30), 6)
+        p.pinta('corpo', armadura)
+        p.no_rosto(2, 4, (255, 60, 40)); p.no_rosto(5, 4, (255, 60, 40))
+        def chifres(nome, x, y, fw, fh, alt, volta):
+            if nome == 'cima' and x in (0, 7) and y in (2, 3, 4, 5):
+                return p.ruido((220, 210, 190), 6)
+            return None
+        _por_cima(p, 'cabeca', chifres)
+    return p.img
+
+
+ESPECIAIS = [('espiao', 'elfo'), ('espiao', 'goblin'), ('espiao', 'humano'), ('mercador', 'anao'), ('mercador', 'goblin'),
+             ('mercador', 'tritao'), ('barbaro', 'licantropo'), ('barbaro', 'meio_gigante'), ('barbaro', 'orc'),
+             ('chefe', 'morto_vivo'), ('chefe', 'orc')]
+
+
+LOBO = [(110, 90, 70), (70, 66, 64), (150, 140, 124), (52, 46, 44)]
+
+
+def fera(var, mulher):
+    """Forma de fera do licantropo: pelo no corpo todo, focinho, orelhas, garras."""
+    p = Pintor(8000 + var * 7 + (500 if mulher else 0), mulher)
+    pelo = LOBO[var]
+    claro = mix(pelo, (230, 220, 200), 0.35)
+
+    def tudo(nome, x, y, fw, fh, alt, volta):
+        c = pelo if nome != 'baixo' else escurece(pelo, 0.8)
+        if nome == 'frente' and alt < 22 and alt > 12 and 2 <= x <= 5:
+            c = claro  # peito mais claro
+        return p.ruido(c, 12)
+
+    for parte in PARTES:
+        p.pinta(parte, tudo)
+    # rosto: focinho claro, nariz, olhos amarelos, dentes
+    for x in range(2, 6):
+        for y in range(4, 8):
+            p.no_rosto(x, y, p.ruido(claro, 6))
+    p.no_rosto(3, 4, (20, 18, 18)); p.no_rosto(4, 4, (20, 18, 18))
+    p.no_rosto(1, 3, (250, 200, 40)); p.no_rosto(6, 3, (250, 200, 40))
+    p.no_rosto(3, 6, (240, 236, 220)); p.no_rosto(4, 6, (240, 236, 220)); p.no_rosto(3, 7, (60, 20, 20)); p.no_rosto(4, 7, (60, 20, 20))
+    # focinho e orelhas em 3D na camada de fora
+    for x in range(2, 6):
+        for y in range(5, 8):
+            p.no_rosto_fora(x, y, p.ruido(claro, 6))
+    p.no_rosto_fora(3, 5, (20, 18, 18)); p.no_rosto_fora(4, 5, (20, 18, 18))
+    for x in (0, 1, 6, 7):
+        p.img.putpixel((40 + x, 0 + 4), clamp(p.ruido(pelo, 10)) + (255,))  # topo: base das orelhas
+        p.no_rosto_fora(x, 0, p.ruido(pelo, 10))
+    # garras nas mãos
+    for px, py in ((44, 31), (45, 31), (46, 31), (36, 63), (37, 63), (38, 63)):
+        p.img.putpixel((px, py), (226, 222, 210, 255))
+    return p.img
+
+
 def png(im):
     b = io.BytesIO(); im.save(b, 'PNG'); return b.getvalue()
 
@@ -697,6 +811,12 @@ def gerar():
                 arquivos[f'reinos_{r}_{"f" if mulher else "m"}_v0{var + 1}'] = sombrear(figura(r, var, mulher), f'{r}{var}{mulher}')
             arquivos[f'reinos_{r}_{"f" if mulher else "m"}_anciao'] = sombrear(figura(r, 0, mulher, anciao=True), f'{r}-anciao{mulher}')
         arquivos[f'reinos_rei_{r}'] = sombrear(figura(r, 0, False, rei=True), f'rei-{r}')
+    for tipo, r in ESPECIAIS:
+        arquivos[f'reinos_{tipo}_{r}'] = sombrear(especial(tipo, r), f'{tipo}-{r}')
+    arquivos['reinos_capitao_guarda'] = sombrear(especial('capitao', 'humano'), 'capitao-guarda')
+    for mulher in (False, True):
+        for var in range(4):
+            arquivos[f'reinos_licantropo_{"f" if mulher else "m"}_fera_v0{var + 1}'] = sombrear(fera(var, mulher), f'fera{var}{mulher}')
     return arquivos
 
 
@@ -717,6 +837,9 @@ def main():
         b = png(im)
         data[f'assets/reinos/textures/entity/raca/{nome}.png'] = b
         (SAIDA / f'{nome}.png').write_bytes(b)
+    # ícones do menu de raças a partir das skins novas (as outras raças já tinham ícone e modelo próprios)
+    for r in ['humano'] + list(RACAS):
+        data[f'assets/reinos/textures/item/racas/{r}.png'] = png(icone(skins[f'reinos_{r}_m_v01']))
     for r in ('mumia', 'vampiro'):
         data[f'assets/reinos/textures/item/racas/{r}.png'] = png(icone(skins[f'reinos_{r}_m_v01']))
         data[f'assets/reinos/models/item/racas/{r}.json'] = json.dumps(

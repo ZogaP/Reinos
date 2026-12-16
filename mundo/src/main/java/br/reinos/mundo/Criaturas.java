@@ -81,6 +81,7 @@ public final class Criaturas implements Listener {
     private void preparar(LivingEntity e, String tipo, JsonObject d) {
         e.getPersistentDataContainer().set(kTipo, PersistentDataType.STRING, tipo);
         e.setInvisible(true);
+        e.setSilent(true);   // o som do mob base (zumbi, cavalo…) não combina: tocamos os sons da criatura (campo "sons")
         e.setCanPickupItems(false);
         if (e.getEquipment() != null) e.getEquipment().clear();
         atributo(e, Attribute.MAX_HEALTH, Catalogo.num(d, "vida", 20));
@@ -171,6 +172,50 @@ public final class Criaturas implements Listener {
                 new Vector3f(s, s, s), new AxisAngle4f()));
     }
 
+    // ------------------------------------------------------------ sons próprios
+    private final Map<String, Sound> sonsCache = new HashMap<>();
+    private Sound som(Vivo v, String... tipos) {
+        String base = Catalogo.txt(v.d, "sons", "");
+        if (base.isEmpty()) return null;
+        for (String t : tipos) {
+            String chave = "entity." + base.toLowerCase(Locale.ROOT) + "." + t;
+            Sound sm = sonsCache.computeIfAbsent(chave, k -> { Sound x = Registry.SOUNDS.get(NamespacedKey.minecraft(k)); return x == null ? Sound.INTENTIONALLY_EMPTY : x; });
+            if (sm != Sound.INTENTIONALLY_EMPTY) return sm;
+        }
+        return null;
+    }
+    private float tom(Vivo v) {
+        float esc = (float) Catalogo.num(v.d, "escala_base", 1) * Math.max(0.3f, v.escala);
+        float t = 1.15f - 0.25f * (esc - 1f);
+        return Math.max(0.5f, Math.min(1.6f, t)) + (float) ThreadLocalRandom.current().nextDouble(-0.08, 0.08);
+    }
+    private void tocar(Vivo v, Sound sm, float vol) {
+        if (sm == null || v.base == null) return;
+        v.base.getWorld().playSound(v.base.getLocation(), sm, v.base instanceof Enemy ? SoundCategory.HOSTILE : SoundCategory.NEUTRAL, vol, tom(v));
+    }
+    private boolean dormindo(Vivo v) {
+        if (v.tipo.equals("mimic") && !v.base.getPersistentDataContainer().has(kAcordado)) return true;
+        return v.tem("estatua_de_dia") && v.base.isInvulnerable() || v.base instanceof Mob m && !m.isAware();
+    }
+    private void ambiente(Vivo v) {
+        if (dormindo(v) || ThreadLocalRandom.current().nextInt(8) != 0) return;
+        tocar(v, som(v, "ambient", "ambient_land", "loop", "idle", "idle_air"), Catalogo.txt(v.d, "comportamento", "").equals("chefe") ? 2.5f : 1f);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void somDano(EntityDamageEvent e) {
+        Vivo v = vivos.get(e.getEntity().getUniqueId());
+        if (v == null || dormindo(v) || e.getFinalDamage() <= 0) return;
+        if (v.base instanceof LivingEntity le && le.getHealth() - e.getFinalDamage() <= 0) return;  // morte toca o som de morte
+        tocar(v, som(v, "hurt", "hurt_land"), 1f);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void somMorte(EntityDeathEvent e) {
+        Vivo v = vivos.get(e.getEntity().getUniqueId());
+        if (v != null) tocar(v, som(v, "death", "death_land", "hurt"), 1.2f);
+    }
+
     // ------------------------------------------------------------ laço por tique
     public void tique() {
         tique++;
@@ -186,6 +231,7 @@ public final class Criaturas implements Listener {
                 it.remove();
                 continue;
             }
+            if (tique % 20 == 0) ambiente(v);
             if (v.esq != null) {
                 if (!v.esq.valido()) { v.esq.criar(v.base); continue; }
                 boolean perto = false;
@@ -406,7 +452,6 @@ public final class Criaturas implements Listener {
 
     private void acordarMimic(Vivo v, Player pl) {
         v.base.getPersistentDataContainer().set(kAcordado, PersistentDataType.BYTE, (byte) 1);
-        v.base.setSilent(false);
         if (v.base instanceof Mob m) { m.setAware(true); m.setTarget(pl); }
         v.base.setRemoveWhenFarAway(true);
         trocarModelo(v, v.tipo + "_acordado");

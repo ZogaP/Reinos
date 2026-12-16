@@ -5,7 +5,7 @@ A cor e o desenho de cada skin continuam os mesmos; o script só dá volume. Tra
 originais guardadas em arte/skins-originais/ (copiadas do pack na primeira vez), então rodar de novo não
 acumula efeito. Múmia, vampiro e as raças redesenhadas (REDESENHADAS) ficam de fora: são redesenhadas por scripts/skins_racas.py.
 
-Vale para os cidadãos na hora (eles usam o pack). Para os jogadores, as skins precisam ser assinadas de novo
+Vale para os cidadãos na hora (eles usam o pack). Para os jogadores, as skins precisam ser assinadas de novo (scripts/assinar_skins.py faz todas de uma vez)
 (ver arte/skins/LEIA.md); até lá eles continuam com a versão assinada antiga.
 """
 from pathlib import Path

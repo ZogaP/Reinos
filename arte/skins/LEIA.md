@@ -3,8 +3,13 @@
 Estes PNGs são gerados por `scripts/skins_racas.py` e já estão no pack. Os cidadãos (manequins) usam o pack
 direto, então para eles nada mais precisa ser feito.
 
-Skin de **jogador** é diferente: o Minecraft só aceita skin assinada pela Mojang. Para os jogadores de múmia e
-vampiro deixarem de usar a skin do morto-vivo:
+Skin de **jogador** é diferente: o Minecraft só aceita skin assinada pela Mojang.
+
+**Jeito rápido (todas de uma vez):** crie uma chave em account.mineskin.org/keys e rode
+`MINESKIN_KEY=<chave> python scripts/assinar_skins.py`. O script sobe as 128 skins de jogador do pack, espera
+cada uma e grava em `src/main/resources/skins_assinadas.json`. Pode parar e continuar com `--faltando`.
+
+**Jeito manual, uma por uma:**
 
 1. Suba cada `reinos_<raça>_<m|f>_v0N.png` no MineSkin (mineskin.org). As `_m_` usam o modelo clássico; as `_f_`, o slim.
 2. Copie o `value` e a `signature` que o MineSkin devolve.

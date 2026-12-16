@@ -56,6 +56,14 @@ public final class Verificar {
             while((e=z.getNextEntry())!=null)if(e.getName().contains("textures/entity/raca/")&&e.getName().endsWith(".png"))skins++;
             teste("181 texturas de skin no pacote distribuído (com múmia e vampiro)",skins==181);
         }catch(Exception ex){teste("Pacote de texturas pode ser lido",false);}
+        // frente do Felipe: comandos, serviços e regras puras
+        teste("Comandos /rc e /ac registrados",p.getCommand("rc")!=null&&p.getCommand("ac")!=null);
+        teste("Painel lateral ativo",p.painel!=null);
+        teste("Seções protecao, painel e discord no config",p.getConfig().isConfigurationSection("protecao")&&p.getConfig().isConfigurationSection("painel")&&p.getConfig().isConfigurationSection("discord"));
+        Dados.Reino rA=new Dados.Reino("vf_a","A");rA.nivel=3;Dados.Reino rB=new Dados.Reino("vf_b","B");rB.nivel=1;rB.tesouro=999;
+        teste("Ranking por nível põe o reino maior primeiro",Painel.ordenar(List.of(rB,rA),Painel.Criterio.NIVEL).get(0)==rA);
+        teste("Ranking por tesouro põe o mais rico primeiro",Painel.ordenar(List.of(rA,rB),Painel.Criterio.RIQUEZA).get(0)==rB);
+        teste("Texto do Discord vira JSON com aspas escapadas",Discord.json("a\"b").equals("\"a\\\"b\""));
         Dados.Reino economia=new Dados.Reino("teste_validacao_041","Economia");
         teste("Imposto NaN é rejeitado sem corromper dados",!p.intrigas.taxa(economia,Double.NaN).ok()&&Double.isFinite(economia.taxa));
         teste("Imposto infinito é rejeitado",!p.intrigas.taxa(economia,Double.POSITIVE_INFINITY).ok());

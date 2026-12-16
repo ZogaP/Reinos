@@ -280,6 +280,119 @@ def vampiro(var, mulher, rei=False):
     return p.img
 
 
+# ---------------------------------------------------------------- humano
+
+HUM_PELE = [(232, 190, 160), (212, 164, 126), (178, 126, 90), (120, 82, 58)]
+HUM_CABELO = [(96, 62, 38), (34, 28, 26), (212, 172, 96), (150, 72, 38)]
+HUM_OLHO = [(60, 110, 170), (90, 60, 40), (70, 130, 70), (60, 60, 60)]
+HUM_ROUPA = [(56, 88, 140), (64, 110, 62), (130, 56, 44), (110, 108, 104)]
+COURO = (104, 70, 44)
+ARMINHO = (236, 234, 228)
+PURPURA = (92, 36, 110)
+
+
+def humano(var, mulher, rei=False, anciao=False):
+    p = Pintor(3000 + var * 7 + (500 if mulher else 0) + (99 if rei else 0) + (55 if anciao else 0), mulher)
+    pele = HUM_PELE[var]
+    cabelo = (176, 172, 168) if anciao else HUM_CABELO[var]
+    roupa = PURPURA if rei else HUM_ROUPA[var]
+    calca = (70, 52, 40) if var % 2 else (52, 50, 60)
+    sombra_pele = escurece(pele, 0.82)
+
+    def cabeca(nome, x, y, fw, fh, alt, volta):
+        if nome == 'baixo':
+            return p.ruido(sombra_pele, 3)
+        if nome == 'cima' or nome == 'costas':
+            return p.ruido(cabelo, 7)
+        if nome in ('esq', 'dir'):
+            perto_rosto = (nome == 'esq' and x < 2) or (nome == 'dir' and x > 5)
+            if y < 2 or (not perto_rosto and y < (8 if mulher else 5)):
+                return p.ruido(cabelo, 7)
+            return p.ruido(pele if y < 7 else sombra_pele, 3)
+        # frente
+        if y == 0 or (y == 1 and (x < 2 or x > 5 or mulher)):
+            return p.ruido(cabelo, 7)
+        if mulher and x in (0, 7) and y < 7:
+            return p.ruido(cabelo, 7)
+        return p.ruido(pele, 3)
+
+    p.pinta('cabeca', cabeca)
+    # rosto: sobrancelhas, olhos, nariz, boca
+    for x in (1, 2, 5, 6):
+        p.no_rosto(x, 2 if not mulher else 3, escurece(cabelo, 0.8))
+    yo = 4 if not mulher else 4
+    p.no_rosto(1, yo, (240, 240, 236)); p.no_rosto(2, yo, HUM_OLHO[var])
+    p.no_rosto(5, yo, HUM_OLHO[var]); p.no_rosto(6, yo, (240, 240, 236))
+    p.no_rosto(3, 5, escurece(pele, 0.88)); p.no_rosto(4, 5, escurece(pele, 0.8))
+    boca = (150, 70, 70) if mulher else escurece(pele, 0.68)
+    p.no_rosto(3, 6, boca); p.no_rosto(4, 6, boca)
+    if not mulher and (var in (1, 3) or anciao or rei):
+        # barba curta
+        for x in range(8):
+            for y in (6, 7):
+                if y == 6 and x in (3, 4):
+                    continue
+                if 1 <= x <= 6 or y == 7:
+                    p.no_rosto(x, y, p.ruido(escurece(cabelo, 0.9), 5))
+    if anciao:
+        p.no_rosto(1, 3, escurece(pele, 0.85)); p.no_rosto(6, 3, escurece(pele, 0.85))  # rugas
+    if mulher:
+        # cabelo comprido nas costas e franja em 3D
+        for x in range(8):
+            for y in range(6):
+                p.img.putpixel((32 + x, 36 + y), clamp(p.ruido(cabelo, 7)) + (255,))
+        for x in range(8):
+            p.no_rosto_fora(x, 0, p.ruido(cabelo, 7))
+        for y in range(1, 7):
+            p.no_rosto_fora(0, y, p.ruido(cabelo, 7)); p.no_rosto_fora(7, y, p.ruido(cabelo, 7))
+
+    def corpo(nome, x, y, fw, fh, alt, volta):
+        if y == 7 and nome != 'cima':
+            return (66, 44, 28) if not (nome == 'frente' and x in (3, 4)) else (200, 164, 70)  # cinto e fivela
+        if nome == 'frente':
+            if rei and x in (0, 1, 6, 7):
+                return p.ruido(ARMINHO, 4) if (x + y) % 4 else (20, 20, 20)  # gola de arminho
+            if rei and y == 3 and 2 <= x <= 5:
+                return OURO  # corrente
+            if not mulher and y <= 2 and x in (3, 4):
+                return p.ruido(pele, 3)  # gola aberta
+            if mulher and y <= 1 and 2 <= x <= 5:
+                return p.ruido(pele, 3)
+            if not rei and var == 3 and x in (0, 1, 6, 7) and y < 7:
+                return p.ruido(COURO, 6)  # colete de couro
+            return p.ruido(roupa, 6)
+        if nome == 'costas':
+            if rei:
+                return p.ruido((150, 26, 36), 6)  # capa vermelha
+            return p.ruido(escurece(roupa, 0.94), 6)
+        return p.ruido(roupa, 6)
+
+    p.pinta('corpo', corpo)
+
+    def braco(nome, x, y, fw, fh, alt, volta):
+        if nome == 'baixo' or (nome != 'cima' and y >= fh - 3):
+            return p.ruido(pele, 3)
+        if nome != 'cima' and y == fh - 4:
+            return p.ruido(escurece(roupa, 0.8), 4)  # punho
+        if rei and nome != 'cima' and y < 3:
+            return p.ruido(ARMINHO, 4)
+        return p.ruido(roupa, 6)
+
+    p.pinta('braco_d', braco); p.pinta('braco_e', braco)
+
+    def perna(nome, x, y, fw, fh, alt, volta):
+        if alt <= 2:
+            return p.ruido((60, 42, 30) if not rei else (30, 24, 20), 4)  # bota
+        if mulher and alt >= 4:
+            return p.ruido(escurece(roupa, 0.9 if alt % 3 else 0.82), 5)  # saia
+        if rei:
+            return p.ruido(escurece(PURPURA, 0.7), 4)
+        return p.ruido(calca, 5)
+
+    p.pinta('perna_d', perna); p.pinta('perna_e', perna)
+    return p.img
+
+
 def png(im):
     b = io.BytesIO(); im.save(b, 'PNG'); return b.getvalue()
 
@@ -303,7 +416,20 @@ def gerar():
             for var in range(4):
                 arquivos[f'reinos_{nome}_{"f" if mulher else "m"}_v0{var + 1}'] = fab(var, mulher)
         arquivos[f'reinos_rei_{nome}'] = fab(0, False, rei=True)
+    for mulher in (False, True):
+        for var in range(4):
+            arquivos[f'reinos_humano_{"f" if mulher else "m"}_v0{var + 1}'] = sombrear(humano(var, mulher), f'humano{var}{mulher}')
+        arquivos[f'reinos_humano_{"f" if mulher else "m"}_anciao'] = sombrear(humano(0, mulher, anciao=True), f'humano-anciao{mulher}')
+    arquivos['reinos_rei_humano'] = sombrear(humano(2, False, rei=True), 'rei-humano')
     return arquivos
+
+
+def sombrear(im, semente):
+    """Mesma sombra por face e cabelo em 3D do realce das outras raças."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from realce_skins import realcar
+    return realcar(im, semente)
 
 
 def main():

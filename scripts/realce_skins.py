@@ -3,7 +3,7 @@
 
 A cor e o desenho de cada skin continuam os mesmos; o script só dá volume. Trabalha sempre a partir das
 originais guardadas em arte/skins-originais/ (copiadas do pack na primeira vez), então rodar de novo não
-acumula efeito. Múmia e vampiro ficam de fora: já são geradas com volume por scripts/skins_racas.py.
+acumula efeito. Múmia, vampiro e humano ficam de fora: são redesenhadas por scripts/skins_racas.py.
 
 Vale para os cidadãos na hora (eles usam o pack). Para os jogadores, as skins precisam ser assinadas de novo
 (ver arte/skins/LEIA.md); até lá eles continuam com a versão assinada antiga.
@@ -99,7 +99,8 @@ def main():
     with zipfile.ZipFile(PACK) as z:
         data = {n: z.read(n) for n in z.namelist() if not n.endswith('/')}
     alvos = sorted(n for n in data if n.startswith(PREFIXO) and n.endswith('.png')
-                   and 'mumia' not in n and 'vampiro' not in n)
+                   and 'mumia' not in n and 'vampiro' not in n
+                   and not n.endswith(('humano_m_v01.png', 'humano_m_v02.png', 'humano_m_v03.png', 'humano_m_v04.png', 'humano_f_v01.png', 'humano_f_v02.png', 'humano_f_v03.png', 'humano_f_v04.png', 'humano_m_anciao.png', 'humano_f_anciao.png', 'rei_humano.png')))
     ORIG.mkdir(parents=True, exist_ok=True)
     for n in alvos:
         nome = n[len(PREFIXO):]

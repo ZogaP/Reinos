@@ -125,6 +125,7 @@ implements Listener {
         this.salao = new Salao(this);
         this.combate = new br.reinos.servico.Combate(this);
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.RegrasPvp(this), this);
+        Bukkit.getPluginManager().registerEvents(new br.reinos.servico.ProtecaoTerritorio(this), this);
         this.aventura = new br.reinos.servico.Aventura(this);
         this.poderes = new br.reinos.servico.Poderes(this);
         this.morcego = new br.reinos.servico.FormaMorcego(this);

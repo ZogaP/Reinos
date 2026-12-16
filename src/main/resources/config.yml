@@ -57,6 +57,20 @@ npc:
   quantidade: 4
   distancia: 700
 
+# o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
+# Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
+protecao:
+  # TNT, creeper, cama no Nether: não destroem blocos de território (TNT do próprio reino, dentro dele, destrói)
+  explosoes: true
+  # balde de lava/água no território alheio
+  baldes: true
+  # isqueiro no território alheio; fogo espalhando, lava e raio não queimam blocos de território
+  fogo: true
+  # pistão não empurra nem puxa blocos através da fronteira
+  pistoes: true
+  # molduras, suportes de armadura, animais de criação e domesticados
+  entidades: true
+
 territorio:
   aviso-entrada: true
   intervalo-aviso-segundos: 12

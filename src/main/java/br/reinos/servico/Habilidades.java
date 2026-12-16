@@ -7,6 +7,7 @@ import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Classe;
 import br.reinos.modelo.Dados;
 import br.reinos.regras.Regras;
+import br.reinos.regras.ProgressaoHabilidades;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -126,12 +127,6 @@ implements Listener {
         }
         Dados.Reino r = this.p.armazem.reinoDe(pl.getUniqueId());
         int n2 = nivel = r == null ? 1 : r.nivel;
-        if (!Regras.habilidadeLiberada(n, nivel, j.aventura.nivel()) && !pl.hasPermission("reinos.admin.habilidades")) {
-            if (n != 3) {
-                this.aviso(pl, j.classe.habilidades[n - 1] + " libera com " + Regras.requisitoHabilidade(n) + " (você: nível " + j.aventura.nivel() + ").");
-            }
-            return false;
-        }
         String chaveRecarga=j.classe.name()+"_"+n;
         long cd=j.aventura.recargasClasse.getOrDefault(chaveRecarga,0L);
         long agora = System.currentTimeMillis();
@@ -141,7 +136,7 @@ implements Listener {
         }
         boolean ok = this.executar(pl, j.classe, n);
         if (ok) {
-            j.aventura.recargasClasse.put(chaveRecarga,agora+Math.round(RECARGA_S[n-1]*1000L*j.aventura.recarga(j.classe)));
+            j.aventura.recargasClasse.put(chaveRecarga,agora+ProgressaoHabilidades.recargaMillis(Math.round(RECARGA_S[n-1]*1000L*j.aventura.recarga(j.classe)), nivel));
             this.p.aventura.habilidade(pl,n);
             this.p.armazem.salvar();
             pl.sendActionBar(Component.text("\u2726 " + j.classe.habilidades[n - 1], (TextColor)NamedTextColor.GOLD));
@@ -149,7 +144,17 @@ implements Listener {
         return ok;
     }
 
-    private int tempo(Player pl,int ticks) { return Math.max(1,(int)Math.round(ticks*this.p.aventura.duracao(pl))); }
+    private int tempo(Player pl,int ticks) { return ProgressaoHabilidades.ticks(ticks <= 1 ? ticks : Math.max(1,(int)Math.round(ticks*this.p.aventura.duracao(pl))), nivelVila(pl)); }
+    private int nivelVila(Player pl) {
+        Dados.Reino reino = this.p.armazem.reinoDe(pl.getUniqueId());
+        return ProgressaoHabilidades.nivel(reino == null ? 1 : reino.nivel);
+    }
+    private double potenciaVila(Player pl, double base) {
+        return ProgressaoHabilidades.valor(base, nivelVila(pl));
+    }
+    private void ferir(Player pl, LivingEntity alvo, double base) {
+        if (this.p.combate.pode(pl, alvo)) alvo.damage(potenciaVila(pl, base), pl);
+    }
     private double alcance(Player pl,double base) { return base*this.p.aventura.alcance(pl); }
 
     private void aviso(Player pl, String s) {
@@ -282,7 +287,7 @@ implements Listener {
                 LivingEntity le = (LivingEntity)e;
                 if (this.aliado(pl, e) || !this.p.combate.pode(pl,le)) continue;
                 le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, this.tempo(pl, 100), 3));
-                le.damage(4.0, pl);
+                this.ferir(pl, le, 4.0);
                 this.fx(l, Particle.CRIT, 30);
                 t.cancel();
                 return;
@@ -296,7 +301,7 @@ implements Listener {
             case GUERREIRO: {
                 if (n == 1) {
                     pl.setVelocity(dir.clone().setY(0.2).multiply(1.6));
-                    Bukkit.getScheduler().runTaskLater((Plugin)this.p, () -> this.inimigosPerto(pl, 2.5).forEach(e -> e.damage(6.0, pl)), 8L);
+                    Bukkit.getScheduler().runTaskLater((Plugin)this.p, () -> this.inimigosPerto(pl, 2.5).forEach(e -> this.ferir(pl, e, 6.0)), 8L);
                     this.som(pl, Sound.ENTITY_PLAYER_ATTACK_SWEEP);
                     break;
                 }
@@ -326,7 +331,7 @@ implements Listener {
                 }
                 if (n == 2) {
                     this.inimigosPerto(pl, 3.5).forEach(e -> {
-                        e.damage(7.0, pl);
+                        this.ferir(pl, e, 7.0);
                         e.setVelocity(e.getLocation().toVector().subtract(pl.getLocation().toVector()).normalize().multiply(0.8).setY(0.3));
                     });
                     this.fx(pl.getLocation(), Particle.SWEEP_ATTACK, 12);
@@ -337,7 +342,7 @@ implements Listener {
                 Bukkit.getScheduler().runTaskLater((Plugin)this.p, () -> {
                     pl.setVelocity(new Vector(0.0, -1.6, 0.0));
                     Bukkit.getScheduler().runTaskLater((Plugin)this.p, () -> {
-                        this.inimigosPerto(pl, 4.0).forEach(e -> e.damage(9.0, pl));
+                        this.inimigosPerto(pl, 4.0).forEach(e -> this.ferir(pl, e, 9.0));
                         this.fx(pl.getLocation(), Particle.EXPLOSION, 3);
                         this.som(pl, Sound.ENTITY_GENERIC_EXPLODE);
                     }, 8L);
@@ -352,7 +357,7 @@ implements Listener {
                 } else {
                     for (LivingEntity e3 : this.inimigosPerto(pl, 8.0)) {
                         if (!(e3 instanceof Zombie) && !(e3 instanceof Skeleton) && !(e3 instanceof Phantom) && !(e3 instanceof Wither)) continue;
-                        e3.damage(14.0, pl);
+                        this.ferir(pl, e3, 14.0);
                         this.fx(e3.getLocation(), Particle.END_ROD, 20);
                     }
                 }
@@ -369,7 +374,7 @@ implements Listener {
                     }
                     AbstractHorse h = (AbstractHorse)v;
                     h.setVelocity(dir.clone().setY(0.1).multiply(1.8));
-                    Bukkit.getScheduler().runTaskLater((Plugin)this.p, () -> this.inimigosPerto(pl, 3.0).forEach(e -> e.damage(8.0, pl)), 10L);
+                    Bukkit.getScheduler().runTaskLater((Plugin)this.p, () -> this.inimigosPerto(pl, 3.0).forEach(e -> this.ferir(pl, e, 8.0)), 10L);
                     break;
                 }
                 if (n == 2) {
@@ -384,7 +389,7 @@ implements Listener {
                     break;
                 }
                 this.inimigosPerto(pl, 4.0).forEach(e -> {
-                    e.damage(5.0, pl);
+                    this.ferir(pl, e, 5.0);
                     e.setVelocity(e.getLocation().toVector().subtract(pl.getLocation().toVector()).normalize().multiply(1.2).setY(0.5));
                 });
                 this.fx(pl.getLocation(), Particle.CLOUD, 30);
@@ -398,12 +403,13 @@ implements Listener {
                         Location s = l2.clone().add(Math.random() * 6.0 - 3.0, 12.0, Math.random() * 6.0 - 3.0);
                         Arrow a = pl.getWorld().spawnArrow(s, new Vector(0, -1, 0), 1.2f, 4.0f);
                         a.setShooter(pl);
+                        a.setMetadata("reinos_potencia_vila", new FixedMetadataValue(this.p, ProgressaoHabilidades.potencia(nivelVila(pl))));
                         a.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
                     }
                 } else if (n == 2) {
                     Arrow a = pl.launchProjectile(Arrow.class, dir.clone().multiply(3));
                     a.setPierceLevel(4);
-                    a.setDamage(6.0);
+                    a.setDamage(potenciaVila(pl, 6.0));
                     a.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
                 } else {
                     pl.setVelocity(dir.clone().multiply(-1.4).setY(0.5));
@@ -440,7 +446,7 @@ implements Listener {
                 }
                 this.arrombando.add(pl.getUniqueId());
                 Bukkit.getScheduler().runTaskLater((Plugin)this.p, () -> this.arrombando.remove(pl.getUniqueId()), (long)this.tempo(pl,200));
-                pl.sendMessage(Component.text("Por 10 segundos voc\u00ea consegue abrir ba\u00fas em territ\u00f3rios inimigos.", (TextColor)NamedTextColor.GRAY));
+                pl.sendMessage(Component.text("Você consegue abrir baús inimigos por " + (this.tempo(pl, 200) / 20.0) + " segundos.", (TextColor)NamedTextColor.GRAY));
                 break;
             }
             case ASSASSINO: {
@@ -466,13 +472,14 @@ implements Listener {
                     return false;
                 }
                 double max = a.getAttribute(Attribute.MAX_HEALTH).getValue();
-                a.damage(a.getHealth() < max * 0.3 ? 40.0 : 6.0, pl);
+                this.ferir(pl, a, a.getHealth() < max * 0.3 ? 40.0 : 6.0);
                 break;
             }
             case MAGO: {
                 if (n == 1) {
                     SmallFireball f = pl.launchProjectile(SmallFireball.class, dir.clone().multiply(1.5));
                     f.setIsIncendiary(false);
+                    f.setMetadata("reinos_potencia_vila", new FixedMetadataValue(this.p, ProgressaoHabilidades.potencia(nivelVila(pl))));
                 } else if (n == 2) {
                     for (LivingEntity e4 : this.inimigosPerto(pl, 6.0)) {
                         e4.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, this.tempo(pl, 80), 5));
@@ -499,9 +506,9 @@ implements Listener {
                         this.aviso(pl, "Mire em um alvo.");
                         return false;
                     }
-                    a.damage(5.0, pl);
+                    this.ferir(pl, a, 5.0);
                     double max = pl.getAttribute(Attribute.MAX_HEALTH).getValue();
-                    pl.setHealth(Math.min(max, pl.getHealth() + 5.0));
+                    pl.setHealth(Math.min(max, pl.getHealth() + potenciaVila(pl, 5.0)));
                     this.fx(a.getLocation(), Particle.DAMAGE_INDICATOR, 10);
                 } else {
                     this.invocar(pl, Zombie.class, 1, 60, "Servo");
@@ -518,7 +525,7 @@ implements Listener {
                 if (n == 2) {
                     for (Player o : this.aliadosPerto(pl, 6.0)) {
                         double max = o.getAttribute(Attribute.MAX_HEALTH).getValue();
-                        o.setHealth(Math.min(max, o.getHealth() + 6.0));
+                        o.setHealth(Math.min(max, o.getHealth() + potenciaVila(pl, 6.0)));
                         this.fx(o.getLocation(), Particle.HEART, 5);
                     }
                     break;
@@ -546,7 +553,7 @@ implements Listener {
                 if (n == 1) {
                     this.totem(pl, Material.MOSS_BLOCK, 16, l -> this.aliadosPerto(pl, 6.0).forEach(o -> {
                         if (o.getWorld().equals(l.getWorld()) && o.getLocation().distance((Location)l) < this.alcance(pl,6)) {
-                            o.setHealth(Math.min(o.getAttribute(Attribute.MAX_HEALTH).getValue(), o.getHealth() + 2.0));
+                            o.setHealth(Math.min(o.getAttribute(Attribute.MAX_HEALTH).getValue(), o.getHealth() + potenciaVila(pl, 2.0)));
                         }
                     }));
                     break;
@@ -556,7 +563,7 @@ implements Listener {
                         if (e instanceof LivingEntity) {
                             LivingEntity le = (LivingEntity)e;
                             if (!this.aliado(pl, (Entity)e) && this.p.combate.pode(pl,le)) {
-                                le.damage(3.0, pl);
+                                this.ferir(pl, le, 3.0);
                             }
                         }
                     }));
@@ -569,7 +576,7 @@ implements Listener {
                 if (n == 1) {
                     LivingEntity a = this.alvo(pl, 10.0);
                     LivingEntity quem = a != null && this.aliado(pl, a) ? a : pl;
-                    quem.setHealth(Math.min(quem.getAttribute(Attribute.MAX_HEALTH).getValue(), quem.getHealth() + 8.0));
+                    quem.setHealth(Math.min(quem.getAttribute(Attribute.MAX_HEALTH).getValue(), quem.getHealth() + potenciaVila(pl, 8.0)));
                     this.fx(quem.getLocation(), Particle.HEART, 8);
                 } else if (n == 2) {
                     this.buff(pl, this.aliadosPerto(pl, 8.0), PotionEffectType.RESISTANCE, 15, 0);
@@ -628,7 +635,7 @@ implements Listener {
                     if (e instanceof LivingEntity) {
                         LivingEntity le = (LivingEntity)e;
                         if (!this.aliado(pl, (Entity)e) && this.p.combate.pode(pl,le)) {
-                            le.damage(10.0, pl);
+                            this.ferir(pl, le, 10.0);
                         }
                     }
                 });
@@ -685,7 +692,7 @@ implements Listener {
             if (en instanceof LivingEntity) {
                 LivingEntity le = (LivingEntity)en;
                 if (pl != null && !this.aliado(pl, (Entity)en) && this.p.combate.pode(pl,le)) {
-                    le.damage(8.0, pl);
+                    this.ferir(pl, le, 8.0);
                 }
             }
         });
@@ -706,9 +713,13 @@ implements Listener {
     @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
     public void danoInvocado(EntityDamageByEntityEvent e) {
         Entity origem=e.getDamager();
+        if (origem instanceof Projectile pr && pr.hasMetadata("reinos_potencia_vila")) {
+            pr.getMetadata("reinos_potencia_vila").stream().filter(m -> m.getOwningPlugin() == this.p)
+                    .findFirst().ifPresent(m -> e.setDamage(e.getDamage() * m.asDouble()));
+        }
         if(origem instanceof Projectile pr && pr.getShooter() instanceof Entity en)origem=en;
         UUID id=this.donoInvocado.get(origem.getUniqueId());
-        if(id!=null && e.getEntity() instanceof LivingEntity alvo){Player dono=Bukkit.getPlayer(id);if(dono==null||!this.p.combate.pode(dono,alvo))e.setCancelled(true);}
+        if(id!=null && e.getEntity() instanceof LivingEntity alvo){Player dono=Bukkit.getPlayer(id);if(dono==null||!this.p.combate.pode(dono,alvo))e.setCancelled(true);else e.setDamage(potenciaVila(dono,e.getDamage()));}
     }
 
     public void limpar() {

@@ -66,19 +66,14 @@ class RegrasTest {
     }
 
     @Test
-    void habilidadesPorNivelDoReino() {
-        assertFalse(habilidadeLiberada(1, 1));
-        assertTrue(habilidadeLiberada(1, 2));
-        assertFalse(habilidadeLiberada(3, 4));
-        assertTrue(habilidadeLiberada(3, 5));
-        // nível pessoal também libera, o que vier primeiro
-        assertFalse(habilidadeLiberada(1, 1, 3));
-        assertTrue(habilidadeLiberada(1, 1, 4));
-        assertFalse(habilidadeLiberada(2, 2, 8));
-        assertTrue(habilidadeLiberada(2, 2, 9));
-        assertTrue(habilidadeLiberada(2, 3, 1));
-        assertFalse(habilidadeLiberada(3, 4, 14));
-        assertTrue(habilidadeLiberada(3, 1, 15));
+    void habilidadesDisponiveisDesdeAEntradaNoMundo() {
+        for (int habilidade=1; habilidade<=3; habilidade++) {
+            assertTrue(habilidadeLiberada(habilidade, 1));
+            assertTrue(habilidadeLiberada(habilidade, 0, 0));
+            assertTrue(habilidadeLiberada(habilidade, 5, 0));
+        }
+        assertFalse(habilidadeLiberada(4, 5, 0));
+        assertFalse(habilidadeLiberada(0, 0, 0));
     }
 
     @Test

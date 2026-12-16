@@ -2,6 +2,7 @@ package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Raca;
+import br.reinos.modelo.PerfilRacial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -63,7 +64,7 @@ public final class Salao implements Listener {
             var m=mundo.spawn(new Location(mundo,c[0]+.5,82,c[1]+.5,c[0]<0?-90:c[0]>0?90:0,0),Mannequin.class,mm->{
                 mm.setPersistent(false);mm.setInvulnerable(true);mm.setImmovable(true);mm.setGravity(false);mm.setCollidable(false);
                 mm.setProfile(Corpos.perfil(Corpos.skinCidadao(r,false,0),false));p.vida.escalar(mm,r.escala);
-                mm.customName(Component.text(r.masculino,NamedTextColor.GOLD));mm.setCustomNameVisible(true);mm.setDescription(Component.text("Escolher origem",NamedTextColor.GRAY));
+                mm.customName(Component.text(PerfilRacial.de(r.name()).nome,NamedTextColor.GOLD));mm.setCustomNameVisible(true);mm.setDescription(Component.text(PerfilRacial.de(r.name()).estilo+" · clique para conhecer",NamedTextColor.GRAY));
                 mm.getPersistentDataContainer().set(figura,PersistentDataType.STRING,r.name());
                 if(r.acessorio!=null)mm.getEquipment().setHelmet(p.racas.itemAcessorio(r.acessorio));
             });estatuas.add(m.getUniqueId());
@@ -97,6 +98,6 @@ public final class Salao implements Listener {
         Player pl=e.getPlayer();var j=p.armazem.jogador(pl.getUniqueId(),pl.getName());
         if(j.escolheuOrigem()&&!pl.hasPermission("reinos.admin")){pl.sendMessage("Sua raça já foi escolhida. Use /origem classe ou /origem sair.");return;}
         Raca r=Raca.valueOf(id);if(!p.getConfig().getIntegerList("origem.fases-liberadas").contains(r.fase)){pl.sendMessage("Essa raça ainda não está liberada.");return;}
-        p.provador.abrir(pl,r);
+        p.menus.abrirResumoRaca(pl,r);
     }
 }

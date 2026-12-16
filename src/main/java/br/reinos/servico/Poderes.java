@@ -2,6 +2,7 @@ package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.*;
+import br.reinos.regras.ProgressaoHabilidades;
 import java.util.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -49,9 +50,15 @@ public final class Poderes implements Listener,CommandExecutor {
     public static int duracaoHumana(int ticks){return ticks<=0?ticks:Math.max(1,(int)Math.ceil(ticks*.75));}
     private void msg(Player pl,String s){pl.sendMessage(Component.text(s,NamedTextColor.GOLD));}
     private Raca raca(Player pl){Dados.Jogador j=p.armazem.jogadores.get(pl.getUniqueId());return j==null?null:j.raca;}
+    private int nivelVila(Player pl){Dados.Reino r=p.armazem.reinoDe(pl.getUniqueId());return ProgressaoHabilidades.nivel(r==null?1:r.nivel);}
+    private int tempo(Player pl,int ticks){return ProgressaoHabilidades.ticks(ticks,nivelVila(pl));}
+    private double potencia(Player pl,double base){return ProgressaoHabilidades.valor(base,nivelVila(pl));}
+    private void efeitoVila(Player pl,LivingEntity alvo,PotionEffectType tipo,int ticks,int amp){efeito(alvo,tipo,tempo(pl,ticks),amp);}
+    public int recarga(Player pl,Raca r){return (int)Math.ceil(ProgressaoHabilidades.recargaMillis(recarga(r)*1000L,nivelVila(pl))/1000.0);}
     private void efeito(LivingEntity e,PotionEffectType t,int ticks,int amp){e.addPotionEffect(new PotionEffect(t,ticks,amp,true,true,true));}
     private void controlar(Player autor,LivingEntity alvo,PotionEffectType t,int ticks,int amp){
         if(!p.combate.pode(autor,alvo))return;
+        ticks=tempo(autor,ticks);
         PotionEffect antigo=alvo.getPotionEffect(t);
         if(antigo!=null&&(antigo.getAmplifier()>amp||(antigo.getAmplifier()==amp&&antigo.getDuration()>ticks)))return;
         efeito(alvo,t,ticks,amp);p.aventura.marcarCombate(autor);if(alvo instanceof Player pl)p.aventura.marcarCombate(pl);
@@ -75,22 +82,22 @@ public final class Poderes implements Listener,CommandExecutor {
         LivingEntity alvo=null;
         if(r==Raca.TRITAO||r==Raca.FADA||r==Raca.LICANTROPO||r==Raca.MUMIA){alvo=alvo(pl,r==Raca.LICANTROPO?24:12);if(alvo==null){msg(pl,"Mire num inimigo visível e dentro do alcance.");return false;}}
         switch(r){
-            case ANAO->efeito(pl,PotionEffectType.RESISTANCE,160,0);
-            case GNOMO->efeito(pl,PotionEffectType.SPEED,100,1);
-            case ELFO->{preparados.put(pl.getUniqueId(),agora+10000);msg(pl,"Arco preparado: dispare em até 10 segundos. Errar também consome o poder.");}
-            case ELFO_SOMBRIO->{efeito(pl,PotionEffectType.INVISIBILITY,120,0);mantos.put(pl.getUniqueId(),agora+6000);}
+            case ANAO->efeitoVila(pl,pl,PotionEffectType.RESISTANCE,160,0);
+            case GNOMO->efeitoVila(pl,pl,PotionEffectType.SPEED,100,1);
+            case ELFO->{preparados.put(pl.getUniqueId(),agora+tempo(pl,200)*50L);msg(pl,"Arco preparado: dispare em até 10 segundos. Errar também consome o poder.");}
+            case ELFO_SOMBRIO->{efeitoVila(pl,pl,PotionEffectType.INVISIBILITY,120,0);mantos.put(pl.getUniqueId(),agora+tempo(pl,120)*50L);}
             case GOBLIN->{for(LivingEntity e:perto(pl,4))controlar(pl,e,PotionEffectType.BLINDNESS,60,0);fx(pl.getLocation().add(0,1,0),Particle.LARGE_SMOKE,35);}
-            case ORC->{furiosos.put(pl.getUniqueId(),agora+8000);AttributeInstance at=pl.getAttribute(Attribute.ATTACK_DAMAGE);if(at!=null){at.getModifiers().stream().filter(m->m.getKey().equals(furia)).toList().forEach(at::removeModifier);at.addModifier(new AttributeModifier(furia,.2,AttributeModifier.Operation.ADD_SCALAR));}fx(pl.getLocation(),Particle.ANGRY_VILLAGER,12);}
+            case ORC->{furiosos.put(pl.getUniqueId(),agora+tempo(pl,160)*50L);AttributeInstance at=pl.getAttribute(Attribute.ATTACK_DAMAGE);if(at!=null){at.getModifiers().stream().filter(m->m.getKey().equals(furia)).toList().forEach(at::removeModifier);at.addModifier(new AttributeModifier(furia,potencia(pl,.2),AttributeModifier.Operation.ADD_SCALAR));}fx(pl.getLocation(),Particle.ANGRY_VILLAGER,12);}
             case MEIO_GIGANTE->{for(LivingEntity e:perto(pl,4)){Vector d=e.getLocation().toVector().subtract(pl.getLocation().toVector()).setY(0);if(d.lengthSquared()>.01)e.setVelocity(d.normalize().multiply(1.1).setY(.35));p.aventura.marcarCombate(pl);if(e instanceof Player o)p.aventura.marcarCombate(o);}fx(pl.getLocation(),Particle.CLOUD,35);}
-            case DRACONIANO->{Vector dir=pl.getEyeLocation().getDirection();for(int i=1;i<=6;i++)fx(pl.getEyeLocation().add(dir.clone().multiply(i)),Particle.FLAME,8);for(LivingEntity e:perto(pl,6)){Vector d=e.getEyeLocation().toVector().subtract(pl.getEyeLocation().toVector());if(d.lengthSquared()>.001&&dir.dot(d.normalize())>.75)e.damage(4,pl);}}
-            case MORTO_VIVO,VAMPIRO->{preparados.put(pl.getUniqueId(),agora+8000);msg(pl,"Seu próximo golpe corpo a corpo pode drenar vida.");}
-            case MUMIA->{controlar(pl,alvo,PotionEffectType.SLOWNESS,40,6);enfaixados.put(alvo.getUniqueId(),agora+2000);circulo(alvo.getLocation(),Particle.END_ROD);}
+            case DRACONIANO->{Vector dir=pl.getEyeLocation().getDirection();for(int i=1;i<=6;i++)fx(pl.getEyeLocation().add(dir.clone().multiply(i)),Particle.FLAME,8);for(LivingEntity e:perto(pl,6)){Vector d=e.getEyeLocation().toVector().subtract(pl.getEyeLocation().toVector());if(d.lengthSquared()>.001&&dir.dot(d.normalize())>.75)e.damage(potencia(pl,4),pl);}}
+            case MORTO_VIVO,VAMPIRO->{preparados.put(pl.getUniqueId(),agora+tempo(pl,160)*50L);msg(pl,"Seu próximo golpe corpo a corpo pode drenar vida.");}
+            case MUMIA->{controlar(pl,alvo,PotionEffectType.SLOWNESS,40,6);enfaixados.put(alvo.getUniqueId(),agora+tempo(pl,40)*50L);circulo(alvo.getLocation(),Particle.END_ROD);}
             case TRITAO->{controlar(pl,alvo,PotionEffectType.SLOWNESS,80,2);fx(alvo.getLocation().add(0,1,0),Particle.SPLASH,50);}
-            case FADA->{controlar(pl,alvo,PotionEffectType.LEVITATION,40,0);efeito(alvo,PotionEffectType.SLOW_FALLING,120,0);circulo(alvo.getLocation(),Particle.END_ROD);}
-            case LICANTROPO->{marcas.put(pl.getUniqueId(),new Marca(alvo.getUniqueId(),agora+12000));msg(pl,"Cheiro marcado. Use /poder novamente para dar o bote.");}
+            case FADA->{controlar(pl,alvo,PotionEffectType.LEVITATION,40,0);efeitoVila(pl,alvo,PotionEffectType.SLOW_FALLING,120,0);circulo(alvo.getLocation(),Particle.END_ROD);}
+            case LICANTROPO->{marcas.put(pl.getUniqueId(),new Marca(alvo.getUniqueId(),agora+tempo(pl,240)*50L));msg(pl,"Cheiro marcado. Use /poder novamente para dar o bote.");}
             default->{return false;}
         }
-        a.recargaRacial=agora+recarga(r)*1000L;p.armazem.salvar();
+        a.recargaRacial=agora+ProgressaoHabilidades.recargaMillis(recarga(r)*1000L,nivelVila(pl));p.armazem.salvar();
         pl.sendActionBar(Component.text("✦ "+descricao(r).nome(),NamedTextColor.GOLD));return true;
     }
     private void circulo(Location l,Particle pa){for(int i=0;i<20;i++){double a=i*Math.PI/10;fx(l.clone().add(Math.cos(a)*1.1,.2,Math.sin(a)*1.1),pa,1);}}
@@ -106,11 +113,11 @@ public final class Poderes implements Listener,CommandExecutor {
             ticks[0]+=2;
             if(!pl.isOnline()||pl.isDead()||raca(pl)!=Raca.LICANTROPO||!p.combate.pode(pl,alvo)||!partida.getWorld().equals(pl.getWorld())||ticks[0]>16||pl.getLocation().distanceSquared(partida)>alcance*alcance){t.cancel();return;}
             if(pl.getLocation().distanceSquared(alvo.getLocation())<=4&&pl.hasLineOfSight(alvo)){
-                alvo.damage(5,pl);fx(alvo.getLocation(),Particle.DAMAGE_INDICATOR,8);sangrar(pl,alvo);t.cancel();
+                alvo.damage(potencia(pl,5),pl);fx(alvo.getLocation(),Particle.DAMAGE_INDICATOR,8);sangrar(pl,alvo);t.cancel();
             }
         },1,2);return true;
     }
-    private void sangrar(Player pl,LivingEntity alvo){int[] n={0};Bukkit.getScheduler().runTaskTimer(p,t->{if(++n[0]>3||!pl.isOnline()||!p.combate.pode(pl,alvo)){t.cancel();return;}alvo.damage(1,pl);fx(alvo.getLocation(),Particle.DAMAGE_INDICATOR,2);},20,20);}
+    private void sangrar(Player pl,LivingEntity alvo){int[] n={0};Bukkit.getScheduler().runTaskTimer(p,t->{if(++n[0]>3||!pl.isOnline()||!p.combate.pode(pl,alvo)){t.cancel();return;}alvo.damage(potencia(pl,1),pl);fx(alvo.getLocation(),Particle.DAMAGE_INDICATOR,2);},20,20);}
     public void tique(){
         long agora=System.currentTimeMillis();
         for(Player pl:Bukkit.getOnlinePlayers()){
@@ -138,21 +145,21 @@ public final class Poderes implements Listener,CommandExecutor {
     }
     @EventHandler public void saiu(PlayerQuitEvent e){UUID id=e.getPlayer().getUniqueId();limparFuria(e.getPlayer());marcas.remove(id);preparados.remove(id);mantos.remove(id);}
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void danoRecebido(EntityDamageEvent e){if(e.getEntity() instanceof Player pl){if(furiosos.getOrDefault(pl.getUniqueId(),0L)>System.currentTimeMillis())e.setDamage(e.getDamage()*1.2);if(raca(pl)==Raca.MUMIA&&Set.of(EntityDamageEvent.DamageCause.FIRE,EntityDamageEvent.DamageCause.FIRE_TICK,EntityDamageEvent.DamageCause.LAVA).contains(e.getCause()))e.setDamage(e.getDamage()*1.25);}}
-    @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)public void mordida(EntityDamageByEntityEvent e){if(e.getDamager() instanceof Player pl&&raca(pl)==Raca.VAMPIRO&&preparados.getOrDefault(pl.getUniqueId(),0L)>System.currentTimeMillis()&&e.getEntity() instanceof LivingEntity alvo&&p.combate.pode(pl,alvo))e.setDamage(e.getDamage()+2);}
+    @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)public void mordida(EntityDamageByEntityEvent e){if(e.getDamager() instanceof Player pl&&raca(pl)==Raca.VAMPIRO&&preparados.getOrDefault(pl.getUniqueId(),0L)>System.currentTimeMillis()&&e.getEntity() instanceof LivingEntity alvo&&p.combate.pode(pl,alvo))e.setDamage(e.getDamage()+potencia(pl,2));}
     @EventHandler(ignoreCancelled=true)public void faixas(org.bukkit.event.player.PlayerMoveEvent e){if(enfaixados.getOrDefault(e.getPlayer().getUniqueId(),0L)<System.currentTimeMillis()||!e.getPlayer().hasPotionEffect(PotionEffectType.SLOWNESS))return;if(e.getFrom().getX()!=e.getTo().getX()||e.getFrom().getZ()!=e.getTo().getZ()){Location to=e.getTo().clone();to.setX(e.getFrom().getX());to.setZ(e.getFrom().getZ());e.setTo(to);}}
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void atacar(EntityDamageByEntityEvent e){
         Player pl=e.getDamager() instanceof Player a?a:e.getDamager() instanceof Projectile pr&&pr.getShooter() instanceof Player a?a:null;
         if(pl==null||e.getFinalDamage()<=0||!(e.getEntity() instanceof LivingEntity alvo)||!p.combate.pode(pl,alvo))return;
         if(mantos.remove(pl.getUniqueId())!=null)pl.removePotionEffect(PotionEffectType.INVISIBILITY);
         if(e.getDamager() instanceof Player&&(raca(pl)==Raca.MORTO_VIVO||raca(pl)==Raca.VAMPIRO)&&preparados.getOrDefault(pl.getUniqueId(),0L)>System.currentTimeMillis()){
-            preparados.remove(pl.getUniqueId());double cura=Math.min(3,e.getFinalDamage()*.35);
+            preparados.remove(pl.getUniqueId());double cura=Math.min(potencia(pl,3),e.getFinalDamage()*.35);
             Bukkit.getScheduler().runTask(p,()->{if(pl.isOnline()&&!pl.isDead())pl.setHealth(Math.min(pl.getAttribute(Attribute.MAX_HEALTH).getValue(),pl.getHealth()+cura));});
         }
         if(e.getDamager() instanceof AbstractArrow a&&a.getPersistentDataContainer().has(new NamespacedKey(p,"flecha_elfica"))){controlar(pl,alvo,PotionEffectType.GLOWING,80,0);}
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void arco(EntityShootBowEvent e){
         if(!(e.getEntity() instanceof Player pl)||raca(pl)!=Raca.ELFO||e.getBow()==null||e.getBow().getType()!=Material.BOW||!(e.getProjectile() instanceof AbstractArrow a)||preparados.getOrDefault(pl.getUniqueId(),0L)<System.currentTimeMillis())return;
-        preparados.remove(pl.getUniqueId());a.setDamage(a.getDamage()*1.25);a.setVelocity(a.getVelocity().multiply(1.25));a.setGravity(false);
+        preparados.remove(pl.getUniqueId());a.setDamage(a.getDamage()*(1+potencia(pl,.25)));a.setVelocity(a.getVelocity().multiply(1.25));a.setGravity(false);
         a.getPersistentDataContainer().set(new NamespacedKey(p,"flecha_elfica"),PersistentDataType.BYTE,(byte)1);
         Bukkit.getScheduler().runTaskLater(p,()->{if(a.isValid())a.setGravity(true);},8);
     }
@@ -163,5 +170,5 @@ public final class Poderes implements Listener,CommandExecutor {
         e.setCancelled(true);ajustando.add(chave);
         Bukkit.getScheduler().runTask(p,()->{try{if(pl.isOnline())pl.addPotionEffect(new PotionEffect(efeito.getType(),duracaoHumana(efeito.getDuration()),efeito.getAmplifier(),efeito.isAmbient(),efeito.hasParticles(),efeito.hasIcon()));}finally{ajustando.remove(chave);}});
     }
-    @Override public boolean onCommand(CommandSender s,Command c,String l,String[] args){if(!(s instanceof Player pl)){s.sendMessage("Use dentro do jogo.");return true;}Raca r=raca(pl);if(r==null){msg(pl,"Escolha sua origem primeiro.");return true;}if(args.length>0&&args[0].equalsIgnoreCase("morcego")){if(r==Raca.VAMPIRO)p.morcego.alternar(pl);else msg(pl,"A forma de morcego pertence ao vampiro.");}else if(args.length>0){Descricao d=descricao(r);msg(pl,d.nome()+": "+d.texto()+(r==Raca.HUMANO?"":" Recarga: "+recarga(r)+"s. Use /poder ou agache + clique esquerdo no ar."));}else usar(pl);return true;}
+    @Override public boolean onCommand(CommandSender s,Command c,String l,String[] args){if(!(s instanceof Player pl)){s.sendMessage("Use dentro do jogo.");return true;}Raca r=raca(pl);if(r==null){msg(pl,"Escolha sua origem primeiro.");return true;}if(args.length>0&&args[0].equalsIgnoreCase("morcego")){if(r==Raca.VAMPIRO)p.morcego.alternar(pl);else msg(pl,"A forma de morcego pertence ao vampiro.");}else if(args.length>0){Descricao d=descricao(r);msg(pl,d.nome()+": "+d.texto()+(r==Raca.HUMANO?"":" Recarga: "+recarga(pl,r)+"s. Use /poder ou agache + clique esquerdo no ar."));}else usar(pl);return true;}
 }

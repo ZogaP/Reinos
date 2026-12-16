@@ -141,42 +141,21 @@ public final class Regras {
         return r;
     }
 
-    /** Nível pessoal (aventura) que também libera cada habilidade de classe, para quem ainda está num reino pequeno. */
+    /** Mantido para compatibilidade; não representa mais bloqueio de habilidades. */
+    @Deprecated
     public static final int[] NIVEL_PESSOAL_HABILIDADE = {4, 9, 15};
 
-    /** Libera pelo reino (Vila/Cidade/Reino) ou pelo nível pessoal, o que vier primeiro. */
+    /** Raça e classe têm acesso desde o início; o reino agora melhora os efeitos. */
     public static boolean habilidadeLiberada(int habilidade, int nivelReino, int nivelPessoal) {
-        if (habilidadeLiberada(habilidade, nivelReino)) return true;
-        return habilidade >= 1 && habilidade <= 3 && nivelPessoal >= NIVEL_PESSOAL_HABILIDADE[habilidade - 1];
+        return ProgressaoHabilidades.liberada(habilidade);
     }
 
     public static String requisitoHabilidade(int habilidade) {
-        int reino = habilidade == 1 ? 2 : habilidade == 2 ? 3 : 5;
-        return "reino " + nomeNivel(reino) + " ou nível pessoal " + NIVEL_PESSOAL_HABILIDADE[Math.max(0, Math.min(2, habilidade - 1))];
+        return "disponível desde a entrada no mundo; evolui com sua vila";
     }
 
     public static boolean habilidadeLiberada(int habilidade, int nivelReino) {
-        return switch (habilidade) {
-            case 1 -> {
-                if (nivelReino >= 2) {
-                    yield true;
-                }
-                yield false;
-            }
-            case 2 -> {
-                if (nivelReino >= 3) {
-                    yield true;
-                }
-                yield false;
-            }
-            case 3 -> {
-                if (nivelReino >= 5) {
-                    yield true;
-                }
-                yield false;
-            }
-            default -> false;
-        };
+        return ProgressaoHabilidades.liberada(habilidade);
     }
 
     public static FaseVida faseVida(long nascido, long agora) {

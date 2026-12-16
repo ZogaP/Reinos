@@ -75,6 +75,10 @@ construcoes:
   intervalo-ticks: 4
   moradores-constroem: true
 
+racas:
+  gnomo:
+    # chance de o gnomo não gastar o bloco ao construir no território do próprio reino
+    chance-bloco-gratis: 0.25
 evolucao:
   # cada nível exige construções de verdade no território e uma missão do reino (/reino requisitos)
   exigir-construcoes: true

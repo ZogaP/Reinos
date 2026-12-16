@@ -49,6 +49,10 @@ public final class Evolucao implements Listener {
     private final Set<String> examinando = new HashSet<>();
     private final Map<String, Obra> obras = new HashMap<>();
     private final Map<UUID, Location[]> selecao = new HashMap<>();
+    /** Blocos que um gnomo colocou "de graça": quebrados, não dropam (evita duplicar itens). */
+    private final Set<String> economizados = Collections.newSetFromMap(new LinkedHashMap<>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Boolean> e) { return size() > 20000; }
+    });
 
     public Evolucao(ReinosPlugin p) {
         this.p = p;
@@ -310,7 +314,7 @@ public final class Evolucao implements Listener {
     record Op(Location l, BlockData d, String custo) {}
 
     final class Obra {
-        final Dados.Reino r; final String nome; final List<Op> fila; int i; final List<UUID> equipe = new ArrayList<>(); boolean avisouFalta;
+        final Dados.Reino r; final String nome; final List<Op> fila; int i; final List<UUID> equipe = new ArrayList<>(); boolean avisouFalta; boolean gnomo; int pagos;
         org.bukkit.scheduler.BukkitTask tarefa;
         Obra(Dados.Reino r, String nome, List<Op> fila) { this.r = r; this.nome = nome; this.fila = fila; }
     }
@@ -323,6 +327,8 @@ public final class Evolucao implements Listener {
         Map<String, Integer> custo = new TreeMap<>();
         for (Op o : fila) if (o.custo != null) custo.merge(o.custo, 1, Integer::sum);
         Obra ob = new Obra(r, nome, fila);
+        ob.gnomo = p.vida.racaDo(r) == br.reinos.modelo.Raca.GNOMO;
+        if (ob.gnomo) custo.replaceAll((k, v) -> (v + 1) / 2);
         obras.put(r.id, ob);
         if (p.getConfig().getBoolean("construcoes.moradores-constroem", true))
             for (Entity e : p.vida.entidades(r, "cidadao")) if (e instanceof Mob && ob.equipe.size() < 2 && !p.construtor.ocupadoEmObra(e.getUniqueId())) { ob.equipe.add(e.getUniqueId()); p.construtor.reservar(e.getUniqueId()); }
@@ -340,13 +346,16 @@ public final class Evolucao implements Listener {
                 Block b = o.l().getBlock();
                 if (b.getBlockData().equals(o.d())) { ob.i++; continue; }
                 if (!Construtor.natural(b.getType()) && !b.getType().isAir()) { ob.i++; continue; }  // nunca desmancha o que é dos jogadores
-                if (o.custo() != null) {
+                boolean cobra = o.custo() != null && (!ob.gnomo || ob.pagos % 2 == 0);   // gnomo: paga 1 a cada 2 blocos
+                if (o.custo() != null && !cobra) ob.pagos++;
+                if (cobra) {
                     int tem = ob.r.estoque.getOrDefault(o.custo(), 0);
                     if (tem <= 0) {
                         if (!ob.avisouFalta) { avisar(ob.r, "Obra \"" + ob.nome + "\" parada: falta " + o.custo() + " no estoque do reino (/reino depositar)."); ob.avisouFalta = true; }
                         return;
                     }
                     ob.r.estoque.put(o.custo(), tem - 1);
+                    ob.pagos++;
                     ob.avisouFalta = false;
                 }
                 b.setBlockData(o.d(), false);
@@ -638,6 +647,36 @@ public final class Evolucao implements Listener {
                     if (e instanceof Mob m && !p.construtor.ocupadoEmObra(e.getUniqueId()) && !p.trabalho.ocupado(e.getUniqueId()) && m.getLocation().distanceSquared(b.getLocation()) < 48 * 48) { m.getPathfinder().moveTo(b.getLocation().add(0.5, 1, 0.5), 0.6); break; }
             }
         }
+    }
+
+    // ================================================================ gnomo: construtor engenhoso
+    private static String chave(Block b) { return b.getWorld().getName() + "," + b.getX() + "," + b.getY() + "," + b.getZ(); }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void gnomoColoca(BlockPlaceEvent e) {
+        Player pl = e.getPlayer();
+        if (pl.getGameMode() != GameMode.SURVIVAL && pl.getGameMode() != GameMode.ADVENTURE) return;
+        Dados.Jogador j = p.armazem.jogadores.get(pl.getUniqueId());
+        if (j == null || j.raca != br.reinos.modelo.Raca.GNOMO) return;
+        Dados.Reino r = p.armazem.reinoDe(pl.getUniqueId());
+        if (r == null || !noTerritorio(r, e.getBlock().getLocation())) return;
+        ItemStack mao = e.getItemInHand();
+        Material m = mao.getType();
+        if (!m.isBlock() || !m.isSolid() || mao.hasItemMeta() || e.getBlockPlaced().getState() instanceof org.bukkit.block.TileState) return;
+        double chance = p.getConfig().getDouble("racas.gnomo.chance-bloco-gratis", 0.25);
+        if (Math.random() >= chance) return;
+        economizados.add(chave(e.getBlockPlaced()));
+        Bukkit.getScheduler().runTask(p, () -> {
+            if (!pl.isOnline()) return;
+            var sobra = pl.getInventory().addItem(new ItemStack(m, 1));
+            sobra.values().forEach(it -> pl.getWorld().dropItem(pl.getLocation(), it));
+            pl.playSound(pl.getLocation(), Sound.BLOCK_CHAIN_PLACE, 0.4f, 1.6f);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void gnomoQuebra(org.bukkit.event.block.BlockBreakEvent e) {
+        if (!economizados.isEmpty() && economizados.remove(chave(e.getBlock()))) e.setDropItems(false);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

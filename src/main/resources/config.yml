@@ -57,6 +57,16 @@ npc:
   quantidade: 4
   distancia: 700
 
+# painel na lateral da tela; cada jogador liga/desliga o seu com /reino painel
+painel:
+  ligado-por-padrao: true
+
+# anúncios do servidor (a crônica) também num canal do Discord.
+# No Discord: Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL, e cole aqui.
+discord:
+  webhook: ""
+  nome: "Crônica de REINOS"
+
 # o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
 # Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
 protecao:

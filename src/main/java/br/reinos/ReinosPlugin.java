@@ -60,6 +60,7 @@ extends JavaPlugin
 implements Listener {
     public Armazem armazem;
     public Reinos reinos;
+    public br.reinos.servico.Painel painel;
     public Racas racas;
     public Skins skins;
     public Habilidades habilidades;
@@ -149,6 +150,9 @@ implements Listener {
         this.getCommand("rc").setExecutor(chatReino);
         this.getCommand("ac").setExecutor(chatReino);
         Bukkit.getPluginManager().registerEvents(chatReino, this);
+        this.painel = new br.reinos.servico.Painel(this);
+        Bukkit.getPluginManager().registerEvents(this.painel, this);
+        Bukkit.getPluginManager().registerEvents(new br.reinos.servico.Discord(this), this);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::tique,20L,20L);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::salvar,600L,600L);
         Bukkit.getScheduler().runTaskTimer(this,this.poderes::tique,10L,10L);

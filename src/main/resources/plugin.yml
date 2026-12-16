@@ -45,6 +45,12 @@ commands:
     description: Coroas pela cabeça de um jogador, pagas a quem o matar.
     usage: /recompensa <jogador> <valor> | /recompensa lista
     aliases: [cabeca]
+  carta:
+    description: Deixa uma carta para um jogador, mesmo offline.
+    usage: /carta <jogador> <mensagem>
+  cartas:
+    description: Lê as cartas recebidas.
+    usage: /cartas [limpar]
   mercado:
     description: Mercado entre jogadores, pago em coroas.
     usage: /mercado [vender <preço>|minhas]

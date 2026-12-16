@@ -59,7 +59,7 @@ public final class Verificar {
         // frente do Felipe: comandos, serviços e regras puras
         teste("Comandos /rc e /ac registrados",p.getCommand("rc")!=null&&p.getCommand("ac")!=null);
         teste("Painel lateral ativo",p.painel!=null);
-        teste("Comandos /mercado, /perfil, /recompensa e /reino casa ativos",p.getCommand("mercado")!=null&&p.getCommand("perfil")!=null&&p.getCommand("recompensa")!=null&&p.casa!=null&&p.perfil!=null);
+        teste("Comandos /mercado, /perfil, /recompensa e /reino casa ativos",p.getCommand("mercado")!=null&&p.getCommand("perfil")!=null&&p.getCommand("recompensa")!=null&&p.getCommand("carta")!=null&&p.casa!=null&&p.perfil!=null);
         teste("Seções protecao, painel e discord no config",p.getConfig().isConfigurationSection("protecao")&&p.getConfig().isConfigurationSection("painel")&&p.getConfig().isConfigurationSection("discord"));
         Dados.Reino rA=new Dados.Reino("vf_a","A");rA.nivel=3;Dados.Reino rB=new Dados.Reino("vf_b","B");rB.nivel=1;rB.tesouro=999;
         teste("Ranking por nível põe o reino maior primeiro",Painel.ordenar(List.of(rB,rA),Painel.Criterio.NIVEL).get(0)==rA);

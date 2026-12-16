@@ -160,6 +160,10 @@ implements Listener {
         this.getCommand("perfil").setExecutor(this.perfil);
         this.getCommand("recompensa").setExecutor(this.perfil);
         Bukkit.getPluginManager().registerEvents(this.perfil, this);
+        br.reinos.servico.Correio correio = new br.reinos.servico.Correio(this);
+        this.getCommand("carta").setExecutor(correio);
+        this.getCommand("cartas").setExecutor(correio);
+        Bukkit.getPluginManager().registerEvents(correio, this);
         br.reinos.servico.Mercado mercado = new br.reinos.servico.Mercado(this);
         this.getCommand("mercado").setExecutor(mercado);
         Bukkit.getPluginManager().registerEvents(mercado, this);

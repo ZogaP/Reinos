@@ -63,3 +63,8 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] `/recompensa <jogador> 100`: desconta do autor, anuncia para todos, aparece em `/recompensa lista`.
 - [ ] Alguém de outro reino mata o alvo: recebe as 100 coroas e há anúncio. Alguém do mesmo reino do alvo mata: não recebe e a recompensa continua.
 - [ ] Reiniciar: estatísticas e recompensas continuam (`perfil.yml`).
+
+## Correio e dicas (branch `felipe/mercado-e-casa`)
+
+- [ ] `/carta <jogador> oi`: se ele está online, recebe aviso; se offline, lê ao entrar. `/cartas` lista, `/cartas limpar` apaga.
+- [ ] A cada 10 min aparece uma dica no chat; `dicas.ativo: false` desliga.

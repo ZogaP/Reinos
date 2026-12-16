@@ -85,6 +85,24 @@ recompensa:
   ativo: true
   minimo: 50
 
+# correio entre jogadores (/carta, /cartas)
+correio:
+  max-por-jogador: 20
+
+# dicas no chat a cada intervalo, uma linha por vez
+dicas:
+  ativo: true
+  intervalo-minutos: 10
+  lista:
+    - "/rc fala só com o seu reino; /ac fala com os aliados."
+    - "/reino casa leva você de volta ao centro do reino."
+    - "/mercado vende e compra itens de outros jogadores em coroas."
+    - "/reino ranking mostra os reinos mais fortes, populosos e ricos."
+    - "/perfil mostra suas estatísticas; /perfil top compara com os outros."
+    - "/carta deixa recado para quem está offline."
+    - "/reino painel liga ou desliga o painel na lateral da tela."
+    - "Território de reino protege contra TNT, lava, fogo e pistão de quem não é aliado."
+
 # o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
 # Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
 protecao:

@@ -70,6 +70,20 @@ class PackTest {
     }
 
     @Test
+    void mumiaEVampiroTemArtePropria() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
+            byte[] morto = z.getInputStream(z.getEntry("assets/reinos/textures/entity/raca/reinos_rei_morto_vivo.png")).readAllBytes();
+            for (String r : List.of("mumia", "vampiro")) {
+                var rei = z.getEntry("assets/reinos/textures/entity/raca/reinos_rei_" + r + ".png");
+                assertNotNull(rei, r + ": rei");
+                assertFalse(Arrays.equals(morto, z.getInputStream(rei).readAllBytes()), r + ": rei ainda é cópia do morto-vivo");
+                assertTrue(ler(z, "assets/reinos/models/item/racas/" + r + ".json").contains("reinos:item/racas/" + r), r + ": ícone próprio");
+                assertNotNull(z.getEntry("assets/reinos/textures/item/racas/" + r + ".png"), r + ": textura do ícone");
+            }
+        }
+    }
+
+    @Test
     void todaSkinDeManequimExisteNoPack() throws Exception {
         try (ZipFile z = new ZipFile(PACK.toFile())) {
             for (Raca r : Raca.values()) {

@@ -204,12 +204,39 @@ public final class Racas {
         if (r.acessorio == null) {
             return;
         }
+        pl.getPersistentDataContainer().set(new NamespacedKey(this.p, "acessorio_entregue"), PersistentDataType.STRING, r.acessorio);
         ItemStack it = this.itemAcessorio(r.acessorio);
         if (Racas.vazio(pl.getInventory().getHelmet())) {
             pl.getInventory().setHelmet(it);
         } else {
             pl.getInventory().addItem(it);
         }
+    }
+
+    /** Quem já era da raça antes do acessório existir recebe uma vez ao entrar; quem jogou fora não recebe de novo. */
+    public void entregarAcessorioNovo(Player pl, Dados.Jogador j) {
+        if (j == null || !j.escolheuOrigem() || j.raca.acessorio == null) {
+            return;
+        }
+        NamespacedKey k = new NamespacedKey(this.p, "acessorio_entregue");
+        if (j.raca.acessorio.equals(pl.getPersistentDataContainer().get(k, PersistentDataType.STRING))) {
+            return;
+        }
+        if (this.temAcessorio(pl, j.raca.acessorio)) {
+            pl.getPersistentDataContainer().set(k, PersistentDataType.STRING, j.raca.acessorio);
+            return;
+        }
+        this.darAcessorio(pl, j.raca);
+    }
+
+    private boolean temAcessorio(Player pl, String chave) {
+        PlayerInventory inv = pl.getInventory();
+        for (ItemStack it : inv.getContents()) {
+            if (this.ehAcessorio(it) && chave.equals(it.getItemMeta().getPersistentDataContainer().get(this.chaveAcessorio, PersistentDataType.STRING))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void anunciar(Player pl, Dados.Jogador j) {

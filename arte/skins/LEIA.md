@@ -1,0 +1,15 @@
+# Skins de múmia e vampiro
+
+Estes PNGs são gerados por `scripts/skins_racas.py` e já estão no pack. Os cidadãos (manequins) usam o pack
+direto, então para eles nada mais precisa ser feito.
+
+Skin de **jogador** é diferente: o Minecraft só aceita skin assinada pela Mojang. Para os jogadores de múmia e
+vampiro deixarem de usar a skin do morto-vivo:
+
+1. Suba cada `reinos_<raça>_<m|f>_v0N.png` no MineSkin (mineskin.org). As `_m_` usam o modelo clássico; as `_f_`, o slim.
+2. Copie o `value` e a `signature` que o MineSkin devolve.
+3. Acrescente em `src/main/resources/skins_assinadas.json`, com a mesma chave do nome do arquivo:
+   `"reinos_mumia_m_v01": {"value": "...", "signature": "..."}`.
+
+O plugin passa a usar a skin própria assim que a chave existir; as que faltarem continuam caindo no morto-vivo.
+As skins `reinos_rei_*` são só de cidadão e não precisam ser assinadas.

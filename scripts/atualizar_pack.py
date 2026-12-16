@@ -42,11 +42,11 @@ def main():
             modelo={'parent':'minecraft:item/handheld','textures':{'cabo':madeira,'metal':metal,'acento':'minecraft:block/gold_block','particle':metal},'elements':[elemento(*p) for p in pecas(r)],'display':{'gui':{'rotation':[25,-35,0],'translation':[0,0,0],'scale':[.8,.8,.8]},'thirdperson_righthand':{'rotation':[0,-90,45],'translation':[0,2,0],'scale':[.8,.8,.8]},'firstperson_righthand':{'rotation':[0,-90,25],'translation':[1,2,1],'scale':[.8,.8,.8]}}}
             data['assets/reinos/models/'+base+'.json']=json.dumps(modelo,separators=(',',':')).encode()
             data['assets/reinos/items/armas/'+r+'_'+str(tier)+'.json']=json.dumps({'model':{'type':'minecraft:model','model':'reinos:'+base}},separators=(',',':')).encode()
-    # Ícones e reis provisórios reutilizam o morto-vivo até a arte própria ser finalizada.
+    # Múmia e vampiro têm arte própria (scripts/skins_racas.py); só cai no morto-vivo se ela faltar.
     for r in ['mumia','vampiro']:
-        data['assets/reinos/items/racas/'+r+'.json']=data['assets/reinos/items/racas/morto_vivo.json']
-        data['assets/reinos/models/item/racas/'+r+'.json']=data['assets/reinos/models/item/racas/morto_vivo.json']
-        data['assets/reinos/textures/entity/raca/reinos_rei_'+r+'.png']=data['assets/reinos/textures/entity/raca/reinos_rei_morto_vivo.png']
+        data.setdefault('assets/reinos/items/racas/'+r+'.json',data['assets/reinos/items/racas/morto_vivo.json'])
+        data.setdefault('assets/reinos/models/item/racas/'+r+'.json',data['assets/reinos/models/item/racas/morto_vivo.json'])
+        data.setdefault('assets/reinos/textures/entity/raca/reinos_rei_'+r+'.png',data['assets/reinos/textures/entity/raca/reinos_rei_morto_vivo.png'])
     temp=PACK.with_suffix('.tmp')
     with zipfile.ZipFile(temp,'w',zipfile.ZIP_DEFLATED) as z:
         for n,b in sorted(data.items()):z.writestr(n,b)

@@ -44,7 +44,7 @@ A versão final deve conter as duas frentes. Uma substituição pelo JAR 0.4.2 p
 ## Pendências do checkpoint Codex
 
 - Modelos das armas adicionados ao pack: 42 modelos/definições para 14 raças e 3 tiers; elfo mantém o arco vanilla para preservar a animação. Aparência ainda exige inspeção no cliente.
-- Múmia e vampiro usam temporariamente skins de morto-vivo; arte própria ainda pendente.
+- Múmia e vampiro têm arte própria no pack (cidadãos, rei, ícone) desde `claude/visual-felipe`. A skin dos JOGADORES dessas raças continua a do morto-vivo até as 16 skins de `arte/skins/` serem assinadas (ver `arte/skins/LEIA.md`).
 - Geração por locais raciais (mar, cavernas, montanhas e biomas) ainda não concluída.
 - Plantas raciais em código ainda não foram validadas no terreno real nem comparadas com a nova rotina.
 - Cultivo subterrâneo/marinho e receitas correspondentes ainda em definição/integração.

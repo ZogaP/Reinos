@@ -289,6 +289,7 @@ implements Listener {
         pl.sendMessage(Component.text("Missões: /missoes · Nível: /nivel · Talentos: /talentos · Poder racial: /poder (ou agache + clique esquerdo no ar)",NamedTextColor.GOLD));
         j.ultimoLogin = this.armazem.agora();
         this.racas.aplicar(pl);
+        this.racas.entregarAcessorioNovo(pl, j);
         String url = this.servidorPack.url(pl);
         boolean bl = mandouPack = !url.isBlank();
         if (mandouPack) {

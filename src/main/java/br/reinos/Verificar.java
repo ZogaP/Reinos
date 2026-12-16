@@ -49,12 +49,12 @@ public final class Verificar {
         teste("Aliança diplomática mostra Aliado",Fronteiras.relacao(false,false,Mundo.Relacao.ALIANCA).equals("Aliado"));
         teste("Guerra tem prioridade sobre afinidade",Fronteiras.relacao(false,true,Mundo.Relacao.GUERRA).equals("Inimigo"));
         teste("Visitante sem tratado é Neutro",Fronteiras.relacao(false,false,Mundo.Relacao.NEUTRO).equals("Neutro"));
-        teste("112 skins assinadas de jogador disponíveis",p.skins.quantas()==112);
+        teste("112 skins assinadas de jogador disponíveis (ou mais, com múmia e vampiro)",p.skins.quantas()>=112);
         titulos();
         try(var in=p.getResource("REINOS-pack.zip");var z=new java.util.zip.ZipInputStream(in)){
             int skins=0;java.util.zip.ZipEntry e;
             while((e=z.getNextEntry())!=null)if(e.getName().contains("textures/entity/raca/")&&e.getName().endsWith(".png"))skins++;
-            teste("165 texturas de skin no pacote distribuído",skins==165);
+            teste("181 texturas de skin no pacote distribuído (com múmia e vampiro)",skins==181);
         }catch(Exception ex){teste("Pacote de texturas pode ser lido",false);}
         Dados.Reino economia=new Dados.Reino("teste_validacao_041","Economia");
         teste("Imposto NaN é rejeitado sem corromper dados",!p.intrigas.taxa(economia,Double.NaN).ok()&&Double.isFinite(economia.taxa));

@@ -92,6 +92,7 @@ public final class BauInicial implements Listener {
     // ------------------------------------------------------------ kit
     List<ItemStack> kit() {
         List<ItemStack> l = new ArrayList<>();
+        if (p.getConfig().getBoolean("spawn.bau-inicial.livro", true) && p.livro != null) l.add(p.livro.criar());
         for (String linha : p.getConfig().getStringList("spawn.bau-inicial.itens")) {
             String[] a = linha.trim().split("\\s+");
             Material m = Material.matchMaterial(a[0]);

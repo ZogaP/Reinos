@@ -80,6 +80,7 @@ implements Listener {
     public br.reinos.servico.ArmasRaciais armas;
     public br.reinos.servico.PassivasArmas passivasArmas;
     public br.reinos.servico.TritaoBlocos tritaoBlocos;
+    public br.reinos.servico.BussolaGuerra bussolaGuerra;
     public br.reinos.servico.FormaMorcego morcego;
 
     public br.reinos.servico.Eventos eventos;
@@ -138,6 +139,8 @@ implements Listener {
         Bukkit.getPluginManager().registerEvents(this.passivasArmas,this);
         this.tritaoBlocos = new br.reinos.servico.TritaoBlocos(this);
         Bukkit.getPluginManager().registerEvents(this.tritaoBlocos,this);
+        this.bussolaGuerra = new br.reinos.servico.BussolaGuerra(this);
+        Bukkit.getPluginManager().registerEvents(this.bussolaGuerra,this);
         br.reinos.servico.SemAldeoes semAldeoes = new br.reinos.servico.SemAldeoes(this);
         Bukkit.getPluginManager().registerEvents(semAldeoes,this);
         Bukkit.getScheduler().runTaskLater(this, semAldeoes::limparCarregados, 40L);

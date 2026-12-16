@@ -28,11 +28,15 @@ spawn:
   raio-protecao: 80
   # ninguém funda reino a menos desta distância do spawn
   raio-sem-reino: 400
+  # nem mais longe que isto (0 = sem limite): todo reino fica a uma distância que dá para achar e invadir
+  raio-max-reino: 1500
   # /spawn espera estes segundos parado (0 = na hora)
   espera-segundos: 5
   # baú de boas-vindas perto do chafariz: cada jogador abre o seu e recebe o kit UMA vez (só tira, não guarda)
   bau-inicial:
     ativo: true
+    # o Guia do REINOS (comandos e regras) vem no baú; o texto fica em plugins/ReinosMundo/livro.txt (pode editar)
+    livro: true
     itens:
       - bread 12
       - apple 6

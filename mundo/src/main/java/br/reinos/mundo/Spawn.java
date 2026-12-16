@@ -56,6 +56,8 @@ public final class Spawn implements Listener {
     // ------------------------------------------------------------ configuração e consulta
     boolean ativo() { return p.getConfig().getBoolean("spawn.ativo", true); }
     int raioProtecao() { return Math.max(PRACA + 4, p.getConfig().getInt("spawn.raio-protecao", 80)); }
+    /** Reinos não podem ficar longe demais do spawn (0 = sem limite): assim dá para achar e invadir. */
+    int raioMaxReino() { int m = p.getConfig().getInt("spawn.raio-max-reino", 1500); return m <= 0 ? 0 : Math.max(m, raioSemReino() + 100); }
     int raioSemReino() { return Math.max(raioProtecao(), p.getConfig().getInt("spawn.raio-sem-reino", 400)); }
 
     World mundo() { return Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0); }
@@ -382,7 +384,7 @@ public final class Spawn implements Listener {
                     placa(baixo, f, "", (String) r[0], "", "");
                 } else {
                     placa(frente, f, "Bem-vindo(a)", "ao REINOS!", "Nada se quebra", "aqui no spawn.");
-                    placa(w.getBlockAt(x + f.getModX(), cy + 2, z + f.getModZ()), f, "Funde seu reino", "a " + raioSemReino() + "+ blocos", "daqui:", "/reino fundar");
+                    placa(w.getBlockAt(x + f.getModX(), cy + 2, z + f.getModZ()), f, "Funde seu reino", "a " + raioSemReino() + "–" + (raioMaxReino() > 0 ? raioMaxReino() : "∞"), "blocos daqui:", "/reino fundar");
                     placa(baixo, f, "Guia do mundo:", "/mundo guia", "Voltar aqui:", "/spawn");
                 }
                 i++;
@@ -687,6 +689,13 @@ public final class Spawn implements Listener {
         String m = e.getMessage().toLowerCase(Locale.ROOT).trim().replaceAll("\\s+", " ");
         if (!(m.startsWith("/reino fundar") || m.startsWith("/reinos:reino fundar"))) return;
         double d = distancia(e.getPlayer().getLocation());
+        int max = raioMaxReino();
+        if (max > 0 && d > max) {
+            e.setCancelled(true);
+            e.getPlayer().sendMessage(Component.text("Longe demais do spawn para fundar um reino. Volte "
+                    + (int) Math.ceil(d - max) + " blocos (reinos ficam entre " + raioSemReino() + " e " + max + " blocos do spawn).", NamedTextColor.RED));
+            return;
+        }
         if (d >= raioSemReino()) return;
         e.setCancelled(true);
         e.getPlayer().sendMessage(Component.text("Muito perto do spawn para fundar um reino. Afaste-se mais "
@@ -694,7 +703,7 @@ public final class Spawn implements Listener {
     }
 
     /** Para o REINOS ou outros plugins consultarem. */
-    public boolean podeFundar(Location l) { return !ativo() || distancia(l) >= raioSemReino(); }
+    public boolean podeFundar(Location l) { if (!ativo()) return true; double d = distancia(l); return d >= raioSemReino() && (raioMaxReino() <= 0 || d <= raioMaxReino()); }
 
     // ------------------------------------------------------------ avisos de fronteira, chegada e /spawn
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -702,11 +711,12 @@ public final class Spawn implements Listener {
         if (!ativo() || (e.getFrom().getBlockX() == e.getTo().getBlockX() && e.getFrom().getBlockZ() == e.getTo().getBlockZ())) return;
         Player pl = e.getPlayer();
         double d = distancia(e.getTo());
-        int z = d <= raioProtecao() ? 0 : d < raioSemReino() ? 1 : 2;
+        int z = d <= raioProtecao() ? 0 : d < raioSemReino() ? 1 : (raioMaxReino() > 0 && d > raioMaxReino()) ? 3 : 2;
         Integer antes = zona.put(pl.getUniqueId(), z);
         if (antes == null || antes == z) return;
         if (z == 0) pl.sendActionBar(Component.text("Você entrou no spawn protegido", NamedTextColor.GREEN));
         else if (antes == 0) pl.sendActionBar(Component.text("Você saiu do spawn protegido. Reinos só a " + raioSemReino() + " blocos daqui.", NamedTextColor.YELLOW));
+        else if (z == 3) pl.sendActionBar(Component.text("Longe demais do spawn para fundar reino (máximo " + raioMaxReino() + " blocos)", NamedTextColor.YELLOW));
         else if (z == 2) pl.sendActionBar(Component.text("Daqui em diante você pode fundar seu reino (/reino fundar)", NamedTextColor.GOLD));
         else pl.sendActionBar(Component.text("Perto demais do spawn para fundar reino", NamedTextColor.YELLOW));
     }

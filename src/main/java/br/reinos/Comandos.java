@@ -445,6 +445,11 @@ TabCompleter {
                 Comandos.msg(pl, this.p.reinos.sair(pl.getUniqueId()));
                 break;
             }
+            case "bussola": {
+                Reinos.R rb = this.p.bussolaGuerra.dar(pl);
+                pl.sendMessage(Component.text(rb.msg(), rb.ok() ? NamedTextColor.GREEN : NamedTextColor.RED));
+                break;
+            }
             case "lista": {
                 Comandos.info(pl, "Reinos do mundo:");
                 for (Dados.Reino o : this.p.armazem.reinos.values()) {
@@ -470,7 +475,7 @@ TabCompleter {
                 break;
             }
             default: {
-                Comandos.info(pl, "/reino fundar|info|requisitos|obra|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira");
+                Comandos.info(pl, "/reino fundar|info|requisitos|obra|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|bussola|traidor|festa|impostos|investigar|espiao|rumores|pedreira");
             }
         }
     }
@@ -882,7 +887,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "bussola", "info", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar");

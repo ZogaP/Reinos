@@ -30,6 +30,8 @@ skins:
   usar-skin-da-raca: true
 
 guerra:
+  # guerra declarada dá aos dois lados a Bússola de Guerra, apontando para o reino inimigo (/reino bussola)
+  bussola: true
   # reino 2 níveis acima não pode atacar jogadores de um reino menor
   proteger-pequenos: true
   # jogadores de reinos diferentes só lutam se os reinos estiverem em guerra
@@ -135,3 +137,4 @@ diplomacia:
 mundo:
   # sem aldeões vanilla (vilas, mercadores ambulantes, aldeões zumbis): só as raças e os cidadãos dos reinos
   sem-aldeoes: true
+

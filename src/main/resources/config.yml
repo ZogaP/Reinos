@@ -81,6 +81,13 @@ racas:
     olho-de-joalheiro: 0.02
     # Corpo Compacto: chance de esquivar de um golpe ou flecha
     esquiva: 0.12
+  tritao:
+    # embaixo d'água quebra e coloca blocos normalmente; fora d'água fica desajeitado
+    blocos-invertidos: true
+    # velocidade de quebrar blocos fora d'água (0.2 = 5x mais devagar, como um humano submerso)
+    mineracao-fora-dagua: 0.2
+    # tempo mínimo entre dois blocos colocados fora d'água
+    intervalo-colocar-fora-dagua-ms: 500
 evolucao:
   # cada nível exige construções de verdade no território e uma missão do reino (/reino requisitos)
   exigir-construcoes: true

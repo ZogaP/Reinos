@@ -14,7 +14,7 @@ public enum Raca {
     MEIO_GIGANTE("Meio-gigante", "Meio-gigante", 1.5, 10, -0.08, 2, 0.0, 2, null, "Derruba muralhas, muita vida.", "Alvo f\u00e1cil; n\u00e3o cabe em porta comum."),
     DRACONIANO("Draconiano", "Draconiana", 1.15, 2, 0.0, 0, 0.0, 2, "chifres_draconiano", "Imune a fogo.", "Sofre na \u00e1gua."),
     MORTO_VIVO("Morto-vivo", "Morta-viva", 1.0, 0, 0.0, 0, 0.0, 2, null, "N\u00e3o se afoga; n\u00e3o passa fome.", "Queima no sol; capacete s\u00f3 atrasa."),
-    TRITAO("Trit\u00e3o", "Trit\u00e3", 1.0, 0, 0.0, 0, 0.0, 2, "barbatanas_tritao", "Respira e nada r\u00e1pido na \u00e1gua.", "Seca longe da \u00e1gua (barra de hidrata\u00e7\u00e3o)."),
+    TRITAO("Trit\u00e3o", "Trit\u00e3", 1.0, 0, 0.0, 0, 0.0, 2, "barbatanas_tritao", "Respira e nada r\u00e1pido na \u00e1gua; embaixo d'\u00e1gua quebra e coloca blocos como em terra.", "Seca longe da \u00e1gua (barra de hidrata\u00e7\u00e3o); fora d'\u00e1gua \u00e9 lento com blocos."),
     LICANTROPO("Licantropo", "Licantropa", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_licantropo", "\u00c0 noite vira fera: maior, r\u00e1pido e forte.", "Forma de fera s\u00f3 \u00e0 noite."),
     FADA("Fada", "Fada", 0.4, -10, 0.1, 0, 0.0, 2, "halo_fada", "Cai devagar; quase imposs\u00edvel de acertar.", "Vida m\u00ednima."),
     MUMIA("Múmia", "Múmia",1.0,0,0,0,0,2,null,"Corpo preservado; faixas prendem um inimigo.","Vulnerável ao fogo."),

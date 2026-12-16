@@ -79,6 +79,7 @@ implements Listener {
     public br.reinos.servico.MateriaisObras materiais;
     public br.reinos.servico.ArmasRaciais armas;
     public br.reinos.servico.PassivasArmas passivasArmas;
+    public br.reinos.servico.TritaoBlocos tritaoBlocos;
     public br.reinos.servico.FormaMorcego morcego;
 
     public br.reinos.servico.Eventos eventos;
@@ -134,6 +135,8 @@ implements Listener {
         this.getCommand("arma").setExecutor(this.armas);
         this.passivasArmas = new br.reinos.servico.PassivasArmas(this);
         Bukkit.getPluginManager().registerEvents(this.passivasArmas,this);
+        this.tritaoBlocos = new br.reinos.servico.TritaoBlocos(this);
+        Bukkit.getPluginManager().registerEvents(this.tritaoBlocos,this);
         Bukkit.getPluginManager().registerEvents(this.aventura,this);
         Bukkit.getPluginManager().registerEvents(this.poderes,this);
         for (String nome : new String[]{"missoes","nivel","talentos"}) {

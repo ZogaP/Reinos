@@ -54,3 +54,12 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] Sem coroas ou com inventário cheio, a compra é recusada e o item continua à venda.
 - [ ] `/mercado minhas`: clicar retira a oferta de volta. Mais de 10 ofertas é recusado.
 - [ ] Reiniciar o servidor: as ofertas continuam (`mercado.yml`). Não dá para tirar itens da vitrine arrastando ou com shift.
+
+## Perfil e recompensas (branch `felipe/mercado-e-casa`)
+
+- [ ] `/perfil`: mostra abates PvP, mortes, monstros, tempo jogado, vendas e recompensas. `/perfil <outro>` também.
+- [ ] Matar um zumbi soma em monstros; morrer soma em mortes; vender no mercado soma em vendas.
+- [ ] `/perfil top pvp` e `/perfil top tempo` listam os 10 primeiros.
+- [ ] `/recompensa <jogador> 100`: desconta do autor, anuncia para todos, aparece em `/recompensa lista`.
+- [ ] Alguém de outro reino mata o alvo: recebe as 100 coroas e há anúncio. Alguém do mesmo reino do alvo mata: não recebe e a recompensa continua.
+- [ ] Reiniciar: estatísticas e recompensas continuam (`perfil.yml`).

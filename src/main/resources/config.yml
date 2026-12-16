@@ -80,6 +80,11 @@ mercado:
   max-ofertas: 10
   dias-validade: 7
 
+# /recompensa: coroas pela cabeça de um jogador; não paga a quem é do mesmo reino do alvo
+recompensa:
+  ativo: true
+  minimo: 50
+
 # o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
 # Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
 protecao:

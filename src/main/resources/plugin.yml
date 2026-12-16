@@ -38,6 +38,13 @@ commands:
   titulo:
     description: Ver e escolher seus títulos (aparecem no chat).
     usage: /titulo [nome|nenhum]
+  perfil:
+    description: Estatísticas de um jogador e ranking de jogadores.
+    usage: /perfil [jogador|top <pvp|monstros|tempo|vendas>]
+  recompensa:
+    description: Coroas pela cabeça de um jogador, pagas a quem o matar.
+    usage: /recompensa <jogador> <valor> | /recompensa lista
+    aliases: [cabeca]
   mercado:
     description: Mercado entre jogadores, pago em coroas.
     usage: /mercado [vender <preço>|minhas]

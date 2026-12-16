@@ -191,6 +191,7 @@ public final class Mercado implements CommandExecutor, Listener {
         vendedor.coroas += o.preco - imposto;
         Dados.Reino rv = p.armazem.reinoDe(o.dono);
         if (rv != null) rv.tesouro += imposto;
+        if (p.perfil != null) p.perfil.somar(o.dono, Perfil.Stat.VENDAS, 1);
         salvar();
         p.armazem.salvar();
         pl.getInventory().addItem(o.item.clone());

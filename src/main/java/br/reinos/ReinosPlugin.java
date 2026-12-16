@@ -62,6 +62,7 @@ implements Listener {
     public Reinos reinos;
     public br.reinos.servico.Painel painel;
     public br.reinos.servico.Casa casa;
+    public br.reinos.servico.Perfil perfil;
     public Racas racas;
     public Skins skins;
     public Habilidades habilidades;
@@ -155,6 +156,10 @@ implements Listener {
         Bukkit.getPluginManager().registerEvents(this.painel, this);
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.Discord(this), this);
         this.casa = new br.reinos.servico.Casa(this);
+        this.perfil = new br.reinos.servico.Perfil(this);
+        this.getCommand("perfil").setExecutor(this.perfil);
+        this.getCommand("recompensa").setExecutor(this.perfil);
+        Bukkit.getPluginManager().registerEvents(this.perfil, this);
         br.reinos.servico.Mercado mercado = new br.reinos.servico.Mercado(this);
         this.getCommand("mercado").setExecutor(mercado);
         Bukkit.getPluginManager().registerEvents(mercado, this);
@@ -214,6 +219,7 @@ implements Listener {
 
     @Override
     public void onDisable() {
+        if (this.perfil != null) this.perfil.encerrar();
         if(this.aventura!=null)this.aventura.fechar();
         if(this.poderes!=null)this.poderes.limpar();
         if(this.morcego!=null)this.morcego.limpar();

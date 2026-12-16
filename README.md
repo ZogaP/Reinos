@@ -39,6 +39,8 @@ Os testes JUnit podem ser executados com `python testar.py --java <java25> --lib
 | `/reino painel` | Liga ou desliga o painel lateral |
 | `/reino casa` | Volta ao centro do reino depois de 5 s parado (branch `felipe/mercado-e-casa`) |
 | `/mercado [vender <preço>\|minhas]` | Mercado entre jogadores em coroas (branch `felipe/mercado-e-casa`) |
+| `/perfil [jogador\|top <pvp\|monstros\|tempo\|vendas>]` | Estatísticas e ranking de jogadores (branch `felipe/mercado-e-casa`) |
+| `/recompensa <jogador> <valor>`, `/recompensa lista` | Coroas pela cabeça de alguém (branch `felipe/mercado-e-casa`) |
 | `/reino ranking [nivel\|populacao\|riqueza]` | Ranking dos reinos |
 | `/reino torre`, `/reino torres` | Comprar e listar torres de defesa (Fase 3) |
 | `/reino cerco` | Comprar o estandarte de cerco, em guerra (Fase 4) |

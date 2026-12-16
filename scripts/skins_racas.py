@@ -417,6 +417,69 @@ RACAS = {
         roupa=[(130, 52, 40), (52, 76, 120), (96, 98, 104), (74, 98, 60)],
         calca=(66, 50, 38), detalhe=(110, 74, 46), barba_longa=True, avental=True,
         rei_roupa=(40, 60, 120), rei_detalhe=OURO),
+    'gnomo': dict(
+        pele=[(236, 196, 166), (220, 176, 140), (196, 150, 112), (160, 116, 86)],
+        cabelo=[(150, 70, 40), (214, 180, 110), (110, 70, 44), (60, 44, 36)],
+        olho=[(70, 120, 180), (80, 140, 80), (110, 80, 50), (70, 120, 180)],
+        roupa=[(96, 62, 120), (60, 92, 150), (150, 60, 50), (60, 120, 90)],
+        calca=(70, 56, 46), detalhe=(220, 180, 80), barba_longa=True, gorro=True, avental=True,
+        rei_roupa=(120, 40, 120), rei_detalhe=OURO),
+    'elfo_sombrio': dict(
+        pele=[(132, 124, 152), (110, 104, 132), (150, 140, 160), (96, 92, 116)],
+        cabelo=[(230, 230, 236), (200, 196, 214), (40, 36, 50), (180, 60, 80)],
+        olho=[(220, 60, 60), (200, 120, 220), (240, 200, 80), (220, 60, 60)],
+        roupa=[(58, 40, 74), (34, 32, 44), (80, 30, 50), (50, 56, 70)],
+        calca=(30, 28, 38), detalhe=(170, 170, 190), cabelo_longo_homem=True,
+        rei_roupa=(30, 26, 40), rei_detalhe=(150, 40, 170)),
+    'goblin': dict(
+        pele=[(130, 170, 70), (110, 150, 60), (150, 170, 80), (96, 130, 70)],
+        cabelo=[(40, 34, 30), (80, 50, 30), (40, 34, 30), (130, 120, 110)],
+        olho=[(240, 200, 40), (240, 120, 40), (220, 60, 40), (240, 200, 40)],
+        roupa=[(110, 76, 46), (90, 90, 70), (120, 60, 40), (70, 80, 60)],
+        calca=(64, 50, 38), detalhe=(170, 150, 90), nariz=True, remendos=True,
+        rei_roupa=(90, 60, 30), rei_detalhe=OURO),
+    'draconiano': dict(
+        pele=[(176, 78, 48), (70, 120, 70), (176, 130, 60), (60, 90, 150)],
+        cabelo=[(110, 40, 26), (40, 76, 40), (120, 80, 30), (36, 54, 100)],
+        olho=[(250, 200, 40), (250, 200, 40), (220, 80, 40), (200, 240, 255)],
+        roupa=[(200, 190, 160), (110, 96, 80), (60, 60, 70), (150, 120, 70)],
+        calca=(90, 84, 70), detalhe=(170, 140, 80), crista=True, escamas=True,
+        rei_roupa=(120, 30, 30), rei_detalhe=OURO),
+    'morto_vivo': dict(
+        pele=[(176, 186, 156), (150, 166, 140), (186, 180, 170), (130, 150, 130)],
+        cabelo=[(40, 40, 44), (90, 84, 76), (40, 40, 44), (140, 136, 130)],
+        olho=[(120, 220, 200), (220, 220, 120), (230, 80, 80), (150, 200, 255)],
+        roupa=[(70, 80, 90), (90, 76, 60), (60, 60, 64), (80, 70, 90)],
+        calca=(40, 42, 44), detalhe=(110, 110, 110), podre=True, remendos=True,
+        rei_roupa=(50, 40, 60), rei_detalhe=(140, 140, 150)),
+    'tritao': dict(
+        pele=[(70, 170, 180), (60, 140, 170), (90, 180, 150), (50, 120, 140)],
+        cabelo=[(30, 70, 100), (30, 100, 70), (200, 220, 230), (20, 50, 80)],
+        olho=[(240, 240, 255), (255, 220, 120), (240, 240, 255), (120, 255, 220)],
+        roupa=[(200, 190, 160), (60, 80, 120), (210, 140, 110), (90, 120, 110)],
+        calca=(70, 90, 100), detalhe=(240, 230, 210), guelras=True, escamas=True,
+        rei_roupa=(30, 60, 110), rei_detalhe=(240, 200, 120)),
+    'licantropo': dict(
+        pele=[(214, 170, 134), (190, 146, 110), (166, 120, 90), (130, 94, 70)],
+        cabelo=[(90, 64, 44), (60, 54, 50), (140, 120, 100), (40, 32, 28)],
+        olho=[(230, 170, 40), (230, 170, 40), (200, 120, 40), (220, 200, 80)],
+        roupa=[(70, 100, 60), (100, 76, 52), (80, 80, 90), (110, 60, 46)],
+        calca=(60, 64, 46), detalhe=(120, 90, 60), costeletas=True, cabelo_longo_homem=True,
+        rei_roupa=(60, 50, 44), rei_detalhe=(150, 140, 120)),
+    'fada': dict(
+        pele=[(246, 222, 208), (236, 210, 196), (220, 196, 186), (200, 176, 170)],
+        cabelo=[(230, 190, 210), (200, 180, 240), (170, 230, 200), (240, 210, 120)],
+        olho=[(80, 160, 220), (170, 110, 220), (80, 190, 140), (220, 150, 60)],
+        roupa=[(150, 190, 130), (200, 170, 220), (170, 210, 230), (240, 200, 160)],
+        calca=(130, 160, 110), detalhe=(250, 240, 200), asas=True, cabelo_longo_homem=True,
+        rei_roupa=(240, 240, 250), rei_detalhe=(200, 170, 240)),
+    'meio_gigante': dict(
+        pele=[(190, 150, 120), (166, 128, 100), (150, 130, 110), (120, 96, 80)],
+        cabelo=[(60, 44, 36), (110, 70, 40), (30, 28, 26), (150, 120, 80)],
+        olho=[(90, 70, 50), (70, 100, 140), (90, 70, 50), (100, 120, 80)],
+        roupa=[(60, 66, 80), (100, 80, 60), (90, 60, 50), (70, 80, 64)],
+        calca=(56, 48, 42), detalhe=(140, 130, 112), pele_animal=True, bracos_nus=True,
+        rei_roupa=(70, 60, 56), rei_detalhe=(150, 140, 120)),
 }
 
 
@@ -430,7 +493,15 @@ def figura(raca, var, mulher, rei=False, anciao=False):
     det = e['rei_detalhe'] if rei else e['detalhe']
     sombra_pele = escurece(pele, 0.82)
     longo = mulher or e.get('cabelo_longo_homem')
-    moicano = e.get('moicano') and not mulher
+    moicano = (e.get('moicano') and not mulher) or e.get('crista')
+
+    def tom(x, y, c=None):
+        c = c or pele
+        if e.get('escamas') and (x + 2 * y) % 4 == 0:
+            return p.ruido(escurece(c, 0.84), 3)
+        if e.get('podre') and p.rnd.random() < 0.10:
+            return p.ruido((214, 208, 190) if p.rnd.random() < 0.5 else escurece(c, 0.7), 4)  # osso ou carne escura
+        return p.ruido(c, 3)
 
     def cabeca(nome, x, y, fw, fh, alt, volta):
         if nome == 'baixo':
@@ -442,21 +513,36 @@ def figura(raca, var, mulher, rei=False, anciao=False):
                 return p.ruido(cabelo, 6) if 3 <= x <= 4 and y < 5 else p.ruido(escurece(pele, 0.9), 4)
             if nome == 'frente' and y == 0 and 3 <= x <= 4:
                 return p.ruido(cabelo, 6)
-            return p.ruido(pele if nome == 'frente' else escurece(pele, 0.95), 3)
+            return tom(x, y, pele if nome == 'frente' else escurece(pele, 0.95))
         if nome == 'cima' or nome == 'costas':
             return p.ruido(cabelo, 7)
         if nome in ('esq', 'dir'):
             perto = (nome == 'esq' and x < 2) or (nome == 'dir' and x > 5)
             if y < 2 or (not perto and y < (8 if longo else 5)):
                 return p.ruido(cabelo, 7)
-            return p.ruido(pele if y < 7 else sombra_pele, 3)
+            if e.get('guelras') and y in (5, 6) and x % 2 == 0:
+                return p.ruido(escurece(pele, 0.7), 3)
+            if e.get('costeletas') and y < 7 and perto:
+                return p.ruido(cabelo, 7)
+            return tom(x, y, pele if y < 7 else sombra_pele)
+        if e.get('gorro') and y < 2:
+            return p.ruido(roupa, 6)
         if y == 0 or (y == 1 and (x < 2 or x > 5 or mulher)):
             return p.ruido(cabelo, 7)
         if longo and x in (0, 7) and y < 7:
             return p.ruido(cabelo, 7)
-        return p.ruido(pele, 3)
+        if e.get('costeletas') and x in (0, 7) and y < 6:
+            return p.ruido(cabelo, 7)
+        return tom(x, y)
 
     p.pinta('cabeca', cabeca)
+    if e.get('gorro'):
+        # gorro pontudo de feltro (cima e lados da cabeça, camada de fora)
+        def gorro(nome, x, y, fw, fh, alt, volta):
+            if nome == 'baixo' or (nome != 'cima' and y > 2):
+                return None
+            return p.ruido(escurece(roupa, 1.1 if nome == 'cima' else 1.0), 6)
+        p.pinta('cabeca', gorro, fora=True)
     sobr = escurece(cabelo, 0.8) if not moicano else escurece(pele, 0.6)
     for x in (1, 2, 5, 6):
         p.no_rosto(x, 2 if not mulher else 3, sobr)
@@ -464,6 +550,12 @@ def figura(raca, var, mulher, rei=False, anciao=False):
     branco = (240, 240, 236) if raca != 'orc' else (220, 210, 150)
     p.no_rosto(1, 4, branco); p.no_rosto(2, 4, olho); p.no_rosto(5, 4, olho); p.no_rosto(6, 4, branco)
     p.no_rosto(3, 5, escurece(pele, 0.86)); p.no_rosto(4, 5, escurece(pele, 0.78))
+    if e.get('nariz'):
+        p.no_rosto(3, 4, escurece(pele, 0.9)); p.no_rosto(4, 4, escurece(pele, 0.84))
+        p.no_rosto(3, 5, escurece(pele, 0.72)); p.no_rosto(4, 5, escurece(pele, 0.66))
+    if e.get('crista'):
+        p.no_rosto(2, 4, (20, 16, 10)); p.no_rosto(5, 4, (20, 16, 10))  # pupila em fenda
+        p.no_rosto(1, 4, olho if False else e['olho'][var]); p.no_rosto(6, 4, e['olho'][var])
     boca = (150, 70, 70) if mulher and raca != 'orc' else escurece(pele, 0.6)
     p.no_rosto(3, 6, boca); p.no_rosto(4, 6, boca)
     if e.get('presas'):
@@ -472,6 +564,8 @@ def figura(raca, var, mulher, rei=False, anciao=False):
         if var in (1, 3):
             p.no_rosto(6, 2, (70, 40, 34)); p.no_rosto(6, 3, (70, 40, 34))  # cicatriz
     barba = e.get('barba_longa') and not mulher
+    if barba and raca == 'gnomo':
+        cabelo = (232, 230, 226) if var in (0, 2) or anciao else cabelo
     if barba or (not mulher and raca == 'elfo' and False):
         for x in range(8):
             for y in (5, 6, 7):
@@ -512,10 +606,14 @@ def figura(raca, var, mulher, rei=False, anciao=False):
                 return p.ruido(det, 6)
             if raca == 'elfo' and y < 7 and x in (3, 4) and y % 2 == 1:
                 return det  # botões
-            if raca == 'orc' and not rei and y < 7 and (x + y) % 5 == 0:
+            if e.get('pele_animal') and not rei and y < 3:
+                return p.ruido((150, 140, 120), 10)  # gola de pele
+            if (raca == 'orc' or e.get('remendos')) and not rei and y < 7 and (x + y) % 5 == 0:
                 return p.ruido(escurece(roupa, 0.75), 4)  # remendos
             return p.ruido(roupa, 6)
         if nome == 'costas':
+            if e.get('pele_animal') and not rei and y < 3:
+                return p.ruido((150, 140, 120), 10)
             if rei:
                 return p.ruido(det if raca != 'anao' else (130, 30, 34), 6)
             return p.ruido(escurece(roupa, 0.94), 6)
@@ -525,11 +623,11 @@ def figura(raca, var, mulher, rei=False, anciao=False):
 
     def braco(nome, x, y, fw, fh, alt, volta):
         if nome == 'baixo' or (nome != 'cima' and y >= fh - 3):
-            return p.ruido(pele, 3)
+            return tom(x, y)
         if e.get('bracos_nus') and not rei and nome != 'cima' and y >= 4:
             if y == fh - 4:
                 return p.ruido((90, 64, 44), 4)  # bracelete de couro
-            return p.ruido(pele, 4)
+            return tom(x, y)
         if nome != 'cima' and y == fh - 4:
             return p.ruido(det, 4)
         return p.ruido(roupa, 6)
@@ -545,6 +643,15 @@ def figura(raca, var, mulher, rei=False, anciao=False):
 
     p.pinta('perna_d', perna); p.pinta('perna_e', perna)
 
+    if e.get('asas'):
+        # asas translúcidas nas costas, camada de fora
+        for x in range(8):
+            for y in range(9):
+                if (x in (0, 1, 6, 7) and y < 7) or (x in (2, 5) and 2 <= y < 8):
+                    c = mix(e['roupa'][var], (240, 250, 255), 0.65)
+                    if y in (2, 5):
+                        c = escurece(c, 0.85)  # nervuras
+                    p.img.putpixel((32 + x, 36 + y), clamp(p.ruido(c, 4)) + (170,))
     if raca == 'orc' and not mulher:
         # ombreiras de pele na camada de fora
         for x in range(8):

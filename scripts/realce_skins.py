@@ -3,7 +3,7 @@
 
 A cor e o desenho de cada skin continuam os mesmos; o script só dá volume. Trabalha sempre a partir das
 originais guardadas em arte/skins-originais/ (copiadas do pack na primeira vez), então rodar de novo não
-acumula efeito. Múmia, vampiro, humano, elfo, orc e anão ficam de fora: são redesenhadas por scripts/skins_racas.py.
+acumula efeito. Múmia, vampiro e as raças redesenhadas (REDESENHADAS) ficam de fora: são redesenhadas por scripts/skins_racas.py.
 
 Vale para os cidadãos na hora (eles usam o pack). Para os jogadores, as skins precisam ser assinadas de novo
 (ver arte/skins/LEIA.md); até lá eles continuam com a versão assinada antiga.
@@ -91,7 +91,7 @@ def cabelo_3d(src, im):
                     im.putpixel(alvo, mult(c, 1.08 if nome == 'cima' else 1.0))
 
 
-REDESENHADAS = ('humano', 'elfo', 'orc', 'anao')
+REDESENHADAS = ('humano', 'elfo', 'orc', 'anao', 'gnomo', 'elfo_sombrio', 'goblin', 'draconiano', 'morto_vivo', 'tritao', 'licantropo', 'fada', 'meio_gigante')
 
 
 def redesenhada(nome):

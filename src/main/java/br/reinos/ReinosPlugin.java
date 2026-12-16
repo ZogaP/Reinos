@@ -137,6 +137,9 @@ implements Listener {
         Bukkit.getPluginManager().registerEvents(this.passivasArmas,this);
         this.tritaoBlocos = new br.reinos.servico.TritaoBlocos(this);
         Bukkit.getPluginManager().registerEvents(this.tritaoBlocos,this);
+        br.reinos.servico.SemAldeoes semAldeoes = new br.reinos.servico.SemAldeoes(this);
+        Bukkit.getPluginManager().registerEvents(semAldeoes,this);
+        Bukkit.getScheduler().runTaskLater(this, semAldeoes::limparCarregados, 40L);
         Bukkit.getPluginManager().registerEvents(this.aventura,this);
         Bukkit.getPluginManager().registerEvents(this.poderes,this);
         for (String nome : new String[]{"missoes","nivel","talentos"}) {

@@ -67,6 +67,12 @@ discord:
   webhook: ""
   nome: "Crônica de REINOS"
 
+# /reino casa: volta ao centro do próprio reino; mexer-se, levar dano ou estar em combate cancela
+casa:
+  ativo: true
+  espera-segundos: 5
+  recarga-minutos: 5
+
 # o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
 # Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
 protecao:

@@ -5,7 +5,7 @@ Não desenha tela nova: pega a textura original da versão do jogo e troca cada 
 paleta do REINOS. O formato, os espaços e as setas ficam exatamente onde o jogo espera. Fundo claro de
 propósito, porque o jogo escreve os títulos dessas telas em cinza escuro e isso não dá para mudar pelo pack.
 
-Também muda a caixa de descrição dos itens (madeira escura com borda dourada), os botões (madeira) e a
+Inclui o inventário do modo criativo (abas e barra de rolagem). Também muda a caixa de descrição dos itens (madeira escura com borda dourada), os botões (madeira) e a
 barra de atalhos. Os menus próprios do REINOS têm fundo à parte (scripts/fundos_menus.py).
 
 As texturas originais vêm do espelho público de assets do jogo no GitHub (ou de --origem com a pasta
@@ -23,7 +23,10 @@ ESPELHO = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets
 
 TELAS = ['anvil', 'beacon', 'blast_furnace', 'brewing_stand', 'cartography_table', 'crafter', 'crafting_table',
          'dispenser', 'enchanting_table', 'furnace', 'generic_54', 'grindstone', 'hopper', 'horse', 'inventory',
-         'loom', 'shulker_box', 'smithing', 'smoker', 'stonecutter', 'villager']
+         'loom', 'shulker_box', 'smithing', 'smoker', 'stonecutter', 'villager',
+         'creative_inventory/tab_inventory', 'creative_inventory/tab_items', 'creative_inventory/tab_item_search']
+# abas e barra de rolagem do inventário do criativo
+ABAS = [f'tab_{lado}_{estado}_{i}' for lado in ('top', 'bottom') for estado in ('selected', 'unselected') for i in range(1, 8)] + ['scroller', 'scroller_disabled']
 BOTOES = ['button', 'button_disabled', 'button_highlighted']
 BARRA = ['hotbar', 'hotbar_selection', 'hotbar_offhand_left', 'hotbar_offhand_right']
 
@@ -91,6 +94,8 @@ def gerar(versao, origem):
     abrir = lambda c: Image.open(io.BytesIO(baixar(versao, origem, c)))
     for t in TELAS:
         saida[f'container/{t}.png'] = recolorir(abrir(f'container/{t}.png'), PERGAMINHO, grao=True)
+    for a in ABAS:
+        saida[f'sprites/container/creative_inventory/{a}.png'] = recolorir(abrir(f'sprites/container/creative_inventory/{a}.png'), PERGAMINHO, grao=True)
     for b in BOTOES:
         saida[f'sprites/widget/{b}.png'] = recolorir(abrir(f'sprites/widget/{b}.png'), MADEIRA)
         saida[f'sprites/widget/{b}.png.mcmeta'] = baixar(versao, origem, f'sprites/widget/{b}.png.mcmeta')
@@ -116,7 +121,7 @@ def main():
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for n, b in sorted(data.items()): z.writestr(n, b)
     tmp.replace(PACK)
-    print(f'Interfaces: {len(TELAS)} telas, {len(BOTOES)} botões, dica e barra; pack com {PACK.stat().st_size // 1024} KB')
+    print(f'Interfaces: {len(TELAS)} telas, {len(ABAS)} abas do criativo, {len(BOTOES)} botões, dica e barra; pack com {PACK.stat().st_size // 1024} KB')
     if a.previa:
         mostrar = [arquivos[f'container/{t}.png'].crop((0, 0, 176, 222 if t == 'generic_54' else 166)) for t in ('inventory', 'crafting_table', 'furnace', 'generic_54')]
         W = sum(m.width + 8 for m in mostrar) ; prev = Image.new('RGBA', (W, 260), (40, 40, 40, 255)); x = 0

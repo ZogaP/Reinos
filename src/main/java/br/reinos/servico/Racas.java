@@ -149,6 +149,12 @@ public final class Racas {
                 if (pl.isInWater()) {
                     this.efeito(pl, PotionEffectType.DOLPHINS_GRACE, 0);
                     this.efeito(pl, PotionEffectType.WATER_BREATHING, 0);
+                    pl.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 300, 0, true, false, false));
+                } else {
+                    PotionEffect nv = pl.getPotionEffect(PotionEffectType.NIGHT_VISION);
+                    if (nv != null && nv.getDuration() <= 300) {
+                        pl.removePotionEffect(PotionEffectType.NIGHT_VISION);
+                    }
                 }
                 break;   // a hidratação fica em Exposicao
             }

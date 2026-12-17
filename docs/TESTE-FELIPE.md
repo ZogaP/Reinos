@@ -81,5 +81,5 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] Inventário (também o do criativo, com as abas), baú, bancada, fornalha, bigorna, aldeão: fundo de pergaminho, espaços no lugar de sempre, título legível.
 - [ ] Botões do menu de pausa em madeira; descrição dos itens (passar o mouse) em madeira escura com borda dourada.
 - [ ] Barra de atalhos em madeira, com o item escolhido em moldura dourada.
-- [ ] Armas raciais (`/arma` ou o comando de teste): sprite 32x32 nítido no inventário, com volume na mão; gema e pomo em 3D saltando dos dois lados; no tier III a gema brilha no escuro.
+- [ ] Armas raciais: desenho 32x32 com relevo no inventário; na mão são blocos com espessura (lâmina fina, cabo roliço, guarda e gema saltando); no tier III gemas e runas brilham no escuro.
 - [ ] Na mão as armas ficam 20% maiores que a espada do jogo; malho, machado, foice, tridente e martelo de 30% a 45%. No inventário ocupam o espaço inteiro.

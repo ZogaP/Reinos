@@ -13,7 +13,7 @@ import org.bukkit.event.entity.*;
 import org.bukkit.event.player.*;
 import org.bukkit.persistence.PersistentDataType;
 
-/** Passiva de exploração: voo noturno fora de combate com corpo visual de morcego. */
+/** Passiva noturna do Vampiro: voo em forma de morcego (inclusive em combate). */
 public final class FormaMorcego implements Listener {
     private static final float VELOCIDADE_MORCEGO = 0.095f;
     private static final double REDUCAO_VIDA_MORCEGO = -12.0; // cai de 10 corações (20 HP) para 4 corações (8 HP)
@@ -23,7 +23,7 @@ public final class FormaMorcego implements Listener {
     public FormaMorcego(ReinosPlugin p){this.p=p;chave=new NamespacedKey(p,"morcego_estado");chaveVida=new NamespacedKey(p,"morcego_vida");}
     public boolean ativa(Player pl){return ativos.containsKey(pl.getUniqueId());}
     public void encerrarSeAtivo(Player pl){if(ativa(pl))encerrar(pl);}
-    private boolean permitido(Player pl){var j=p.armazem.jogadores.get(pl.getUniqueId());return j!=null&&j.raca==Raca.VAMPIRO&&p.aventura.jogando(pl)&&Racas.noite(pl)&&!p.aventura.emCombate(pl)&&(p.utilidades==null||!p.utilidades.emCombatePvp(pl))&&!pl.isDead()&&!pl.isInsideVehicle();}
+    private boolean permitido(Player pl){var j=p.armazem.jogadores.get(pl.getUniqueId());return j!=null&&j.raca==Raca.VAMPIRO&&p.aventura.jogando(pl)&&Racas.noite(pl)&&!pl.isDead()&&!pl.isInsideVehicle();}
     private boolean criativo(Player pl){return pl.getGameMode()==GameMode.CREATIVE||pl.getGameMode()==GameMode.SPECTATOR;}
     private void aplicarVidaMorcego(Player pl){
         AttributeInstance at=pl.getAttribute(Attribute.MAX_HEALTH);
@@ -41,7 +41,7 @@ public final class FormaMorcego implements Listener {
         at.getModifiers().stream().filter(m->m.getKey().equals(chaveVida)).toList().forEach(at::removeModifier);
     }
     public void alternar(Player pl){
-        if(ativa(pl)){encerrar(pl);return;}if(!permitido(pl)){pl.sendMessage("Morcego: disponível à noite, fora de combate e do Salão, sem montaria.");return;}
+        if(ativa(pl)){encerrar(pl);return;}if(!permitido(pl)){pl.sendMessage("Morcego: disponível à noite, fora do Salão e sem montaria.");return;}
         boolean vooOrig=criativo(pl)&&pl.getAllowFlight();
         double vidaOrig=pl.getHealth();
         pl.getPersistentDataContainer().set(chave,PersistentDataType.STRING,vooOrig+";"+pl.isFlying()+";"+pl.getFlySpeed()+";"+pl.isInvisible()+";"+vidaOrig);
@@ -104,7 +104,7 @@ public final class FormaMorcego implements Listener {
     @EventHandler(priority=EventPriority.LOWEST)public void entrou(PlayerJoinEvent e){encerrar(e.getPlayer());for(UUID id:ativos.keySet()){Player pl=Bukkit.getPlayer(id);if(pl!=null)e.getPlayer().hidePlayer(p,pl);}for(Entity en:e.getPlayer().getWorld().getEntities())if(en instanceof Bat&&en.getPersistentDataContainer().has(chave)&&!ativos.values().stream().anyMatch(s->s.corpo().getUniqueId().equals(en.getUniqueId())))en.remove();}
     @EventHandler public void saiu(PlayerQuitEvent e){encerrar(e.getPlayer());}
     @EventHandler(priority=EventPriority.LOWEST,ignoreCancelled=true)public void ataque(EntityDamageByEntityEvent e){if(e.getDamager() instanceof Player pl&&ativa(pl)){encerrar(pl);e.setCancelled(true);}}
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)public void ferido(EntityDamageEvent e){if(e.getEntity() instanceof Player pl&&ativa(pl)){if(e.getFinalDamage()>=pl.getHealth()){Estado s=ativos.remove(pl.getUniqueId());if(s!=null){s.corpo().remove();restaurar(pl,s.voo(),s.voando(),s.velocidade(),s.invisivel(),-1);}pl.getPersistentDataContainer().remove(chave);for(Player o:Bukkit.getOnlinePlayers())o.showPlayer(p,pl);}else{encerrar(pl);}}}
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)public void ferido(EntityDamageEvent e){if(e.getEntity() instanceof Player pl&&ativa(pl)&&e.getFinalDamage()>=pl.getHealth()){Estado s=ativos.remove(pl.getUniqueId());if(s!=null){s.corpo().remove();restaurar(pl,s.voo(),s.voando(),s.velocidade(),s.invisivel(),-1);}pl.getPersistentDataContainer().remove(chave);for(Player o:Bukkit.getOnlinePlayers())o.showPlayer(p,pl);}}
     @EventHandler public void morreu(PlayerDeathEvent e){if(ativa(e.getEntity())){Estado s=ativos.remove(e.getEntity().getUniqueId());if(s!=null)s.corpo().remove();removerVidaMorcego(e.getEntity());e.getEntity().getPersistentDataContainer().remove(chave);for(Player o:Bukkit.getOnlinePlayers())o.showPlayer(p,e.getEntity());}}
     @EventHandler(ignoreCancelled=true)public void quebrar(BlockBreakEvent e){if(ativa(e.getPlayer()))e.setCancelled(true);}
     @EventHandler(ignoreCancelled=true)public void colocar(BlockPlaceEvent e){if(ativa(e.getPlayer()))e.setCancelled(true);}

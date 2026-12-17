@@ -16,7 +16,7 @@ public enum Raca {
     MORTO_VIVO("Morto-vivo", "Morta-viva", 1.0, 0, 0.0, 0, 0.0, 2, "flecha_morto_vivo", "N\u00e3o se afoga; n\u00e3o passa fome.", "Queima no sol; capacete s\u00f3 atrasa."),
     TRITAO("Trit\u00e3o", "Trit\u00e3", 1.0, 0, 0.0, 0, 0.0, 2, "barbatanas_tritao", "Respira e nada r\u00e1pido na \u00e1gua; embaixo d'\u00e1gua quebra e coloca blocos como em terra.", "Seca longe da \u00e1gua (barra de hidrata\u00e7\u00e3o); fora d'\u00e1gua \u00e9 lento com blocos."),
     LICANTROPO("Licantropo", "Licantropa", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_licantropo", "\u00c0 noite vira fera: maior, r\u00e1pido e forte.", "Forma de fera s\u00f3 \u00e0 noite."),
-    FADA("Fada", "Fada", 0.4, -10, 0.1, 0, 0.0, 2, "halo_fada", "Voa até 3 blocos do chão (pular 2x, sem atacar no ar) e cai devagar.", "Vida mínima; não ataca voando."),
+    FADA("Fada", "Fada", 0.4, -10, 0.1, 0, 0.0, 2, "halo_fada", "Voa livremente (pular 2x, sem atacar no ar) e cai devagar.", "Vida mínima; não ataca voando."),
     MUMIA("Múmia", "Múmia",1.0,0,0,0,0,2,"faixas_mumia","Corpo preservado; faixas prendem um inimigo.","Vulnerável ao fogo."),
     VAMPIRO("Vampiro", "Vampira",1.0,0,0,0,0,2,"gola_vampiro","Visão noturna; morcego à noite fora de combate; mordida vampírica.","Queima no sol; capacete s\u00f3 atrasa."),
     SACI("Saci", "Saci", 0.85, -2, 0.12, 0, 0.0, 2, null, "Escaramuçador veloz: mobilidade alta, pulo ágil e perturbação em combate.", "Menos vida base."),

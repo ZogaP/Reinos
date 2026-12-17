@@ -15,12 +15,9 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
-/** Passiva da Fada: voo baixo (até 3 blocos do chão) com pulo duplo, sem poder atacar enquanto voa. */
+/** Passiva da Fada: voo livre com pulo duplo, sem poder atacar enquanto voa e sem funcionar na água. */
 public final class VooFada implements Listener {
-    private static final double ALTURA_MAXIMA = 3.0;
-    private static final double ALTURA_DECOLAGEM = 3.5;
-    private static final double ALTURA_CORTAR = 4.6;
-    private static final float VELOCIDADE_VOO = 0.055f;
+    private static final float VELOCIDADE_VOO = 0.06f;
 
     private final ReinosPlugin p;
     private final Map<UUID, Float> voando = new HashMap<>();
@@ -90,7 +87,7 @@ public final class VooFada implements Listener {
         pl.setFlySpeed(VELOCIDADE_VOO);
         if (forcarFlying && !pl.isFlying()) pl.setFlying(true);
         pl.getWorld().playSound(pl.getLocation(), Sound.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, 1.8f);
-        pl.sendActionBar(Component.text("✦ Asas da Fada (máx. 3 blocos · sem ataques no ar)", NamedTextColor.LIGHT_PURPLE));
+        pl.sendActionBar(Component.text("✦ Asas da Fada (voo livre · sem ataques no ar)", NamedTextColor.LIGHT_PURPLE));
     }
 
     private void encerrarVoo(Player pl, boolean revogarPermissao) {
@@ -146,17 +143,6 @@ public final class VooFada implements Listener {
                     encerrarVoo(pl, false);
                     continue;
                 }
-                double alt = alturaDoChao(pl.getLocation());
-                if (alt > ALTURA_CORTAR) {
-                    encerrarVoo(pl, false);
-                    pl.sendActionBar(Component.text("✦ Muito alto! Planando suavemente...", NamedTextColor.LIGHT_PURPLE));
-                } else if (alt > ALTURA_MAXIMA + 0.1) {
-                    Vector v = pl.getVelocity();
-                    double queda = alt > ALTURA_MAXIMA + 0.45 ? -0.35 : -0.22;
-                    if (v.getY() > queda) {
-                        pl.setVelocity(new Vector(v.getX(), queda, v.getZ()));
-                    }
-                }
             } else if (pl.isFlying()) {
                 // Caso tenha entrado em voo diretamente
                 iniciarVoo(pl, false);
@@ -172,12 +158,6 @@ public final class VooFada implements Listener {
             if (!permitido(pl)) {
                 e.setCancelled(true);
                 encerrarVoo(pl, true);
-                return;
-            }
-            double alt = alturaDoChao(pl.getLocation());
-            if (alt > ALTURA_DECOLAGEM) {
-                e.setCancelled(true);
-                pl.sendActionBar(Component.text("✦ Aproxime-se do chão para voar (máx. 3 blocos).", NamedTextColor.LIGHT_PURPLE));
                 return;
             }
             // NÃO cancelar o evento: o Paper precisa confirmar abilities.flying = true no cliente!

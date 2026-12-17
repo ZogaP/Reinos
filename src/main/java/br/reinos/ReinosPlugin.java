@@ -194,7 +194,7 @@ implements Listener {
         Bukkit.getPluginManager().registerEvents(this.pixQr, this);
         this.utilidades = new br.reinos.servico.Utilidades(this);
         Bukkit.getPluginManager().registerEvents(this.utilidades, this);
-        for (String nome : new String[]{"tpa", "tpaccept", "tpdeny", "echest"}) {
+        for (String nome : new String[]{"tpa", "tpaccept", "tpdeny", "echest", "escavar"}) {
             PluginCommand pc = this.getCommand(nome);
             if (pc == null) continue;
             pc.setExecutor(this.utilidades);

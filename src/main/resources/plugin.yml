@@ -78,6 +78,10 @@ commands:
   echest:
     description: Abre o seu Baú do Fim portátil (fora de combate).
     aliases: [ec, baufim]
+  escavar:
+    description: Seleciona uma área para minerar ou planar no Survival gastando sua ferramenta.
+    usage: /escavar <pos1|pos2|raio|minerar|planar|cancelar>
+    aliases: [planar, area]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

@@ -32,7 +32,7 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
     }
     private static String[] s(String... v){return v;}
     private static double[] d(double... v){return v;}
-    public static final int VERSAO=2;
+    public static final int VERSAO=3;
     public static Arma perfil(Raca r){return switch(r){
         case HUMANO->new Arma(s("Espada Longa do Legado","Espada Longa do Legado II","Espada Longa do Legado III"),s("IRON_SWORD","IRON_SWORD","DIAMOND_SWORD"),d(7.5,9,11),d(1.6,1.7,1.8),0,
             s("Sequência de golpes no mesmo alvo","Bônus crescente na sequência contra o mesmo alvo","Pressão constante em combate equilibrado"));

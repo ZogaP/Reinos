@@ -60,7 +60,36 @@ implements Listener {
     private final Set<UUID> fechandoPorTroca = new HashSet<UUID>();
     private static final String[] VENDE = new String[]{"madeira", "pedra", "comida", "couro", "ferro", "ouro", "diamante"};
     private static final Material[] VENDE_ICONE = new Material[]{Material.OAK_LOG, Material.COBBLESTONE, Material.BREAD, Material.LEATHER, Material.IRON_INGOT, Material.GOLD_INGOT, Material.DIAMOND};
-    private static final Object[][] COMPRA = new Object[][]{{"comida", 16, Material.BREAD}, {"madeira", 32, Material.OAK_LOG}, {"ferro", 8, Material.IRON_INGOT}, {"diamante", 1, Material.DIAMOND}};
+    private static final String[] VENDE_NOME = new String[]{"Tora de Carvalho", "Pedregulho", "Pão", "Couro", "Lingote de Ferro", "Lingote de Ouro", "Diamante"};
+
+    private static Material materialEspecifico(String cat) {
+        for (int i = 0; i < VENDE.length; i++) if (VENDE[i].equals(cat)) return VENDE_ICONE[i];
+        String m = Regras.ITEM_DA_CATEGORIA.get(cat);
+        return m == null ? Material.PAPER : Material.valueOf(m);
+    }
+
+    private static String nomeEspecifico(String cat) {
+        for (int i = 0; i < VENDE.length; i++) if (VENDE[i].equals(cat)) return VENDE_NOME[i];
+        return cat == null ? "" : cat;
+    }
+
+    private static int contarItem(Player pl, Material m) {
+        int q = 0;
+        for (ItemStack it : pl.getInventory().getStorageContents()) {
+            if (it != null && it.getType() == m) q += it.getAmount();
+        }
+        return q;
+    }
+
+    private static void removerItem(Player pl, Material m, int qtd) {
+        int falta = qtd;
+        for (ItemStack it : pl.getInventory().getStorageContents()) {
+            if (it == null || falta <= 0 || it.getType() != m) continue;
+            int tirar = Math.min(falta, it.getAmount());
+            it.setAmount(it.getAmount() - tirar);
+            falta -= tirar;
+        }
+    }
 
     public Menus(ReinosPlugin p) {
         this.p = p;
@@ -218,19 +247,30 @@ implements Listener {
         inv.setItem(4, Menus.item(Material.BOOK, d.titulo(npc) + " de " + npc.nome, OURO, List.of(npc.racaNpc.masculino + " \u00b7 " + npc.personalidade.nome + " \u00b7 " + Regras.nomeNivel(npc.nivel), "Rela\u00e7\u00e3o com seu reino: " + rel, "Reputa\u00e7\u00e3o: " + rep, "Suas coroas: " + Diplomacia.fmt(j.coroas), meu == null ? "" : "Tesouro do seu reino: " + Diplomacia.fmt(meu.tesouro))));
         for (i = 0; i < VENDE.length; ++i) {
             double pr = d.cotacaoVenda(npc, meu, VENDE[i]);
-            inv.setItem(10 + i, Menus.item(VENDE_ICONE[i], "Vender " + VENDE[i], NamedTextColor.GREEN, List.of(pr <= 0.0 ? "N\u00e3o compra de voc\u00ea agora" : "Paga " + Diplomacia.fmt(pr) + " coroas por unidade", "O pre\u00e7o cai se voc\u00ea vender muito de uma vez", "\u25b6 Vende tudo desse tipo do seu invent\u00e1rio")));
+            int tem = Menus.contarItem(pl, VENDE_ICONE[i]);
+            inv.setItem(10 + i, Menus.item(VENDE_ICONE[i], "Vender " + VENDE_NOME[i], NamedTextColor.GREEN, List.of(
+                    pr <= 0.0 ? "N\u00e3o compra de voc\u00ea agora" : "Paga " + Diplomacia.fmt(pr) + " coroas por unidade",
+                    "Você tem no inventário: " + tem + "x " + VENDE_NOME[i],
+                    "\u25b6 Clique esquerdo: vende 1 unidade",
+                    "\u25b6 Clique direito: vende 16 unidades",
+                    "\u25b6 Shift + clique: vende tudo")));
             h.acoes.put(10 + i, "vender:" + VENDE[i]);
         }
-        for (i = 0; i < COMPRA.length; ++i) {
-            String cat = (String)COMPRA[i][0];
-            int q = (Integer)COMPRA[i][1];
-            double custo = d.custoCompra(npc, meu, cat, q);
-            inv.setItem(19 + i, Menus.item((Material)COMPRA[i][2], "Comprar " + q + " de " + cat, NamedTextColor.AQUA, List.of(custo <= 0.0 ? "N\u00e3o vende para voc\u00ea agora" : "Custa " + Diplomacia.fmt(custo) + " coroas")));
-            h.acoes.put(19 + i, "comprar:" + cat + ":" + q);
+        for (i = 0; i < VENDE.length; ++i) {
+            String cat = VENDE[i];
+            double custo1 = d.custoCompra(npc, meu, cat, 1);
+            double custo16 = d.custoCompra(npc, meu, cat, 16);
+            inv.setItem(19 + i, Menus.item(VENDE_ICONE[i], "Comprar " + VENDE_NOME[i], NamedTextColor.AQUA, List.of(
+                    custo1 <= 0.0 ? "N\u00e3o vende para voc\u00ea agora" : "1 unidade: " + Diplomacia.fmt(custo1) + " coroas",
+                    custo16 <= 0.0 ? "" : "16 unidades: " + Diplomacia.fmt(custo16) + " coroas",
+                    "\u25b6 Clique esquerdo: compra 1 unidade",
+                    "\u25b6 Clique direito: compra 16 unidades")));
+            h.acoes.put(19 + i, "comprar:" + cat);
         }
         inv.setItem(28, Menus.item(Material.GOLD_NUGGET, "Dar presente (100 coroas)", OURO, List.of("Das suas coroas. Reputa\u00e7\u00e3o +5")));
         h.acoes.put(28, "presente");
-        inv.setItem(30, Menus.item(Material.WRITABLE_BOOK, "Miss\u00e3o", OURO, List.of(npc.missaoCat == null ? "Nenhuma" : "Entregar " + npc.missaoQtd + " de " + npc.missaoCat, "Recompensa: " + npc.missaoRecompensa + " coroas ao tesouro, +15 reputa\u00e7\u00e3o", "\u25b6 Entrega do seu invent\u00e1rio")));
+        String nomeMissao = Menus.nomeEspecifico(npc.missaoCat);
+        inv.setItem(30, Menus.item(Material.WRITABLE_BOOK, "Miss\u00e3o", OURO, List.of(npc.missaoCat == null ? "Nenhuma" : "Entregar " + npc.missaoQtd + "x " + nomeMissao, "Recompensa: " + npc.missaoRecompensa + " coroas ao tesouro, +15 reputa\u00e7\u00e3o", "\u25b6 Entrega do seu invent\u00e1rio")));
         h.acoes.put(30, "missao");
         inv.setItem(32, Menus.item(Material.WHITE_BANNER, "Pedir paz", NamedTextColor.WHITE, List.of("Se ele exigir tributo, sai do tesouro", "(s\u00f3 o soberano)")));
         h.acoes.put(32, "paz");
@@ -241,7 +281,7 @@ implements Listener {
         pl.openInventory(inv);
     }
 
-    private void acaoDiplomacia(Player pl, Holder h, String a) {
+    private void acaoDiplomacia(Player pl, Holder h, String a, org.bukkit.event.inventory.ClickType click) {
         boolean ok;
         Object msg;
         boolean soberano;
@@ -255,39 +295,37 @@ implements Listener {
         boolean bl = soberano = meu != null && pl.getUniqueId().equals(meu.dono);
         if (a.startsWith("vender:")) {
             String cat = a.substring(7);
-            int qtd = 0;
-            for (ItemStack it : pl.getInventory().getStorageContents()) {
-                if (it == null || !cat.equals(Regras.categoria(it.getType().name()))) continue;
-                qtd += it.getAmount();
-            }
-            if (qtd == 0) {
-                msg = "Voc\u00ea n\u00e3o tem " + cat + " no invent\u00e1rio.";
+            Material mat = Menus.materialEspecifico(cat);
+            String nomeItem = Menus.nomeEspecifico(cat);
+            int tem = Menus.contarItem(pl, mat);
+            if (tem == 0) {
+                msg = "Voc\u00ea n\u00e3o tem " + nomeItem + " no invent\u00e1rio.";
                 ok = false;
             } else {
+                int qtd = click.isShiftClick() ? tem : (click.isRightClick() ? Math.min(16, tem) : 1);
                 double v = d.vender(npc, meu, cat, qtd);
                 if (v <= 0.0) {
                     msg = npc.nome + " n\u00e3o compra de voc\u00ea agora.";
                     ok = false;
                 } else {
-                    for (ItemStack it : pl.getInventory().getStorageContents()) {
-                        if (it == null || !cat.equals(Regras.categoria(it.getType().name()))) continue;
-                        it.setAmount(0);
-                    }
+                    Menus.removerItem(pl, mat, qtd);
                     j.coroas += v;
-                    msg = "Vendeu " + qtd + " de " + cat + " por " + Diplomacia.fmt(v) + " coroas.";
+                    msg = "Vendeu " + qtd + "x " + nomeItem + " por " + Diplomacia.fmt(v) + " coroas.";
                     ok = true;
                 }
             }
         } else if (a.startsWith("comprar:")) {
-            int q;
             String[] x = a.split(":");
             String cat = x[1];
-            double custo = d.custoCompra(npc, meu, cat, q = Integer.parseInt(x[2]));
+            int q = x.length >= 3 ? Integer.parseInt(x[2]) : (click.isRightClick() || click.isShiftClick() ? 16 : 1);
+            Material mat = Menus.materialEspecifico(cat);
+            String nomeItem = Menus.nomeEspecifico(cat);
+            double custo = d.custoCompra(npc, meu, cat, q);
             if (custo <= 0.0) {
                 msg = npc.nome + " n\u00e3o vende para voc\u00ea agora.";
                 ok = false;
             } else if (j.coroas < custo) {
-                msg = "Voc\u00ea tem " + Diplomacia.fmt(j.coroas) + " coroas; custa " + Diplomacia.fmt(custo) + ".";
+                msg = "Voc\u00ea tem " + Diplomacia.fmt(j.coroas) + " coroas; " + q + "x " + nomeItem + " custa " + Diplomacia.fmt(custo) + ".";
                 ok = false;
             } else {
                 j.coroas -= custo;
@@ -295,8 +333,8 @@ implements Listener {
                 if (meu != null) {
                     d.mudarRep(npc, meu, Mundo.repPorComercio(custo, npc.personalidade));
                 }
-                pl.getInventory().addItem(new ItemStack(Material.valueOf(Regras.ITEM_DA_CATEGORIA.get(cat)), q)).values().forEach(r -> pl.getWorld().dropItem(pl.getLocation(), (ItemStack)r));
-                msg = "Comprou " + q + " de " + cat + " por " + Diplomacia.fmt(custo) + " coroas.";
+                pl.getInventory().addItem(new ItemStack(mat, q)).values().forEach(r -> pl.getWorld().dropItem(pl.getLocation(), (ItemStack)r));
+                msg = "Comprou " + q + "x " + nomeItem + " por " + Diplomacia.fmt(custo) + " coroas.";
                 ok = true;
             }
         } else if (a.equals("presente")) {
@@ -318,22 +356,14 @@ implements Listener {
                 msg = "Voc\u00ea precisa de um reino para fazer miss\u00f5es.";
                 ok = false;
             } else {
-                int tem = 0;
-                for (ItemStack it : pl.getInventory().getStorageContents()) {
-                    if (it == null || !npc.missaoCat.equals(Regras.categoria(it.getType().name()))) continue;
-                    tem += it.getAmount();
-                }
+                Material matMissao = Menus.materialEspecifico(npc.missaoCat);
+                String nomeMissao = Menus.nomeEspecifico(npc.missaoCat);
+                int tem = Menus.contarItem(pl, matMissao);
                 if (tem < npc.missaoQtd) {
-                    msg = "Voc\u00ea tem " + tem + " de " + npc.missaoCat + "; a miss\u00e3o pede " + npc.missaoQtd + ".";
+                    msg = "Voc\u00ea tem " + tem + "x " + nomeMissao + "; a miss\u00e3o pede " + npc.missaoQtd + "x " + nomeMissao + ".";
                     ok = false;
                 } else {
-                    int falta = npc.missaoQtd;
-                    for (ItemStack it : pl.getInventory().getStorageContents()) {
-                        if (it == null || falta == 0 || !npc.missaoCat.equals(Regras.categoria(it.getType().name()))) continue;
-                        int t = Math.min(falta, it.getAmount());
-                        it.setAmount(it.getAmount() - t);
-                        falta -= t;
-                    }
+                    Menus.removerItem(pl, matMissao, npc.missaoQtd);
                     meu.estoque.merge(npc.missaoCat, npc.missaoQtd, Integer::sum);
                     Reinos.R r2 = d.cumprirMissao(meu, npc);
                     msg = r2.msg();
@@ -387,7 +417,7 @@ implements Listener {
         if (h.tela == Tela.DIPLOMACIA) {
             if (!(a instanceof String)) return;
             String s = (String)a;
-            this.acaoDiplomacia(pl, h, s);
+            this.acaoDiplomacia(pl, h, s, e.getClick());
             return;
         }
         this.fechandoPorTroca.add(pl.getUniqueId());

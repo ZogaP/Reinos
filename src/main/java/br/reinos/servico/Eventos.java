@@ -48,7 +48,39 @@ public final class Eventos implements Listener {
     private final Random rnd = new Random();
     private final NamespacedKey kCaravana, kBandido, kPedido;
     private final Map<UUID, Caravana> caravanas = new HashMap<>();   // mercador -> caravana
+    private final Map<UUID, OfertaCidadao> ofertasCidadaos = new HashMap<>(); // cidadao -> oferta diaria
     private int passo;
+
+    private record OfertaCidadao(long dia, Material material, String nomeItem, int qtd, int premio, boolean feita) {}
+    private static final class TelaTrocaCidadao implements InventoryHolder {
+        final Dados.Reino reino;
+        final Entity cidadao;
+        final String pedidoChave; // null se for oferta avulsa de cidadao
+        final Material material;
+        final String nomeItem;
+        final int qtd;
+        final int premio;
+        final String nomeCidadao;
+        Inventory inv;
+        TelaTrocaCidadao(Dados.Reino r, Entity c, String chave, Material m, String nomeItem, int qtd, int premio, String nomeCidadao) {
+            this.reino = r; this.cidadao = c; this.pedidoChave = chave; this.material = m;
+            this.nomeItem = nomeItem; this.qtd = qtd; this.premio = premio; this.nomeCidadao = nomeCidadao;
+        }
+        @Override public Inventory getInventory() { return inv; }
+    }
+
+    public static String nomeEspecifico(String cat) {
+        return switch (cat == null ? "" : cat) {
+            case "madeira" -> "Tora de Carvalho";
+            case "pedra" -> "Pedregulho";
+            case "comida" -> "Pão";
+            case "couro" -> "Couro";
+            case "ferro" -> "Lingote de Ferro";
+            case "ouro" -> "Lingote de Ouro";
+            case "diamante" -> "Diamante";
+            default -> cat;
+        };
+    }
     private final List<String[]> cronicaPendente = Collections.synchronizedList(new ArrayList<>());
 
     private static final PlainTextComponentSerializer PLANO = PlainTextComponentSerializer.plainText();
@@ -290,6 +322,7 @@ public final class Eventos implements Listener {
             y.set(k + ".material", t.m().name());
             y.set(k + ".nome", t.nome());
             y.set(k + ".qtd", q);
+            y.set(k + ".premio", 10 + 6 * r.nivel + rnd.nextInt(10));
             y.set(k + ".feito", false);
         }
         marcar(r, cid);
@@ -333,38 +366,178 @@ public final class Eventos implements Listener {
         e.customName(Component.text(antigo, NamedTextColor.YELLOW));
     }
 
-    /** Chamado quando alguém clica num cidadão. Retorna true se o clique foi sobre um pedido. */
+    /** Chamado quando alguém clica num cidadão. Abre janela de troca estilo villager para aceitar ou recusar. */
     public boolean clicouCidadao(Player pl, Entity en, Dados.Reino r) {
+        String nomeCid = PLANO.serialize(Objects.requireNonNullElse(en.customName(), Component.text("Cidadão"))).replace("❗ ", "");
+        // 1. Verifica se o cidadão tem um pedido oficial do reino
         ConfigurationSection l = lista(r);
-        if (l == null) return false;
-        for (String k : l.getKeys(false)) {
-            ConfigurationSection s = l.getConfigurationSection(k);
-            if (s == null || s.getBoolean("feito") || !en.getUniqueId().toString().equals(s.getString("cidadao"))) continue;
-            Material m = Material.matchMaterial(s.getString("material", "BREAD"));
-            int q = s.getInt("qtd");
-            String nome = PLANO.serialize(Objects.requireNonNullElse(en.customName(), Component.text("Cidadão"))).replace("❗ ", "");
-            if (!r.membros.contains(pl.getUniqueId())) {
-                pl.sendMessage(Component.text(nome + " precisa de " + q + " " + s.getString("nome") + ", mas só aceita ajuda do próprio reino.", NamedTextColor.GRAY));
+        if (l != null) {
+            for (String k : l.getKeys(false)) {
+                ConfigurationSection s = l.getConfigurationSection(k);
+                if (s == null || s.getBoolean("feito") || !en.getUniqueId().toString().equals(s.getString("cidadao"))) continue;
+                Material m = Material.matchMaterial(s.getString("material", "BREAD"));
+                if (m == null) m = Material.BREAD;
+                int q = Math.max(1, s.getInt("qtd", 1));
+                int premio = s.getInt("premio", 10 + 6 * r.nivel);
+                if (!s.contains("premio")) s.set("premio", premio);
+                if (!r.membros.contains(pl.getUniqueId())) {
+                    pl.sendMessage(Component.text(nomeCid + " precisa de " + q + "x " + s.getString("nome") + ", mas só negocia este pedido com membros de " + r.nome + ".", NamedTextColor.GRAY));
+                    return true;
+                }
+                abrirTrocaCidadao(pl, r, en, k, m, s.getString("nome", m.name()), q, premio, nomeCid);
                 return true;
             }
-            if (m == null || !pl.getInventory().containsAtLeast(new ItemStack(m), q)) {
-                pl.sendMessage(Component.text("❗ " + nome + ": \"Você me traria " + q + " " + s.getString("nome") + "? O reino vai lembrar.\"", NamedTextColor.GOLD));
-                return true;
-            }
-            pl.getInventory().removeItem(new ItemStack(m, q));
-            s.set("feito", true);
-            limparNome(en);
-            int premio = 10 + 6 * r.nivel + rnd.nextInt(10);
-            Dados.Jogador j = p.armazem.jogador(pl.getUniqueId(), pl.getName());
-            j.coroas += premio;
-            r.lealdade = Intriga.clamp(r.lealdade + 3);
-            pl.sendMessage(Component.text("✔ " + nome + " agradece! +" + premio + " coroas para você e a lealdade de " + r.nome + " sobe (agora " + r.lealdade + ").", NamedTextColor.GREEN));
-            pl.playSound(en.getLocation(), Sound.ENTITY_VILLAGER_YES, 1f, 1f);
-            en.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, en.getLocation().add(0, 1.8, 0), 12, 0.4, 0.4, 0.4);
-            somar(pl.getUniqueId(), "pedidos");
+        }
+        // 2. Qualquer outro cidadão também oferece uma troca diária (estilo villager)
+        if (!r.membros.contains(pl.getUniqueId()) && p.diplomacia.relacao(p.armazem.reinoDe(pl.getUniqueId()), r) == Mundo.Relacao.GUERRA) {
+            pl.sendMessage(Component.text(nomeCid + " se recusa a negociar em tempo de guerra.", NamedTextColor.RED));
             return true;
         }
-        return false;
+        long hoje = dia();
+        OfertaCidadao of = ofertasCidadaos.get(en.getUniqueId());
+        if (of == null || of.dia() != hoje) {
+            List<Tipo> possiveis = TIPOS.stream().filter(t -> t.nivel() <= Math.max(1, r.nivel)).toList();
+            Random rCid = new Random(en.getUniqueId().getMostSignificantBits() ^ hoje);
+            Tipo t = possiveis.get(rCid.nextInt(possiveis.size()));
+            int q = t.min() + rCid.nextInt(t.max() - t.min() + 1);
+            int premio = 8 + 4 * Math.max(1, r.nivel) + rCid.nextInt(8);
+            of = new OfertaCidadao(hoje, t.m(), t.nome(), q, premio, false);
+            ofertasCidadaos.put(en.getUniqueId(), of);
+        }
+        if (of.feita()) {
+            pl.sendMessage(Component.text(nomeCid + ": \"Já fizemos negócio hoje! Volte amanhã.\"", NamedTextColor.GRAY));
+            return true;
+        }
+        abrirTrocaCidadao(pl, r, en, null, of.material(), of.nomeItem(), of.qtd(), of.premio(), nomeCid);
+        return true;
+    }
+
+    private static int contarMaterial(Player pl, Material m) {
+        int tem = 0;
+        for (ItemStack it : pl.getInventory().getStorageContents()) {
+            if (it != null && it.getType() == m) tem += it.getAmount();
+        }
+        return tem;
+    }
+
+    private static void removerMaterial(Player pl, Material m, int qtd) {
+        int falta = qtd;
+        for (ItemStack it : pl.getInventory().getStorageContents()) {
+            if (it == null || falta <= 0 || it.getType() != m) continue;
+            int tirar = Math.min(falta, it.getAmount());
+            it.setAmount(it.getAmount() - tirar);
+            falta -= tirar;
+        }
+    }
+
+    private void abrirTrocaCidadao(Player pl, Dados.Reino r, Entity en, String chavePedido, Material m, String nomeItem, int qtd, int premio, String nomeCid) {
+        TelaTrocaCidadao h = new TelaTrocaCidadao(r, en, chavePedido, m, nomeItem, qtd, premio, nomeCid);
+        h.inv = Bukkit.createInventory(h, 27, Component.text("Troca com " + nomeCid));
+        ItemStack vidro = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
+        ItemMeta vm = vidro.getItemMeta();
+        vm.displayName(Component.text(" "));
+        vidro.setItemMeta(vm);
+        for (int i = 0; i < 27; i++) h.inv.setItem(i, vidro);
+
+        int tem = contarMaterial(pl, m);
+        boolean pode = tem >= qtd;
+
+        ItemStack pedido = new ItemStack(m, Math.min(64, Math.max(1, qtd)));
+        ItemMeta pm = pedido.getItemMeta();
+        pm.displayName(Component.text("Entrega: " + qtd + "x " + nomeItem, NamedTextColor.GOLD));
+        pm.lore(List.of(
+                Component.text("Item específico pedido por " + nomeCid, NamedTextColor.GRAY),
+                Component.text("Você tem no inventário: " + tem + "/" + qtd, pode ? NamedTextColor.GREEN : NamedTextColor.RED)));
+        pedido.setItemMeta(pm);
+        h.inv.setItem(11, pedido);
+
+        ItemStack seta = new ItemStack(Material.PAPER);
+        ItemMeta sm = seta.getItemMeta();
+        sm.displayName(Component.text(nomeCid + " de " + r.nome, NamedTextColor.YELLOW));
+        sm.lore(List.of(
+                Component.text("\"Traga " + qtd + "x " + nomeItem + " e eu pago " + premio + " coroas!\"", NamedTextColor.WHITE),
+                Component.text(chavePedido != null ? "Pedido oficial do reino (+3 lealdade)" : "Troca diária do morador", NamedTextColor.GRAY)));
+        seta.setItemMeta(sm);
+        h.inv.setItem(13, seta);
+
+        ItemStack recompensa = new ItemStack(Material.GOLD_INGOT);
+        ItemMeta rm = recompensa.getItemMeta();
+        rm.displayName(Component.text("Recebe: " + premio + " coroas", NamedTextColor.GREEN));
+        rm.lore(chavePedido != null
+                ? List.of(Component.text("+" + premio + " coroas no seu bolso", NamedTextColor.GOLD), Component.text("+3 lealdade para " + r.nome, NamedTextColor.AQUA))
+                : List.of(Component.text("+" + premio + " coroas no seu bolso", NamedTextColor.GOLD)));
+        recompensa.setItemMeta(rm);
+        h.inv.setItem(15, recompensa);
+
+        ItemStack aceitar = new ItemStack(pode ? Material.LIME_CONCRETE : Material.YELLOW_CONCRETE);
+        ItemMeta am = aceitar.getItemMeta();
+        am.displayName(Component.text(pode ? "✔ Aceitar troca" : "✖ Faltam itens (" + tem + "/" + qtd + ")", pode ? NamedTextColor.GREEN : NamedTextColor.RED));
+        am.lore(List.of(Component.text(pode ? "Clique para entregar " + qtd + "x " + nomeItem + " e receber " + premio + " coroas" : "Traga " + qtd + "x " + nomeItem + " no inventário", NamedTextColor.GRAY)));
+        aceitar.setItemMeta(am);
+        h.inv.setItem(21, aceitar);
+
+        ItemStack recusar = new ItemStack(Material.RED_CONCRETE);
+        ItemMeta xm = recusar.getItemMeta();
+        xm.displayName(Component.text("✖ Recusar / Fechar", NamedTextColor.RED));
+        xm.lore(List.of(Component.text("Não faz a troca agora", NamedTextColor.GRAY)));
+        recusar.setItemMeta(xm);
+        h.inv.setItem(23, recusar);
+
+        pl.openInventory(h.inv);
+    }
+
+    @EventHandler
+    public void cliqueTrocaCidadao(InventoryClickEvent e) {
+        if (!(e.getInventory().getHolder() instanceof TelaTrocaCidadao h)) return;
+        e.setCancelled(true);
+        if (!(e.getWhoClicked() instanceof Player pl) || e.getClickedInventory() != e.getInventory()) return;
+        if (e.getRawSlot() == 23) {
+            pl.closeInventory();
+            return;
+        }
+        if (e.getRawSlot() != 21) return;
+        if (contarMaterial(pl, h.material) < h.qtd) {
+            pl.sendMessage(Component.text("Você precisa de " + h.qtd + "x " + h.nomeItem + " no inventário.", NamedTextColor.RED));
+            pl.playSound(pl.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+            return;
+        }
+        if (h.pedidoChave != null) {
+            ConfigurationSection l = lista(h.reino);
+            ConfigurationSection s = l == null ? null : l.getConfigurationSection(h.pedidoChave);
+            if (s == null || s.getBoolean("feito")) {
+                pl.sendMessage(Component.text("Esse pedido já foi atendido.", NamedTextColor.GRAY));
+                pl.closeInventory();
+                return;
+            }
+            removerMaterial(pl, h.material, h.qtd);
+            s.set("feito", true);
+            if (h.cidadao != null && h.cidadao.isValid()) limparNome(h.cidadao);
+            Dados.Jogador j = p.armazem.jogador(pl.getUniqueId(), pl.getName());
+            j.coroas += h.premio;
+            h.reino.lealdade = Intriga.clamp(h.reino.lealdade + 3);
+            p.armazem.salvar();
+            pl.sendMessage(Component.text("✔ Troca aceita com " + h.nomeCidadao + "! +" + h.premio + " coroas e lealdade de " + h.reino.nome + " agora " + h.reino.lealdade + ".", NamedTextColor.GREEN));
+            somar(pl.getUniqueId(), "pedidos");
+        } else {
+            OfertaCidadao of = h.cidadao == null ? null : ofertasCidadaos.get(h.cidadao.getUniqueId());
+            if (of == null || of.feita()) {
+                pl.sendMessage(Component.text("Essa troca já foi concluída hoje.", NamedTextColor.GRAY));
+                pl.closeInventory();
+                return;
+            }
+            removerMaterial(pl, h.material, h.qtd);
+            ofertasCidadaos.put(h.cidadao.getUniqueId(), new OfertaCidadao(of.dia(), of.material(), of.nomeItem(), of.qtd(), of.premio(), true));
+            Dados.Jogador j = p.armazem.jogador(pl.getUniqueId(), pl.getName());
+            j.coroas += h.premio;
+            p.armazem.salvar();
+            pl.sendMessage(Component.text("✔ Você trocou " + h.qtd + "x " + h.nomeItem + " com " + h.nomeCidadao + " por +" + h.premio + " coroas!", NamedTextColor.GREEN));
+            somar(pl.getUniqueId(), "negocios");
+        }
+        pl.playSound(pl.getLocation(), Sound.ENTITY_VILLAGER_YES, 1f, 1f);
+        if (h.cidadao != null && h.cidadao.isValid()) {
+            h.cidadao.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, h.cidadao.getLocation().add(0, 1.8, 0), 12, 0.4, 0.4, 0.4);
+        }
+        pl.closeInventory();
     }
 
     public void comandoPedidos(Player pl) {
@@ -638,10 +811,11 @@ public final class Eventos implements Listener {
             boolean usado = c.vendidas.contains(i);
             ItemStack it = new ItemStack(usado ? Material.GRAY_DYE : icone(cat));
             ItemMeta m = it.getItemMeta();
-            m.displayName(Component.text((vende ? "Comprar " : "Vender ") + lote + " de " + cat, usado ? NamedTextColor.DARK_GRAY : vende ? NamedTextColor.GREEN : NamedTextColor.GOLD));
+            String nomeEsp = nomeEspecifico(cat);
+            m.displayName(Component.text((vende ? "Comprar " : "Vender ") + lote + "x " + nomeEsp, usado ? NamedTextColor.DARK_GRAY : vende ? NamedTextColor.GREEN : NamedTextColor.GOLD));
             m.lore(List.of(
                     Component.text(vende ? "Paga " + preco + " coroas do tesouro (25% abaixo do normal)" : "Recebe " + preco + " coroas no tesouro (30% acima do normal)", NamedTextColor.GRAY),
-                    Component.text(vende ? "O estoque do reino recebe " + lote + " de " + cat : "Sai do estoque do reino (tem " + c.destino.estoque.getOrDefault(cat, 0) + ")", NamedTextColor.GRAY),
+                    Component.text(vende ? "O estoque do reino recebe " + lote + "x " + nomeEsp : "Sai do estoque do reino (tem " + c.destino.estoque.getOrDefault(cat, 0) + ")", NamedTextColor.GRAY),
                     Component.text(usado ? "Já negociado nesta visita" : "▶ Clique (uma vez por caravana)", usado ? NamedTextColor.DARK_GRAY : NamedTextColor.WHITE)));
             it.setItemMeta(m);
             b.inv.setItem(slot, it);
@@ -682,7 +856,7 @@ public final class Eventos implements Listener {
         somar(pl.getUniqueId(), "negocios");
         if(p.aventura!=null)p.aventura.evento(pl,"mercado");
         pl.playSound(pl.getLocation(), Sound.ENTITY_WANDERING_TRADER_YES, 1f, 1f);
-        pl.sendMessage(Component.text((vende ? "Comprou " : "Vendeu ") + lote + " de " + cat + " por " + preco + " coroas.", NamedTextColor.GREEN));
+        pl.sendMessage(Component.text((vende ? "Comprou " : "Vendeu ") + lote + "x " + nomeEspecifico(cat) + " por " + preco + " coroas.", NamedTextColor.GREEN));
         abrirNegocio(pl, c);
     }
 

@@ -42,6 +42,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
     private final Set<UUID> minerandoVeio = new HashSet<>();
     private final Map<UUID, Location> selPos1 = new HashMap<>();
     private final Map<UUID, Location> selPos2 = new HashMap<>();
+    private final Map<UUID, Long> selTempo = new HashMap<>();
     private final Map<UUID, BukkitTask> escavando = new HashMap<>();
 
     private record PedidoTpa(UUID origem, long expiraEm) {}
@@ -371,7 +372,19 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         }
     }
 
-    // ------------------------------------------------------------------ Seleção visual com Graveto (zero comandos!)
+    // ------------------------------------------------------------------ Seleção visual direta com Pá, Picareta ou Graveto (zero comandos!)
+
+    private static boolean blocoInterativo(Block b) {
+        if (b.getState() instanceof org.bukkit.block.Container) return true;
+        Material m = b.getType();
+        String n = m.name();
+        return n.endsWith("_DOOR") || n.endsWith("_TRAPDOOR") || n.endsWith("_FENCE_GATE") || n.endsWith("_BUTTON")
+                || n.endsWith("_BED") || n.endsWith("_SIGN") || n.endsWith("_ANVIL")
+                || m == Material.LEVER || m == Material.CRAFTING_TABLE || m == Material.ENCHANTING_TABLE
+                || m == Material.ENDER_CHEST || m == Material.SMITHING_TABLE || m == Material.GRINDSTONE
+                || m == Material.STONECUTTER || m == Material.LOOM || m == Material.CARTOGRAPHY_TABLE
+                || m == Material.LECTERN || m == Material.BELL || m == Material.NOTE_BLOCK || m == Material.JUKEBOX;
+    }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void marcarComGraveto(PlayerInteractEvent e) {
@@ -380,15 +393,46 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         Player pl = e.getPlayer();
         if (pl.isSneaking() || (p.salao != null && p.salao.dentro(pl))) return;
         ItemStack mao = pl.getInventory().getItemInMainHand();
-        if (mao == null || mao.getType() != Material.STICK) return;
-        // Ignora se for arma racial (algumas podem usar stick)
-        if (p.armas != null && p.armas.ehArma(mao)) return;
+        if (mao == null || mao.getType().isAir()) return;
+        String tn = mao.getType().name();
+        boolean ehPaOuPic = tn.endsWith("_SHOVEL") || tn.endsWith("_PICKAXE");
+        boolean ehGraveto = mao.getType() == Material.STICK && (p.armas == null || !p.armas.ehArma(mao));
+        if (!ehPaOuPic && !ehGraveto) return;
 
         Action ac = e.getAction();
+        // Seleção direta com Pá ou Picareta: 1º clique direito = Canto 1, 2º clique direito = Canto 2 + abre menu!
+        if (ehPaOuPic) {
+            if (ac == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null) {
+                if (blocoInterativo(e.getClickedBlock())) return;
+                e.setCancelled(true);
+                Location l = e.getClickedBlock().getLocation();
+                long agora = System.currentTimeMillis();
+                Location p1 = selPos1.get(pl.getUniqueId());
+                long ult = selTempo.getOrDefault(pl.getUniqueId(), 0L);
+                if (p1 == null || !p1.getWorld().equals(l.getWorld()) || (agora - ult) > 60_000L || selPos2.containsKey(pl.getUniqueId())) {
+                    selPos1.put(pl.getUniqueId(), l);
+                    selPos2.remove(pl.getUniqueId());
+                    selTempo.put(pl.getUniqueId(), agora);
+                    l.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, l.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0);
+                    pl.playSound(l, Sound.UI_BUTTON_CLICK, 0.7f, 1.3f);
+                    pl.sendActionBar(Component.text("✔ Canto 1 marcado! Dê Clique Direito no Canto 2 para escavar/planar", NamedTextColor.GREEN));
+                } else {
+                    selPos2.put(pl.getUniqueId(), l);
+                    selTempo.put(pl.getUniqueId(), agora);
+                    l.getWorld().spawnParticle(Particle.END_ROD, l.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0);
+                    pl.playSound(l, Sound.UI_BUTTON_CLICK, 0.7f, 1.5f);
+                    abrirMenuEscavar(pl);
+                }
+            }
+            return;
+        }
+
+        // Graveto continua funcionando também (Esquerdo = Canto 1, Direito = Canto 2, Direito no ar = Menu)
         if (ac == Action.LEFT_CLICK_BLOCK && e.getClickedBlock() != null) {
             e.setCancelled(true);
             Location l = e.getClickedBlock().getLocation();
             selPos1.put(pl.getUniqueId(), l);
+            selTempo.put(pl.getUniqueId(), System.currentTimeMillis());
             l.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, l.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0);
             pl.playSound(l, Sound.UI_BUTTON_CLICK, 0.7f, 1.3f);
             pl.sendActionBar(Component.text("✔ Canto 1 marcado (" + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ() + ") — Clique Direito no Canto 2", NamedTextColor.GREEN));
@@ -397,6 +441,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             e.setCancelled(true);
             Location l = e.getClickedBlock().getLocation();
             selPos2.put(pl.getUniqueId(), l);
+            selTempo.put(pl.getUniqueId(), System.currentTimeMillis());
             l.getWorld().spawnParticle(Particle.END_ROD, l.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0);
             pl.playSound(l, Sound.UI_BUTTON_CLICK, 0.7f, 1.5f);
             pl.sendActionBar(Component.text("✔ Canto 2 marcado! Clique Direito no AR com o graveto para abrir o menu", NamedTextColor.AQUA));

@@ -93,6 +93,16 @@ implements Listener {
         }
         Player pl = e.getPlayer();
         if (pl.isSneaking()) {
+            ItemStack mao = pl.getInventory().getItemInMainHand();
+            if (mao != null && !mao.getType().isAir() && mao.getType().isBlock()) {
+                return;
+            }
+            if ((mao == null || mao.getType().isAir()) && e.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                ItemStack off = pl.getInventory().getItemInOffHand();
+                if (off != null && !off.getType().isAir() && off.getType().isBlock()) {
+                    return;
+                }
+            }
             if (this.usar(pl, 1)) {
                 e.setCancelled(true);
             }

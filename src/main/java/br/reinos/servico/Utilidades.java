@@ -29,9 +29,11 @@ import org.bukkit.scheduler.BukkitTask;
 /**
  * Utilidades de jogabilidade:
  * - TPA (/tpa, /tpaccept, /tpdeny)
- * - TreeCapitator seguro (não corta construções de jogadores nem troncos sem folhas)
+ * - TreeCapitator seguro (não corta construções de jogadores nem troncos sem
+ * folhas)
  * - Ender Chest portátil (/echest, /ec)
- * - Anti-Combat Log em PvP (15s de combate; desconectar mata o jogador e dropa itens)
+ * - Anti-Combat Log em PvP (15s de combate; desconectar mata o jogador e dropa
+ * itens)
  */
 public final class Utilidades implements Listener, CommandExecutor, TabCompleter {
     private final ReinosPlugin p;
@@ -45,10 +47,16 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
     private final Map<UUID, Long> selTempo = new HashMap<>();
     private final Map<UUID, BukkitTask> escavando = new HashMap<>();
 
-    private record PedidoTpa(UUID origem, long expiraEm) {}
+    private record PedidoTpa(UUID origem, long expiraEm) {
+    }
+
     private static final class MenuEscavar implements InventoryHolder {
         Inventory inv;
-        @Override public Inventory getInventory() { return inv; }
+
+        @Override
+        public Inventory getInventory() {
+            return inv;
+        }
     }
 
     public Utilidades(ReinosPlugin p) {
@@ -56,7 +64,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         Bukkit.getScheduler().runTaskTimer(p, this::tiqueCombate, 20L, 20L);
     }
 
-    // ------------------------------------------------------------------ Anti-Combat Log PvP
+    // ------------------------------------------------------------------
+    // Anti-Combat Log PvP
 
     private long duracaoCombateMs() {
         return Math.max(5, p.getConfig().getInt("utilidades.combate-segundos", 15)) * 1000L;
@@ -67,23 +76,30 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
     }
 
     private void marcarPvp(Player pl) {
-        if (pl.getGameMode() == GameMode.CREATIVE || pl.getGameMode() == GameMode.SPECTATOR) return;
+        if (pl.getGameMode() == GameMode.CREATIVE || pl.getGameMode() == GameMode.SPECTATOR)
+            return;
         boolean jaEstava = emCombatePvp(pl);
         combatePvp.put(pl.getUniqueId(), System.currentTimeMillis() + duracaoCombateMs());
         cancelarTeleporte(pl, "Teleporte cancelado: você entrou em combate!");
         if (!jaEstava) {
-            pl.sendMessage(Component.text("⚔ Você entrou em combate PvP! Não desconecte por " + (duracaoCombateMs() / 1000L) + "s ou perderá seus itens.", NamedTextColor.RED));
+            pl.sendMessage(Component.text("⚔ Você entrou em combate PvP! Não desconecte por "
+                    + (duracaoCombateMs() / 1000L) + "s ou perderá seus itens.", NamedTextColor.RED));
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void danoPvp(EntityDamageByEntityEvent e) {
-        if (!p.getConfig().getBoolean("utilidades.anti-combat-log", true)) return;
-        if (!(e.getEntity() instanceof Player vitima) || e.getFinalDamage() <= 0) return;
+        if (!p.getConfig().getBoolean("utilidades.anti-combat-log", true))
+            return;
+        if (!(e.getEntity() instanceof Player vitima) || e.getFinalDamage() <= 0)
+            return;
         Player atacante = null;
-        if (e.getDamager() instanceof Player pl) atacante = pl;
-        else if (e.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Player pl) atacante = pl;
-        if (atacante == null || atacante.equals(vitima)) return;
+        if (e.getDamager() instanceof Player pl)
+            atacante = pl;
+        else if (e.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Player pl)
+            atacante = pl;
+        if (atacante == null || atacante.equals(vitima))
+            return;
         marcarPvp(vitima);
         marcarPvp(atacante);
     }
@@ -99,11 +115,14 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         Player pl = e.getPlayer();
         cancelarTeleporte(pl, null);
         cancelarEscavacao(pl, null);
-        if (!p.getConfig().getBoolean("utilidades.anti-combat-log", true)) return;
-        if (!emCombatePvp(pl) || pl.isDead()) return;
+        if (!p.getConfig().getBoolean("utilidades.anti-combat-log", true))
+            return;
+        if (!emCombatePvp(pl) || pl.isDead())
+            return;
         combatePvp.remove(pl.getUniqueId());
         pl.setHealth(0.0);
-        Bukkit.broadcast(Component.text("☠ " + pl.getName() + " desconectou em combate e foi eliminado!", NamedTextColor.DARK_RED));
+        Bukkit.broadcast(Component.text("☠ " + pl.getName() + " desconectou em combate e foi eliminado!",
+                NamedTextColor.DARK_RED));
     }
 
     private void tiqueCombate() {
@@ -112,31 +131,41 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         while (it.hasNext()) {
             var en = it.next();
             Player pl = Bukkit.getPlayer(en.getKey());
-            if (pl == null || !pl.isOnline()) { it.remove(); continue; }
+            if (pl == null || !pl.isOnline()) {
+                it.remove();
+                continue;
+            }
             long falta = en.getValue() - agora;
             if (falta <= 0) {
                 it.remove();
                 pl.sendActionBar(Component.text("✔ Você saiu de combate.", NamedTextColor.GREEN));
             } else {
-                pl.sendActionBar(Component.text("⚔ Em combate: " + ((falta + 999) / 1000) + "s — não desconecte!", NamedTextColor.RED));
+                pl.sendActionBar(Component.text("⚔ Em combate: " + ((falta + 999) / 1000) + "s — não desconecte!",
+                        NamedTextColor.RED));
             }
         }
     }
 
-    // ------------------------------------------------------------------ TreeCapitator seguro
+    // ------------------------------------------------------------------
+    // TreeCapitator seguro
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void quebrarArvore(BlockBreakEvent e) {
-        if (!p.getConfig().getBoolean("utilidades.treecapitator", true)) return;
+        if (!p.getConfig().getBoolean("utilidades.treecapitator", true))
+            return;
         Player pl = e.getPlayer();
-        if (pl.isSneaking() || pl.getGameMode() == GameMode.CREATIVE || cortando.contains(pl.getUniqueId())) return;
+        if (pl.isSneaking() || pl.getGameMode() == GameMode.CREATIVE || cortando.contains(pl.getUniqueId()))
+            return;
         Block origem = e.getBlock();
         Material tipo = origem.getType();
-        if (!Tag.LOGS.isTagged(tipo)) return;
+        if (!Tag.LOGS.isTagged(tipo))
+            return;
         ItemStack mao = pl.getInventory().getItemInMainHand();
-        if (mao == null || !mao.getType().name().endsWith("_AXE")) return;
+        if (mao == null || !mao.getType().name().endsWith("_AXE"))
+            return;
         // Nunca derruba construções de jogadores
-        if (p.trabalho != null && p.trabalho.colocadoPorJogador(origem)) return;
+        if (p.trabalho != null && p.trabalho.colocadoPorJogador(origem))
+            return;
 
         int limite = Math.max(8, Math.min(128, p.getConfig().getInt("utilidades.treecapitator-limite", 64)));
         List<Block> troncos = new ArrayList<>();
@@ -148,36 +177,48 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
 
         while (!fila.isEmpty() && troncos.size() < limite) {
             Block b = fila.poll();
-            if (!b.equals(origem)) troncos.add(b);
+            if (!b.equals(origem))
+                troncos.add(b);
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dy = 0; dy <= 1; dy++) {
                     for (int dz = -1; dz <= 1; dz++) {
-                        if (dx == 0 && dy == 0 && dz == 0) continue;
+                        if (dx == 0 && dy == 0 && dz == 0)
+                            continue;
                         Block viz = b.getRelative(dx, dy, dz);
-                        if (Math.abs(viz.getX() - origem.getX()) > 5 || Math.abs(viz.getZ() - origem.getZ()) > 5 || viz.getY() - origem.getY() > 28) continue;
+                        if (Math.abs(viz.getX() - origem.getX()) > 5 || Math.abs(viz.getZ() - origem.getZ()) > 5
+                                || viz.getY() - origem.getY() > 28)
+                            continue;
                         if (Tag.LEAVES.isTagged(viz.getType())) {
-                            if (viz.getBlockData() instanceof org.bukkit.block.data.type.Leaves lf && !lf.isPersistent()) {
+                            if (viz.getBlockData() instanceof org.bukkit.block.data.type.Leaves lf
+                                    && !lf.isPersistent()) {
                                 temFolhasNaturais = true;
                             }
                             continue;
                         }
-                        if (viz.getType() != tipo || !vistos.add(viz)) continue;
-                        if (p.trabalho != null && p.trabalho.colocadoPorJogador(viz)) continue;
+                        if (viz.getType() != tipo || !vistos.add(viz))
+                            continue;
+                        if (p.trabalho != null && p.trabalho.colocadoPorJogador(viz))
+                            continue;
                         Dados.Reino dono = p.reinos.reinoEm(viz.getWorld().getName(), viz.getX(), viz.getZ());
-                        if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono) && !pl.hasPermission("reinos.admin.territorio")) continue;
+                        if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono)
+                                && !pl.hasPermission("reinos.admin.territorio"))
+                            continue;
                         fila.add(viz);
                     }
                 }
             }
         }
-        // Só ativa se houver folhas naturais (evita derrubar pilares ou paredes de casas feitas de tronco)
-        if (!temFolhasNaturais || troncos.isEmpty()) return;
+        // Só ativa se houver folhas naturais (evita derrubar pilares ou paredes de
+        // casas feitas de tronco)
+        if (!temFolhasNaturais || troncos.isEmpty())
+            return;
 
         cortando.add(pl.getUniqueId());
         try {
             int quebrados = 0;
             for (Block b : troncos) {
-                if (b.getType() != tipo) continue;
+                if (b.getType() != tipo)
+                    continue;
                 b.breakNaturally(mao);
                 quebrados++;
             }
@@ -200,7 +241,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         }
     }
 
-    // ------------------------------------------------------------------ Vein Miner seguro
+    // ------------------------------------------------------------------ Vein Miner
+    // seguro
 
     private static boolean ehMinerio(Material m) {
         String n = m.name();
@@ -208,22 +250,29 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
     }
 
     private static boolean mesmoMinerio(Material a, Material b) {
-        if (a == b) return true;
+        if (a == b)
+            return true;
         return a.name().replace("DEEPSLATE_", "").equals(b.name().replace("DEEPSLATE_", ""));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void minerarVeio(BlockBreakEvent e) {
-        if (!p.getConfig().getBoolean("utilidades.veinminer", true)) return;
+        if (!p.getConfig().getBoolean("utilidades.veinminer", true))
+            return;
         Player pl = e.getPlayer();
-        if (pl.isSneaking() || pl.getGameMode() == GameMode.CREATIVE || minerandoVeio.contains(pl.getUniqueId())) return;
+        if (pl.isSneaking() || pl.getGameMode() == GameMode.CREATIVE || minerandoVeio.contains(pl.getUniqueId()))
+            return;
         Block origem = e.getBlock();
         Material tipo = origem.getType();
-        if (!ehMinerio(tipo)) return;
+        if (!ehMinerio(tipo))
+            return;
         ItemStack mao = pl.getInventory().getItemInMainHand();
-        if (mao == null || !mao.getType().name().endsWith("_PICKAXE")) return;
-        if (p.trabalho != null && p.trabalho.colocadoPorJogador(origem)) return;
-        if (origem.getDrops(mao).isEmpty()) return; // picareta não consegue minerar esse minério
+        if (mao == null || !mao.getType().name().endsWith("_PICKAXE"))
+            return;
+        if (p.trabalho != null && p.trabalho.colocadoPorJogador(origem))
+            return;
+        if (origem.getDrops(mao).isEmpty())
+            return; // picareta não consegue minerar esse minério
 
         int limite = Math.max(4, Math.min(64, p.getConfig().getInt("utilidades.veinminer-limite", 32)));
         List<Block> veio = new ArrayList<>();
@@ -234,22 +283,29 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
 
         while (!fila.isEmpty() && veio.size() < limite) {
             Block b = fila.poll();
-            if (!b.equals(origem)) veio.add(b);
+            if (!b.equals(origem))
+                veio.add(b);
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dy = -1; dy <= 1; dy++) {
                     for (int dz = -1; dz <= 1; dz++) {
-                        if (dx == 0 && dy == 0 && dz == 0) continue;
+                        if (dx == 0 && dy == 0 && dz == 0)
+                            continue;
                         Block viz = b.getRelative(dx, dy, dz);
-                        if (!ehMinerio(viz.getType()) || !mesmoMinerio(tipo, viz.getType()) || !vistos.add(viz)) continue;
-                        if (p.trabalho != null && p.trabalho.colocadoPorJogador(viz)) continue;
+                        if (!ehMinerio(viz.getType()) || !mesmoMinerio(tipo, viz.getType()) || !vistos.add(viz))
+                            continue;
+                        if (p.trabalho != null && p.trabalho.colocadoPorJogador(viz))
+                            continue;
                         Dados.Reino dono = p.reinos.reinoEm(viz.getWorld().getName(), viz.getX(), viz.getZ());
-                        if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono) && !pl.hasPermission("reinos.admin.territorio")) continue;
+                        if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono)
+                                && !pl.hasPermission("reinos.admin.territorio"))
+                            continue;
                         fila.add(viz);
                     }
                 }
             }
         }
-        if (veio.isEmpty()) return;
+        if (veio.isEmpty())
+            return;
 
         minerandoVeio.add(pl.getUniqueId());
         try {
@@ -261,15 +317,18 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             int danoAtual = (meta instanceof Damageable dmg) ? dmg.getDamage() : 0;
 
             for (Block b : veio) {
-                if (!ehMinerio(b.getType())) continue;
-                if (!inquebravel && maxDur > 0 && danoAtual + quebrados + 1 >= maxDur) break;
+                if (!ehMinerio(b.getType()))
+                    continue;
+                if (!inquebravel && maxDur > 0 && danoAtual + quebrados + 1 >= maxDur)
+                    break;
                 b.breakNaturally(mao);
                 quebrados++;
             }
             if (quebrados > 0) {
                 if (xpUnit > 0) {
                     int xpExtra = xpUnit * quebrados;
-                    origem.getWorld().spawn(origem.getLocation().add(0.5, 0.5, 0.5), org.bukkit.entity.ExperienceOrb.class, orb -> orb.setExperience(xpExtra));
+                    origem.getWorld().spawn(origem.getLocation().add(0.5, 0.5, 0.5),
+                            org.bukkit.entity.ExperienceOrb.class, orb -> orb.setExperience(xpExtra));
                 }
                 if (!inquebravel && meta instanceof Damageable dmg) {
                     int novoDano = danoAtual + quebrados;
@@ -287,13 +346,15 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         }
     }
 
-    // ------------------------------------------------------------------ Comandos: /tpa, /tpaccept, /tpdeny, /echest
+    // ------------------------------------------------------------------ Comandos:
+    // /tpa, /tpaccept, /tpdeny, /echest
 
     private void cancelarTeleporte(Player pl, String aviso) {
         BukkitTask t = teleportando.remove(pl.getUniqueId());
         if (t != null) {
             t.cancel();
-            if (aviso != null) pl.sendMessage(Component.text(aviso, NamedTextColor.RED));
+            if (aviso != null)
+                pl.sendMessage(Component.text(aviso, NamedTextColor.RED));
         }
     }
 
@@ -301,18 +362,24 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         BukkitTask t = escavando.remove(pl.getUniqueId());
         if (t != null) {
             t.cancel();
-            if (aviso != null) pl.sendMessage(Component.text(aviso, NamedTextColor.YELLOW));
+            if (aviso != null)
+                pl.sendMessage(Component.text(aviso, NamedTextColor.YELLOW));
         }
     }
 
     private static boolean ferramentaCompativel(Material ferr, Material bloco) {
         if (bloco.isAir() || bloco == Material.WATER || bloco == Material.LAVA || bloco == Material.BEDROCK
-                || bloco == Material.END_PORTAL_FRAME || bloco == Material.BARRIER || bloco == Material.COMMAND_BLOCK) return false;
+                || bloco == Material.END_PORTAL_FRAME || bloco == Material.BARRIER || bloco == Material.COMMAND_BLOCK)
+            return false;
         String fn = ferr.name();
-        if (fn.endsWith("_SHOVEL")) return Tag.MINEABLE_SHOVEL.isTagged(bloco);
-        if (fn.endsWith("_PICKAXE")) return Tag.MINEABLE_PICKAXE.isTagged(bloco);
-        if (fn.endsWith("_AXE")) return Tag.MINEABLE_AXE.isTagged(bloco);
-        if (fn.endsWith("_HOE")) return Tag.MINEABLE_HOE.isTagged(bloco);
+        if (fn.endsWith("_SHOVEL"))
+            return Tag.MINEABLE_SHOVEL.isTagged(bloco);
+        if (fn.endsWith("_PICKAXE"))
+            return Tag.MINEABLE_PICKAXE.isTagged(bloco);
+        if (fn.endsWith("_AXE"))
+            return Tag.MINEABLE_AXE.isTagged(bloco);
+        if (fn.endsWith("_HOE"))
+            return Tag.MINEABLE_HOE.isTagged(bloco);
         return false;
     }
 
@@ -327,11 +394,17 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         }
         if (a.length == 0) {
             pl.sendMessage(Component.text("— Escavação e Terraplanagem (Survival) —", NamedTextColor.GOLD));
-            pl.sendMessage(Component.text("/escavar pos1 | /escavar pos2 — marca os 2 cantos onde você está", NamedTextColor.YELLOW));
-            pl.sendMessage(Component.text("/escavar raio <1..10> — seleciona uma área ao seu redor (altura até +6)", NamedTextColor.YELLOW));
-            pl.sendMessage(Component.text("/escavar minerar — escava a área usando a ferramenta na mão (gasta durabilidade)", NamedTextColor.GREEN));
-            pl.sendMessage(Component.text("/escavar planar — remove tudo acima dos seus pés na área selecionada", NamedTextColor.GREEN));
-            pl.sendMessage(Component.text("/escavar cancelar — limpa seleção ou para a escavação", NamedTextColor.GRAY));
+            pl.sendMessage(Component.text("/escavar pos1 | /escavar pos2 — marca os 2 cantos onde você está",
+                    NamedTextColor.YELLOW));
+            pl.sendMessage(Component.text("/escavar raio <1..10> — seleciona uma área ao seu redor (altura até +6)",
+                    NamedTextColor.YELLOW));
+            pl.sendMessage(
+                    Component.text("/escavar minerar — escava a área usando a ferramenta na mão (gasta durabilidade)",
+                            NamedTextColor.GREEN));
+            pl.sendMessage(Component.text("/escavar planar — remove tudo acima dos seus pés na área selecionada",
+                    NamedTextColor.GREEN));
+            pl.sendMessage(
+                    Component.text("/escavar cancelar — limpa seleção ou para a escavação", NamedTextColor.GRAY));
             return;
         }
         String sub = a[0].toLowerCase(Locale.ROOT);
@@ -339,19 +412,26 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             case "pos1" -> {
                 Location l = pl.getLocation().getBlock().getLocation();
                 selPos1.put(pl.getUniqueId(), l);
-                pl.sendMessage(Component.text("✔ Canto 1 marcado em " + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ() + ".", NamedTextColor.GREEN));
+                pl.sendMessage(Component.text(
+                        "✔ Canto 1 marcado em " + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ() + ".",
+                        NamedTextColor.GREEN));
                 mostrarResumoSelecao(pl);
             }
             case "pos2" -> {
                 Location l = pl.getLocation().getBlock().getLocation();
                 selPos2.put(pl.getUniqueId(), l);
-                pl.sendMessage(Component.text("✔ Canto 2 marcado em " + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ() + ".", NamedTextColor.GREEN));
+                pl.sendMessage(Component.text(
+                        "✔ Canto 2 marcado em " + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ() + ".",
+                        NamedTextColor.GREEN));
                 mostrarResumoSelecao(pl);
             }
             case "raio" -> {
                 int r = 4;
                 if (a.length >= 2) {
-                    try { r = Integer.parseInt(a[1]); } catch (NumberFormatException ignored) {}
+                    try {
+                        r = Integer.parseInt(a[1]);
+                    } catch (NumberFormatException ignored) {
+                    }
                 }
                 r = Math.max(1, Math.min(10, r));
                 Location base = pl.getLocation().getBlock().getLocation();
@@ -359,7 +439,9 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                 Location p2 = base.clone().add(r, 6, r);
                 selPos1.put(pl.getUniqueId(), p1);
                 selPos2.put(pl.getUniqueId(), p2);
-                pl.sendMessage(Component.text("✔ Área de raio " + r + " marcada ao seu redor (do seu Y até +6 de altura). Use /escavar planar ou /escavar minerar com pá/picareta na mão!", NamedTextColor.GREEN));
+                pl.sendMessage(Component.text("✔ Área de raio " + r
+                        + " marcada ao seu redor (do seu Y até +6 de altura). Use /escavar planar ou /escavar minerar com pá/picareta na mão!",
+                        NamedTextColor.GREEN));
             }
             case "cancelar" -> {
                 cancelarEscavacao(pl, "Escavação interrompida.");
@@ -368,14 +450,18 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                 pl.sendMessage(Component.text("Seleção limpa.", NamedTextColor.GRAY));
             }
             case "minerar", "limpar", "planar" -> iniciarEscavacao(pl, sub.equals("planar"));
-            default -> pl.sendMessage(Component.text("Use /escavar pos1 | pos2 | raio <1..10> | minerar | planar | cancelar", NamedTextColor.YELLOW));
+            default ->
+                pl.sendMessage(Component.text("Use /escavar pos1 | pos2 | raio <1..10> | minerar | planar | cancelar",
+                        NamedTextColor.YELLOW));
         }
     }
 
-    // ------------------------------------------------------------------ Seleção visual direta com Pá, Picareta ou Graveto (zero comandos!)
+    // ------------------------------------------------------------------ Seleção
+    // visual direta com Pá, Picareta ou Graveto (zero comandos!)
 
     private static boolean blocoInterativo(Block b) {
-        if (b.getState() instanceof org.bukkit.block.Container) return true;
+        if (b.getState() instanceof org.bukkit.block.Container)
+            return true;
         Material m = b.getType();
         String n = m.name();
         return n.endsWith("_DOOR") || n.endsWith("_TRAPDOOR") || n.endsWith("_FENCE_GATE") || n.endsWith("_BUTTON")
@@ -388,34 +474,45 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
 
     @EventHandler(priority = EventPriority.HIGH)
     public void marcarComGraveto(PlayerInteractEvent e) {
-        if (!p.getConfig().getBoolean("utilidades.escavar", true)) return;
-        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (!p.getConfig().getBoolean("utilidades.escavar", true))
+            return;
+        if (e.getHand() != EquipmentSlot.HAND)
+            return;
         Player pl = e.getPlayer();
-        if (pl.isSneaking() || (p.salao != null && p.salao.dentro(pl))) return;
+        if (pl.isSneaking() || (p.salao != null && p.salao.dentro(pl)))
+            return;
         ItemStack mao = pl.getInventory().getItemInMainHand();
-        if (mao == null || mao.getType().isAir()) return;
+        if (mao == null || mao.getType().isAir())
+            return;
         String tn = mao.getType().name();
         boolean ehPaOuPic = tn.endsWith("_SHOVEL") || tn.endsWith("_PICKAXE");
         boolean ehGraveto = mao.getType() == Material.STICK && (p.armas == null || !p.armas.ehArma(mao));
-        if (!ehPaOuPic && !ehGraveto) return;
+        if (!ehPaOuPic && !ehGraveto)
+            return;
 
         Action ac = e.getAction();
-        // Seleção direta com Pá ou Picareta: 1º clique direito = Canto 1, 2º clique direito = Canto 2 + abre menu!
+        // Seleção direta com Pá ou Picareta: 1º clique direito = Canto 1, 2º clique
+        // direito = Canto 2 + abre menu!
         if (ehPaOuPic) {
             if (ac == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null) {
-                if (blocoInterativo(e.getClickedBlock())) return;
+                if (blocoInterativo(e.getClickedBlock()))
+                    return;
                 e.setCancelled(true);
                 Location l = e.getClickedBlock().getLocation();
                 long agora = System.currentTimeMillis();
                 Location p1 = selPos1.get(pl.getUniqueId());
                 long ult = selTempo.getOrDefault(pl.getUniqueId(), 0L);
-                if (p1 == null || !p1.getWorld().equals(l.getWorld()) || (agora - ult) > 60_000L || selPos2.containsKey(pl.getUniqueId())) {
+                if (p1 == null || !p1.getWorld().equals(l.getWorld()) || (agora - ult) > 60_000L
+                        || selPos2.containsKey(pl.getUniqueId())) {
                     selPos1.put(pl.getUniqueId(), l);
                     selPos2.remove(pl.getUniqueId());
                     selTempo.put(pl.getUniqueId(), agora);
-                    l.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, l.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0);
+                    l.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, l.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3,
+                            0);
                     pl.playSound(l, Sound.UI_BUTTON_CLICK, 0.7f, 1.3f);
-                    pl.sendActionBar(Component.text("✔ Canto 1 marcado! Dê Clique Direito no Canto 2 para escavar/planar", NamedTextColor.GREEN));
+                    pl.sendActionBar(
+                            Component.text("✔ Canto 1 marcado! Dê Clique Direito no Canto 2 para escavar/planar",
+                                    NamedTextColor.GREEN));
                 } else {
                     selPos2.put(pl.getUniqueId(), l);
                     selTempo.put(pl.getUniqueId(), agora);
@@ -427,7 +524,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             return;
         }
 
-        // Graveto continua funcionando também (Esquerdo = Canto 1, Direito = Canto 2, Direito no ar = Menu)
+        // Graveto continua funcionando também (Esquerdo = Canto 1, Direito = Canto 2,
+        // Direito no ar = Menu)
         if (ac == Action.LEFT_CLICK_BLOCK && e.getClickedBlock() != null) {
             e.setCancelled(true);
             Location l = e.getClickedBlock().getLocation();
@@ -435,7 +533,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             selTempo.put(pl.getUniqueId(), System.currentTimeMillis());
             l.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, l.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0);
             pl.playSound(l, Sound.UI_BUTTON_CLICK, 0.7f, 1.3f);
-            pl.sendActionBar(Component.text("✔ Canto 1 marcado (" + l.getBlockX() + ", " + l.getBlockY() + ", " + l.getBlockZ() + ") — Clique Direito no Canto 2", NamedTextColor.GREEN));
+            pl.sendActionBar(Component.text("✔ Canto 1 marcado (" + l.getBlockX() + ", " + l.getBlockY() + ", "
+                    + l.getBlockZ() + ") — Clique Direito no Canto 2", NamedTextColor.GREEN));
             mostrarResumoSelecao(pl);
         } else if (ac == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null) {
             e.setCancelled(true);
@@ -444,7 +543,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             selTempo.put(pl.getUniqueId(), System.currentTimeMillis());
             l.getWorld().spawnParticle(Particle.END_ROD, l.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0);
             pl.playSound(l, Sound.UI_BUTTON_CLICK, 0.7f, 1.5f);
-            pl.sendActionBar(Component.text("✔ Canto 2 marcado! Clique Direito no AR com o graveto para abrir o menu", NamedTextColor.AQUA));
+            pl.sendActionBar(Component.text("✔ Canto 2 marcado! Clique Direito no AR com o graveto para abrir o menu",
+                    NamedTextColor.AQUA));
             mostrarResumoSelecao(pl);
         } else if (ac == Action.RIGHT_CLICK_AIR) {
             if (selPos1.containsKey(pl.getUniqueId()) && selPos2.containsKey(pl.getUniqueId())) {
@@ -456,13 +556,17 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
 
     private int acharSlotFerramenta(Player pl, boolean preferirPa) {
         ItemStack mao = pl.getInventory().getItemInMainHand();
-        if (mao != null && ehFerramentaEscavar(mao.getType())) return pl.getInventory().getHeldItemSlot();
+        if (mao != null && ehFerramentaEscavar(mao.getType()))
+            return pl.getInventory().getHeldItemSlot();
         int fallback = -1;
         for (int i = 0; i < 9; i++) {
             ItemStack it = pl.getInventory().getItem(i);
-            if (it == null || !ehFerramentaEscavar(it.getType())) continue;
-            if (preferirPa && it.getType().name().endsWith("_SHOVEL")) return i;
-            if (fallback < 0) fallback = i;
+            if (it == null || !ehFerramentaEscavar(it.getType()))
+                continue;
+            if (preferirPa && it.getType().name().endsWith("_SHOVEL"))
+                return i;
+            if (fallback < 0)
+                fallback = i;
         }
         return fallback;
     }
@@ -479,16 +583,22 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         ItemMeta vm = vidro.getItemMeta();
         vm.displayName(Component.text(" "));
         vidro.setItemMeta(vm);
-        for (int i = 0; i < 27; i++) h.inv.setItem(i, vidro);
+        for (int i = 0; i < 27; i++)
+            h.inv.setItem(i, vidro);
 
         int slotPa = acharSlotFerramenta(pl, true);
         int slotPic = -1;
         for (int i = 0; i < 9; i++) {
             ItemStack it = pl.getInventory().getItem(i);
-            if (it != null && it.getType().name().endsWith("_PICKAXE")) { slotPic = i; break; }
+            if (it != null && it.getType().name().endsWith("_PICKAXE")) {
+                slotPic = i;
+                break;
+            }
         }
-        String nomeFerr = slotPa >= 0 ? pl.getInventory().getItem(slotPa).getType().name().toLowerCase(Locale.ROOT) : "nenhuma na hotbar";
-        String nomePic = slotPic >= 0 ? pl.getInventory().getItem(slotPic).getType().name().toLowerCase(Locale.ROOT) : "nenhuma picareta na hotbar";
+        String nomeFerr = slotPa >= 0 ? pl.getInventory().getItem(slotPa).getType().name().toLowerCase(Locale.ROOT)
+                : "nenhuma na hotbar";
+        String nomePic = slotPic >= 0 ? pl.getInventory().getItem(slotPic).getType().name().toLowerCase(Locale.ROOT)
+                : "nenhuma picareta na hotbar";
 
         ItemStack btTerra = new ItemStack(Material.IRON_SHOVEL);
         ItemMeta m1 = btTerra.getItemMeta();
@@ -504,7 +614,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
         m2.displayName(Component.text("✔ Planar terreno (acima dos seus pés)", NamedTextColor.GOLD));
         m2.lore(List.of(
                 Component.text("Remove só o que está acima do seu Y", NamedTextColor.GRAY),
-                Component.text("Usa sua pá/ferramenta (" + nomeFerr + ") e gasta durabilidade!", NamedTextColor.YELLOW)));
+                Component.text("Usa sua pá/ferramenta (" + nomeFerr + ") e gasta durabilidade!",
+                        NamedTextColor.YELLOW)));
         btPlanar.setItemMeta(m2);
         h.inv.setItem(12, btPlanar);
 
@@ -529,9 +640,11 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
 
     @EventHandler
     public void cliqueMenuEscavar(InventoryClickEvent e) {
-        if (!(e.getInventory().getHolder() instanceof MenuEscavar)) return;
+        if (!(e.getInventory().getHolder() instanceof MenuEscavar))
+            return;
         e.setCancelled(true);
-        if (!(e.getWhoClicked() instanceof Player pl) || e.getClickedInventory() != e.getInventory()) return;
+        if (!(e.getWhoClicked() instanceof Player pl) || e.getClickedInventory() != e.getInventory())
+            return;
         int slot = e.getRawSlot();
         if (slot == 16) {
             cancelarEscavacao(pl, "Escavação interrompida.");
@@ -547,13 +660,17 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             if (slot == 14) {
                 for (int i = 0; i < 9; i++) {
                     ItemStack it = pl.getInventory().getItem(i);
-                    if (it != null && it.getType().name().endsWith("_PICKAXE")) { ferrSlot = i; break; }
+                    if (it != null && it.getType().name().endsWith("_PICKAXE")) {
+                        ferrSlot = i;
+                        break;
+                    }
                 }
             } else {
                 ferrSlot = acharSlotFerramenta(pl, true);
             }
             if (ferrSlot < 0) {
-                pl.sendMessage(Component.text("Coloque uma pá, picareta ou machado na sua barra rápida (hotbar)!", NamedTextColor.RED));
+                pl.sendMessage(Component.text("Coloque uma pá, picareta ou machado na sua barra rápida (hotbar)!",
+                        NamedTextColor.RED));
                 return;
             }
             pl.getInventory().setHeldItemSlot(ferrSlot);
@@ -563,27 +680,33 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
 
     private void mostrarResumoSelecao(Player pl) {
         Location p1 = selPos1.get(pl.getUniqueId()), p2 = selPos2.get(pl.getUniqueId());
-        if (p1 == null || p2 == null || !p1.getWorld().equals(p2.getWorld())) return;
+        if (p1 == null || p2 == null || !p1.getWorld().equals(p2.getWorld()))
+            return;
         int dx = Math.abs(p1.getBlockX() - p2.getBlockX()) + 1;
         int dy = Math.abs(p1.getBlockY() - p2.getBlockY()) + 1;
         int dz = Math.abs(p1.getBlockZ() - p2.getBlockZ()) + 1;
-        pl.sendMessage(Component.text("Área selecionada: " + dx + "×" + dy + "×" + dz + " (" + (dx * dy * dz) + " blocos). Dê Clique Direito no AR com o graveto para abrir o menu!", NamedTextColor.AQUA));
+        pl.sendMessage(Component.text("Área selecionada: " + dx + "×" + dy + "×" + dz + " (" + (dx * dy * dz)
+                + " blocos). Dê Clique Direito no AR com o graveto para abrir o menu!", NamedTextColor.AQUA));
     }
 
     private void iniciarEscavacao(Player pl, boolean planar) {
         if (escavando.containsKey(pl.getUniqueId())) {
-            pl.sendMessage(Component.text("Você já tem uma escavação em andamento (/escavar cancelar para parar).", NamedTextColor.RED));
+            pl.sendMessage(Component.text("Você já tem uma escavação em andamento (/escavar cancelar para parar).",
+                    NamedTextColor.RED));
             return;
         }
         Location p1 = selPos1.get(pl.getUniqueId()), p2 = selPos2.get(pl.getUniqueId());
         if (p1 == null || p2 == null || !p1.getWorld().equals(p2.getWorld())) {
-            pl.sendMessage(Component.text("Marque a área primeiro com /escavar pos1 e /escavar pos2 (ou /escavar raio 5).", NamedTextColor.RED));
+            pl.sendMessage(
+                    Component.text("Marque a área primeiro com /escavar pos1 e /escavar pos2 (ou /escavar raio 5).",
+                            NamedTextColor.RED));
             return;
         }
         ItemStack mao = pl.getInventory().getItemInMainHand();
         String fn = mao == null ? "" : mao.getType().name();
         if (!fn.endsWith("_SHOVEL") && !fn.endsWith("_PICKAXE") && !fn.endsWith("_AXE") && !fn.endsWith("_HOE")) {
-            pl.sendMessage(Component.text("Segure uma pá, picareta, machado ou enxada na mão principal!", NamedTextColor.RED));
+            pl.sendMessage(
+                    Component.text("Segure uma pá, picareta, machado ou enxada na mão principal!", NamedTextColor.RED));
             return;
         }
         World w = p1.getWorld();
@@ -599,33 +722,43 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             for (int x = minX; x <= maxX && fila.size() < limite; x++) {
                 for (int z = minZ; z <= maxZ && fila.size() < limite; z++) {
                     Block b = w.getBlockAt(x, y, z);
-                    if (!ferramentaCompativel(mao.getType(), b.getType())) continue;
-                    if (b.getState() instanceof org.bukkit.block.Container) continue;
+                    if (!ferramentaCompativel(mao.getType(), b.getType()))
+                        continue;
+                    if (b.getState() instanceof org.bukkit.block.Container)
+                        continue;
                     Dados.Reino dono = p.reinos.reinoEm(w.getName(), x, z);
-                    if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono) && !pl.hasPermission("reinos.admin.territorio")) continue;
+                    if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono)
+                            && !pl.hasPermission("reinos.admin.territorio"))
+                        continue;
                     fila.add(b);
                 }
             }
         }
         if (fila.isEmpty()) {
-            pl.sendMessage(Component.text("Nenhum bloco compatível com " + mao.getType().name().toLowerCase(Locale.ROOT) + " encontrado nessa área.", NamedTextColor.YELLOW));
+            pl.sendMessage(Component.text("Nenhum bloco compatível com " + mao.getType().name().toLowerCase(Locale.ROOT)
+                    + " encontrado nessa área.", NamedTextColor.YELLOW));
             return;
         }
         Material tipoFerr = mao.getType();
         int totalInicial = fila.size();
-        int[] quebrados = {0};
+        int[] quebrados = { 0 };
         Random rnd = new Random();
-        pl.sendMessage(Component.text("⛏ Iniciando " + (planar ? "terraplanagem" : "escavação") + " de até " + totalInicial + " blocos (gastando sua ferramenta)...", NamedTextColor.GREEN));
+        pl.sendMessage(Component.text("⛏ Iniciando " + (planar ? "terraplanagem" : "escavação") + " de até "
+                + totalInicial + " blocos (gastando sua ferramenta)...", NamedTextColor.GREEN));
 
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(p, () -> {
-            if (!pl.isOnline() || pl.isDead()) { cancelarEscavacao(pl, null); return; }
+            if (!pl.isOnline() || pl.isDead()) {
+                cancelarEscavacao(pl, null);
+                return;
+            }
             if (emCombatePvp(pl) || (p.aventura != null && p.aventura.emCombate(pl))) {
                 cancelarEscavacao(pl, "Escavação pausada: você entrou em combate!");
                 return;
             }
             ItemStack atual = pl.getInventory().getItemInMainHand();
             if (atual == null || atual.getType() != tipoFerr) {
-                cancelarEscavacao(pl, "Escavação interrompida: você trocou de ferramenta (" + quebrados[0] + " blocos escavados).");
+                cancelarEscavacao(pl,
+                        "Escavação interrompida: você trocou de ferramenta (" + quebrados[0] + " blocos escavados).");
                 return;
             }
             ItemMeta meta = atual.getItemMeta();
@@ -637,9 +770,12 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             int nesteTique = 0;
             while (!fila.isEmpty() && nesteTique < 20) {
                 Block b = fila.poll();
-                if (!ferramentaCompativel(tipoFerr, b.getType()) || b.getState() instanceof org.bukkit.block.Container) continue;
+                if (!ferramentaCompativel(tipoFerr, b.getType()) || b.getState() instanceof org.bukkit.block.Container)
+                    continue;
                 Dados.Reino dono = p.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ());
-                if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono) && !pl.hasPermission("reinos.admin.territorio")) continue;
+                if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono)
+                        && !pl.hasPermission("reinos.admin.territorio"))
+                    continue;
                 if (!inquebravel && maxDur > 0 && danoAtual >= maxDur) {
                     pl.getInventory().setItemInMainHand(null);
                     pl.playSound(pl.getLocation(), Sound.ENTITY_ITEM_BREAK, 1f, 1f);
@@ -650,7 +786,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                 quebrados[0]++;
                 nesteTique++;
                 if (!inquebravel && maxDur > 0) {
-                    // Respeita o encantamento Inquebrável (Unbreaking) padrão do Minecraft: 1/(nivel+1)
+                    // Respeita o encantamento Inquebrável (Unbreaking) padrão do Minecraft:
+                    // 1/(nivel+1)
                     if (unbreaking <= 0 || rnd.nextInt(unbreaking + 1) == 0) {
                         danoAtual++;
                     }
@@ -667,10 +804,12 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                 atual.setItemMeta(meta);
                 pl.playSound(pl.getLocation(), Sound.BLOCK_GRAVEL_BREAK, 0.35f, 1.0f);
             }
-            pl.sendActionBar(Component.text("⛏ Escavando: " + quebrados[0] + "/" + totalInicial + " blocos", NamedTextColor.GOLD));
+            pl.sendActionBar(Component.text("⛏ Escavando: " + quebrados[0] + "/" + totalInicial + " blocos",
+                    NamedTextColor.GOLD));
             if (fila.isEmpty()) {
                 cancelarEscavacao(pl, null);
-                pl.sendMessage(Component.text("✔ Escavação concluída! " + quebrados[0] + " blocos removidos.", NamedTextColor.GREEN));
+                pl.sendMessage(Component.text("✔ Escavação concluída! " + quebrados[0] + " blocos removidos.",
+                        NamedTextColor.GREEN));
             }
         }, 2L, 2L);
         escavando.put(pl.getUniqueId(), task);
@@ -719,7 +858,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                     return true;
                 }
                 Player alvo = Bukkit.getPlayerExact(a[0]);
-                if (alvo == null || !alvo.isOnline()) alvo = Bukkit.getPlayer(a[0]);
+                if (alvo == null || !alvo.isOnline())
+                    alvo = Bukkit.getPlayer(a[0]);
                 if (alvo == null || !alvo.isOnline()) {
                     pl.sendMessage(Component.text("Jogador não encontrado online.", NamedTextColor.RED));
                     return true;
@@ -729,18 +869,25 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                     return true;
                 }
                 if (p.salao != null && p.salao.dentro(alvo)) {
-                    pl.sendMessage(Component.text(alvo.getName() + " ainda está no Salão das Origens.", NamedTextColor.RED));
+                    pl.sendMessage(
+                            Component.text(alvo.getName() + " ainda está no Salão das Origens.", NamedTextColor.RED));
                     return true;
                 }
                 pedidos.put(alvo.getUniqueId(), new PedidoTpa(pl.getUniqueId(), System.currentTimeMillis() + 60_000L));
-                pl.sendMessage(Component.text("Pedido de teleporte enviado para " + alvo.getName() + " (expira em 60s).", NamedTextColor.GREEN));
-                alvo.sendMessage(Component.text("✦ " + pl.getName() + " quer se teleportar até você! Use /tpaccept para aceitar ou /tpdeny para recusar.", NamedTextColor.GOLD));
+                pl.sendMessage(
+                        Component.text("Pedido de teleporte enviado para " + alvo.getName() + " (expira em 60s).",
+                                NamedTextColor.GREEN));
+                alvo.sendMessage(Component.text(
+                        "✦ " + pl.getName()
+                                + " quer se teleportar até você! Use /tpaccept para aceitar ou /tpdeny para recusar.",
+                        NamedTextColor.GOLD));
                 return true;
             }
             case "tpaccept" -> {
                 PedidoTpa ped = pedidos.remove(pl.getUniqueId());
                 if (ped == null || ped.expiraEm() < System.currentTimeMillis()) {
-                    pl.sendMessage(Component.text("Você não tem nenhum pedido de teleporte pendente.", NamedTextColor.GRAY));
+                    pl.sendMessage(
+                            Component.text("Você não tem nenhum pedido de teleporte pendente.", NamedTextColor.GRAY));
                     return true;
                 }
                 Player origem = Bukkit.getPlayer(ped.origem());
@@ -749,16 +896,20 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                     return true;
                 }
                 if (emCombatePvp(origem) || (p.aventura != null && p.aventura.emCombate(origem))) {
-                    pl.sendMessage(Component.text(origem.getName() + " entrou em combate; teleporte cancelado.", NamedTextColor.RED));
-                    origem.sendMessage(Component.text("Teleporte cancelado porque você está em combate.", NamedTextColor.RED));
+                    pl.sendMessage(Component.text(origem.getName() + " entrou em combate; teleporte cancelado.",
+                            NamedTextColor.RED));
+                    origem.sendMessage(
+                            Component.text("Teleporte cancelado porque você está em combate.", NamedTextColor.RED));
                     return true;
                 }
                 int espera = Math.max(1, p.getConfig().getInt("utilidades.tpa-espera-segundos", 3));
-                pl.sendMessage(Component.text("Teleporte aceito! " + origem.getName() + " chegará em " + espera + "s.", NamedTextColor.GREEN));
-                origem.sendMessage(Component.text(pl.getName() + " aceitou! Fique parado por " + espera + "s...", NamedTextColor.YELLOW));
+                pl.sendMessage(Component.text("Teleporte aceito! " + origem.getName() + " chegará em " + espera + "s.",
+                        NamedTextColor.GREEN));
+                origem.sendMessage(Component.text(pl.getName() + " aceitou! Fique parado por " + espera + "s...",
+                        NamedTextColor.YELLOW));
                 cancelarTeleporte(origem, null);
                 Location inicio = origem.getLocation().clone();
-                int[] resto = {espera};
+                int[] resto = { espera };
                 BukkitTask task = Bukkit.getScheduler().runTaskTimer(p, () -> {
                     if (!origem.isOnline() || !pl.isOnline() || origem.isDead()) {
                         cancelarTeleporte(origem, null);
@@ -768,7 +919,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                         cancelarTeleporte(origem, "Teleporte cancelado: você entrou em combate!");
                         return;
                     }
-                    if (!origem.getWorld().equals(inicio.getWorld()) || origem.getLocation().distanceSquared(inicio) > 0.6) {
+                    if (!origem.getWorld().equals(inicio.getWorld())
+                            || origem.getLocation().distanceSquared(inicio) > 0.6) {
                         cancelarTeleporte(origem, "Teleporte cancelado porque você se mexeu!");
                         return;
                     }
@@ -776,9 +928,11 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                         cancelarTeleporte(origem, null);
                         origem.teleport(pl.getLocation());
                         origem.playSound(origem.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1f);
-                        origem.sendMessage(Component.text("✔ Teleportado até " + pl.getName() + "!", NamedTextColor.GREEN));
+                        origem.sendMessage(
+                                Component.text("✔ Teleportado até " + pl.getName() + "!", NamedTextColor.GREEN));
                     } else {
-                        origem.sendActionBar(Component.text("Teleportando em " + resto[0] + "s...", NamedTextColor.YELLOW));
+                        origem.sendActionBar(
+                                Component.text("Teleportando em " + resto[0] + "s...", NamedTextColor.YELLOW));
                     }
                 }, 20L, 20L);
                 teleportando.put(origem.getUniqueId(), task);
@@ -792,7 +946,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                 }
                 Player origem = Bukkit.getPlayer(ped.origem());
                 if (origem != null && origem.isOnline()) {
-                    origem.sendMessage(Component.text(pl.getName() + " recusou seu pedido de teleporte.", NamedTextColor.RED));
+                    origem.sendMessage(
+                            Component.text(pl.getName() + " recusou seu pedido de teleporte.", NamedTextColor.RED));
                 }
                 pl.sendMessage(Component.text("Pedido de teleporte recusado.", NamedTextColor.YELLOW));
                 return true;
@@ -807,7 +962,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
     public List<String> onTabComplete(CommandSender s, Command cmd, String alias, String[] a) {
         if (cmd.getName().equalsIgnoreCase("escavar") && a.length == 1) {
             String pref = a[0].toLowerCase(Locale.ROOT);
-            return List.of("pos1", "pos2", "raio", "minerar", "planar", "cancelar").stream().filter(x -> x.startsWith(pref)).toList();
+            return List.of("pos1", "pos2", "raio", "minerar", "planar", "cancelar").stream()
+                    .filter(x -> x.startsWith(pref)).toList();
         }
         if (cmd.getName().equalsIgnoreCase("tpa") && a.length == 1) {
             String pref = a[0].toLowerCase(Locale.ROOT);

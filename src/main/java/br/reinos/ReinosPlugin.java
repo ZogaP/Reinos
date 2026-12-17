@@ -85,6 +85,7 @@ implements Listener {
     public br.reinos.servico.PassivasArmas passivasArmas;
     public br.reinos.servico.TritaoBlocos tritaoBlocos;
     public br.reinos.servico.FormaMorcego morcego;
+    public br.reinos.servico.VooFada vooFada;
 
     public br.reinos.servico.Eventos eventos;
     public br.reinos.servico.Rotina rotina;
@@ -138,6 +139,9 @@ implements Listener {
         this.morcego = new br.reinos.servico.FormaMorcego(this);
         Bukkit.getPluginManager().registerEvents(this.morcego,this);
         Bukkit.getScheduler().runTaskTimer(this,this.morcego::tique,2L,2L);
+        this.vooFada = new br.reinos.servico.VooFada(this);
+        Bukkit.getPluginManager().registerEvents(this.vooFada,this);
+        Bukkit.getScheduler().runTaskTimer(this,this.vooFada::tique,2L,2L);
         this.armas = new br.reinos.servico.ArmasRaciais(this);
         Bukkit.getPluginManager().registerEvents(this.armas,this);
         this.getCommand("arma").setExecutor(this.armas);
@@ -241,6 +245,7 @@ implements Listener {
         if(this.aventura!=null)this.aventura.fechar();
         if(this.poderes!=null)this.poderes.limpar();
         if(this.morcego!=null)this.morcego.limpar();
+        if(this.vooFada!=null)this.vooFada.limpar();
         if (this.servidorPack != null) {
             this.servidorPack.parar();
         }

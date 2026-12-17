@@ -123,6 +123,7 @@ implements Listener {
 
     public boolean usar(Player pl, int n) {
         if(p.morcego.ativa(pl)){p.morcego.encerrar(pl);return false;}
+        if(p.vooFada!=null&&p.vooFada.voando(pl)){p.vooFada.avisarSemAtaque(pl);return false;}
         if(n<1||n>3||!this.p.aventura.jogando(pl))return false;
         int nivel;
         Dados.Jogador j = this.p.armazem.jogadores.get(pl.getUniqueId());

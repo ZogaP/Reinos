@@ -324,6 +324,7 @@ public final class PassivasArmas implements Listener {
         Em a = naMao(pl);
         if (a == null || (a.r() != Raca.FADA && a.r() != Raca.GNOMO && a.r() != Raca.KITSUNE) || !p.aventura.jogando(pl)) return;
         e.setCancelled(true);
+        if (p.vooFada != null && p.vooFada.voando(pl)) { p.vooFada.avisarSemAtaque(pl); return; }
         if (pl.hasCooldown(Material.BLAZE_ROD)) return;
         int t = a.t();
         if (a.r() == Raca.KITSUNE) {

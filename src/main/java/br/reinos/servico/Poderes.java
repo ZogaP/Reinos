@@ -71,6 +71,7 @@ public final class Poderes implements Listener,CommandExecutor {
     public int recarga(Raca r){return Math.max(5,Math.min(600,p.getConfig().getInt("poderes.recarga-segundos."+r.chave(),descricao(r).recarga())));}
     public boolean usar(Player pl){
         if(!p.aventura.jogando(pl)||pl.isDead()){msg(pl,"Conclua a origem e use o poder fora do Salão, em sobrevivência.");return false;}
+        if(p.vooFada!=null&&p.vooFada.voando(pl)){p.vooFada.avisarSemAtaque(pl);return false;}
         p.morcego.encerrarSeAtivo(pl);
         Raca r=raca(pl);if(r==Raca.HUMANO){msg(pl,descricao(r).texto());return false;}
         if(!p.getConfig().getBoolean("poderes.ativos",true)){msg(pl,"Poderes ativos estão desabilitados neste servidor.");return false;}

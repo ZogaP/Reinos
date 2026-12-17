@@ -2,75 +2,7 @@
    REINOS WIKI — Interatividade, Canvas Neon, 3D Tilt e Dados 0.5.0
    ========================================================================== */
 (() => {
-  // ---------------- 1. Canvas de partículas / constelação neon ----------------
-  const canvas = document.getElementById('bg-canvas');
-  const ctx = canvas.getContext('2d');
-  let W = 0, H = 0;
-  const mouse = { x: -9999, y: -9999 };
-  const pts = [];
-
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  const COUNT = Math.min(72, Math.floor((W * H) / 22000));
-  for (let i = 0; i < COUNT; i++) {
-    pts.push({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      r: 1.3 + Math.random() * 1.8,
-      hue: i % 3 === 0 ? '#38bdf8' : i % 3 === 1 ? '#818cf8' : '#34d399'
-    });
-  }
-
-  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-
-  function drawBg() {
-    ctx.clearRect(0, 0, W, H);
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[i];
-      a.x += a.vx; a.y += a.vy;
-      if (a.x < 0 || a.x > W) a.vx *= -1;
-      if (a.y < 0 || a.y > H) a.vy *= -1;
-
-      const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-      if (dm < 150) {
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(mouse.x, mouse.y);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dm / 150) * 0.35})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      for (let j = i + 1; j < pts.length; j++) {
-        const b = pts[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 135) {
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - d / 135) * 0.16})`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-        }
-      }
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-      ctx.fillStyle = a.hue;
-      ctx.globalAlpha = 0.72;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    requestAnimationFrame(drawBg);
-  }
-  drawBg();
-
-  // ---------------- 2. Spotlight & 3D Tilt nos cards Glass ----------------
+  // ---------------- 1. Spotlight & 3D Tilt nos cards Glass ----------------
   function attachGlassFX(root = document) {
     root.querySelectorAll('.glass').forEach(el => {
       if (el.dataset.fx) return;

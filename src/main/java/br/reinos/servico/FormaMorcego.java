@@ -53,11 +53,9 @@ public final class FormaMorcego implements Listener {
         var j=p.armazem.jogadores.get(pl.getUniqueId());
         if(j==null||j.raca!=Raca.VAMPIRO)return;
         if(!ativa(pl)){
-            e.setCancelled(true);
-            if(e.isFlying()&&permitido(pl))alternar(pl);
-            else if(!permitido(pl)){pl.setAllowFlight(false);pl.setFlying(false);}
+            if(e.isFlying()&&permitido(pl)){alternar(pl);}
+            else{e.setCancelled(true);if(!permitido(pl)){pl.setAllowFlight(false);pl.setFlying(false);}}
         }else if(!e.isFlying()){
-            e.setCancelled(true);
             encerrar(pl);
         }
     }

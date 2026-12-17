@@ -82,13 +82,13 @@ public final class VooFada implements Listener {
         return 99.0;
     }
 
-    private void iniciarVoo(Player pl) {
+    private void iniciarVoo(Player pl, boolean forcarFlying) {
         UUID id = pl.getUniqueId();
         voando.putIfAbsent(id, pl.getFlySpeed());
         comPermissao.add(id);
-        pl.setAllowFlight(true);
+        if (!pl.getAllowFlight()) pl.setAllowFlight(true);
         pl.setFlySpeed(VELOCIDADE_VOO);
-        pl.setFlying(true);
+        if (forcarFlying && !pl.isFlying()) pl.setFlying(true);
         pl.getWorld().playSound(pl.getLocation(), Sound.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, 1.8f);
         pl.sendActionBar(Component.text("✦ Asas da Fada (máx. 3 blocos · sem ataques no ar)", NamedTextColor.LIGHT_PURPLE));
     }
@@ -159,7 +159,7 @@ public final class VooFada implements Listener {
                 }
             } else if (pl.isFlying()) {
                 // Caso tenha entrado em voo diretamente
-                iniciarVoo(pl);
+                iniciarVoo(pl, false);
             }
         }
     }
@@ -177,15 +177,14 @@ public final class VooFada implements Listener {
             double alt = alturaDoChao(pl.getLocation());
             if (alt > ALTURA_DECOLAGEM) {
                 e.setCancelled(true);
-                pl.setFlying(false);
                 pl.sendActionBar(Component.text("✦ Aproxime-se do chão para voar (máx. 3 blocos).", NamedTextColor.LIGHT_PURPLE));
                 return;
             }
-            e.setCancelled(true);
-            iniciarVoo(pl);
+            // NÃO cancelar o evento: o Paper precisa confirmar abilities.flying = true no cliente!
+            iniciarVoo(pl, false);
         } else {
             if (voando.containsKey(pl.getUniqueId())) {
-                e.setCancelled(true);
+                // NÃO cancelar o evento: deixa o cliente/Paper encerrar o voo suavemente
                 encerrarVoo(pl, false);
             }
         }

@@ -77,6 +77,7 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
     };}
     private final ReinosPlugin p;
     private final NamespacedKey tipo,tier,versao;
+    private final Map<UUID,List<ItemStack>> guardadasMorte=new HashMap<>();
     public ArmasRaciais(ReinosPlugin p){this.p=p;tipo=new NamespacedKey(p,"arma_racial");tier=new NamespacedKey(p,"arma_tier");versao=new NamespacedKey(p,"arma_versao");}
     public boolean ehArma(ItemStack it){return it!=null&&!it.isEmpty()&&it.hasItemMeta()&&it.getItemMeta().getPersistentDataContainer().has(tipo,PersistentDataType.STRING);}
     public int nivel(ItemStack it){return ehArma(it)?Math.max(1,Math.min(3,it.getItemMeta().getPersistentDataContainer().getOrDefault(tier,PersistentDataType.INTEGER,1))):0;}
@@ -184,4 +185,34 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
     /** Bigorna: renomear e encantar com livro continuam; fundir com outra arma tradicional ou consertar com ela, não. */
     @EventHandler public void bigorna(PrepareAnvilEvent e){ItemStack a=e.getInventory().getFirstItem(),b=e.getInventory().getSecondItem();if(ehArma(b)||(ehArma(a)&&b!=null&&!b.isEmpty()&&b.getType()==a.getType()))e.setResult(null);}
     @EventHandler public void ferraria(PrepareSmithingEvent e){for(ItemStack it:e.getInventory().getContents())if(ehArma(it)){e.setResult(null);return;}}
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
+    public void naoDropar(org.bukkit.event.player.PlayerDropItemEvent e){
+        if(ehArma(e.getItemDrop().getItemStack()))e.setCancelled(true);
+    }
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
+    public void naoJogarFora(org.bukkit.event.inventory.InventoryClickEvent e){
+        if((e.getSlot()==-999&&ehArma(e.getCursor()))||((e.getClick()==org.bukkit.event.inventory.ClickType.DROP||e.getClick()==org.bukkit.event.inventory.ClickType.CONTROL_DROP)&&ehArma(e.getCurrentItem()))){
+            e.setCancelled(true);
+        }
+    }
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST)
+    public void guardarAoMorrer(org.bukkit.event.entity.PlayerDeathEvent e){
+        if(e.getKeepInventory())return;
+        List<ItemStack> salvas=new ArrayList<>();
+        e.getDrops().removeIf(it->{if(ehArma(it)){salvas.add(it.clone());return true;}return false;});
+        if(!salvas.isEmpty())guardadasMorte.computeIfAbsent(e.getEntity().getUniqueId(),k->new ArrayList<>()).addAll(salvas);
+    }
+    @EventHandler
+    public void devolverAoRenascer(org.bukkit.event.player.PlayerRespawnEvent e){
+        List<ItemStack> salvas=guardadasMorte.remove(e.getPlayer().getUniqueId());
+        if(salvas==null||salvas.isEmpty())return;
+        org.bukkit.Bukkit.getScheduler().runTaskLater(p,()->{
+            if(!e.getPlayer().isOnline())return;
+            for(ItemStack it:salvas)e.getPlayer().getInventory().addItem(it);
+        },2L);
+    }
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
+    public void imuneADano(org.bukkit.event.entity.EntityDamageEvent e){
+        if(e.getEntity() instanceof org.bukkit.entity.Item item&&ehArma(item.getItemStack()))e.setCancelled(true);
+    }
 }

@@ -142,20 +142,20 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
         if(pl.getInventory().firstEmpty()<0){pl.sendMessage("Libere um espaço e use /arma para receber sua arma inicial.");return false;}
         pl.getInventory().addItem(criar(j.raca,1));j.armaRecebida=true;p.armazem.salvar();pl.sendMessage("Arma tradicional recebida. Você pode usar outras armas e qualquer classe.");return true;
     }
-    /** Estágio 2: 8 ferros + 4 ouros (reino nível 2). Estágio 3: 1 netherite + 8 diamantes (reino nível 3). Estágio 4: 2 netherites + 1 troféu de chefe (reino nível 5). */
+    /** Estágio 2: 16 ferros + 8 ouros (nível 2). Estágio 3: 24 diamantes + 16 ouros (nível 3). Estágio 4: 4 netherites + 16 diamantes + 1 troféu de chefe (nível 5). */
     public static Map<Material,Integer> receita(int tier){
         return switch(tier){
-            case 2->Map.of(Material.IRON_INGOT,8,Material.GOLD_INGOT,4);
-            case 3->Map.of(Material.NETHERITE_INGOT,1,Material.DIAMOND,8);
-            default->Map.of(Material.NETHERITE_INGOT,2);
+            case 2->Map.of(Material.IRON_INGOT,16,Material.GOLD_INGOT,8);
+            case 3->Map.of(Material.DIAMOND,24,Material.GOLD_INGOT,16);
+            default->Map.of(Material.NETHERITE_INGOT,4,Material.DIAMOND,16);
         };
     }
     public static final Set<String> TROFEUS_MUNDO=Set.of("coroa_lich","coracao_bronze");
     public static String textoReceita(int tier){
         return switch(tier){
-            case 2->"8 lingotes de ferro + 4 lingotes de ouro";
-            case 3->"1 lingote de netherite + 8 diamantes";
-            default->"2 lingotes de netherite + 1 troféu de chefe (Estrela do Nether, Coroa do Rei Lich ou Coração de Bronze)";
+            case 2->"16 lingotes de ferro + 8 lingotes de ouro";
+            case 3->"24 diamantes + 16 lingotes de ouro";
+            default->"4 lingotes de netherite + 16 diamantes + 1 troféu de chefe (Estrela do Nether, Coroa do Rei Lich ou Coração de Bronze)";
         };
     }
     private final NamespacedKey itemMundo=new NamespacedKey("reinosmundo","item");

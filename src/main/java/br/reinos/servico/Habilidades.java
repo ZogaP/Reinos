@@ -153,7 +153,7 @@ implements Listener {
     private int tempo(Player pl,int ticks) {
         Dados.Reino r = this.p.armazem.reinoDe(pl.getUniqueId());
         int nivel = r == null ? 1 : r.nivel;
-        return Math.max(1, (int)Math.round(br.reinos.regras.ProgressaoHabilidades.duracaoTicks(ticks, nivel) * this.p.aventura.duracao(pl)));
+        return Math.max(1, (int)Math.round(br.reinos.regras.ProgressaoHabilidades.ticks(ticks, nivel) * this.p.aventura.duracao(pl)));
     }
     private double alcance(Player pl,double base) { return base*this.p.aventura.alcance(pl); }
 

@@ -5,7 +5,7 @@ import java.util.*;
 
 /** Plantas por cultura: dimensões, telhados, pátios, galerias e defesas distintos. */
 public final class EstilosAldeia {
-    private final Raca r;private final int n;private final Construtor.Paleta p;
+    private final Raca r;private final int n;private final PaletaAldeia p;
     private final Map<String,PlantaAldeia.Bloco> mapa=new LinkedHashMap<>();private String grupo;
     private EstilosAldeia(Raca r,int n){this.r=r;this.n=Math.max(1,n);this.p=paleta(r);}
     public static List<PlantaAldeia.Bloco> desenhar(Raca r,int n){EstilosAldeia e=new EstilosAldeia(r,n);e.planta();e.mapa.values().removeIf(b->Math.hypot(b.x(),b.z())>Regras.raioTerritorio(n));return new ArrayList<>(e.mapa.values());}
@@ -87,16 +87,16 @@ public final class EstilosAldeia {
         if(n>=2){grupo="oficina";for(int x=7;x<=13;x++)for(int z=4;z<=8;z++)b(x,0,z,p.piso());b(9,1,5,"anvil");b(11,1,5,agua()?"barrel":"blast_furnace[facing=south]");b(12,1,5,"smithing_table");luz(8,2,7);}
         if(n>=3&&!agua()){grupo="pedreira";for(int x=-22;x<=-18;x++)for(int z=15;z<=19;z++)for(int y=-5;y<=0;y++)b(x,y,z,y==-5?"bedrock":(x+z+y)%9==0?"iron_ore":"stone");}
     }
-    public static Construtor.Paleta paleta(Raca r){return switch(r){
-        case ANAO->new Construtor.Paleta("deepslate_bricks","polished_andesite","polished_tuff","deepslate_brick_stairs","deepslate_brick_slab","polished_andesite","iron_bars","spruce_door","lantern");
-        case GNOMO->new Construtor.Paleta("birch_planks","stripped_birch_log","bricks","brick_stairs","brick_slab","moss_block","glass_pane","birch_door","lantern");
-        case ELFO->new Construtor.Paleta("birch_planks","dark_oak_log","mossy_cobblestone","birch_stairs","birch_slab","dark_oak_planks","white_stained_glass_pane","birch_door","lantern");
-        case FADA->new Construtor.Paleta("cherry_planks","cherry_log","moss_block","cherry_stairs","cherry_slab","cherry_planks","pink_stained_glass_pane","cherry_door","lantern");
-        case ORC->new Construtor.Paleta("red_terracotta","acacia_log","basalt","red_sandstone_stairs","red_sandstone_slab","coarse_dirt","iron_bars","acacia_door","lantern");
-        case MEIO_GIGANTE->new Construtor.Paleta("granite","spruce_log","polished_granite","granite_stairs","granite_slab","stone","iron_bars","spruce_door","lantern");
-        case DRACONIANO->new Construtor.Paleta("polished_blackstone_bricks","basalt","blackstone","blackstone_stairs","blackstone_slab","polished_tuff","orange_stained_glass_pane","crimson_door","lantern");
-        case MUMIA->new Construtor.Paleta("sandstone","chiseled_sandstone","cut_sandstone","sandstone_stairs","sandstone_slab","smooth_sandstone","blue_stained_glass_pane","birch_door","lantern");
-        case VAMPIRO->new Construtor.Paleta("deepslate_bricks","dark_oak_log","deepslate_tiles","deepslate_tile_stairs","deepslate_tile_slab","dark_oak_planks","red_stained_glass_pane","dark_oak_door","lantern");
+    public static PaletaAldeia paleta(Raca r){return switch(r){
+        case ANAO->new PaletaAldeia("deepslate_bricks","polished_andesite","polished_tuff","deepslate_brick_stairs","deepslate_brick_slab","polished_andesite","iron_bars","spruce_door","lantern");
+        case GNOMO->new PaletaAldeia("birch_planks","stripped_birch_log","bricks","brick_stairs","brick_slab","moss_block","glass_pane","birch_door","lantern");
+        case ELFO->new PaletaAldeia("birch_planks","dark_oak_log","mossy_cobblestone","birch_stairs","birch_slab","dark_oak_planks","white_stained_glass_pane","birch_door","lantern");
+        case FADA->new PaletaAldeia("cherry_planks","cherry_log","moss_block","cherry_stairs","cherry_slab","cherry_planks","pink_stained_glass_pane","cherry_door","lantern");
+        case ORC->new PaletaAldeia("red_terracotta","acacia_log","basalt","red_sandstone_stairs","red_sandstone_slab","coarse_dirt","iron_bars","acacia_door","lantern");
+        case MEIO_GIGANTE->new PaletaAldeia("granite","spruce_log","polished_granite","granite_stairs","granite_slab","stone","iron_bars","spruce_door","lantern");
+        case DRACONIANO->new PaletaAldeia("polished_blackstone_bricks","basalt","blackstone","blackstone_stairs","blackstone_slab","polished_tuff","orange_stained_glass_pane","crimson_door","lantern");
+        case MUMIA->new PaletaAldeia("sandstone","chiseled_sandstone","cut_sandstone","sandstone_stairs","sandstone_slab","smooth_sandstone","blue_stained_glass_pane","birch_door","lantern");
+        case VAMPIRO->new PaletaAldeia("deepslate_bricks","dark_oak_log","deepslate_tiles","deepslate_tile_stairs","deepslate_tile_slab","dark_oak_planks","red_stained_glass_pane","dark_oak_door","lantern");
         default->Construtor.paleta(r);
     };}
 }

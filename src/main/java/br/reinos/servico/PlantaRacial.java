@@ -23,6 +23,8 @@ public final class PlantaRacial {
             case TRITAO -> new Cultura("Cúpulas atlantes submersas",Forma.ATLANTE,"prismarine_bricks","dark_prismarine","prismarine","prismarine_bricks","sea_lantern","sea_lantern");
             case LICANTROPO -> new Cultura("Cabanas dos caçadores",Forma.CABANA,"spruce_planks","spruce_log","dark_oak_planks","dark_oak_planks","mossy_cobblestone","lantern");
             case FADA -> new Cultura("Moradas de pétalas",Forma.FLOR,"mushroom_stem","birch_log","moss_block","pink_wool","flowering_azalea_leaves[persistent=true]","shroomlight");
+            case MUMIA -> new Cultura("Templos das dunas",Forma.PIRAMIDE,"sandstone","chiseled_sandstone","smooth_sandstone","cut_sandstone","blue_terracotta","lantern");
+            case VAMPIRO -> new Cultura("Cidadelas sombrias",Forma.CRIPTA,"deepslate_bricks","dark_oak_log","dark_oak_planks","deepslate_tiles","red_wool","soul_lantern");
         };
     }
     public static Cultura cultura(Raca r,AmbienteBase ambiente) {

@@ -33,6 +33,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
     private final Map<UUID, BukkitTask> teleportando = new HashMap<>();
     private final Map<UUID, Long> combatePvp = new HashMap<>(); // jogador -> expira em ms
     private final Set<UUID> cortando = new HashSet<>();
+    private final Set<UUID> minerandoVeio = new HashSet<>();
 
     private record PedidoTpa(UUID origem, long expiraEm) {}
 
@@ -181,6 +182,93 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             }
         } finally {
             cortando.remove(pl.getUniqueId());
+        }
+    }
+
+    // ------------------------------------------------------------------ Vein Miner seguro
+
+    private static boolean ehMinerio(Material m) {
+        String n = m.name();
+        return n.endsWith("_ORE") || n.equals("ANCIENT_DEBRIS");
+    }
+
+    private static boolean mesmoMinerio(Material a, Material b) {
+        if (a == b) return true;
+        return a.name().replace("DEEPSLATE_", "").equals(b.name().replace("DEEPSLATE_", ""));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void minerarVeio(BlockBreakEvent e) {
+        if (!p.getConfig().getBoolean("utilidades.veinminer", true)) return;
+        Player pl = e.getPlayer();
+        if (pl.isSneaking() || pl.getGameMode() == GameMode.CREATIVE || minerandoVeio.contains(pl.getUniqueId())) return;
+        Block origem = e.getBlock();
+        Material tipo = origem.getType();
+        if (!ehMinerio(tipo)) return;
+        ItemStack mao = pl.getInventory().getItemInMainHand();
+        if (mao == null || !mao.getType().name().endsWith("_PICKAXE")) return;
+        if (p.trabalho != null && p.trabalho.colocadoPorJogador(origem)) return;
+        if (origem.getDrops(mao).isEmpty()) return; // picareta não consegue minerar esse minério
+
+        int limite = Math.max(4, Math.min(64, p.getConfig().getInt("utilidades.veinminer-limite", 32)));
+        List<Block> veio = new ArrayList<>();
+        Set<Block> vistos = new HashSet<>();
+        ArrayDeque<Block> fila = new ArrayDeque<>();
+        fila.add(origem);
+        vistos.add(origem);
+
+        while (!fila.isEmpty() && veio.size() < limite) {
+            Block b = fila.poll();
+            if (!b.equals(origem)) veio.add(b);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx == 0 && dy == 0 && dz == 0) continue;
+                        Block viz = b.getRelative(dx, dy, dz);
+                        if (!ehMinerio(viz.getType()) || !mesmoMinerio(tipo, viz.getType()) || !vistos.add(viz)) continue;
+                        if (p.trabalho != null && p.trabalho.colocadoPorJogador(viz)) continue;
+                        Dados.Reino dono = p.reinos.reinoEm(viz.getWorld().getName(), viz.getX(), viz.getZ());
+                        if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono) && !pl.hasPermission("reinos.admin.territorio")) continue;
+                        fila.add(viz);
+                    }
+                }
+            }
+        }
+        if (veio.isEmpty()) return;
+
+        minerandoVeio.add(pl.getUniqueId());
+        try {
+            int xpUnit = e.getExpToDrop();
+            int quebrados = 0;
+            ItemMeta meta = mao.getItemMeta();
+            boolean inquebravel = meta != null && meta.isUnbreakable();
+            int maxDur = mao.getType().getMaxDurability();
+            int danoAtual = (meta instanceof Damageable dmg) ? dmg.getDamage() : 0;
+
+            for (Block b : veio) {
+                if (!ehMinerio(b.getType())) continue;
+                if (!inquebravel && maxDur > 0 && danoAtual + quebrados + 1 >= maxDur) break;
+                b.breakNaturally(mao);
+                quebrados++;
+            }
+            if (quebrados > 0) {
+                if (xpUnit > 0) {
+                    int xpExtra = xpUnit * quebrados;
+                    origem.getWorld().spawn(origem.getLocation().add(0.5, 0.5, 0.5), org.bukkit.entity.ExperienceOrb.class, orb -> orb.setExperience(xpExtra));
+                }
+                if (!inquebravel && meta instanceof Damageable dmg) {
+                    int novoDano = danoAtual + quebrados;
+                    if (novoDano >= maxDur) {
+                        pl.getInventory().setItemInMainHand(null);
+                        pl.playSound(pl.getLocation(), Sound.ENTITY_ITEM_BREAK, 1f, 1f);
+                    } else {
+                        dmg.setDamage(novoDano);
+                        mao.setItemMeta(meta);
+                    }
+                }
+            }
+        } finally {
+            minerandoVeio.remove(pl.getUniqueId());
         }
     }
 

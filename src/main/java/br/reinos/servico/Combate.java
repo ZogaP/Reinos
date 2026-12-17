@@ -14,7 +14,9 @@ public final class Combate {
     public boolean pode(Player a,LivingEntity b){
         if(a==null||b==null||b.isDead()||!b.isValid()||b instanceof ArmorStand||b instanceof Mannequin||b.isInvulnerable()||a.getUniqueId().equals(b.getUniqueId())||!a.getWorld().equals(b.getWorld())||p.salao.dentro(a)||b.getWorld().getName().equals(Salao.MUNDO))return false;
         if(b instanceof Player o){
-            if(o.getGameMode()==GameMode.SPECTATOR||o.getGameMode()==GameMode.CREATIVE||aliado(a,o))return false;
+            if(o.getGameMode()==GameMode.SPECTATOR||o.getGameMode()==GameMode.CREATIVE)return false;
+            if(p.duelos!=null&&p.duelos.duelando(a,o))return true;   // duelo combinado vale até entre aliados e sem guerra
+            if(aliado(a,o))return false;
             return entreReinos(p.armazem.reinoDe(a.getUniqueId()),p.armazem.reinoDe(o.getUniqueId()));
         }
         if(b instanceof Tameable t&&t.getOwner()!=null){

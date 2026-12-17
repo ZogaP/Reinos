@@ -100,8 +100,21 @@ dicas:
     - "/reino ranking mostra os reinos mais fortes, populosos e ricos."
     - "/perfil mostra suas estatísticas; /perfil top compara com os outros."
     - "/carta deixa recado para quem está offline."
+    - "/duelo <jogador> chama alguém para um x1 sem guerra: ninguém morre nem perde itens."
     - "/reino painel liga ou desliga o painel na lateral da tela."
     - "Território de reino protege contra TNT, lava, fogo e pistão de quem não é aliado."
+
+# /duelo: PvP combinado, vale sem guerra; quem perderia a vida termina com meio coração e perde
+duelo:
+  ativo: true
+  distancia-convite: 30
+  distancia-max: 40
+  duracao-max-segundos: 300
+
+# quem sai do servidor até estes segundos depois de trocar dano com outro jogador morre ao sair
+pvp:
+  punir-fuga: true
+  segundos-em-combate: 15
 
 # o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
 # Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.

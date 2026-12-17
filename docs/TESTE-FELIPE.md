@@ -83,3 +83,11 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] Barra de atalhos em madeira, com o item escolhido em moldura dourada.
 - [ ] Armas raciais (`/arma` ou o comando de teste): sprite 32x32 nítido no inventário, com volume na mão; gema e pomo em 3D saltando dos dois lados; no tier III a gema brilha no escuro.
 - [ ] Malho, machado, foice, tridente e martelo aparecem um pouco maiores na mão.
+
+## Duelo e fuga (branch `felipe/jogabilidade-pvp`)
+
+- [ ] Dois jogadores sem guerra (ou do mesmo reino): `/duelo <outro>`, o outro `/duelo aceitar`. Os dois conseguem se bater; anúncio para todos.
+- [ ] O golpe que mataria deixa o perdedor com meio coração; os dois voltam à vida cheia, ninguém perde item; `/perfil` soma o duelo vencido.
+- [ ] Um terceiro tenta bater em quem duela: o golpe é recusado.
+- [ ] Afastar mais de 40 blocos, passar 5 min ou `/duelo desistir` encerram o duelo.
+- [ ] Em guerra, A bate em B e B sai do servidor em menos de 15 s: B morre e solta os itens; anúncio de fuga. Saindo depois de 15 s, nada acontece.

@@ -1,67 +1,284 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b14">
-  <meta name="description" content="Conheça as 20 raças de REINOS. Explore personagens, compare poderes e descubra a arma que vai acompanhar sua história.">
-  <title>REINOS — Escolha sua origem</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="visual.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REINOS — Wiki Oficial v0.5.0</title>
+  <meta name="description" content="Wiki interativa oficial do servidor REINOS: 20 raças, 16 classes, armas raciais em 4 estágios, reinos vivos, cidadãos estilo villager e utilidades Survival.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="wiki.css">
 </head>
 <body>
-  <a class="skip-link" href="#mainContent">Ir para o conteúdo</a>
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-grid"></div>
+  <div class="aurora aurora-1"></div>
+  <div class="aurora aurora-2"></div>
+  <div class="aurora aurora-3"></div>
+
+  <!-- Navbar Glassmorphism Flutuante -->
   <header class="topbar">
-    <button class="brand" data-nav="inicio" aria-label="REINOS, início">
-      <svg class="pixel-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h17v4h5v11h-5v4h5v5h-8v-5h-5v-4h-2v9H5zm7 7v4h8v-4z" fill="currentColor"/></svg>
-      <span>REINOS</span><span class="brand-divider"></span><small>O guia do seu mundo</small>
-    </button>
-    <nav class="top-nav" aria-label="Navegação principal">
-      <button class="nav-item" data-nav="racas">Personagens</button>
-      <button class="nav-item" data-nav="classes">Classes</button>
-      <button id="menuToggle" aria-controls="sidebar" aria-expanded="false">Explorar <span aria-hidden="true">⌄</span></button>
+    <a class="brand" href="#topo"><span class="brand-dot"></span> REINOS <span class="kbd">v0.5.0</span></a>
+    <nav class="nav-links">
+      <a href="#racas">20 Raças</a>
+      <a href="#classes">16 Classes</a>
+      <a href="#armas">Armas (4 Estágios)</a>
+      <a href="#reinos">Reinos & Cidadãos</a>
+      <a href="#utilidades">Utilidades</a>
+      <a href="#comandos">Comandos</a>
     </nav>
-    <div class="top-actions">
-      <button id="openSearch" class="icon-button" aria-label="Pesquisar no guia" title="Pesquisar (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
-      <button id="copyServerIp" class="join-button" title="Copiar endereço do servidor">Entrar no reino <span aria-hidden="true"><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button>
-    </div>
+    <button class="search-trigger" id="open-search">🔍 Buscar <span class="kbd">Ctrl+K</span></button>
   </header>
-  <aside class="sidebar" id="sidebar" aria-label="Explorar o guia" hidden>
-    <div class="drawer-heading"><span>Explore REINOS</span><button class="icon-button" id="closeNavigation" aria-label="Fechar navegação">×</button></div>
-    <div class="drawer-grid">
-      <div><p class="nav-group-label">Seu personagem</p><button class="nav-item" data-nav="racas">As 20 raças <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="classes">Classes e talentos <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="comparador">Comparador e quiz <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="simulador">Simulador de personagem <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button></div>
-      <div><p class="nav-group-label">Seu mundo</p><button class="nav-item" data-nav="reinos">Reinos e evolução <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="arquitetura">Arquitetura das bases <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="biomas">Biomas e criaturas <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="diplomacia">Diplomacia e guerra <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button></div>
-      <div><p class="nav-group-label">Para a jornada</p><button class="nav-item" data-nav="magia">Magia e receitas <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="sobrevivencia">Sol e hidratação <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="comandos">Guia de comandos <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="integracao">Sobre as versões <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button></div>
-    </div>
-    <a class="drawer-download" href="downloads/REINOS-Guia-Visual.pdf" target="_blank" rel="noopener">Leve o guia visual com você <span>PDF <svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></a>
-  </aside>
-  <main class="main" id="mainContent" tabindex="-1">
-    <section class="view active" id="view-inicio"></section>
-    <section class="view" id="view-racas"></section>
-    <section class="view" id="view-comparador"></section>
-    <section class="view" id="view-classes"></section>
-    <section class="view" id="view-simulador"></section>
-    <section class="view" id="view-reinos"></section>
-    <section class="view" id="view-diplomacia"></section>
-    <section class="view" id="view-arquitetura"></section>
-    <section class="view" id="view-biomas"></section>
-    <section class="view" id="view-magia"></section>
-    <section class="view" id="view-sobrevivencia"></section>
-    <section class="view" id="view-comandos"></section>
-    <section class="view" id="view-integracao"></section>
+
+  <main class="container" id="topo">
+    <!-- HERO -->
+    <section class="hero reveal">
+      <div class="eyebrow">⚡ MINECRAFT JAVA 26.3 · PAPER · WIKI INTERATIVA</div>
+      <h1>O Guia Definitivo de REINOS</h1>
+      <p class="lead">Fantasia medieval viva com 20 raças jogáveis, 16 classes sem amarras, armas raciais Soulbound em 4 estágios, cidadãos com trocas estilo villager e ferramentas Survival inteligentes.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#racas">Explorar as 20 Raças</a>
+        <a class="btn btn-glass" href="#utilidades">Ver Novidades Survival</a>
+        <a class="btn btn-glass" href="downloads/REINOS-Guia-Visual.pdf" download>⬇ Guia Visual (PDF)</a>
+        <a class="btn btn-glass" href="downloads/REINOS-Skins-Java.zip" download>⬇ Pack de Skins</a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="glass stat-card">
+          <div class="stat-num" data-count="20">0</div>
+          <div class="stat-label">Raças com Skins & Poderes</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-num" data-count="16">0</div>
+          <div class="stat-label">Classes (3 Habilidades cada)</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-num" data-count="4">0</div>
+          <div class="stat-label">Estágios de Armas Soulbound</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-num" data-count="100" data-suffix="%">0%</div>
+          <div class="stat-label">Survival Equilibrado</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20 RAÇAS -->
+    <section id="racas" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">🧬 ORIGENS & IDENTIDADE</div>
+          <h2>20 Raças Jogáveis</h2>
+          <p class="sec-sub">Clique em qualquer raça para abrir o painel holográfico completo com passivas, fraquezas, simulador de dano dos 4 estágios da arma e download da skin Java.</p>
+        </div>
+        <input class="cmd-search" id="race-search" style="margin:0;max-width:300px" type="search" placeholder="Filtrar raça ou arma...">
+      </div>
+      <div class="filter-bar" id="race-filters"></div>
+      <div class="races-grid" id="races-grid"></div>
+    </section>
+
+    <!-- 16 CLASSES & NOVOS ATALHOS -->
+    <section id="classes" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">🛡 COMBATE & ESPECIALIZAÇÃO</div>
+          <h2>16 Classes & Novos Controles</h2>
+          <p class="sec-sub">Classes não obrigam aparência nem arma. Todos os atalhos foram separados do clique direito normal para nunca atrapalhar Tridente, Arco, Cetro ou escudos!</p>
+        </div>
+      </div>
+
+      <div class="glass controls-banner">
+        <div class="ctrl-item">
+          <span class="ctrl-key">Agachar + Clique Direito</span>
+          <h4>Habilidade 1 da Classe</h4>
+          <p>Dispara sua primeira habilidade ativa de classe.</p>
+        </div>
+        <div class="ctrl-item">
+          <span class="ctrl-key">Agachar + F</span>
+          <h4>Habilidade 2 da Classe</h4>
+          <p>Dispara a segunda habilidade sem trocar o item de mão.</p>
+        </div>
+        <div class="ctrl-item">
+          <span class="ctrl-key">Agachar + Q</span>
+          <h4>Habilidade 3 da Classe</h4>
+          <p>Novo atalho dedicado! Nunca dropa o item ao usar.</p>
+        </div>
+        <div class="ctrl-item">
+          <span class="ctrl-key">/poder · Shift+Esq (Ar)</span>
+          <h4>Poder Racial</h4>
+          <p>Ativa o poder único da sua raça. Clique direito livre para armas!</p>
+        </div>
+      </div>
+
+      <div class="classes-grid" id="classes-grid"></div>
+    </section>
+
+    <!-- ARMAS EM 4 ESTÁGIOS -->
+    <section id="armas" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">⚔ PROGRESSÃO EQUILIBRADA</div>
+          <h2>Armas Raciais Soulbound (4 Estágios)</h2>
+          <p class="sec-sub">Todas as 20 armas têm modelos 3D próprios, são inquebráveis e <strong>Soulbound</strong>: nunca dropam com Q, não caem ao morrer e são imunes a fogo e lava.</p>
+        </div>
+      </div>
+      <div class="tiers-grid">
+        <div class="glass tilt tier-box">
+          <span class="tier-tag t1">ESTÁGIO 1 · INICIAL</span>
+          <h3>4,0 – 7,0 de Dano</h3>
+          <p class="sec-sub" style="font-size:0.85rem">Recebida ao escolher sua origem. Balanceada para o início do servidor, sem atropelar o Survival.</p>
+        </div>
+        <div class="glass tilt tier-box">
+          <span class="tier-tag t2">ESTÁGIO 2 · TEMPERADA</span>
+          <h3>5,5 – 10,0 de Dano</h3>
+          <p class="sec-sub" style="font-size:0.85rem"><strong>Reino Nível 2 (Vila)</strong><br>16 Lingotes de Ferro + 8 Lingotes de Ouro.</p>
+        </div>
+        <div class="glass tilt tier-box">
+          <span class="tier-tag t3">ESTÁGIO 3 · FORJADA</span>
+          <h3>7,5 – 13,5 de Dano</h3>
+          <p class="sec-sub" style="font-size:0.85rem"><strong>Reino Nível 3 (Cidade)</strong><br>24 Diamantes + 16 Lingotes de Ouro.</p>
+        </div>
+        <div class="glass tilt tier-box">
+          <span class="tier-tag t4">ESTÁGIO 4 · RELÍQUIA ÉPICA</span>
+          <h3>9,5 – 17,0 de Dano</h3>
+          <p class="sec-sub" style="font-size:0.85rem"><strong>Reino Nível 5 (Reino)</strong><br>4 Lingotes de Netherite + 16 Diamantes + 1 Troféu de Chefe.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REINOS, CIDADÃOS & ECONOMIA -->
+    <section id="reinos" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">🏰 CIVILIZAÇÃO VIVA</div>
+          <h2>Reinos, Cidadãos & Economia</h2>
+          <p class="sec-sub">Construa sua própria cidade no seu ritmo. Os cidadãos só chegam quando você constrói as casas para eles e negociam com você em janelas estilo villager.</p>
+        </div>
+      </div>
+      <div class="bento-grid">
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">🏠</div>
+          <h3>Cidadãos Só Nascem com Casas</h3>
+          <p>Ao usar <code>/reino fundar</code>, nada é construído automaticamente e você vê todos os requisitos na hora.</p>
+          <ul class="feature-list">
+            <li>0 casas construídas = 0 cidadãos.</li>
+            <li>Cada casa válida (cama + teto + porta a até 7 blocos) atrai <strong>1 cidadão</strong>.</li>
+            <li>Evolua o reino cumprindo <code>/reino requisitos</code> (casas, oficinas, plantações, muralha e missões).</li>
+          </ul>
+        </div>
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">🤝</div>
+          <h3>Cidadãos Estilo Villagers</h3>
+          <p>Clique com o botão direito em qualquer cidadão para abrir a janela visual de troca.</p>
+          <ul class="feature-list">
+            <li>Mostra o <strong>item específico</strong> e a quantidade que ele quer.</li>
+            <li>Botões claros de <strong>✔ Aceitar troca</strong> e <strong>✖ Recusar</strong>.</li>
+            <li>Paga coroas direto no bolso e sobe a lealdade do reino!</li>
+          </ul>
+        </div>
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">🪙</div>
+          <h3>Comércio por Unidade & Itens Específicos</h3>
+          <p>Chega de "alimentos" genéricos ou vender tudo de uma vez sem querer.</p>
+          <ul class="feature-list">
+            <li>Itens reais: <strong>Tora de Carvalho, Pedregulho, Pão, Couro, Ferro, Ouro e Diamante</strong>.</li>
+            <li><strong>Clique Esquerdo:</strong> compra/vende <strong>1 unidade</strong>.</li>
+            <li><strong>Clique Direito:</strong> 16 unidades · <strong>Shift+Clique:</strong> vende tudo.</li>
+          </ul>
+        </div>
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Proteção, Mercado & Dinastia</h3>
+          <p>Territórios protegidos contra TNT, fogo, lava, pistões e roubo de baús por não-aliados.</p>
+          <ul class="feature-list">
+            <li><code>/mercado</code> entre jogadores (taxa vai para o tesouro do reino).</li>
+            <li><code>/casar</code>, herdeiros, espionagem e crônica oficial em livro.</li>
+            <li><code>/recompensa</code> pela cabeça de rivais e <code>/carta</code> offline.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- UTILIDADES SURVIVAL -->
+    <section id="utilidades" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">⚡ QUALIDADE DE VIDA SURVIVAL</div>
+          <h2>Ferramentas & Sistemas Inteligentes</h2>
+          <p class="sec-sub">Feitos para agilizar a construção e a mineração sem quebrar o equilíbrio do Survival.</p>
+        </div>
+      </div>
+      <div class="bento-grid">
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">⛏️</div>
+          <h3>Escavar & Planar com Pá ou Picareta</h3>
+          <p><strong>Zero comandos!</strong> Use direto a Pá ou Picareta na mão:</p>
+          <ul class="feature-list">
+            <li><strong>1º Clique Direito num bloco:</strong> marca o Canto 1.</li>
+            <li><strong>2º Clique Direito num bloco:</strong> marca o Canto 2 e abre o menu visual (Escavar tudo / Planar acima dos pés / Minerar).</li>
+            <li><strong>Gasta durabilidade real</strong> por bloco (respeita Inquebrável, Fortuna e Toque Suave e para se a ferramenta acabar).</li>
+          </ul>
+        </div>
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">🪓</div>
+          <h3>TreeCapitator & Vein Miner Seguros</h3>
+          <p>Colete madeira e minérios inteiros de uma só vez com total segurança.</p>
+          <ul class="feature-list">
+            <li><strong>TreeCapitator:</strong> quebre um tronco com machado (só derruba árvores com folhas naturais; nunca destrói casas!).</li>
+            <li><strong>Vein Miner:</strong> quebre qualquer minério com picareta para minerar o veio inteiro com Fortuna e XP.</li>
+            <li><strong>Agachar</strong> desativa temporariamente para quebrar só 1 bloco.</li>
+          </ul>
+        </div>
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">🌀</div>
+          <h3>TPA, Ender Chest & Anti-Combat Log</h3>
+          <p>Mobilidade entre amigos e PvP limpo sem fugas.</p>
+          <ul class="feature-list">
+            <li><code>/tpa &lt;jogador&gt;</code>, <code>/tpaccept</code> e <code>/tpdeny</code> (3s parado).</li>
+            <li><code>/echest</code> abre seu Baú do Fim portátil fora de combate.</li>
+            <li><strong>Anti-Combat Log (15s):</strong> desconectar em combate PvP elimina o jogador automaticamente!</li>
+          </ul>
+        </div>
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">💎</div>
+          <h3>Apoie o Servidor (Pix)</h3>
+          <p>Contribuições 100% voluntárias ajudam a manter a EnxadaHost online 24/7 — zero pay-to-win.</p>
+          <ul class="feature-list">
+            <li><strong>QR Code 128×128 escaneável</strong> exposto na moldura brilhante do Spawn.</li>
+            <li>Use <code>/pix</code> no chat para ver o código Pix Copia e Cola clicável.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMANDOS COPIÁVEIS -->
+    <section id="comandos" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">⌨️ CENTRAL DE COMANDOS</div>
+          <h2>Todos os Comandos do Servidor</h2>
+          <p class="sec-sub">Clique em qualquer cartão para copiar o comando automaticamente para colar no Minecraft.</p>
+        </div>
+      </div>
+      <input class="cmd-search" id="global-search" type="search" placeholder="Filtrar comandos (ex: tpa, reino, arma, mercado, pix)...">
+      <div class="cmd-grid" id="cmd-grid"></div>
+    </section>
   </main>
-  <footer class="site-footer">
-    <div><strong>REINOS</strong><p>Seu mundo. Sua origem. Sua história.</p></div>
-    <div class="footer-links"><a href="downloads/REINOS-Guia-Visual.pdf" target="_blank" rel="noopener">Guia visual <svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a><a href="downloads/REINOS-Skins-Java.zip" download>Pacote de skins ↓</a><button data-nav="integracao">Sobre as versões</button></div>
-    <p class="art-credit">Ilustrações conceituais dos personagens. Não são capturas do Minecraft.<br>Projeto independente, sem afiliação com Mojang ou Microsoft.</p>
-  </footer>
-  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-label="Ficha do personagem" tabindex="-1"><div class="modal" id="detailModalContent"></div></div>
-  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Pesquisar no guia">
-    <div class="modal search-modal"><div class="search-input-wrap"><span aria-hidden="true">⌕</span><input type="search" id="globalSearchInput" aria-label="Buscar no guia" placeholder="Raça, poder, arma, receita…" autocomplete="off"><button class="icon-button" id="closeSearch" aria-label="Fechar busca">×</button></div><div class="search-results" id="globalSearchResults"></div></div>
+
+  <!-- Modal Holográfico de Raça -->
+  <div class="modal-backdrop" id="race-modal">
+    <div class="modal-card" id="modal-body"></div>
   </div>
-  <div class="compare-dock" id="compareDock"><span id="compareDockText"></span><button class="btn btn-primary btn-sm" id="goToCompare">Comparar →</button><button class="btn btn-sm" id="clearCompare">Limpar</button></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="data-races.js"></script><script src="data-world.js"></script><script src="app.js"></script>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <footer>
+    <strong>REINOS v0.5.0</strong> · Minecraft Java 26.3 (Paper) · Wiki Oficial com Glassmorphism &amp; Dados Sincronizados do Plugin
+  </footer>
+
+  <script src="data-races.js"></script>
+  <script src="wiki.js"></script>
 </body>
 </html>

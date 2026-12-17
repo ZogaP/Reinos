@@ -104,6 +104,18 @@ class PackTest {
         assertEquals(40, br.reinos.servico.ServidorPack.sha1(b).length());
     }
     @Test
+    void telasDoJogoComTemaDoReinos() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
+            for (String t : List.of("inventory", "generic_54", "crafting_table", "furnace", "anvil", "smithing", "villager")) {
+                BufferedImage im = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/minecraft/textures/gui/container/" + t + ".png")).readAllBytes()));
+                assertEquals(256, im.getWidth(), t + ": mesmo tamanho da textura do jogo");
+            }
+            // sprites com nine_slice precisam do .mcmeta junto, senão o jogo estica a imagem
+            for (String s : List.of("widget/button", "widget/button_highlighted", "widget/button_disabled", "tooltip/background", "tooltip/frame"))
+                assertNotNull(z.getEntry("assets/minecraft/textures/gui/sprites/" + s + ".png.mcmeta"), s + ".png.mcmeta");
+        }
+    }
+    @Test
     void armasReferenciadasPeloPluginExistemNosTresTiers() throws Exception {
         try (ZipFile z = new ZipFile(PACK.toFile())) {
             for (Raca r : Raca.values()) {
@@ -114,7 +126,11 @@ class PackTest {
                     assertTrue(item.contains("reinos:item/armas/" + chave), "definição do item " + chave);
                     String modelo = ler(z, "assets/reinos/models/item/armas/" + chave + ".json");
                     assertTrue(modelo.contains("\"elements\""), "geometria do item " + chave);
-                    assertTrue(modelo.contains("minecraft:block/"), "texturas vanilla do item " + chave);
+                    assertTrue(modelo.contains("reinos:item/armas/" + chave), "textura própria do item " + chave);
+                    assertTrue(item.contains("minecraft:display_context") && item.contains("reinos:item/armas/" + chave + "_icone"), "ícone 2D no inventário " + chave);
+                    BufferedImage icone = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/reinos/textures/item/armas/" + chave + "_icone.png")).readAllBytes()));
+                    assertEquals(16, icone.getWidth(), "ícone 16x16 " + chave);
+                    assertEquals(16, icone.getHeight(), "ícone 16x16 " + chave);
                 }
             }
             for (Raca r : Raca.values()) for (int t = 1; t <= 3; t++)

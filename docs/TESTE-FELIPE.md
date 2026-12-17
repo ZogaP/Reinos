@@ -75,3 +75,10 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] As molduras douradas caem exatamente em volta dos itens (nenhum item fora de moldura, nenhuma moldura vazia sobrando, salvo vagas de raça não liberadas).
 - [ ] O título começa na borda esquerda da faixa e não encosta no emblema da direita.
 - [ ] Se mudarem os espaços de um menu no Java, atualizar a lista em `scripts/fundos_menus.py` e rodar `python3 scripts/fundos_menus.py`.
+
+## Telas do jogo e ícones das armas (branch `felipe/visual-pack`)
+
+- [ ] Inventário, baú, bancada, fornalha, bigorna, aldeão: fundo de pergaminho, espaços no lugar de sempre, título legível.
+- [ ] Botões do menu de pausa em madeira; descrição dos itens (passar o mouse) em madeira escura com borda dourada.
+- [ ] Barra de atalhos em madeira, com o item escolhido em moldura dourada.
+- [ ] Arma racial no inventário aparece como ícone desenhado; na mão, no chão e na moldura continua em 3D.

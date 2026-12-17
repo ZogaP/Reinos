@@ -174,7 +174,12 @@ TabCompleter {
                 Reinos.R fundacao = this.p.reinos.fundar(pl.getUniqueId(), pl.getName(), String.join(" ", Arrays.copyOfRange(a, 1, a.length)), l.getWorld().getName(), l.getBlockX(), l.getBlockY(), l.getBlockZ());
                 Comandos.msg(pl, fundacao);
                 if (fundacao.ok()) {
-                    Comandos.info(pl, "Reino fundado! Nada foi construído automaticamente — escolha e construa suas casas quando quiser (use /reino requisitos, /reino obra ou /reino molde).");
+                    Dados.Reino novo = this.p.armazem.reinoDe(pl.getUniqueId());
+                    Comandos.info(pl, "Reino fundado! Nada foi construído automaticamente — agora construa no seu território:");
+                    if (novo != null && this.p.evolucao != null) {
+                        this.p.evolucao.comando(pl, novo, "requisitos", new String[]{"requisitos"});
+                    }
+                    Comandos.info(pl, "Dica: consulte a qualquer hora com /reino requisitos (e use /reino obra, /reino molde ou /reino ajudantes).");
                 }
                 break;
             }

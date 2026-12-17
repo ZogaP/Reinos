@@ -170,7 +170,12 @@ TabCompleter {
                     Comandos.info(pl, "Use /reino fundar <nome>");
                     return;
                 }
-                this.p.previaBase.fundar(pl,String.join(" ",Arrays.copyOfRange(a,1,a.length)));
+                Location l = pl.getLocation();
+                Reinos.R fundacao = this.p.reinos.fundar(pl.getUniqueId(), pl.getName(), String.join(" ", Arrays.copyOfRange(a, 1, a.length)), l.getWorld().getName(), l.getBlockX(), l.getBlockY(), l.getBlockZ());
+                Comandos.msg(pl, fundacao);
+                if (fundacao.ok()) {
+                    Comandos.info(pl, "Reino fundado! Nada foi construído automaticamente — escolha e construa suas casas quando quiser (use /reino requisitos, /reino obra ou /reino molde).");
+                }
                 break;
             }
             case "info": {

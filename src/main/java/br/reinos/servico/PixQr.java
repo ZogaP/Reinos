@@ -233,7 +233,13 @@ public final class PixQr implements Listener {
 
     private void restaurarQuadroSalvo() {
         String mundo = p.getConfig().getString("pix.quadro.mundo", "");
-        if (mundo == null || mundo.isBlank()) return;
+        if (mundo == null || mundo.isBlank()) {
+            World w0 = Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0);
+            if (w0 != null) {
+                colocarNoSpawnMundo(w0);
+            }
+            return;
+        }
         World w = Bukkit.getWorld(mundo);
         if (w == null) return;
         int x = p.getConfig().getInt("pix.quadro.x");
@@ -246,6 +252,17 @@ public final class PixQr implements Listener {
                 return;
             }
         }
+    }
+
+    private String colocarNoSpawnMundo(World w) {
+        Location sp = w.getSpawnLocation();
+        int x = sp.getBlockX() + 3;
+        int z = sp.getBlockZ();
+        int y = w.getHighestBlockYAt(x, z) + 1;
+        w.getBlockAt(x, y, z).setType(Material.POLISHED_ANDESITE);
+        w.getBlockAt(x, y + 1, z).setType(Material.POLISHED_ANDESITE);
+        w.getBlockAt(x - 1, y + 1, z).setType(Material.AIR);
+        return posicionarQuadro(new Location(w, x - 1, y + 1, z), BlockFace.WEST);
     }
 
     public void mostrarNoChat(Player pl) {

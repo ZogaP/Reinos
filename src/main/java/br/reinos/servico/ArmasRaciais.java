@@ -160,6 +160,10 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
         if(p.aventura.emCombate(pl)){pl.sendMessage("Espere sair de combate.");return true;}
         if(a[0].equalsIgnoreCase("recuperar")){
             if(Arrays.stream(pl.getInventory().getContents()).anyMatch(it->raca(it)==j.raca)){pl.sendMessage("Você já está carregando sua arma tradicional.");return true;}
+            if(pl.hasPermission("reinos.admin")){
+                if(pl.getInventory().firstEmpty()<0){pl.sendMessage("Libere um espaço no inventário.");return true;}
+                pl.getInventory().addItem(criar(j.raca,1));pl.sendMessage("Arma tradicional de "+j.raca.masculino+" entregue.");return true;
+            }
             NamespacedKey kRec=new NamespacedKey(p,"arma_recuperada_em");long ultima=pl.getPersistentDataContainer().getOrDefault(kRec,PersistentDataType.LONG,0L),espera=86400000L-(System.currentTimeMillis()-ultima);
             if(espera>0){pl.sendMessage("Os ferreiros só fabricam outra arma tradicional daqui a "+br.reinos.regras.Regras.duracao(espera)+".");return true;}
             if(pl.getInventory().firstEmpty()<0||!pagar(pl,Map.of(Material.IRON_INGOT,2,Material.OAK_LOG,8))){pl.sendMessage("Requer espaço livre, 2 ferros e 8 troncos de carvalho.");return true;}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b14">
+  <meta name="description" content="Conheça as 20 raças de REINOS. Explore personagens, compare poderes e descubra a arma que vai acompanhar sua história.">
+  <title>REINOS — Escolha sua origem</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="visual.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Ir para o conteúdo</a>
+  <header class="topbar">
+    <button class="brand" data-nav="inicio" aria-label="REINOS, início">
+      <svg class="pixel-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h17v4h5v11h-5v4h5v5h-8v-5h-5v-4h-2v9H5zm7 7v4h8v-4z" fill="currentColor"/></svg>
+      <span>REINOS</span><span class="brand-divider"></span><small>O guia do seu mundo</small>
+    </button>
+    <nav class="top-nav" aria-label="Navegação principal">
+      <button class="nav-item" data-nav="racas">Personagens</button>
+      <button class="nav-item" data-nav="classes">Classes</button>
+      <button id="menuToggle" aria-controls="sidebar" aria-expanded="false">Explorar <span aria-hidden="true">⌄</span></button>
+    </nav>
+    <div class="top-actions">
+      <button id="openSearch" class="icon-button" aria-label="Pesquisar no guia" title="Pesquisar (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      <button id="copyServerIp" class="join-button" title="Copiar endereço do servidor">Entrar no reino <span aria-hidden="true"><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button>
+    </div>
+  </header>
+  <aside class="sidebar" id="sidebar" aria-label="Explorar o guia" hidden>
+    <div class="drawer-heading"><span>Explore REINOS</span><button class="icon-button" id="closeNavigation" aria-label="Fechar navegação">×</button></div>
+    <div class="drawer-grid">
+      <div><p class="nav-group-label">Seu personagem</p><button class="nav-item" data-nav="racas">As 20 raças <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="classes">Classes e talentos <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="comparador">Comparador e quiz <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="simulador">Simulador de personagem <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button></div>
+      <div><p class="nav-group-label">Seu mundo</p><button class="nav-item" data-nav="reinos">Reinos e evolução <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="arquitetura">Arquitetura das bases <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="biomas">Biomas e criaturas <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="diplomacia">Diplomacia e guerra <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button></div>
+      <div><p class="nav-group-label">Para a jornada</p><button class="nav-item" data-nav="magia">Magia e receitas <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="sobrevivencia">Sol e hidratação <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="comandos">Guia de comandos <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button><button class="nav-item" data-nav="integracao">Sobre as versões <span><svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></button></div>
+    </div>
+    <a class="drawer-download" href="downloads/REINOS-Guia-Visual.pdf" target="_blank" rel="noopener">Leve o guia visual com você <span>PDF <svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></span></a>
+  </aside>
+  <main class="main" id="mainContent" tabindex="-1">
+    <section class="view active" id="view-inicio"></section>
+    <section class="view" id="view-racas"></section>
+    <section class="view" id="view-comparador"></section>
+    <section class="view" id="view-classes"></section>
+    <section class="view" id="view-simulador"></section>
+    <section class="view" id="view-reinos"></section>
+    <section class="view" id="view-diplomacia"></section>
+    <section class="view" id="view-arquitetura"></section>
+    <section class="view" id="view-biomas"></section>
+    <section class="view" id="view-magia"></section>
+    <section class="view" id="view-sobrevivencia"></section>
+    <section class="view" id="view-comandos"></section>
+    <section class="view" id="view-integracao"></section>
+  </main>
+  <footer class="site-footer">
+    <div><strong>REINOS</strong><p>Seu mundo. Sua origem. Sua história.</p></div>
+    <div class="footer-links"><a href="downloads/REINOS-Guia-Visual.pdf" target="_blank" rel="noopener">Guia visual <svg class="arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a><a href="downloads/REINOS-Skins-Java.zip" download>Pacote de skins ↓</a><button data-nav="integracao">Sobre as versões</button></div>
+    <p class="art-credit">Ilustrações conceituais dos personagens. Não são capturas do Minecraft.<br>Projeto independente, sem afiliação com Mojang ou Microsoft.</p>
+  </footer>
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-label="Ficha do personagem" tabindex="-1"><div class="modal" id="detailModalContent"></div></div>
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Pesquisar no guia">
+    <div class="modal search-modal"><div class="search-input-wrap"><span aria-hidden="true">⌕</span><input type="search" id="globalSearchInput" aria-label="Buscar no guia" placeholder="Raça, poder, arma, receita…" autocomplete="off"><button class="icon-button" id="closeSearch" aria-label="Fechar busca">×</button></div><div class="search-results" id="globalSearchResults"></div></div>
+  </div>
+  <div class="compare-dock" id="compareDock"><span id="compareDockText"></span><button class="btn btn-primary btn-sm" id="goToCompare">Comparar →</button><button class="btn btn-sm" id="clearCompare">Limpar</button></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="data-races.js"></script><script src="data-world.js"></script><script src="app.js"></script>
+</body>
+</html>

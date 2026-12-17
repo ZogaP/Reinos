@@ -71,6 +71,7 @@ implements Listener {
     public Corpos corpos;
     public Provador provador;
     public Construtor construtor;
+    public br.reinos.servico.PreviaBase previaBase;
     public Trabalho trabalho;
     public Salao salao;
     public final Set<UUID> aguardandoPack = ConcurrentHashMap.newKeySet();
@@ -97,6 +98,7 @@ implements Listener {
         this.servidorPack.iniciar();
         this.construtor = new Construtor(this);
         this.trabalho = new Trabalho(this);
+        this.previaBase = new br.reinos.servico.PreviaBase(this);
         this.racas = new Racas(this);
         this.skins = new Skins(this);
         this.habilidades = new Habilidades(this);
@@ -153,6 +155,7 @@ implements Listener {
             this.servidorPack.parar();
         }
         if (this.salao != null) this.salao.fechar();
+        if (this.previaBase != null) this.previaBase.fecharTodos();
         if (this.construtor != null) this.construtor.salvar();
         if (this.corpos != null) {
             this.corpos.removerTodos();

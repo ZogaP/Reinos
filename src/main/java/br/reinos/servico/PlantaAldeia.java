@@ -12,16 +12,34 @@ public final class PlantaAldeia {
         public String pos() { return x + "," + y + "," + z; }
     }
     private final Map<String, Bloco> blocos = new LinkedHashMap<>();
-    private final Construtor.Paleta p;
+    private final PaletaAldeia p;
     private final int nivel;
+    private final VariacaoBase variacao;
     private String grupo = "praca";
     private static final int[][] CASAS = {{-11,-7},{11,-7},{0,-17},{-15,9},{15,9},{0,19},{-16,-19},{16,-19}};
 
-    private PlantaAldeia(Raca r, int nivel) { this.p = Construtor.paleta(r); this.nivel = Math.max(1,nivel); }
+    private PlantaAldeia(Raca r, int nivel, VariacaoBase variacao) { this.p = PaletaAldeia.porRaca(r); this.nivel = Math.max(1,nivel); this.variacao=variacao; }
+    public static int casasPara(int nivel) { return Math.min(8,2+Math.max(1,nivel)); }
     public static int[] casa(int i) { return CASAS[Math.floorMod(i,CASAS.length)].clone(); }
     public static List<Bloco> desenhar(Raca r, int nivel) {
-        PlantaAldeia a = new PlantaAldeia(r,nivel); a.planejar(); a.blocos.values().removeIf(b -> Math.hypot(b.x(),b.z()) > br.reinos.regras.Regras.raioTerritorio(nivel)); return new ArrayList<>(a.blocos.values());
+        return desenhar(r,nivel,VariacaoBase.TRADICIONAL);
     }
+    public static List<Bloco> desenhar(Raca r, int nivel, VariacaoBase variacao) {
+        PlantaAldeia a = new PlantaAldeia(r,nivel,variacao==null?VariacaoBase.TRADICIONAL:variacao); a.planejar(); a.blocos.values().removeIf(b -> Math.hypot(b.x(),b.z()) > br.reinos.regras.Regras.raioTerritorio(nivel)); return new ArrayList<>(a.blocos.values());
+    }
+    public static List<Bloco> desenhar(Raca r,int nivel,VariacaoBase variacao,Long semente) {
+        return semente==null?desenhar(r,nivel,variacao):PlantaRacial.desenhar(r,nivel,variacao,semente);
+    }
+    public static List<Bloco> desenhar(Raca r,int nivel,VariacaoBase variacao,Long semente,AmbienteBase ambiente) {
+        return semente==null?desenhar(r,nivel,variacao):PlantaRacial.desenhar(r,nivel,variacao,semente,ambiente);
+    }
+    public static List<Bloco> desenhar(Raca r,int nivel,VariacaoBase variacao,Long semente,AmbienteBase ambiente,int versao) {
+        if(versao>4)throw new IllegalArgumentException("Versão de projeto mais nova que este gerador: "+versao);
+        if(semente!=null&&versao==4){if(r!=Raca.HUMANO)throw new IllegalArgumentException("Projeto humano incompatível com a raça");return PlantaHumana.desenhar(nivel,semente,variacao);}
+        if(semente!=null&&versao==3)return PlantaComposta.desenhar(r,nivel,variacao,semente,ambiente);
+        return semente!=null&&versao==2?PlantaReferencias.desenhar(r,nivel,variacao,semente,ambiente):desenhar(r,nivel,variacao,semente,ambiente);
+    }
+    public static int versaoNova(Raca r){return r==Raca.HUMANO?4:3;}
     private void b(int x,int y,int z,String s) { Bloco v = new Bloco(x,y,z,s,grupo); blocos.put(v.pos(),v); }
     private void area(int x0,int z0,int lx,int lz,int altura) {
         for(int x=x0;x<x0+lx;x++) for(int z=z0;z<z0+lz;z++) {
@@ -33,6 +51,24 @@ public final class PlantaAldeia {
         String s=p.luz(); b(x,y,z,s.endsWith("lantern") && !s.equals("sea_lantern") ? s+"[hanging="+pendente+"]" : s);
     }
     private void teto(int x0,int z0,int lx,int lz,int y0) {
+        if(variacao==VariacaoBase.TERRACOS) {
+            for(int x=x0-1;x<=x0+lx;x++)for(int z=z0-1;z<=z0+lz;z++) {
+                b(x,y0,z,p.laje()+"[type=bottom]");
+                if(x==x0-1||x==x0+lx||z==z0-1||z==z0+lz)b(x,y0+1,z,p.base());
+            }
+            return;
+        }
+        if(variacao==VariacaoBase.PAVILHOES) {
+            for(int dz=-1;dz<=lz;dz++) {
+                int y=y0+Math.min(dz+1,lz-dz);
+                for(int x=x0-1;x<=x0+lx;x++)
+                    b(x,y,z0+dz,dz==lz/2?p.laje()+"[type=bottom]":p.telhado()+"[facing="+(dz<lz/2?"south":"north")+"]");
+                if(dz>=0&&dz<lz)for(int yy=y0;yy<y;yy++) {
+                    b(x0,yy,z0+dz,p.parede());b(x0+lx-1,yy,z0+dz,p.parede());
+                }
+            }
+            return;
+        }
         // A full gable, with solid infill under the slopes and a one-block overhang.
         for(int dx=-1;dx<=lx;dx++) {
             int sobe=Math.min(dx+1,lx-dx);
@@ -120,7 +156,10 @@ public final class PlantaAldeia {
         grupo=salao?"salao":"casa_"+i;
         area(cx-3,cz-3,7,7,7);
         for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) b(cx+x,0,cz+z,"spruce_planks");
-        for(int x=-3;x<=3;x++) for(int z=-3;z<=3;z++) b(cx+x,5-Math.abs(x),cz+z,"white_wool");
+        for(int x=-3;x<=3;x++) for(int z=-3;z<=3;z++) {
+            int y=variacao==VariacaoBase.TERRACOS?3:variacao==VariacaoBase.PAVILHOES?5-Math.abs(z):5-Math.abs(x);
+            b(cx+x,y,cz+z,variacao==VariacaoBase.TRADICIONAL?"white_wool":variacao==VariacaoBase.PAVILHOES?"cyan_wool":"green_wool");
+        }
         for(int z:new int[]{-3,3}) for(int y=1;y<=3;y++) b(cx,y,cz+z,"oak_fence");
         b(cx+1,1,cz-1,"white_bed[facing=north,part=head]");
         b(cx+1,1,cz,"white_bed[facing=north,part=foot]");
@@ -163,7 +202,7 @@ public final class PlantaAldeia {
             for(int i=0;i<c.length;i++){tenda(c[i][0],c[i][1],i,false);caminho(c[i][0],c[i][1]+4);}
         } else {
             casa(0,0,0,true);
-            for(int i=0;i<Construtor.casasPara(nivel);i++){int[] c=casa(i);casa(c[0],c[1],i,false);caminho(c[0],c[1]+4);}
+            for(int i=0;i<casasPara(nivel);i++){int[] c=casa(i);casa(c[0],c[1],i,false);caminho(c[0],c[1]+4);}
             grupo="poco";area(-2,8,5,5,6);
             for(int x=-1;x<=1;x++)for(int z=9;z<=11;z++)b(x,1,z,x==0&&z==10?"water":p.base());
             for(int x:new int[]{-2,2}){b(x,1,10,"oak_fence");b(x,2,10,"oak_fence");}

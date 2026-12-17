@@ -111,6 +111,10 @@ public final class Armazem {
                 r.dono = d == null ? null : UUID.fromString(d);
                 configurationSection2.getStringList("membros").forEach(m -> r.membros.add(UUID.fromString(m)));
                 r.nivel = configurationSection2.getInt("nivel", 1);
+                r.versaoProjeto = configurationSection2.getInt("versaoProjeto", 1);
+                r.ambienteBase = br.reinos.servico.AmbienteBase.carregar(configurationSection2.getString("ambienteBase"));
+                r.sementeBase = configurationSection2.contains("sementeBase") ? configurationSection2.getLong("sementeBase") : null;
+                r.variacaoBase = br.reinos.servico.VariacaoBase.carregar(configurationSection2.getString("variacaoBase"));
                 r.fundadoEm = configurationSection2.getLong("fundadoEm");
                 r.nivelDesde = configurationSection2.getLong("nivelDesde");
                 r.ultimaProducao = configurationSection2.getLong("ultimaProducao");
@@ -248,6 +252,10 @@ public final class Armazem {
             y.set(string + "dono", reino.dono == null ? null : reino.dono.toString());
             y.set(string + "membros", reino.membros.stream().map(UUID::toString).toList());
             y.set(string + "nivel", reino.nivel);
+            y.set(string + "variacaoBase", reino.variacaoBase.name());
+            y.set(string + "sementeBase", reino.sementeBase);
+            y.set(string + "ambienteBase", reino.ambienteBase.name());
+            y.set(string + "versaoProjeto", reino.versaoProjeto);
             y.set(string + "fundadoEm", reino.fundadoEm);
             y.set(string + "nivelDesde", reino.nivelDesde);
             y.set(string + "ultimaProducao", reino.ultimaProducao);

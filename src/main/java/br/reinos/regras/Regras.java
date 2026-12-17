@@ -142,27 +142,7 @@ public final class Regras {
     }
 
     public static boolean habilidadeLiberada(int habilidade, int nivelReino) {
-        return switch (habilidade) {
-            case 1 -> {
-                if (nivelReino >= 2) {
-                    yield true;
-                }
-                yield false;
-            }
-            case 2 -> {
-                if (nivelReino >= 3) {
-                    yield true;
-                }
-                yield false;
-            }
-            case 3 -> {
-                if (nivelReino >= 5) {
-                    yield true;
-                }
-                yield false;
-            }
-            default -> false;
-        };
+        return ProgressaoHabilidades.liberada(habilidade);
     }
 
     public static FaseVida faseVida(long nascido, long agora) {

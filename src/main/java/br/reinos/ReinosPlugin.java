@@ -74,6 +74,7 @@ implements Listener {
     public Corpos corpos;
     public Provador provador;
     public Construtor construtor;
+    public br.reinos.servico.PreviaBase previaBase;
     public Trabalho trabalho;
     public Salao salao;
     public br.reinos.servico.Aventura aventura;
@@ -120,6 +121,7 @@ implements Listener {
         this.evolucao = new br.reinos.servico.Evolucao(this);
         Bukkit.getScheduler().runTaskTimer(this,this.materiais::tique,100L,100L);
         this.trabalho = new Trabalho(this);
+        this.previaBase = new br.reinos.servico.PreviaBase(this);
         this.racas = new Racas(this);
         this.exposicao = new br.reinos.servico.Exposicao(this);
         this.skins = new Skins(this);
@@ -234,6 +236,7 @@ implements Listener {
         if (this.eventos != null) this.eventos.desligar();
         if (this.evolucao != null) this.evolucao.pararTudo();
         if (this.rotina != null) this.rotina.desligar();
+        if (this.previaBase != null) this.previaBase.fecharTodos();
         if (this.construtor != null) this.construtor.salvar();
         if (this.corpos != null) {
             this.corpos.removerTodos();

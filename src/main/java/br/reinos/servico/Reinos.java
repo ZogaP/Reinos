@@ -42,7 +42,7 @@ public final class Reinos {
         return null;
     }
 
-    public R fundar(UUID dono, String nomeJogador, String nome, String mundo, int x, int y, int z) {
+    public R validarFundacao(UUID dono, String nomeJogador, String nome, String mundo, int x, int y, int z) {
         Dados.Jogador j = this.a.jogador(dono, nomeJogador);
         if (j.reino != null) {
             return R.erro("Voc\u00ea j\u00e1 faz parte de um reino.");
@@ -65,8 +65,18 @@ public final class Reinos {
             if (o.mundo == null || !o.mundo.equals(mundo) || !((d = Math.hypot(o.x - x, o.z - z)) < (double)(Regras.raioTerritorio(o.nivel) + 32))) continue;
             return R.erro("Muito perto do territ\u00f3rio de " + o.nome + ".");
         }
+        return R.ok("Local disponível.");
+    }
+
+    public R fundar(UUID dono, String nomeJogador, String nome, String mundo, int x, int y, int z) {
+        R validacao=validarFundacao(dono,nomeJogador,nome,mundo,x,y,z);
+        if(!validacao.ok())return validacao;
+        Dados.Jogador j=this.a.jogador(dono,nomeJogador);
+        String id=Reinos.slug(nome);
         long t = this.a.agora();
         Dados.Reino r = new Dados.Reino(id, nome.trim());
+        r.sementeBase = java.util.UUID.randomUUID().getMostSignificantBits();
+        r.versaoProjeto = PlantaAldeia.versaoNova(j.raca);
         r.dono = dono;
         r.membros.add(dono);
         r.fundadoEm = t;

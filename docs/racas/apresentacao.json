@@ -1,0 +1,1214 @@
+{
+  "edicao": 2,
+  "titulo": "REINOS — personagens e armas",
+  "progressao": [
+    {
+      "nivel": 1,
+      "nome": "Acampamento",
+      "potencia": 100,
+      "duracao": 100,
+      "recarga": 100
+    },
+    {
+      "nivel": 2,
+      "nome": "Vila",
+      "potencia": 110,
+      "duracao": 105,
+      "recarga": 95
+    },
+    {
+      "nivel": 3,
+      "nome": "Cidade",
+      "potencia": 120,
+      "duracao": 110,
+      "recarga": 90
+    },
+    {
+      "nivel": 4,
+      "nome": "Fortaleza",
+      "potencia": 130,
+      "duracao": 115,
+      "recarga": 85
+    },
+    {
+      "nivel": 5,
+      "nome": "Reino",
+      "potencia": 140,
+      "duracao": 120,
+      "recarga": 80
+    }
+  ],
+  "racas": [
+    {
+      "nome": "Humano",
+      "identidade": "Versatilidade, liderança e capacidade de se reerguer. Cultura medieval com enxaimel e telhados azuis.",
+      "vida": "12 corações",
+      "passivas": [
+        [
+          "Segundo Fôlego",
+          "Ao sobreviver a um golpe que deixe a vida em 30% ou menos, recebe Resistência I e Regeneração II por 6 s. Recarga de 90 s. Não salva de um golpe fatal."
+        ],
+        [
+          "Liderança",
+          "Reduz em 15% os recursos e as coroas exigidos para evoluir o reino, quando houver cobrança. Os requisitos de tempo continuam valendo; esta proposta não cria uma taxa de coroas."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Não tem imunidade racial nem defesa constante. O Segundo Fôlego tem recarga longa e depende de sobreviver ao golpe.",
+        "Sem penalidade numérica racial direta; parte de sua força está na evolução do reino."
+      ],
+      "arma": {
+        "nome": "Espada Longa do Legado",
+        "dano": "7,5 / 9 / 11",
+        "ritmo": "1,6 / 1,7 / 1,8 ataques/s",
+        "alcance": "Corpo a corpo normal",
+        "efeitos": [
+          [
+            "Golpe de Decisão",
+            "Três ataques totalmente carregados que causem dano no mesmo inimigo em até 6 s: o terceiro recebe +25% / +35% / +50% de dano. Recarga de 6 s após ativar."
+          ],
+          [
+            "Proteção nas evoluções",
+            "Estágio II: Resistência I por 2 s ao ativar. Estágio III: Resistência I por 3 s."
+          ]
+        ],
+        "limites": "Trocar de alvo ou exceder o intervalo perde a sequência. Golpes bloqueados ou sem dano não contam. Sem cura, área ou alcance extra.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Golpe de Decisão: terceiro acerto +25%.",
+          "Terceiro acerto +35%; Resistência I por 2 s.",
+          "Terceiro acerto +50%; Resistência I por 3 s."
+        ],
+        "comum": "Três golpes totalmente carregados, com dano, no mesmo inimigo em até 6 s. Recarga de 6 s após ativar. Troca de alvo, bloqueio e perda do intervalo impedem a sequência."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "HUMANO",
+        "grupo": "VERSATIL",
+        "principal": "Combatente versátil",
+        "secundario": "Liderança e sobrevivência"
+      }
+    },
+    {
+      "nome": "Anão",
+      "identidade": "Povo resistente das forjas e da pedra; salões subterrâneos, arcos e terraços.",
+      "vida": "14 corações",
+      "passivas": [
+        [
+          "Corpo da montanha",
+          "40% de resistência a empurrões e imunidade a fogo e lava."
+        ],
+        [
+          "Mestre da mineração",
+          "Velocidade de mineração +50%. Corpo pequeno."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Velocidade de movimento −3%. Não possui cura racial própria."
+      ],
+      "arma": {
+        "nome": "Picareta-Martelo da Forja",
+        "dano": "9 / 11 / 14",
+        "ritmo": "1,1 / 1,15 / 1,2 ataques/s",
+        "alcance": "Corpo a corpo normal",
+        "efeitos": [
+          [
+            "Mineração",
+            "Eficiência de ferramenta de ferro / diamante / netherita nos estágios I / II / III. No III, modo 3 × 3 opcional, respeitando proteções."
+          ],
+          [
+            "Impacto Rúnico",
+            "Golpe totalmente carregado, recarga de 6 s. I: empurrão e Lentidão I por 2 s. II: acrescenta desativação de escudo por 2 s. III: Lentidão II por 2 s, escudo por 3 s e onda de choque de raio 2, causando 40% do dano do golpe a outros inimigos."
+          ]
+        ],
+        "limites": "Arma lenta; a onda de combate não quebra terreno. O modo de mineração precisa respeitar permissões e construções.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Minera como ferro. Impacto: empurrão e Lentidão I por 2 s.",
+          "Minera como diamante. Mantém o impacto e desativa escudo por 2 s.",
+          "Minera como netherita; modo 3 × 3 opcional. Lentidão II por 2 s, escudo por 3 s e onda em raio 2 com 40% de dano secundário."
+        ],
+        "comum": "Impacto exige golpe totalmente carregado, recarga de 6 s. O modo 3 × 3 respeita proteções; a onda de combate não quebra o terreno."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "ANAO",
+        "grupo": "TANQUE",
+        "principal": "Tanque",
+        "secundario": "Combate pesado"
+      }
+    },
+    {
+      "nome": "Gnomo",
+      "identidade": "Ser ligado à terra, às rochas e ao mundo oculto sob as colinas. Não é uma repetição do minerador anão.",
+      "vida": "10 corações",
+      "passivas": [
+        [
+          "Corpo compacto",
+          "Corpo pequeno e velocidade de movimento +10%."
+        ],
+        [
+          "Manto da Terra",
+          "Agachar por 2 s perto de terra ou rocha natural camufla corpo, equipamento e nome. Pode se mover agachado. Atacar, correr ou sofrer dano revela; recarga de 10 s após romper a camuflagem."
+        ],
+        [
+          "Sentido telúrico",
+          "Percebe direção e distância de inimigos em movimento e apoiados no chão a até 12 blocos, inclusive através de paredes. Não detecta inimigos parados nem voando."
+        ],
+        [
+          "Emboscada da terra",
+          "Primeiro golpe em até 5 s após sair da camuflagem: +40% de dano e Lentidão II por 3 s. Recarga de 20 s. Vale para combate corpo a corpo, projéteis e magias ofensivas."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Pouca vida, sem cura ou defesa permanente. Depende de terreno adequado e preparação; alvos imóveis ou aéreos escapam de seu sentido."
+      ],
+      "arma": {
+        "nome": "Cetro Telúrico",
+        "dano": "6,5 / 8,5 / 11, mágico",
+        "ritmo": "Um disparo a cada 1,1 / 1 / 0,9 s",
+        "alcance": "14 / 17 / 20 blocos",
+        "efeitos": [
+          [
+            "Projétil mineral",
+            "Não gasta munição, é visível e para em paredes."
+          ],
+          [
+            "Carga telúrica",
+            "Segurar o cetro por 3 s sem disparar carrega o próximo tiro; pode se mover. Guardar a arma desfaz a carga, e errar a consome. I: +25% de dano e pequeno empurrão. II: +35% e Lentidão I por 2 s. III: +50%, Lentidão I por 2 s e fragmentos contra alvos secundários em raio 2, com 40% do dano do disparo."
+          ]
+        ],
+        "limites": "A carga exige preparação. Não atravessa obstáculos e não oferece cura ou escudo.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Carga: +25% de dano e pequeno empurrão. Alcance 14.",
+          "Carga: +35% e Lentidão I por 2 s. Alcance 17.",
+          "Carga: +50%, Lentidão I por 2 s e fragmentos em raio 2 com 40% de dano secundário. Alcance 20."
+        ],
+        "comum": "Projéteis minerais visíveis, sem munição e bloqueados por paredes. Segurar por 3 s sem atirar carrega o próximo tiro; pode se mover. Guardar desfaz a carga e errar a consome."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "GNOMO",
+        "grupo": "MAGO",
+        "principal": "Mago de emboscada",
+        "secundario": "Controle e camuflagem"
+      }
+    },
+    {
+      "nome": "Elfo",
+      "identidade": "Agilidade, visão e vínculo com a vegetação. Arqueiro natural, sem restringir a escolha de classe.",
+      "vida": "10 corações",
+      "passivas": [
+        [
+          "Graça élfica",
+          "Velocidade +15%, salto mais alto e margem de queda segura aumentada em 4 blocos."
+        ],
+        [
+          "Olhos e reflexos",
+          "Visão noturna permanente e dano recebido de projéteis −20%."
+        ],
+        [
+          "Afinidade com o arco",
+          "Dano causado com arco +20%."
+        ],
+        [
+          "Renovação da floresta",
+          "Após 8 s sem sofrer dano, perto de vegetação natural, regenera 1 coração a cada 4 s. Sofrer dano interrompe a regeneração."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Recebe 20% mais empurrão. Pouca vida e nenhuma defesa racial especial contra ataques corpo a corpo ou magia.",
+        "A regeneração depende da vegetação e de uma pausa sem sofrer dano."
+      ],
+      "arma": {
+        "nome": "Arco da Madeira Viva",
+        "dano": "8 / 10 / 12, flecha totalmente carregada",
+        "ritmo": "Carregamento normal de arco",
+        "alcance": "Trajetória de arco; sem alcance extra numérico definido",
+        "efeitos": [
+          [
+            "Estágio I",
+            "Flechas seguem em linha reta, sem gravidade. Começa com 32 flechas comuns."
+          ],
+          [
+            "Estágio II",
+            "Mantém o efeito anterior e atravessa um inimigo para poder atingir outro."
+          ],
+          [
+            "Estágio III",
+            "Mantém os anteriores; flechas comuns deixam de ser consumidas, mas as especiais são consumidas. Uma flecha totalmente carregada produz empurrão de vento em raio 2 no impacto, com recarga de 8 s e sem dano extra em área."
+          ]
+        ],
+        "limites": "O bônus racial de arco entra uma única vez. A interação da perfuração com escudos ainda precisa de decisão e validação.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Flechas retas, sem gravidade; recebe 32 flechas comuns.",
+          "Mantém trajetória reta e perfura um inimigo para acertar outro.",
+          "Mantém os anteriores, sem consumir flechas comuns. Flechas especiais são consumidas. Flecha carregada empurra em raio 2 no impacto, sem dano extra, a cada 8 s."
+        ],
+        "comum": "Carregamento normal de arco. O bônus racial de arco entra uma vez. A interação da perfuração com escudos ainda precisa ser fechada."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "ELFO",
+        "grupo": "ATIRADOR",
+        "principal": "Atirador",
+        "secundario": "Mobilidade"
+      }
+    },
+    {
+      "nome": "Elfo Sombrio",
+      "identidade": "Predador das sombras, venenos e emboscadas; cultura subterrânea de pedra escura e cristais.",
+      "vida": "12 corações",
+      "passivas": [
+        [
+          "Olhos subterrâneos",
+          "Visão noturna e duração de venenos recebidos −50%."
+        ],
+        [
+          "Domínio da penumbra",
+          "Com pouca luz: dano ofensivo +20% e dano de combate recebido −15%."
+        ],
+        [
+          "Peçonha Sombria",
+          "Próximo golpe ofensivo válido aplica Veneno I por 5 s. Recarga de 15 s. Funciona com ataques corpo a corpo, flechas e magias."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Sob sol direto, dano ofensivo −10%. Lugares iluminados removem os bônus da sombra mesmo durante a noite.",
+        "Alvos imunes a veneno anulam essa parte do kit."
+      ],
+      "arma": {
+        "nome": "Adaga do Crepúsculo",
+        "dano": "5,5 / 7,5 / 9,5",
+        "ritmo": "1,8 / 1,9 / 2 ataques/s",
+        "alcance": "2,5 blocos",
+        "efeitos": [
+          [
+            "Golpe Crepuscular",
+            "Golpe totalmente carregado; recarga de 6 s. I: pelas costas, +40% de dano. II: pelas costas OU com pouca luz, +50% e Cegueira por 1 s. III: +60% e Cegueira por 1,5 s nas mesmas condições."
+          ],
+          [
+            "Estágio III",
+            "Abater um inimigo deixa a Peçonha Sombria racial pronta novamente; esse benefício exige possuir a passiva."
+          ]
+        ],
+        "limites": "Costas e escuridão não duplicam o bônus. Alcance curto; sem cura e sem dano em área.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Golpe pelas costas: +40% de dano.",
+          "Pelas costas OU com pouca luz: +50% e Cegueira por 1 s.",
+          "Nas mesmas condições: +60% e Cegueira por 1,5 s. Abate deixa a Peçonha Sombria racial pronta."
+        ],
+        "comum": "Golpe Crepuscular exige ataque totalmente carregado, recarga de 6 s. Costas e escuridão não duplicam o bônus. Recarregar a Peçonha exige possuir a passiva racial."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "ELFO_SOMBRIO",
+        "grupo": "ASSASSINO",
+        "principal": "Assassino",
+        "secundario": "Veneno e enfraquecimento"
+      }
+    },
+    {
+      "nome": "Goblin",
+      "identidade": "O Trapaceiro: pequeno, veloz e oportunista. Assentamentos de palafitas e passarelas.",
+      "vida": "10 corações",
+      "passivas": [
+        [
+          "Pequeno e ligeiro",
+          "Escala corporal de 55% e velocidade +20%."
+        ],
+        [
+          "Golpe pelas costas",
+          "Dano +30% ao atacar pelas costas, compatível com diferentes classes."
+        ],
+        [
+          "Fuga desesperada",
+          "Ao sobreviver com menos de 35% da vida, recebe Velocidade II por 5 s. Recarga de 40 s."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Pouca vida, sem cura ou defesa racial. De frente não recebe o bônus de emboscada.",
+        "Imobilizações dificultam a fuga. A passiva não salva de dano fatal."
+      ],
+      "arma": {
+        "nome": "Faca do Trapaceiro",
+        "dano": "5,5 / 7,5 / 9,5",
+        "ritmo": "1,9 / 2 / 2 ataques/s",
+        "alcance": "2,5 blocos",
+        "efeitos": [
+          [
+            "Golpe Sujo",
+            "Próximo golpe totalmente carregado que cause dano aplica Veneno I por 3 s / Veneno I por 4 s / Veneno II por 4 s. Recarga de 8 s."
+          ],
+          [
+            "Mobilidade",
+            "II: ativar pelas costas concede Velocidade I por 2 s. III: por 3 s. Não soma com a Velocidade II racial; prevalece o efeito mais forte."
+          ]
+        ],
+        "limites": "Veneno não finaliza sozinho, pode ser removido com leite e não afeta imunes. Sem cura ou defesa.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Golpe Sujo: Veneno I por 3 s.",
+          "Veneno I por 4 s. Pelas costas, recebe Velocidade I por 2 s.",
+          "Veneno II por 4 s. Pelas costas, recebe Velocidade I por 3 s."
+        ],
+        "comum": "Golpe Sujo exige acerto carregado que cause dano; recarga de 8 s. Veneno não acumula para farm. Velocidade não soma com a fuga racial: prevalece a mais forte."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "GOBLIN",
+        "grupo": "ASSASSINO",
+        "principal": "Assassino",
+        "secundario": "Fuga e ataques pelas costas"
+      }
+    },
+    {
+      "nome": "Orc",
+      "identidade": "Força de clã e fúria que cresce quando o combate fica perigoso.",
+      "vida": "14 corações",
+      "passivas": [
+        [
+          "Força orc",
+          "+2 pontos de dano corpo a corpo."
+        ],
+        [
+          "Fúria de sobrevivência",
+          "Abaixo de 40% da vida: dano ofensivo +25% e dano de combate recebido −15%."
+        ],
+        [
+          "Sangue de conquista",
+          "Ao abater um inimigo, cura 2 corações e recebe +20% de velocidade por 4 s. Recarga de 10 s."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Velocidade básica −5% e corpo grande. A recuperação exige um abate; entrar na faixa de fúria também significa estar com pouca vida."
+      ],
+      "arma": {
+        "nome": "Machado de Guerra do Clã",
+        "dano": "9,5 / 12,5 / 15,5",
+        "ritmo": "1 / 1,05 / 1,1 ataques/s",
+        "alcance": "Corpo a corpo normal",
+        "efeitos": [
+          [
+            "Golpe do Clã",
+            "Golpe totalmente carregado, recarga compartilhada de 8 s. I: interrompe e desativa o escudo por 5 s, mesmo quando bloqueado."
+          ],
+          [
+            "Estágio II",
+            "Se houver dano à vida, aplica ferimento de 1 ponto por segundo durante 3 s."
+          ],
+          [
+            "Estágio III",
+            "Ferimento de 4 s e cone frontal de 3 blocos contra alvos secundários, causando 40% do dano do golpe. Ferimentos não acumulam."
+          ]
+        ],
+        "limites": "Um golpe sem dano à vida não aplica ferimento. Ataques lentos deixam aberturas; a arma não cura.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Golpe do Clã desativa escudo por 5 s, inclusive quando bloqueado.",
+          "Mantém o efeito do escudo; golpe que causa dano à vida aplica ferimento de 1 ponto/s por 3 s.",
+          "Ferimento por 4 s e cone frontal de 3 blocos, com 40% do dano em alvos secundários."
+        ],
+        "comum": "Golpe totalmente carregado, recarga compartilhada de 8 s. Ferimentos não acumulam; um golpe bloqueado sem dano à vida não causa ferimento."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "ORC",
+        "grupo": "LUTADOR",
+        "principal": "Lutador",
+        "secundario": "Fúria e abates em sequência"
+      }
+    },
+    {
+      "nome": "Gigante",
+      "identidade": "Força monumental e presença física. Nome de exibição aprovado em substituição a Meio-Gigante.",
+      "vida": "18 corações",
+      "passivas": [
+        [
+          "Corpo colossal",
+          "Escala corporal de 150%, +3 pontos de dano corpo a corpo e +1 bloco de alcance corpo a corpo."
+        ],
+        [
+          "Inabalável",
+          "Resistência a empurrões de 60% e dano de explosões recebido −30%."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Velocidade −8%, precisa de passagens com 3 blocos de altura e consome fome 30% mais depressa.",
+        "Corpo grande e ausência de cura racial."
+      ],
+      "arma": {
+        "nome": "Clava dos Antigos",
+        "dano": "11 / 14 / 17",
+        "ritmo": "0,85 / 0,9 / 0,95 ataques/s",
+        "alcance": "+0,5 bloco da arma, além do +1 bloco racial",
+        "efeitos": [
+          [
+            "Impacto Titânico",
+            "Golpe totalmente carregado, recarga de 8 s. I: Lentidão I por 2 s. II: acrescenta onda em raio 2 com 30% do dano do golpe contra alvos secundários. III: Lentidão II por 2 s, onda em raio 3 com 40% do dano e empurrão."
+          ]
+        ],
+        "limites": "Muito lenta; não destrói terreno e não oferece cura ou defesa.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Impacto Titânico: Lentidão I por 2 s.",
+          "Mantém a lentidão e cria onda em raio 2 com 30% de dano secundário.",
+          "Lentidão II por 2 s; onda em raio 3 com 40% de dano secundário e empurrão."
+        ],
+        "comum": "Golpe totalmente carregado, recarga de 8 s. O bônus de alcance da clava se soma ao +1 bloco racial. Não destrói terreno."
+      },
+      "notas": "Na futura migração, preservar a compatibilidade com identificadores antigos de Meio-Gigante; mudar o nome visível não deve apagar dados.",
+      "perfil": {
+        "chave": "MEIO_GIGANTE",
+        "grupo": "TANQUE",
+        "principal": "Tanque",
+        "secundario": "Alcance e impacto"
+      }
+    },
+    {
+      "nome": "Draconiano",
+      "identidade": "Herança dracônica de escamas e brasa; pedra vulcânica, terraços e silhuetas marcantes.",
+      "vida": "13 corações",
+      "passivas": [
+        [
+          "Sangue de dragão",
+          "Imunidade a fogo e lava."
+        ],
+        [
+          "Escamas",
+          "Dano recebido de ataques corpo a corpo e projéteis −15%."
+        ],
+        [
+          "Brasa ancestral",
+          "Golpes ofensivos incendeiam o alvo por 3 s, com recarga de 4 s. Vale para diferentes classes e não deve incendiar construções."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Na água, recebe Lentidão I. Corpo maior e nenhuma cura racial.",
+        "Água e imunidade a fogo reduzem a utilidade das chamas. Escamas não dão proteção especial contra veneno ou magia."
+      ],
+      "arma": {
+        "nome": "Cimitarra da Brasa Ancestral",
+        "dano": "7,5 / 10 / 13",
+        "ritmo": "1,6 / 1,65 / 1,7 ataques/s",
+        "alcance": "Corpo a corpo normal",
+        "efeitos": [
+          [
+            "Predador das chamas",
+            "+10% / +15% / +20% de dano contra inimigos em chamas."
+          ],
+          [
+            "Estágio III",
+            "Após 10 s fora de combate, segurando a arma perto de lava ou fogueira acesa, cura 1 coração a cada 5 s."
+          ]
+        ],
+        "limites": "O bônus depende de o alvo estar queimando. Cura apenas fora de combate e perto da fonte de calor; sem defesa extra em combate.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "+10% de dano contra inimigos em chamas.",
+          "+15% de dano contra inimigos em chamas.",
+          "+20% contra inimigos em chamas. Após 10 s fora de combate, segurando a arma junto de lava ou fogueira acesa, cura 1 coração a cada 5 s."
+        ],
+        "comum": "Fogo precisa estar ativo no alvo para conceder o bônus. A cura do III é fora de combate; água e imunidade a fogo são contrajogo."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "DRACONIANO",
+        "grupo": "LUTADOR",
+        "principal": "Lutador resistente",
+        "secundario": "Pressão com fogo"
+      }
+    },
+    {
+      "nome": "Morto-vivo",
+      "identidade": "Persistência além da morte. O início sob o sol deve continuar difícil.",
+      "vida": "12 corações",
+      "passivas": [
+        [
+          "Corpo sem vida",
+          "Imune a veneno e afogamento; não sente fome."
+        ],
+        [
+          "Recomposição",
+          "Depois de 10 s sem sofrer dano, regenera 1 coração a cada 3 s. Novo dano interrompe."
+        ],
+        [
+          "Recusa da morte",
+          "Um golpe fatal deixa 1 ponto de vida, equivalente a meio coração, e concede Resistência II por 3 s. Recarga de 180 s. Não protege do vazio."
+        ],
+        [
+          "Proteção solar conquistada",
+          "Capacete comum apenas atrasa a ignição e reduz o dano solar pela metade. Capuz Funerário fabricável a partir da Vila protege totalmente do sol; não vem no kit inicial."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Queima sob sol direto sem proteção total. Dano de fogo recebido +30%.",
+        "O capuz não concede imunidade a fogo ou lava; a recomposição exige uma pausa sem dano."
+      ],
+      "arma": {
+        "nome": "Foice das Criptas",
+        "dano": "7,5 / 10 / 13",
+        "ritmo": "1,5 / 1,55 / 1,6 ataques/s",
+        "alcance": "+0,5 bloco",
+        "efeitos": [
+          [
+            "Colheita",
+            "Abate de inimigo cura 1 / 1,5 / 2 corações. Recarga de 6 s."
+          ],
+          [
+            "Estágio II",
+            "Golpe carregado realiza varredura curta em raio 2, com 30% do dano contra alvos secundários. Recarga de 8 s; mantido no III."
+          ],
+          [
+            "Estágio III",
+            "Abate ergue 1 esqueleto por 15 s. Recarga de 30 s, máximo de 1, sem itens ou experiência. Apenas inimigos legítimos; não usar aliados, mascotes ou invocações para farmar."
+          ]
+        ],
+        "limites": "A arma depende de abates para curar ou invocar. Não adiciona uma segunda proteção contra morte.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Abate cura 1 coração.",
+          "Abate cura 1,5 coração. Golpe carregado varre raio 2 com 30% de dano secundário; recarga de 8 s.",
+          "Abate cura 2 corações. Mantém varredura; abate invoca 1 esqueleto por 15 s, recarga de 30 s, máximo de um, sem itens ou XP."
+        ],
+        "comum": "Cura por abate: recarga de 6 s. Abates válidos, sem farm de aliados, mascotes ou invocações. O esqueleto não deve agredir aliados."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "MORTO_VIVO",
+        "grupo": "TANQUE",
+        "principal": "Tanque de sustentação",
+        "secundario": "Regeneração e sobrevivência"
+      }
+    },
+    {
+      "nome": "Tritão",
+      "identidade": "Povo atlante do fundo do mar. O assentamento deve ficar totalmente submerso.",
+      "vida": "12 corações",
+      "passivas": [
+        [
+          "Filho do oceano",
+          "Respira debaixo d’água, tem visão noturna subaquática e Graça dos Golfinhos."
+        ],
+        [
+          "Domínio submerso",
+          "Submerso: dano ofensivo +20% e dano de combate recebido −20%. Minera e coloca blocos normalmente na água."
+        ],
+        [
+          "Maestria do tridente",
+          "Dano com tridente +20%, tanto corpo a corpo quanto arremessado."
+        ],
+        [
+          "Afinidade Aquática adaptada",
+          "Capacete com Afinidade Aquática remove a penalidade racial de mineração em terra. Não remove outras limitações terrestres."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Fora da água, mineração 5 vezes mais lenta e colocação limitada a 2 blocos por segundo.",
+        "Precisa manter a hidratação, com o sistema de cantil já previsto. Chuva hidrata, mas não concede os bônus de combate de estar submerso.",
+        "Sem cura racial. Afinidade Aquática não elimina hidratação nem o limite de colocação."
+      ],
+      "arma": {
+        "nome": "Tridente das Marés",
+        "dano": "7,5 / 10 / 13",
+        "ritmo": "1,5 / 1,55 / 1,6 ataques corpo a corpo/s",
+        "alcance": "+0,5 bloco no corpo a corpo",
+        "efeitos": [
+          [
+            "Marés",
+            "+10% / +15% / +20% de dano contra alvo molhado: na água ou exposto à chuva. Modelo de três pontas em todos os estágios."
+          ],
+          [
+            "Estágio II",
+            "Lealdade III nativa: retorna depois do arremesso."
+          ],
+          [
+            "Estágio III",
+            "Raio contra alvo molhado acrescenta 4 pontos de dano, com recarga de 10 s. Efeito visual sem incendiar o mundo."
+          ]
+        ],
+        "limites": "No estágio inicial, precisa recuperar o tridente lançado. Em alvo seco perde os efeitos dependentes de água.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "+10% de dano em alvo molhado; precisa recuperar a arma após arremessar.",
+          "+15% em alvo molhado e Lealdade III, retornando após arremesso.",
+          "+20% em alvo molhado e Lealdade III. Raio acrescenta 4 pontos de dano em alvo molhado a cada 10 s, sem incêndio."
+        ],
+        "comum": "Três pontas em todos os estágios. Molhado significa na água ou exposto à chuva. O bônus racial de tridente é separado dos números de dano da arma."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "TRITAO",
+        "grupo": "LUTADOR",
+        "principal": "Duelista aquático",
+        "secundario": "Domínio submerso"
+      }
+    },
+    {
+      "nome": "Licantropo",
+      "identidade": "Caçador que se transforma à noite, guiado pelo cheiro de sangue.",
+      "vida": "13 corações",
+      "passivas": [
+        [
+          "Duas formas",
+          "Durante o dia, velocidade +5%. À noite, escala corporal de 130%, bônus total de velocidade de +20% e +3 pontos de dano corpo a corpo."
+        ],
+        [
+          "Faro de sangue",
+          "Percebe a direção de inimigos com menos de 50% da vida a até 12 blocos, mesmo atrás de cobertura; funciona de dia e de noite."
+        ],
+        [
+          "Regeneração",
+          "Após 10 s sem sofrer dano, cura 1 coração a cada 6 s de dia ou 3 s à noite. Sofrer dano interrompe."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Recebe +30% de dano de armas de ferro. Ferro substitui a ideia de prata: não criar um material de prata para esse efeito.",
+        "De dia perde a forma e os bônus noturnos; à noite fica maior. A regeneração para ao sofrer dano."
+      ],
+      "arma": {
+        "nome": "Garra da Lua",
+        "dano": "6 / 8 / 10",
+        "ritmo": "1,8 / 1,9 / 2 ataques/s",
+        "alcance": "2,5 blocos",
+        "efeitos": [
+          [
+            "Arma de punho",
+            "Uma única arma deixa a outra mão disponível. À noite: +1 / +1,5 / +2 pontos de dano."
+          ],
+          [
+            "Estágio II",
+            "Golpe carregado causa ferimento de 1 ponto por segundo por 3 s. Recarga de 8 s, sem acúmulo."
+          ],
+          [
+            "Estágio III",
+            "Ferimento dura 4 s. Alvo atingido fica rastreável pelo Faro por 6 s, mesmo acima de 50% da vida."
+          ]
+        ],
+        "limites": "Alcance curto, menor força de dia e nenhuma cura própria da arma. Armas inimigas de ferro continuam perigosas.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "À noite, acrescenta 1 ponto de dano.",
+          "À noite, +1,5 ponto. Golpe carregado: ferimento de 1 ponto/s por 3 s, recarga de 8 s.",
+          "À noite, +2 pontos. Ferimento por 4 s; alvo atingido pode ser rastreado pelo Faro por 6 s mesmo acima de 50% da vida."
+        ],
+        "comum": "Uma arma de punho; a outra mão fica disponível. Ferimentos não acumulam. Alcance curto em todos os estágios."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "LICANTROPO",
+        "grupo": "LUTADOR",
+        "principal": "Caçador",
+        "secundario": "Perseguição e combate próximo"
+      }
+    },
+    {
+      "nome": "Fada",
+      "identidade": "Pequena protetora feérica: voo baixo, evasão e apoio de cura.",
+      "vida": "8 corações",
+      "passivas": [
+        [
+          "Corpo feérico",
+          "Escala de 40% e velocidade +10%."
+        ],
+        [
+          "Asas",
+          "Voo a no máximo 3 blocos acima do chão e Queda Lenta. Não funciona como voo subaquático."
+        ],
+        [
+          "Véu feérico",
+          "Após 15 s sem causar nem receber dano, o próximo golpe de combate recebido tem o dano reduzido em 50%."
+        ],
+        [
+          "Aura restauradora",
+          "Cura recebida por si e aliados a até 6 blocos +25%. Auras iguais não acumulam; o efeito não cria uma fonte de cura sozinho."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Muito pouca vida. Armas de ferro causam +25% de dano recebido; o Véu ainda pode reduzir o golpe.",
+        "Depois de consumir o Véu, fica exposta até conseguir nova pausa. Sem voo debaixo d’água."
+      ],
+      "arma": {
+        "nome": "Varinha do Pólen Estelar",
+        "dano": "7 / 9,5 / 12, mágico",
+        "ritmo": "Um disparo a cada 1,2 / 1,1 / 1 s",
+        "alcance": "Alcance numérico ainda não definido",
+        "efeitos": [
+          [
+            "Pólen restaurador",
+            "Acertar um inimigo válido cura o aliado com menor porcentagem de vida a até 6 blocos da conjuradora, incluindo a própria Fada. Recarga de 8 s. I: 0,5 coração. II: 0,75 coração. III: 1 coração em até dois aliados."
+          ],
+          [
+            "Estágios II e III",
+            "Leve correção de trajetória do projétil, sem atravessar paredes. Sem munição. O bônus racial de cura é aplicado separadamente."
+          ]
+        ],
+        "limites": "Sem acerto em inimigo válido, não há cura gratuita. Continua frágil e depende de posicionamento.",
+        "status": "Proposta apresentada; sem confirmação individual registrada",
+        "tiers": [
+          "Acertar inimigo cura 0,5 coração no aliado com menor porcentagem de vida em raio 6 da Fada, incluindo ela.",
+          "Cura 0,75 coração e tem leve correção de trajetória, bloqueada por paredes.",
+          "Cura 1 coração em até dois aliados; mantém a correção de trajetória."
+        ],
+        "comum": "Sem munição. Cura ao acertar inimigo válido, recarga de 8 s. O bônus racial de cura é aplicado separadamente; não existe cura gratuita por disparar no vazio."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "FADA",
+        "grupo": "SUPORTE",
+        "principal": "Suporte",
+        "secundario": "Cura e evasão"
+      }
+    },
+    {
+      "nome": "Vampiro",
+      "identidade": "Predador noturno que se alimenta de seres vivos. Arma natural aprovada: Presas Sanguinárias.",
+      "vida": "12 corações",
+      "passivas": [
+        [
+          "Senhor da noite",
+          "À noite, velocidade +15% e dano ofensivo +20%."
+        ],
+        [
+          "Sede de sangue",
+          "Rouba vida equivalente a 20% do dano real causado a inimigos vivos, limitado a 1 coração por segundo. Não funciona em aliados nem mortos-vivos."
+        ],
+        [
+          "Forma de morcego",
+          "Pode voar como morcego à noite após 10 s fora de combate. Sofrer dano encerra a forma; precisa voltar à forma normal para atacar."
+        ],
+        [
+          "Proteção solar conquistada",
+          "Capacete comum apenas atrasa a ignição e reduz o dano solar pela metade. Capuz Sombrio fabricável a partir da Vila dá proteção solar total; não faz parte do kit inicial."
+        ]
+      ],
+      "ativas": [],
+      "fraquezas": [
+        "Queima sob sol direto sem proteção total. De dia perde bônus noturnos e forma de morcego.",
+        "Não regenera vida naturalmente pela comida; pode usar poções e cura de aliados. Mortos-vivos impedem a alimentação."
+      ],
+      "arma": {
+        "nome": "Presas Sanguinárias",
+        "dano": "7 / 9,5 / 12",
+        "ritmo": "1,1 / 1,2 / 1,3 ataques/s",
+        "alcance": "2 blocos",
+        "efeitos": [
+          [
+            "Arma natural permanente",
+            "Mordida selecionável, representada pelas presas no rosto; evolução permanente e inquebrável. Não impede usar outras armas ou classes."
+          ],
+          [
+            "Roubo de vida",
+            "I: 30% do dano real, limite de 1 coração/s. II: 40%, limite de 1,5 coração/s. III: 50%, limite de 2 corações/s. Ao morder, substitui o roubo racial de 20%; não soma. Outras armas e magias mantêm a passiva comum."
+          ],
+          [
+            "Marca de Sangue — II e III",
+            "Mordida totalmente carregada marca por 5 s e revela direção a até 8 blocos, inclusive através de obstáculos. Recarga de aplicação de 8 s. III: +15% de dano contra a vítima marcada."
+          ]
+        ],
+        "limites": "Roubo e marca não funcionam em mortos-vivos, aliados ou ilusões; a mordida física ainda pode ferir mortos-vivos. Cura usa dano após defesas e sofre redução de cura. Sem área ou imobilização; exige extrema proximidade.",
+        "status": "Aprovada na conversa",
+        "tiers": [
+          "Rouba 30% do dano real, limitado a 1 coração por segundo.",
+          "Rouba 40%, limitado a 1,5 coração/s. Mordida carregada aplica Marca de Sangue.",
+          "Rouba 50%, limitado a 2 corações/s. Mantém a Marca; +15% de dano contra a vítima marcada."
+        ],
+        "comum": "Arma natural selecionável, permanente e evolutiva. Ao morder, o roubo da arma substitui os 20% raciais. Marca no II/III dura 5 s e revela direção a até 8 blocos, inclusive por paredes; aplicação com recarga de 8 s."
+      },
+      "notas": "Substitui o Florete Carmesim, que foi rejeitado. O visual das presas e a seleção da mordida ainda precisam de protótipo e inspeção no cliente.",
+      "perfil": {
+        "chave": "VAMPIRO",
+        "grupo": "LUTADOR",
+        "principal": "Duelista de sustentação",
+        "secundario": "Roubo de vida"
+      }
+    },
+    {
+      "nome": "Múmia",
+      "identidade": "Maldição funerária, resistência do corpo preservado e ataduras que alcançam o inimigo.",
+      "vida": "14 corações",
+      "passivas": [
+        [
+          "Corpo preservado",
+          "Imune a veneno e afogamento; não sente fome."
+        ],
+        [
+          "Ataduras protetoras",
+          "Dano físico recebido de ataques corpo a corpo e projéteis −20%."
+        ],
+        [
+          "Maldição do Faraó",
+          "Próximo golpe ofensivo válido aplica Wither I e reduz em 30% a cura recebida pelo alvo por 6 s. Recarga de 12 s."
+        ]
+      ],
+      "ativas": [
+        [
+          "Atadura do Sepulcro",
+          "Disparo de atadura em linha reta, alcance de 12 blocos. Acerta o primeiro inimigo, puxa a própria Múmia até ele e o enraíza por 1,5 s. Recarga de 15 s; errar consome a recarga. Paredes bloqueiam. A raiz impede movimento e salto, mas permite atacar e se defender."
+        ]
+      ],
+      "fraquezas": [
+        "Velocidade −5%, dano de fogo recebido +50% e nenhuma cura ou segunda chance racial.",
+        "Não foi definida queima solar inerente para a Múmia."
+      ],
+      "arma": {
+        "nome": "Khopesh dos Selos Antigos",
+        "dano": "7,5 / 10 / 13,5",
+        "ritmo": "1,4 / 1,45 / 1,5 ataques/s",
+        "alcance": "Corpo a corpo normal",
+        "efeitos": [
+          [
+            "Selo de Profanação",
+            "Golpe totalmente carregado que cause dano; recarga de 8 s. I: dano causado pelo alvo −10% por 3 s. II: −15% por 3 s e Cegueira por 1 s. III: −20% por 4 s e Cegueira por 1,5 s. Afeta ataques e magias; selos iguais não acumulam."
+          ]
+        ],
+        "limites": "Precisa acertar antes de reduzir a ameaça. Sem cura, área ou alcance extra.",
+        "status": "Proposta apresentada; sem confirmação individual registrada",
+        "tiers": [
+          "Selo reduz em 10% o dano ofensivo do alvo por 3 s.",
+          "Redução de 15% por 3 s e Cegueira por 1 s.",
+          "Redução de 20% por 4 s e Cegueira por 1,5 s."
+        ],
+        "comum": "Selo de Profanação: golpe carregado que cause dano, recarga de 8 s. Afeta ataques e magias; selos iguais não acumulam."
+      },
+      "notas": "A invocação de dois guardiões mumificados foi descartada. A atadura foi escolhida em seu lugar, inspirada no Q do Amumu.",
+      "perfil": {
+        "chave": "MUMIA",
+        "grupo": "TANQUE",
+        "principal": "Tanque de iniciação",
+        "secundario": "Imobilização e maldições"
+      }
+    },
+    {
+      "nome": "Saci",
+      "identidade": "Folclore brasileiro: uma perna, gorro, vento e travessura. A perna única é requisito visual obrigatório.",
+      "vida": "10 corações",
+      "passivas": [
+        [
+          "Corpo e movimento",
+          "Corpo pequeno, velocidade +15%, salto duplo e dano de queda −50%."
+        ],
+        [
+          "Escapulir",
+          "Duração de Lentidão e enraizamentos recebidos −30%."
+        ],
+        [
+          "Uma perna de verdade",
+          "Modelo deve mostrar uma única perna, com deslocamento em saltos e câmera estável. Não basta pintar uma skin humanoide."
+        ]
+      ],
+      "ativas": [
+        [
+          "Redemoinho",
+          "Avanço de 8 blocos que empurra inimigos próximos ao percurso. Paredes bloqueiam. Recarga de 12 s; não pode ser usado enquanto enraizado."
+        ],
+        [
+          "Fumaça Travessa",
+          "Área de raio 4 por 4 s: reduz a visão e em 15% o dano ofensivo dos inimigos; não afeta aliados. Recarga de 25 s. Animação com cachimbo sem exigir ocupar a mão."
+        ]
+      ],
+      "fraquezas": [
+        "Sem cura ou defesa permanente. Tetos baixos limitam os saltos.",
+        "Golpe de peneira a curta distância bloqueia poderes de vento por 3 s, com intervalo de 20 s por Saci. A representação exata da peneira ainda precisa ser definida."
+      ],
+      "arma": {
+        "nome": "Bastão de Taquara",
+        "dano": "6 / 8 / 10",
+        "ritmo": "1,6 / 1,7 / 1,8 ataques/s",
+        "alcance": "+0,5 bloco",
+        "efeitos": [
+          [
+            "Golpe Pererê",
+            "Golpe totalmente carregado durante um salto real: +25% / +35% / +45% de dano e empurrão crescente. Recarga de 6 s. O saltitar cosmético da caminhada não conta como salto de combate."
+          ],
+          [
+            "Estágio III",
+            "Ativar o Golpe Pererê adianta a recarga do Redemoinho em 2 s."
+          ]
+        ],
+        "limites": "Mais fraco no chão; tetos baixos e enraizamentos atrapalham a preparação.",
+        "status": "Proposta apresentada; sem confirmação individual registrada",
+        "tiers": [
+          "Golpe Pererê no salto: +25% de dano e empurrão.",
+          "Golpe no salto: +35% de dano e empurrão maior.",
+          "Golpe no salto: +45% e empurrão maior; adianta a recarga do Redemoinho em 2 s."
+        ],
+        "comum": "Golpe totalmente carregado durante salto real; recarga de 6 s. O saltitar cosmético do Saci não conta como salto de combate."
+      },
+      "notas": "O modelo de uma perna e suas animações exigem protótipo. A caixa de colisão do Minecraft não passa automaticamente a ter uma perna.",
+      "perfil": {
+        "chave": "SACI",
+        "grupo": "ESCARAMUCADOR",
+        "principal": "Escaramuçador",
+        "secundario": "Mobilidade e perturbação"
+      }
+    },
+    {
+      "nome": "Aracnídeo de Anansi",
+      "identidade": "Linhagem original inspirada em Anansi e na tradição akan da África Ocidental: teias, percepção e astúcia.",
+      "vida": "12 corações",
+      "passivas": [
+        [
+          "Escalador",
+          "Escala paredes e é imune às próprias teias."
+        ],
+        [
+          "Sentido dos Fios",
+          "Percebe inimigos tocando suas próprias teias a até 16 blocos, inclusive através de paredes."
+        ],
+        [
+          "Presa enredada",
+          "+20% de dano contra inimigos afetados pelas suas teias. O bônus pertence ao dono da rede."
+        ]
+      ],
+      "ativas": [
+        [
+          "Rede de Emboscada",
+          "Coloca rede de raio 2 a até 10 blocos; dura 30 s, máximo de duas redes. Dentro dela, inimigos sofrem Lentidão II e não saltam. Recarga de 15 s; aliados não são afetados. Âncora visível e destrutível; fogo destrói a rede."
+        ],
+        [
+          "Fio de Fuga",
+          "Gancho em uma superfície a até 12 blocos, recarga de 12 s. Não pode ser usado enquanto enraizado."
+        ]
+      ],
+      "fraquezas": [
+        "Sem cura ou redução racial de dano. Alvos aéreos evitam redes de chão e o fogo destrói seu preparo."
+      ],
+      "arma": {
+        "nome": "Agulha do Tecelão",
+        "dano": "5,5 / 7,5 / 9,5",
+        "ritmo": "1,9 / 2 / 2 ataques/s",
+        "alcance": "2,5 blocos",
+        "efeitos": [
+          [
+            "Caça na teia",
+            "+10% / +15% / +20% de dano contra inimigos nas próprias redes."
+          ],
+          [
+            "Estágios II e III",
+            "Acertar presa na rede concede Velocidade I por 2 s. III também adianta a recarga da Rede em 2 s. Esses efeitos têm recarga de 8 s."
+          ],
+          [
+            "Fio de rastreio",
+            "Golpes totalmente carregados deixam um fio de 4 s, detectável pelo Sentido dos Fios. Esse fio não conta como rede e não ativa o bônus contra alvos enredados."
+          ]
+        ],
+        "limites": "Curta distância, sem cura ou defesa. Destruir a rede remove a vantagem de dano vinculada a ela.",
+        "status": "Proposta apresentada; sem confirmação individual registrada",
+        "tiers": [
+          "+10% de dano contra inimigos nas próprias redes.",
+          "+15%; acertar presa na rede concede Velocidade I por 2 s.",
+          "+20%; mantém a velocidade e adianta a recarga da Rede em 2 s."
+        ],
+        "comum": "Golpe carregado deixa fio de rastreio por 4 s. Esse fio não é uma rede e não libera o bônus de dano. Velocidade e redução de recarga têm intervalo de 8 s."
+      },
+      "notas": "Não apresenta Anansi literalmente como uma espécie biológica nem como o próprio personagem divino jogável.",
+      "perfil": {
+        "chave": "ANANSI",
+        "grupo": "CONTROLADOR",
+        "principal": "Controlador",
+        "secundario": "Armadilhas e emboscadas"
+      }
+    },
+    {
+      "nome": "Kitsune",
+      "identidade": "Raposa sobrenatural do imaginário japonês: ilusões, fogo de raposa e troca de posição.",
+      "vida": "10 corações",
+      "passivas": [
+        [
+          "Agilidade da raposa",
+          "Velocidade +15%."
+        ],
+        [
+          "Punir a ilusão",
+          "Quem destrói uma cópia fica marcado por 5 s e recebe +20% de dano da Kitsune verdadeira. Marcas iguais não acumulam."
+        ],
+        [
+          "Mente ilusória",
+          "Duração de Cegueira, Escuridão e Náusea recebidas −50%."
+        ]
+      ],
+      "ativas": [
+        [
+          "Reflexos das Caudas",
+          "Cria duas cópias por 6 s, com aparência e equipamento semelhantes e movimentos distintos. Não causam dano. Recarga de 22 s."
+        ],
+        [
+          "Troca Astuta",
+          "Troca de lugar com uma cópia visível a até 12 blocos. Não atravessa paredes fechadas. Recarga de 15 s."
+        ]
+      ],
+      "fraquezas": [
+        "Pouca vida, sem cura ou mitigação constante. Troca exige cópia viva e visível.",
+        "Identificar a verdadeira evita a punição por destruir cópias. A resistência mental não protege de veneno, raízes ou dano direto."
+      ],
+      "arma": {
+        "nome": "Leque das Chamas de Raposa",
+        "dano": "6,5 / 8,5 / 11, mágico",
+        "ritmo": "Um disparo a cada 1,2 / 1,1 / 1 s",
+        "alcance": "18 / 21 / 24 blocos",
+        "efeitos": [
+          [
+            "Eco Ilusório",
+            "Após Troca Astuta, o próximo disparo em até 5 s recebe +25% / +35% / +50% de dano. Um Eco por troca; errar consome o efeito."
+          ],
+          [
+            "Estágios II e III",
+            "II: Eco aplica marca por 3 s. III: Eco que acerta também adianta a recarga dos Reflexos em 2 s. Sem munição. A função exata da marca do II, além de sinalização, ainda não foi detalhada."
+          ]
+        ],
+        "limites": "Disparos não atravessam paredes; os melhores efeitos dependem de preparar cópias e trocar de posição.",
+        "status": "Proposta apresentada; sem confirmação individual registrada",
+        "tiers": [
+          "Eco após Troca Astuta: próximo disparo em até 5 s causa +25% de dano. Alcance 18.",
+          "Eco: +35% e marca de 3 s. Alcance 21.",
+          "Eco: +50%; ao acertar, adianta Reflexos em 2 s. Alcance 24."
+        ],
+        "comum": "Sem munição. Um Eco por troca; errar consome o efeito. Não atravessa paredes. A função completa da marca do II, além da sinalização, ainda precisa ser detalhada."
+      },
+      "notas": "A solução discutida usa recursos nativos do plugin, como Mannequins, mais o pack para aparência especial. Comportamento e fidelidade das cópias ainda não foram validados no cliente.",
+      "perfil": {
+        "chave": "KITSUNE",
+        "grupo": "MAGO",
+        "principal": "Mago de ilusões",
+        "secundario": "Engano e reposicionamento"
+      }
+    },
+    {
+      "nome": "Escolhidos de Valhalla",
+      "identidade": "Linhagem fictícia inspirada nos einherjar e no imaginário nórdico, com aparências masculinas e femininas.",
+      "vida": "14 corações",
+      "passivas": [
+        [
+          "Espírito guerreiro",
+          "Duração de Lentidão e Fraqueza recebidas −30%; não reduz enraizamentos."
+        ],
+        [
+          "Glória compartilhada",
+          "Participar de um abate concede 2 corações de absorção por 8 s a si e aliados a até 6 blocos. Recarga de 10 s; não acumula."
+        ]
+      ],
+      "ativas": [
+        [
+          "Estandarte",
+          "Bandeira fixa por 8 s, raio 5: si e aliados recebem −20% de dano de combate e +10% de velocidade. Recarga de 30 s. Destrutível; efeitos iguais não acumulam."
+        ],
+        [
+          "Investida Espiritual",
+          "Salto dirigido de 8 blocos, empurra inimigos próximos e concede 2 corações de absorção a si por 4 s. Recarga de 18 s. Não é voo livre."
+        ]
+      ],
+      "fraquezas": [
+        "Sem cura nem redução permanente de dano. Escudos são temporários; parte da proteção depende de abates ou da posição da bandeira.",
+        "Inimigos podem destruir o estandarte."
+      ],
+      "arma": {
+        "nome": "Lança do Salão Dourado",
+        "dano": "7,5 / 10 / 13",
+        "ritmo": "1,3 / 1,4 / 1,5 ataques/s",
+        "alcance": "+1 bloco; arma corpo a corpo, não arremessada",
+        "efeitos": [
+          [
+            "Proteção do salão",
+            "Golpe totalmente carregado protege o aliado com menor porcentagem de vida a até 6 blocos, incluindo quem usa a lança. Escudo de 1 / 1,5 / 2 corações por 5 s. Recarga de 8 s; não acumula."
+          ],
+          [
+            "Estágio III",
+            "Estende o próprio estandarte ativo em 2 s, no máximo uma vez por estandarte."
+          ]
+        ],
+        "limites": "Não cura, é relativamente lenta e a proteção pode ir para um aliado em vez do portador.",
+        "status": "Proposta apresentada; sem confirmação individual registrada",
+        "tiers": [
+          "Golpe carregado protege o aliado com menor porcentagem de vida, incluindo o portador: escudo de 1 coração por 5 s.",
+          "Escudo de 1,5 coração por 5 s.",
+          "Escudo de 2 corações por 5 s. Estende o próprio estandarte em 2 s, uma vez por estandarte."
+        ],
+        "comum": "Arma corpo a corpo, não arremessável. Raio de proteção 6, recarga de 8 s. Escudos iguais não acumulam."
+      },
+      "notas": "Nome escolhido para acomodar ambos os sexos. Não se afirma que exista uma valquíria masculina histórica nas fontes mitológicas.",
+      "perfil": {
+        "chave": "VALHALLA",
+        "grupo": "TANQUE",
+        "principal": "Tanque de suporte",
+        "secundario": "Proteção de aliados"
+      }
+    },
+    {
+      "nome": "Arbóreo",
+      "identidade": "Ser de madeira, galhos e folhagem. Inspiração em Groot e Ivern, com identidade própria para REINOS.",
+      "vida": "16 corações",
+      "passivas": [
+        [
+          "Corpo de madeira viva",
+          "Dano recebido de projéteis −20%."
+        ],
+        [
+          "Enraizar para regenerar",
+          "Parado em terra ou grama, após 8 s sem sofrer dano, regenera 1 coração a cada 4 s. Mover ou sofrer dano interrompe."
+        ]
+      ],
+      "ativas": [
+        [
+          "Abraço das Raízes",
+          "Área no chão a até 10 blocos, raio 3. Após aviso de 0,75 s, enraíza por 1,5 s. Recarga de 22 s. Não prende alvos voando."
+        ],
+        [
+          "Casca Protetora",
+          "Escudo de 4 corações por 5 s para si ou aliado a até 10 blocos. Ao expirar ou quebrar, solta esporos que causam Lentidão I por 2 s em inimigos próximos. Recarga de 18 s."
+        ]
+      ],
+      "fraquezas": [
+        "Dano de fogo recebido +50%, dano recebido de machados +25% e velocidade −8%.",
+        "Não possui redução racial contra ataques corpo a corpo. Sua regeneração exige imobilidade e uma pausa sem dano."
+      ],
+      "arma": {
+        "nome": "Bastão de Seiva Viva",
+        "dano": "7 / 9,5 / 12",
+        "ritmo": "1,3 / 1,4 / 1,5 ataques/s",
+        "alcance": "+0,5 / +0,5 / +1 bloco",
+        "efeitos": [
+          [
+            "Semente de seiva",
+            "Golpe totalmente carregado planta uma semente no inimigo. Recarga de 10 s. Floresce após 3 s, ou imediatamente se ele morrer, curando o aliado com menor porcentagem de vida a até 6 blocos do alvo, incluindo o portador."
+          ],
+          [
+            "Evolução da cura",
+            "I: 1 coração. II: 1,5 coração. III: 2 corações, e um segundo aliado recebe metade desse valor."
+          ]
+        ],
+        "limites": "Ataques lentos, cura atrasada e dependente de posicionamento. Não impede que um golpe fatal mate antes da cura.",
+        "status": "Proposta apresentada; sem confirmação individual registrada",
+        "tiers": [
+          "Semente cura 1 coração no aliado com menor porcentagem de vida a até 6 blocos do inimigo. Alcance da arma +0,5.",
+          "Semente cura 1,5 coração. Alcance da arma +0,5.",
+          "Semente cura 2 corações e um segundo aliado recebe metade. Alcance da arma +1."
+        ],
+        "comum": "Golpe carregado planta semente, recarga de 10 s. Ela floresce após 3 s ou imediatamente se a vítima morrer. A cura depende de haver aliado próximo ao alvo."
+      },
+      "notas": "",
+      "perfil": {
+        "chave": "ARBOREO",
+        "grupo": "TANQUE",
+        "principal": "Tanque de controle",
+        "secundario": "Escudos e cura"
+      }
+    }
+  ]
+}

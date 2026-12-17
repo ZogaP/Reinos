@@ -36,6 +36,8 @@ public final class Diplomacia {
         long t;
         String id = nome.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
         Dados.Reino r = new Dados.Reino(id, nome);
+        r.sementeBase = java.util.UUID.randomUUID().getMostSignificantBits();
+        r.versaoProjeto = PlantaAldeia.versaoNova(raca);
         r.npc = true;
         r.racaNpc = raca;
         r.personalidade = p;

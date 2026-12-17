@@ -97,6 +97,6 @@ public final class Salao implements Listener {
         Player pl=e.getPlayer();var j=p.armazem.jogador(pl.getUniqueId(),pl.getName());
         if(j.escolheuOrigem()&&!pl.hasPermission("reinos.admin")){pl.sendMessage("Sua raça já foi escolhida. Use /origem classe ou /origem sair.");return;}
         Raca r=Raca.valueOf(id);if(!p.getConfig().getIntegerList("origem.fases-liberadas").contains(r.fase)){pl.sendMessage("Essa raça ainda não está liberada.");return;}
-        p.provador.abrir(pl,r);
+        p.menus.abrirResumoRaca(pl,r);
     }
 }

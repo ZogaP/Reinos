@@ -7,6 +7,8 @@ import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Classe;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
+import br.reinos.modelo.PerfilRacial;
+import br.reinos.regras.ProgressaoHabilidades;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.Regras;
 import br.reinos.servico.Diplomacia;
@@ -46,7 +48,7 @@ import org.bukkit.plugin.Plugin;
 public final class Menus
 implements Listener {
     private static final TextColor OURO = TextColor.color(14725194);
-    private static final int[] SLOTS_RACAS = new int[]{10,11,12,13,14,15,16,19,20,21,22,23,24,25,28};
+    private static final int[] SLOTS_RACAS = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
     private static final int[] SLOTS_RACAS_F1 = new int[]{11, 12, 13, 14, 15};
     private static final int[] SLOTS_CLASSES = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29};
     private static final int VOLTAR = 45;
@@ -98,21 +100,69 @@ implements Listener {
     }
 
     public void abrirRacas(Player pl) {
+        this.abrirRacas(pl, null);
+    }
+
+    private void abrirRacas(Player pl, PerfilRacial.Papel filtro) {
         this.p.provador.fechar(pl);
         Holder h = new Holder(Tela.RACA);
+        h.filtro = filtro;
         Inventory inv = this.criar(h, 0, "Escolha sua ra\u00e7a");
         Set<Integer> fases = this.fasesLiberadas();
-        List<Raca> disponiveis = Arrays.stream(Raca.values()).filter(r -> fases.contains(r.fase)).toList();
+        List<Raca> disponiveis = Arrays.stream(Raca.values()).filter(r -> fases.contains(r.fase))
+                .filter(r -> filtro == null || PerfilRacial.de(r.name()).papel == filtro).toList();
         int[] slots = disponiveis.size() <= 5 ? SLOTS_RACAS_F1 : SLOTS_RACAS;
         for (int i = 0; i < disponiveis.size() && i < slots.length; ++i) {
             Raca r2 = disponiveis.get(i);
             Dados.Reino dono = this.p.reinos.umaRacaPorReino ? this.p.reinos.reinoDaRaca(r2) : null;
-            List<String> lore = new ArrayList<>(List.of("Tamanho: " + Math.round(r2.escala * 100.0) + "%", "+ " + r2.vantagem, "\u2212 " + r2.desvantagem, ""));
-            if (dono != null) { lore.add("\u2691 J\u00e1 existe o reino desta ra\u00e7a: " + dono.nome); lore.add("Com ela voc\u00ea s\u00f3 pode entrar nele (pe\u00e7a convite)."); lore.add(""); }
-            lore.add("\u25b6 Clique para escolher");
-            inv.setItem(slots[i], Menus.emblema(r2, r2.masculino, lore));
+            PerfilRacial perfil = PerfilRacial.de(r2.name());
+            ArrayList<String> lore = new ArrayList<>(List.of("Perfil: " + perfil.estilo, perfil.destaque,
+                    "Tamanho: " + Math.round(r2.escala * 100.0) + "%", ""));
+            lore.addAll(PerfilRacial.quebrar("+ " + r2.vantagem, 42));
+            lore.addAll(PerfilRacial.quebrar("− " + r2.desvantagem, 42));
+            lore.add("");
+            if (dono != null) {
+                lore.add("\u2691 J\u00e1 existe o reino desta ra\u00e7a: " + dono.nome);
+                lore.add("Com ela voc\u00ea s\u00f3 pode entrar nele (pe\u00e7a convite).");
+                lore.add("");
+            }
+            lore.add("Clique para conhecer forças e fraquezas");
+            inv.setItem(slots[i], Menus.emblema(r2, perfil.nome, lore));
             h.acoes.put(slots[i], (Object)r2);
         }
+        inv.setItem(49, Menus.item(Material.HOPPER, "Perfil: " + (filtro == null ? "Todos" : filtro.nome),
+                OURO, List.of("Clique para alternar os perfis", "O perfil não limita sua classe ou arma.")));
+        h.acoes.put(49, "filtrar_perfil");
+        if (disponiveis.isEmpty()) inv.setItem(22, Menus.item(Material.BARRIER,
+                "Nenhuma raça disponível neste perfil", NamedTextColor.GRAY, List.of("Alterne o filtro para ver outras raças.")));
+        pl.openInventory(inv);
+    }
+
+    public void abrirResumoRaca(Player pl, Raca r) {
+        if (!this.fasesLiberadas().contains(r.fase)) { this.abrirRacas(pl); return; }
+        this.p.provador.fechar(pl);
+        this.racaEscolhida.put(pl.getUniqueId(), r);
+        PerfilRacial perfil = PerfilRacial.de(r.name());
+        Holder h = new Holder(Tela.RESUMO_RACA);
+        h.raca = r;
+        Inventory inv = this.criar(h, 3, perfil.nome + ": conheça a raça");
+        inv.setItem(4, Menus.emblema(r, perfil.nome, List.of("Perfil: " + perfil.estilo,
+                perfil.destaque, "Vida base: " + ((20.0 + r.vidaExtra) / 2.0) + " corações")));
+        inv.setItem(20, Menus.item(Material.LIME_DYE, "Pontos fortes", NamedTextColor.GREEN,
+                PerfilRacial.quebrar(r.vantagem, 42)));
+        inv.setItem(24, Menus.item(Material.RED_DYE, "Pontos fracos", NamedTextColor.RED,
+                PerfilRacial.quebrar(r.desvantagem, 42)));
+        inv.setItem(31, Menus.item(Material.BOOK, perfil.estilo, OURO,
+                List.of(perfil.destaque, "Você pode escolher qualquer classe.", "O perfil não obriga a usar uma arma.")));
+        ArrayList<String> progressao = new ArrayList<>(List.of("Raça e classe disponíveis desde o início.",
+                "Sua vila melhora potência, duração e recarga."));
+        progressao.addAll(ProgressaoHabilidades.resumo());
+        inv.setItem(40, Menus.item(Material.CLOCK, "Habilidades desde o início", NamedTextColor.AQUA, progressao));
+        inv.setItem(45, Menus.item(Material.ARROW, "Voltar às raças", NamedTextColor.WHITE, List.of()));
+        h.acoes.put(45, "voltar");
+        inv.setItem(49, Menus.item(Material.LIME_CONCRETE, "Continuar: escolher aparência", NamedTextColor.GREEN,
+                List.of("Veja as skins antes de concluir a escolha.", "Esta tela ainda não confirma sua origem.")));
+        h.acoes.put(49, "ver_skins");
         pl.openInventory(inv);
     }
 
@@ -142,7 +192,8 @@ implements Listener {
                 lore.add(k + 1 + ". " + c.habilidades[k] + " \u2014 " + Classe.COMANDOS[k]);
             }
             lore.add("");
-            lore.add("Libera: 1\u00aa na Vila, 2\u00aa na Cidade, 3\u00aa no Reino");
+            lore.add("As três habilidades estão disponíveis desde o início.");
+            lore.add("Sua vila melhora potência, duração e recargas.");
             inv.setItem(SLOTS_CLASSES[i], Menus.item(c.icone, c.nome, OURO, lore));
             h.acoes.put(SLOTS_CLASSES[i], (Object)c);
         }
@@ -344,9 +395,28 @@ implements Listener {
             long espera;
             long falta;
             boolean primeiraVez;
+            if ("filtrar_perfil".equals(a)) {
+                PerfilRacial.Papel[] perfis = PerfilRacial.Papel.values();
+                int proximo = h.filtro == null ? 0 : h.filtro.ordinal() + 1;
+                this.abrirRacas(pl, proximo < perfis.length ? perfis[proximo] : null);
+                return;
+            }
+            if ("ver_skins".equals(a) && h.tela == Tela.RESUMO_RACA && h.raca != null) {
+                if (!this.fasesLiberadas().contains(h.raca.fase)) { this.abrirRacas(pl); return; }
+                if (this.p.getConfig().getBoolean("origem.provador", true)) this.p.provador.abrir(pl, h.raca);
+                else this.abrirAparencia(pl, h.raca);
+                return;
+            }
             if ("voltar".equals(a)) {
-                if (h.tela == Tela.APARENCIA) {
+                if (h.tela == Tela.RESUMO_RACA) {
+                    this.racaEscolhida.remove(pl.getUniqueId());
                     this.abrirRacas(pl);
+                    return;
+                }
+                if (h.tela == Tela.APARENCIA) {
+                    Raca selecionada = this.racaEscolhida.get(pl.getUniqueId());
+                    if (selecionada == null) this.abrirRacas(pl);
+                    else this.abrirResumoRaca(pl, selecionada);
                     return;
                 }
                 if (this.racaEscolhida.containsKey(pl.getUniqueId())) {
@@ -358,12 +428,7 @@ implements Listener {
             }
             if (a instanceof Raca) {
                 Raca r = (Raca)((Object)a);
-                this.racaEscolhida.put(pl.getUniqueId(), r);
-                if (this.p.getConfig().getBoolean("origem.provador", true)) {
-                    this.p.provador.abrir(pl, r);
-                    return;
-                }
-                this.abrirAparencia(pl, r);
+                this.abrirResumoRaca(pl, r);
                 return;
             }
             if (a instanceof String) {
@@ -444,6 +509,8 @@ implements Listener {
         public final Tela tela;
         public final Map<Integer, Object> acoes = new HashMap<Integer, Object>();
         public String reino;
+        public Raca raca;
+        public PerfilRacial.Papel filtro;
         Inventory inv;
 
         Holder(Tela t) {
@@ -458,6 +525,7 @@ implements Listener {
 
     public static enum Tela {
         RACA,
+        RESUMO_RACA,
         APARENCIA,
         CLASSE,
         DIPLOMACIA;

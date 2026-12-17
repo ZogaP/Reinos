@@ -101,6 +101,10 @@ public final class Dados {
         public final Set<UUID> membros = new LinkedHashSet<UUID>();
         public final Set<UUID> convites = new HashSet<UUID>();
         public int nivel = 1;
+        public br.reinos.servico.AmbienteBase ambienteBase = br.reinos.servico.AmbienteBase.PADRAO;
+        public int versaoProjeto = 1; // Saved seeds without a version keep the first procedural generator.
+        public Long sementeBase; // null preserves the pre-procedural settlement, never auto-migrate.
+        public br.reinos.servico.VariacaoBase variacaoBase = br.reinos.servico.VariacaoBase.TRADICIONAL;
         public long fundadoEm;
         public long nivelDesde;
         public long ultimaProducao;

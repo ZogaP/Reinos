@@ -472,6 +472,7 @@ implements Listener {
             Dados.Reino r = this.p.diplomacia.criarNpc(this.p.diplomacia.nomeLivre(i), raca, pers, w.getName(), loc.getBlockX(), y, loc.getBlockZ());
             r.aldeiaReal = achou;
             if (!achou) {
+                r.ambienteBase=AmbienteBase.detectar(loc.getBlock().getBiome().getKey().toString());
                 this.p.construtor.construir(r, () -> this.p.getLogger().info("Aldeia de " + r.nome + " constru\u00edda (" + r.casasConstruidas + " casas)."));
             }
             this.p.getLogger().info("Reino NPC " + r.nome + " (" + raca.masculino + ", " + r.personalidade.nome + ") em " + r.x + "," + r.y + "," + r.z + (String)(achou ? " - aldeia " + tipoF.getKey().getKey() : " - sem aldeia por perto"));

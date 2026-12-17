@@ -125,6 +125,10 @@ implements Listener {
         }
     }
 
+    private boolean arvoreProtegida(Block b) {
+        return colocadoPorJogador(b)||p.construtor.protegidoDaColeta(b);
+    }
+
     public void marcarColocado(Block b) {
         Chunk c = b.getChunk();
         Set<Long> s = this.colocados(c);
@@ -200,7 +204,7 @@ implements Listener {
             while (Tag.LOGS.isTagged(b.getRelative(BlockFace.DOWN).getType())) {
                 b = b.getRelative(BlockFace.DOWN);
             }
-            if (this.colocadoPorJogador(b) || (chao = b.getRelative(BlockFace.DOWN).getType()) != Material.DIRT && chao != Material.GRASS_BLOCK && chao != Material.PODZOL && chao != Material.COARSE_DIRT && chao != Material.MYCELIUM && chao != Material.ROOTED_DIRT) continue;
+            if (this.arvoreProtegida(b) || (chao = b.getRelative(BlockFace.DOWN).getType()) != Material.DIRT && chao != Material.GRASS_BLOCK && chao != Material.PODZOL && chao != Material.COARSE_DIRT && chao != Material.MYCELIUM && chao != Material.ROOTED_DIRT) continue;
             return b;
         }
         return null;
@@ -555,7 +559,7 @@ implements Listener {
             return;
         }
         r.estoque.merge(cat, q, Integer::sum);
-        this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<String, Integer>()).merge(cat, q, Integer::sum);
+        this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<>()).merge(cat, q, Integer::sum);
     }
 
     private void quebrar(Block b) {
@@ -571,7 +575,7 @@ implements Listener {
         Block b = t.alvo.getBlock();
         switch (t.tipo.ordinal()) {
             case 0: {
-                if (!Tag.LOGS.isTagged(b.getType()) || this.colocadoPorJogador(b)) {
+                if (!Tag.LOGS.isTagged(b.getType()) || this.arvoreProtegida(b)) {
                     return;
                 }
                 Material tronco = b.getType();
@@ -580,7 +584,7 @@ implements Listener {
                 int cortados = 0;
                 while (!fila.isEmpty() && cortados < 48) {
                     Block x = (Block)fila.poll();
-                    if (!vistos.add(x) || !Tag.LOGS.isTagged(x.getType()) || this.colocadoPorJogador(x) || Math.abs(x.getX() - b.getX()) > 2 || Math.abs(x.getZ() - b.getZ()) > 2 || x.getY() < b.getY()) continue;
+                    if (!vistos.add(x) || !Tag.LOGS.isTagged(x.getType()) || this.arvoreProtegida(x) || Math.abs(x.getX() - b.getX()) > 2 || Math.abs(x.getZ() - b.getZ()) > 2 || x.getY() < b.getY()) continue;
                     this.quebrar(x);
                     x.setType(Material.AIR);
                     ++cortados;

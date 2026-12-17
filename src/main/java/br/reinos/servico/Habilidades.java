@@ -141,7 +141,8 @@ implements Listener {
         }
         boolean ok = this.executar(pl, j.classe, n);
         if (ok) {
-            j.aventura.recargasClasse.put(chaveRecarga,agora+Math.round(RECARGA_S[n-1]*1000L*j.aventura.recarga(j.classe)));
+            long recargaBase = br.reinos.regras.ProgressaoHabilidades.recargaMillis(RECARGA_S[n - 1] * 1000L, nivel);
+            j.aventura.recargasClasse.put(chaveRecarga, agora + Math.round(recargaBase * j.aventura.recarga(j.classe)));
             this.p.aventura.habilidade(pl,n);
             this.p.armazem.salvar();
             pl.sendActionBar(Component.text("\u2726 " + j.classe.habilidades[n - 1], (TextColor)NamedTextColor.GOLD));
@@ -149,7 +150,11 @@ implements Listener {
         return ok;
     }
 
-    private int tempo(Player pl,int ticks) { return Math.max(1,(int)Math.round(ticks*this.p.aventura.duracao(pl))); }
+    private int tempo(Player pl,int ticks) {
+        Dados.Reino r = this.p.armazem.reinoDe(pl.getUniqueId());
+        int nivel = r == null ? 1 : r.nivel;
+        return Math.max(1, (int)Math.round(br.reinos.regras.ProgressaoHabilidades.duracaoTicks(ticks, nivel) * this.p.aventura.duracao(pl)));
+    }
     private double alcance(Player pl,double base) { return base*this.p.aventura.alcance(pl); }
 
     private void aviso(Player pl, String s) {

@@ -158,15 +158,15 @@ TabCompleter {
                 this.p.materiais.solicitar(r,false);
                 Comandos.info(pl,this.p.materiais.estado(r));break;
             }
+            case "base": {
+                this.p.previaBase.comando(pl,a.length>1?a[1]:"ajuda");break;
+            }
             case "fundar": {
                 if (a.length < 2) {
                     Comandos.info(pl, "Use /reino fundar <nome>");
                     return;
                 }
-                Location l = pl.getLocation();
-                Reinos.R fundacao=this.p.reinos.fundar(pl.getUniqueId(),pl.getName(),String.join(" ",Arrays.copyOfRange(a,1,a.length)),l.getWorld().getName(),l.getBlockX(),l.getBlockY(),l.getBlockZ());
-                Comandos.msg(pl,fundacao);
-                if(fundacao.ok()){Dados.Reino novo=this.p.armazem.reinoDe(pl.getUniqueId());this.p.materiais.solicitar(novo,false);Comandos.info(pl,this.p.materiais.estado(novo));}
+                this.p.previaBase.fundar(pl,String.join(" ",Arrays.copyOfRange(a,1,a.length)));
                 break;
             }
             case "info": {
@@ -877,6 +877,9 @@ TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String alias, String[] a) {
         if (a.length == 2 && cmd.getName().equalsIgnoreCase("reino")) {
+            if (a[0].equalsIgnoreCase("base")) {
+                return List.of("anterior","proxima","confirmar","cancelar").stream().filter(x->x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            }
             String ult = a[1].toLowerCase(Locale.ROOT);
             List<String> l = br.reinos.servico.Evolucao.sugestoes(a[0].toLowerCase(Locale.ROOT), 1);
             if (!l.isEmpty()) return l.stream().filter(x -> x.startsWith(ult)).toList();
@@ -885,7 +888,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "info", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar");

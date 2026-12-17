@@ -327,9 +327,9 @@ public final class PassivasArmas implements Listener {
         if (pl.hasCooldown(Material.BLAZE_ROD)) return;
         int t = a.t();
         if (a.r() == Raca.KITSUNE) {
-            int cdTicks = t == 1 ? 24 : t == 2 ? 22 : 20;
+            int cdTicks = t == 1 ? 26 : t == 2 ? 24 : t == 3 ? 22 : 20;
             pl.setCooldown(Material.BLAZE_ROD, cdTicks);
-            double alcance = t == 1 ? 18 : t == 2 ? 21 : 24;
+            double alcance = t == 1 ? 14 : t == 2 ? 18 : t == 3 ? 21 : 24;
             double dano = ArmasRaciais.perfil(Raca.KITSUNE).dano(t);
             Location olho = pl.getEyeLocation();
             Vector dir = olho.getDirection();
@@ -342,20 +342,20 @@ public final class PassivasArmas implements Listener {
             ferir(pl, alvo, dano);
             p.aventura.marcarCombate(pl);
             fx(alvo.getLocation().add(0, 1, 0), Particle.FLAME, 10);
-            if (t >= 2) efeito(alvo, PotionEffectType.BLINDNESS, 30, 0);
-            if (t >= 3) alvo.setFireTicks(Math.max(alvo.getFireTicks(), 60));
+            if (t >= 3) efeito(alvo, PotionEffectType.BLINDNESS, 30, 0);
+            if (t >= 4) alvo.setFireTicks(Math.max(alvo.getFireTicks(), 60));
             return;
         }
         if (a.r() == Raca.GNOMO) {
-            int cdTicks = t == 1 ? 22 : t == 2 ? 20 : 18;
+            int cdTicks = t == 1 ? 24 : t == 2 ? 22 : t == 3 ? 20 : 18;
             pl.setCooldown(Material.BLAZE_ROD, cdTicks);
             long agora = System.currentTimeMillis();
             long ult = cargaTelurica.getOrDefault(pl.getUniqueId(), 0L);
-            boolean carregado = ult > 0 && (agora - ult) >= 3000L;
+            boolean carregado = t >= 2 && ult > 0 && (agora - ult) >= 3000L;
             cargaTelurica.put(pl.getUniqueId(), agora);
-            double alcance = t == 1 ? 14 : t == 2 ? 17 : 20;
+            double alcance = t == 1 ? 12 : t == 2 ? 14 : t == 3 ? 17 : 20;
             double base = ArmasRaciais.perfil(Raca.GNOMO).dano(t);
-            double mult = !carregado ? 1.0 : (t == 1 ? 1.25 : t == 2 ? 1.35 : 1.50);
+            double mult = !carregado ? 1.0 : (t == 2 ? 1.25 : t == 3 ? 1.35 : 1.50);
             double dano = base * mult;
             Location olho = pl.getEyeLocation();
             Vector dir = olho.getDirection();
@@ -371,13 +371,13 @@ public final class PassivasArmas implements Listener {
             p.aventura.marcarCombate(pl);
             fx(alvo.getLocation().add(0, 1, 0), Particle.WAX_ON, carregado ? 16 : 8);
             if (carregado) {
-                if (t == 1) {
+                if (t == 2) {
                     Vector emp = dir.clone().setY(0);
                     if (emp.lengthSquared() > .01) alvo.setVelocity(alvo.getVelocity().add(emp.normalize().multiply(.45).setY(.2)));
                 } else {
                     efeito(alvo, PotionEffectType.SLOWNESS, 40, 0);
                 }
-                if (t >= 3) {
+                if (t >= 4) {
                     for (LivingEntity o : ao(pl, alvo.getLocation(), 2.0, alvo)) {
                         ferir(pl, o, dano * 0.4);
                         fx(o.getLocation().add(0, 1, 0), Particle.CRIT, 6);
@@ -386,21 +386,22 @@ public final class PassivasArmas implements Listener {
             }
             return;
         }
-        pl.setCooldown(Material.BLAZE_ROD, 24);
+        pl.setCooldown(Material.BLAZE_ROD, t == 1 ? 26 : t == 2 ? 24 : t == 3 ? 22 : 20);
+        double alcanceFada = t == 1 ? 14 : t == 2 ? 18 : t == 3 ? 21 : 24;
         double dano = ArmasRaciais.perfil(Raca.FADA).dano(t);
         Location olho = pl.getEyeLocation();
         Vector dir = olho.getDirection();
-        RayTraceResult hit = pl.getWorld().rayTrace(olho, dir, 24, FluidCollisionMode.NEVER, true, t >= 2 ? 1.1 : 0.35,
+        RayTraceResult hit = pl.getWorld().rayTrace(olho, dir, alcanceFada, FluidCollisionMode.NEVER, true, t >= 3 ? 1.1 : 0.35,
                 en -> en instanceof LivingEntity le && le != pl && !aliados.containsKey(le.getUniqueId()) && p.combate.pode(pl, le));
-        double dist = hit == null ? 24 : hit.getHitPosition().distance(olho.toVector());
+        double dist = hit == null ? alcanceFada : hit.getHitPosition().distance(olho.toVector());
         for (double d = 1; d < dist; d += .6) pl.getWorld().spawnParticle(Particle.END_ROD, olho.clone().add(dir.clone().multiply(d)), 1, 0, 0, 0, 0);
         pl.getWorld().playSound(olho, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.6f);
-        if (t >= 2) curarAliados(pl);
+        if (t >= 3) curarAliados(pl);
         if (hit == null || !(hit.getHitEntity() instanceof LivingEntity alvo)) return;
         ferir(pl, alvo, dano);
         p.aventura.marcarCombate(pl);
         fx(alvo.getLocation().add(0, 1, 0), Particle.WAX_OFF, 10);
-        if (t >= 3) {
+        if (t >= 4) {
             int extras = 0;
             for (LivingEntity o : ao(pl, alvo.getLocation(), 6, alvo)) {
                 if (extras++ >= 2) break;

@@ -18,7 +18,12 @@ public enum Raca {
     LICANTROPO("Licantropo", "Licantropa", 1.0, 0, 0.0, 0, 0.0, 2, "orelhas_licantropo", "\u00c0 noite vira fera: maior, r\u00e1pido e forte.", "Forma de fera s\u00f3 \u00e0 noite."),
     FADA("Fada", "Fada", 0.4, -10, 0.1, 0, 0.0, 2, "halo_fada", "Cai devagar; quase imposs\u00edvel de acertar.", "Vida m\u00ednima."),
     MUMIA("Múmia", "Múmia",1.0,0,0,0,0,2,"faixas_mumia","Corpo preservado; faixas prendem um inimigo.","Vulnerável ao fogo."),
-    VAMPIRO("Vampiro", "Vampira",1.0,0,0,0,0,2,"gola_vampiro","Visão noturna; morcego à noite fora de combate; mordida vampírica.","Queima no sol; capacete s\u00f3 atrasa.");
+    VAMPIRO("Vampiro", "Vampira",1.0,0,0,0,0,2,"gola_vampiro","Visão noturna; morcego à noite fora de combate; mordida vampírica.","Queima no sol; capacete s\u00f3 atrasa."),
+    SACI("Saci", "Saci", 0.85, -2, 0.12, 0, 0.0, 2, null, "Escaramuçador veloz: mobilidade alta, pulo ágil e perturbação em combate.", "Menos vida base."),
+    ANANSI("Aracnídeo de Anansi", "Aracnídea de Anansi", 0.95, 0, 0.06, 0, 0.0, 2, null, "Controlador: emboscadas, visão noturna e domínio de terrenos fechados.", "Menos resistência em combate aberto."),
+    KITSUNE("Kitsune", "Kitsune", 0.95, -2, 0.08, 0, 0.0, 2, null, "Mago de ilusões: ágil, furtivo e especialista em reposicionamento.", "Menos vida base."),
+    VALHALLA("Escolhido de Valhalla", "Escolhida de Valhalla", 1.1, 4, 0.0, 1, 0.0, 2, null, "Tanque de suporte: alta resistência e presença de linha de frente.", "Alvo maior em combate."),
+    ARBOREO("Arbóreo", "Arbórea", 1.25, 6, -0.05, 0, 0.0, 2, null, "Tanque de controle: muita vida, regeneração natural e firmeza.", "Mais lento e vulnerável ao fogo.");
 
     public final String masculino;
     public final String feminino;

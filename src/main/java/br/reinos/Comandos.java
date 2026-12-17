@@ -63,7 +63,7 @@ TabCompleter {
             return true;
         }
         Player pl = (Player)s;
-        if (!c.equals("origem") && this.p.salao.dentro(pl)) { pl.sendMessage("Conclua sua origem ou use /origem sair antes de jogar."); return true; }
+        if (!c.equals("origem") && !c.equals("pix") && this.p.salao.dentro(pl)) { pl.sendMessage("Conclua sua origem ou use /origem sair antes de jogar."); return true; }
         switch (c) {
             case "origem": {
                 Dados.Jogador j = this.p.armazem.jogador(pl.getUniqueId(), pl.getName());

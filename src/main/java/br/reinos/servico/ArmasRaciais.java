@@ -64,6 +64,16 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
             s("Sangramento contínuo","Sangramento; rouba 15% do dano como vida","Rouba 25% como vida; Velocidade II à noite segurando"));
         case MUMIA->new Arma(s("Khopesh de Areia Antiga","Khopesh de Ouro Real","Cetro-Lâmina do Faraó Eterno"),s("IRON_SWORD","GOLDEN_SWORD","NETHERITE_SWORD"),d(7.5,10,14),d(1.5,1.55,1.6),0,
             s("Fome I e Cegueira breve","Fraqueza I e Fome II em área","Área + tempestade de areia que cega e drena"));
+        case SACI->new Arma(s("Cajado do Redemoinho","Bordão da Mata Fechada","Vara dos Ventos Travessos"),s("WOODEN_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(6.5,9,12.5),d(2.2,2.3,2.4),0,
+            s("Velocidade I após acertar","Repulsão leve e Velocidade I","Rajada de vento e evasão em combate"));
+        case ANANSI->new Arma(s("Lâmina de Teia","Foice do Tecelão","Presas de Anansi"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(7,9.5,13),d(2.0,2.1,2.2),0,
+            s("Lentidão I no alvo","Lentidão II e Veneno I","Prende e envenena inimigos em emboscada"));
+        case KITSUNE->new Arma(s("Leque de Fogo-Fátuo","Lâmina das Nove Caudas","Orbe Ilusório da Raposa"),s("GOLDEN_SWORD","DIAMOND_SWORD","NETHERITE_SWORD"),d(7,9.5,13.5),d(2.0,2.1,2.2),0,
+            s("Velocidade breve ao atacar","Cegueira curta e mobilidade","Ilusão que confunde e incendeia"));
+        case VALHALLA->new Arma(s("Machado de Escudeiro","Machado Rúnico de Valhalla","Lâmina dos Einherjar"),s("IRON_AXE","DIAMOND_AXE","NETHERITE_AXE"),d(8.5,11.5,15.5),d(1.2,1.25,1.3),0,
+            s("Resistência breve ao abater","Quebra escudos e fortalece aliados","Golpe heroico com aura de proteção"));
+        case ARBOREO->new Arma(s("Cajado de Raiz Viva","Bordão do Bosque Antigo","Galho do Coração da Floresta"),s("WOODEN_AXE","IRON_AXE","NETHERITE_AXE"),d(8,11,14.5),d(1.15,1.2,1.25),.5,
+            s("Lentidão I no impacto","Raízes e regeneração leve","Controle em área e cura natural"));
     };}
     private final ReinosPlugin p;
     private final NamespacedKey tipo,tier,versao;

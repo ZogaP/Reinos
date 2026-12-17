@@ -25,6 +25,11 @@ public final class PlantaRacial {
             case FADA -> new Cultura("Moradas de pétalas",Forma.FLOR,"mushroom_stem","birch_log","moss_block","pink_wool","flowering_azalea_leaves[persistent=true]","shroomlight");
             case MUMIA -> new Cultura("Templos das dunas",Forma.PIRAMIDE,"sandstone","chiseled_sandstone","smooth_sandstone","cut_sandstone","blue_terracotta","lantern");
             case VAMPIRO -> new Cultura("Cidadelas sombrias",Forma.CRIPTA,"deepslate_bricks","dark_oak_log","dark_oak_planks","deepslate_tiles","red_wool","soul_lantern");
+            case SACI -> new Cultura("Claras da mata",Forma.CABANA,"jungle_planks","jungle_log","mud_bricks","red_terracotta","red_wool","lantern");
+            case ANANSI -> new Cultura("Tocas tecidas",Forma.AGULHA,"deepslate_bricks","dark_oak_log","cobblestone","black_wool","cobweb","soul_lantern");
+            case KITSUNE -> new Cultura("Santuários das raposas",Forma.BOSQUE,"cherry_planks","stripped_crimson_stem","birch_planks","red_terracotta","white_wool","lantern");
+            case VALHALLA -> new Cultura("Salões de hidromel",Forma.SALAO,"spruce_planks","stripped_spruce_log","stone_bricks","deepslate_tiles","gold_block","lantern");
+            case ARBOREO -> new Cultura("Bosques ancestrais",Forma.FLOR,"oak_log","moss_block","moss_block","oak_leaves[persistent=true]","flowering_azalea_leaves[persistent=true]","shroomlight");
         };
     }
     public static Cultura cultura(Raca r,AmbienteBase ambiente) {

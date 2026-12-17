@@ -34,6 +34,11 @@ public final class Poderes implements Listener,CommandExecutor {
         case FADA->new Descricao("Encanto Feérico","Um inimigo a até 12 blocos levita por 2s num círculo mágico e desce suavemente.",50);
         case MUMIA->new Descricao("Faixas da Tumba","Faixas prendem um inimigo visível a até 12 blocos por 2s. Ele ainda pode atacar.",45);
         case VAMPIRO->new Descricao("Mordida Vampírica","Próximo golpe corpo a corpo em até 8s causa +2 de dano e recupera 35% do dano, até 3 de vida. Passiva: /poder morcego à noite fora de combate.",55);
+        case SACI->new Descricao("Redemoinho","Impulso rápido de vento com Velocidade II por 5s.",40);
+        case ANANSI->new Descricao("Teia de Anansi","Lentidão e controle sobre inimigos próximos por 4s.",45);
+        case KITSUNE->new Descricao("Ilusão da Raposa","Invisibilidade breve e Velocidade II por 4s.",50);
+        case VALHALLA->new Descricao("Égide de Valhalla","Resistência I e Absorção por 6s.",55);
+        case ARBOREO->new Descricao("Raízes Protetoras","Regeneração II e Resistência I por 6s.",55);
     };}
     private record Marca(UUID alvo,long ate){}
     private record Controle(UUID autor,PotionEffectType tipo,int amp,long ate){}

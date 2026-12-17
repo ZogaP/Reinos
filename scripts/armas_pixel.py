@@ -227,7 +227,14 @@ def desenho(raca, t):
         add(U(R(10.4, 20, -1.4, 1.4), P((20, -1.4), (24, -1.8), (28.5, -.5), (31, 2.5), (31.5, 6), (30, 8.6), (29, 7), (29.2, 4), (27.5, 1.8), (24, .6), (20, 1.4))), 'metal', 'lamina')
         if t >= 2: add(R(11, 19, -.25, .25), 'gema', 'luz')
         if t == 3: add(E(9.7, 0, 1.2, 1.2), 'gema', 'gema'); gemas += [(9.7, 0, 1.3)]
+    if raca in ESPELHAR:   # fio e cabeça para o lado de cima do cabo, como nas ferramentas do jogo
+        p = [((lambda f: (lambda u, v: f(u, -v)))(f), mat, tipo) for f, mat, tipo in p]
+        gemas = [(u, -v, r) for u, v, r in gemas]
+        carimbos = [(u, -v, n) for u, v, n in carimbos]
     return p, gemas, carimbos
+
+# armas com lado: no jogo a cabeça do machado e o fio ficam acima do cabo (v negativo) e apontam para a frente na mão
+ESPELHAR = {'orc', 'goblin', 'mumia', 'licantropo'}
 
 CARIMBOS = {
     'caveira': ([" ### ", "#####", "#o#o#", "#####", " # # "], {'#': 'osso', 'o': 'luz'}),

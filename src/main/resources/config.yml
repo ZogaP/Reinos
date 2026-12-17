@@ -40,6 +40,8 @@ guerra:
 cidadaos:
   # quantos cidadãos aparecem andando de verdade por reino (o resto existe só como produção)
   fisicos-maximo: 10
+  # em reinos de jogadores, cada cidadão só nasce quando há uma casa construída (cama + teto + porta)
+  exigir-casa: true
   # cidadãos trabalham de verdade (cortam árvores naturais, colhem, cavam a pedreira marcada, caçam excedente)
   trabalho-real: true
   # cidadãos e reis aparecem com o corpo e a skin da raça (manequins), em vez de cara de aldeão

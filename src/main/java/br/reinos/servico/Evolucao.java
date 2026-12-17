@@ -153,6 +153,15 @@ public final class Evolucao implements Listener {
     /** Varre o território em segundo plano e chama o retorno na thread principal. */
     public void examinar(Dados.Reino r, Consumer<Exame> fim) { examinar(r, fim, false); }
 
+    /** Quantas casas válidas (cama + teto + porta) existem no território; agenda nova varredura se desatualizada. */
+    public int casasDetectadas(Dados.Reino r) {
+        Exame c = exames.get(r.id);
+        if (c == null || System.currentTimeMillis() - c.quando > 15000L) {
+            examinar(r, e -> {});
+        }
+        return c == null ? 0 : c.get("casas");
+    }
+
     public void examinar(Dados.Reino r, Consumer<Exame> fim, boolean novo) {
         World w = r.mundo == null ? null : Bukkit.getWorld(r.mundo);
         if (w == null) return;

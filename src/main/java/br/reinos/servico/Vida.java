@@ -205,7 +205,11 @@ implements Listener {
     }
 
     public int cidadaosFisicos(Dados.Reino r) {
-        return Math.min(r.cidadaos(), this.p.getConfig().getInt("cidadaos.fisicos-maximo", 10));
+        int base = Math.min(r.cidadaos(), this.p.getConfig().getInt("cidadaos.fisicos-maximo", 10));
+        if (!r.npc && this.p.evolucao != null && this.p.getConfig().getBoolean("cidadaos.exigir-casa", true)) {
+            return Math.min(base, this.p.evolucao.casasDetectadas(r));
+        }
+        return base;
     }
 
     public List<Entity> entidades(Dados.Reino r, String papel) {

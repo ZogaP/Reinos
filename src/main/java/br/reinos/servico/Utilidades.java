@@ -100,6 +100,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             atacante = pl;
         if (atacante == null || atacante.equals(vitima))
             return;
+        if (p.duelos != null && p.duelos.duelando(atacante, vitima))
+            return;
         marcarPvp(vitima);
         marcarPvp(atacante);
     }

@@ -37,7 +37,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * Recompensa não é paga a quem é do mesmo reino do alvo, nem por morte sem matador. Tudo em perfil.yml.
  */
 public final class Perfil implements CommandExecutor, Listener {
-    public enum Stat { PVP("abates PvP"), MORTES("mortes"), MONSTROS("monstros"), TEMPO("minutos jogados"), VENDAS("vendas no mercado"), RECOMPENSAS("coroas de recompensa");
+    public enum Stat { PVP("abates PvP"), MORTES("mortes"), MONSTROS("monstros"), TEMPO("minutos jogados"), VENDAS("vendas no mercado"), RECOMPENSAS("coroas de recompensa"), DUELOS("duelos vencidos");
         final String nome; Stat(String nome) { this.nome = nome; } }
 
     private final ReinosPlugin p;
@@ -136,6 +136,7 @@ public final class Perfil implements CommandExecutor, Listener {
             case "monstros" -> Stat.MONSTROS;
             case "tempo" -> Stat.TEMPO;
             case "vendas" -> Stat.VENDAS;
+            case "duelos" -> Stat.DUELOS;
             default -> Stat.PVP;
         };
         List<Map.Entry<UUID, long[]>> l = new ArrayList<>(stats.entrySet());
@@ -147,7 +148,7 @@ public final class Perfil implements CommandExecutor, Listener {
             String n = nomes.getOrDefault(l.get(i).getKey(), "?");
             s.sendMessage(Component.text((i + 1) + ". " + n + " — " + (st == Stat.TEMPO ? horas(v) : v), i < 3 ? NamedTextColor.YELLOW : NamedTextColor.WHITE));
         }
-        s.sendMessage(Component.text("Outros: /perfil top pvp | monstros | tempo | vendas", NamedTextColor.DARK_GRAY));
+        s.sendMessage(Component.text("Outros: /perfil top pvp | monstros | tempo | vendas | duelos", NamedTextColor.DARK_GRAY));
     }
 
     private boolean recompensa(CommandSender s, String[] a) {

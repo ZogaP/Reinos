@@ -51,6 +51,10 @@ commands:
   cartas:
     description: Lê as cartas recebidas.
     usage: /cartas [limpar]
+  duelo:
+    description: Duelo combinado entre dois jogadores; ninguém morre nem perde itens.
+    usage: /duelo <jogador> | aceitar | recusar | desistir
+    aliases: [x1]
   mercado:
     description: Mercado entre jogadores, pago em coroas.
     usage: /mercado [vender <preço>|minhas]

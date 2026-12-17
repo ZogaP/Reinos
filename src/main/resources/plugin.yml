@@ -66,6 +66,18 @@ commands:
   pix:
     description: Contribuição voluntária via Pix para apoiar o servidor.
     aliases: [apoiar, doar]
+  tpa:
+    description: Pede para se teleportar até outro jogador.
+    usage: /tpa <jogador>
+  tpaccept:
+    description: Aceita um pedido de teleporte (/tpa).
+    aliases: [tpaceitar]
+  tpdeny:
+    description: Recusa um pedido de teleporte (/tpa).
+    aliases: [tprecusar]
+  echest:
+    description: Abre o seu Baú do Fim portátil (fora de combate).
+    aliases: [ec, baufim]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

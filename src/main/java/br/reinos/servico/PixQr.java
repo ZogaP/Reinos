@@ -76,6 +76,9 @@ public final class PixQr implements Listener {
 
     private BufferedImage carregarImagem() {
         File f = arquivoImagem();
+        if (!f.isFile() && p.getResource(f.getName()) != null) {
+            p.saveResource(f.getName(), false);
+        }
         if (!f.isFile()) return null;
         try {
             BufferedImage orig = ImageIO.read(f);

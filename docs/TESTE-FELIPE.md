@@ -68,3 +68,11 @@ Anote o que falhar com print e a mensagem do console.
 
 - [ ] `/carta <jogador> oi`: se ele está online, recebe aviso; se offline, lê ao entrar. `/cartas` lista, `/cartas limpar` apaga.
 - [ ] A cada 10 min aparece uma dica no chat; `dicas.ativo: false` desliga.
+
+## Duelo e fuga (branch `felipe/jogabilidade-pvp`)
+
+- [ ] Dois jogadores sem guerra (ou do mesmo reino): `/duelo <outro>`, o outro `/duelo aceitar`. Os dois conseguem se bater; anúncio para todos.
+- [ ] O golpe que mataria deixa o perdedor com meio coração; os dois voltam à vida cheia, ninguém perde item; `/perfil` soma o duelo vencido.
+- [ ] Um terceiro tenta bater em quem duela: o golpe é recusado.
+- [ ] Afastar mais de 40 blocos, passar 5 min ou `/duelo desistir` encerram o duelo.
+- [ ] Em guerra, A bate em B e B sai do servidor em menos de 15 s: B morre e solta os itens; anúncio de fuga. Saindo depois de 15 s, nada acontece.

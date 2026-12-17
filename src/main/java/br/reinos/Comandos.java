@@ -94,6 +94,10 @@ TabCompleter {
                 this.p.eventos.comandoTitulo(pl, a);
                 break;
             }
+            case "pix": {
+                this.p.pixQr.mostrarNoChat(pl);
+                break;
+            }
             case "reino": {
                 if (a.length > 0 && (a[0].equalsIgnoreCase("cronica") || a[0].equalsIgnoreCase("crônica"))) { this.p.eventos.comandoCronica(pl, a); break; }
                 if (a.length > 0 && a[0].equalsIgnoreCase("pedidos")) { this.p.eventos.comandoPedidos(pl); break; }
@@ -863,7 +867,23 @@ TabCompleter {
             }
             case "recarregar": {
                 this.p.reloadConfig();
+                if (this.p.pixQr != null) this.p.pixQr.recarregar();
                 s.sendMessage("config.yml recarregada.");
+                break;
+            }
+            case "pix": {
+                String subPix = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "";
+                if (subPix.equals("recarregar")) {
+                    this.p.reloadConfig();
+                    this.p.pixQr.recarregar();
+                    s.sendMessage("QR Code Pix recarregado.");
+                } else if (subPix.equals("colocar") && s instanceof Player pl) {
+                    s.sendMessage(this.p.pixQr.colocarOndeOlha(pl));
+                } else if (subPix.equals("spawn") && s instanceof Player pl) {
+                    s.sendMessage(this.p.pixQr.colocarNoSpawn(pl));
+                } else {
+                    s.sendMessage("Use /reinos pix <colocar|spawn|recarregar>");
+                }
                 break;
             }
             default: {
@@ -884,6 +904,9 @@ TabCompleter {
             List<String> l = br.reinos.servico.Evolucao.sugestoes(a[0].toLowerCase(Locale.ROOT), 1);
             if (!l.isEmpty()) return l.stream().filter(x -> x.startsWith(ult)).toList();
         }
+        if (a.length == 2 && cmd.getName().equalsIgnoreCase("reinos") && a[0].equalsIgnoreCase("pix")) {
+            return List.of("colocar", "spawn", "recarregar").stream().filter(x -> x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+        }
         if (a.length != 1) {
             return null;
         }
@@ -893,7 +916,7 @@ TabCompleter {
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar");
             case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "info");
-            case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir", "caravana", "pedidos", "testerotina");
+            case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir", "caravana", "pedidos", "testerotina", "pix");
             case "origem" -> List.of("classe", "skin", "salao", "sair");
             case "titulo" -> s instanceof Player x ? this.p.eventos.titulosTab(x) : List.of();
             default -> List.of();

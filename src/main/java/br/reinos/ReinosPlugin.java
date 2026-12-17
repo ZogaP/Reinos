@@ -90,6 +90,7 @@ implements Listener {
     public br.reinos.servico.Rotina rotina;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
+    public br.reinos.servico.PixQr pixQr;
     public final Set<UUID> aguardandoPack = ConcurrentHashMap.newKeySet();
 
     @Override
@@ -188,8 +189,10 @@ implements Listener {
         Bukkit.getPluginManager().registerEvents(this.corpos, this);
         Bukkit.getPluginManager().registerEvents(this.provador, this);
         Bukkit.getScheduler().runTaskTimer((Plugin)this, this.corpos::tique, 1L, 1L);
+        this.pixQr = new br.reinos.servico.PixQr(this);
+        Bukkit.getPluginManager().registerEvents(this.pixQr, this);
         Comandos cmds = new Comandos(this);
-        for (String c : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo"}) {
+        for (String c : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo", "pix"}) {
             PluginCommand pc = this.getCommand(c);
             if (pc == null) continue;
             pc.setExecutor(cmds);

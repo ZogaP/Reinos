@@ -189,3 +189,15 @@ eventos:
 diplomacia:
   # reinos recém-fundados ficam este número de dias reais sem guerra/raid de NPC
   protecao-novato-dias: 3
+
+# Contribuição voluntária via Pix: QR Code 128x128 em moldura protegida no Spawn + comando /pix
+# Coloque a imagem PNG do seu QR Code em plugins/Reinos/pix-qr.png e use /reinos pix spawn (ou /reinos pix colocar)
+pix:
+  ativo: true
+  arquivo: "pix-qr.png"
+  titulo: "Apoie o REINOS (Pix)"
+  mensagem: "Gostou do servidor? Contribua voluntariamente escaneando o QR Code no Spawn ou copiando o código abaixo!"
+  # opcional: cole aqui o seu código Pix Copia e Cola para aparecer o botão clicável no chat
+  codigo: ""
+  aviso-ao-entrar: true
+  intervalo-aviso-horas: 24

@@ -63,6 +63,9 @@ commands:
     description: Chat do seu reino com os aliados. Com mensagem manda uma vez; sem mensagem liga e desliga.
     usage: /ac [mensagem]
     aliases: [chataliados]
+  pix:
+    description: Contribuição voluntária via Pix para apoiar o servidor.
+    aliases: [apoiar, doar]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

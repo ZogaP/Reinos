@@ -35,6 +35,7 @@ public final class PassivasArmas implements Listener {
     private final NamespacedKey kFlecha, kFera, kAliado;
     private boolean extra;                       // evita que dano extra (área, sangramento, magia) dispare passivas de novo
     private final Map<UUID, Long> esperas = new HashMap<>();
+    private final Map<UUID, Long> cargaTelurica = new HashMap<>();
     private final Map<UUID, UUID> aliados = new HashMap<>();          // esqueleto aliado -> dono
     private final Map<UUID, BlockFace> faces = new HashMap<>();
     private final Set<String> colocados = Collections.newSetFromMap(new LinkedHashMap<>() {
@@ -108,7 +109,7 @@ public final class PassivasArmas implements Listener {
         if (e.getDamager() instanceof Trident tr && e.getEntity() instanceof LivingEntity v) { tridente(e, tr, v); return; }
         if (!(e.getDamager() instanceof Player pl) || !(e.getEntity() instanceof LivingEntity v) || e.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
         Em a = naMao(pl);
-        if (a == null || a.r() == Raca.ELFO || a.r() == Raca.FADA) return;
+        if (a == null || a.r() == Raca.ELFO || a.r() == Raca.FADA || a.r() == Raca.GNOMO || a.r() == Raca.KITSUNE) return;
         int t = a.t();
         boolean cheio = pl.getAttackCooldown() > 0.85f;
         switch (a.r()) {
@@ -195,6 +196,38 @@ public final class PassivasArmas implements Listener {
                     for (LivingEntity o : ao(pl, v.getLocation(), 3, v)) { efeito(o, PotionEffectType.HUNGER, 100, 1); efeito(o, PotionEffectType.WEAKNESS, 80, 0); }
                 }
                 if (t >= 3 && cheio && chance(.2) && !espera(pl, "areia", 12000)) tempestade(pl, v.getLocation());
+            }
+            case SACI -> {
+                if (!pl.isOnGround() && cheio) e.setDamage(e.getDamage() * 1.2);
+                efeito(pl, PotionEffectType.SPEED, 40, 0);
+                if (t >= 2 && cheio) {
+                    Vector emp = v.getLocation().toVector().subtract(pl.getLocation().toVector()).setY(0);
+                    if (emp.lengthSquared() > .01) v.setVelocity(v.getVelocity().add(emp.normalize().multiply(.45).setY(.25)));
+                }
+                if (t >= 3 && cheio && !espera(pl, "saci_vento", 4000)) rajada(pl, v.getLocation());
+            }
+            case ANANSI -> {
+                if (v.hasPotionEffect(PotionEffectType.SLOWNESS)) e.setDamage(e.getDamage() * (t >= 3 ? 1.25 : 1.15));
+                efeito(v, PotionEffectType.SLOWNESS, 50, t >= 2 ? 1 : 0);
+                if (t >= 2 && chance(.35)) efeito(v, PotionEffectType.POISON, 60, 0);
+            }
+            case VALHALLA -> {
+                if (t >= 2 && cheio) quebrarEscudo(v, 80);
+                if (cheio && !espera(pl, "valhalla_aura", 5000)) {
+                    efeito(pl, PotionEffectType.RESISTANCE, 60, 0);
+                    if (t >= 2) for (Player al : pl.getWorld().getPlayers()) if (al != pl && al.getLocation().distanceSquared(pl.getLocation()) <= 64 && !p.combate.pode(pl, al)) efeito(al, PotionEffectType.ABSORPTION, 80, 0);
+                }
+            }
+            case ARBOREO -> {
+                efeito(v, PotionEffectType.SLOWNESS, 40, 0);
+                if (cheio && !espera(pl, "arboreo_seiva", 4000)) {
+                    Bukkit.getScheduler().runTaskLater(p, () -> {
+                        if (!pl.isOnline() || pl.isDead()) return;
+                        double max = pl.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue();
+                        pl.setHealth(Math.min(max, pl.getHealth() + (t >= 3 ? 3.0 : 2.0)));
+                        fx(pl.getLocation().add(0, 1, 0), Particle.HAPPY_VILLAGER, 8);
+                    }, 30L);
+                }
             }
             default -> {}
         }
@@ -289,10 +322,70 @@ public final class PassivasArmas implements Listener {
         if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
         Player pl = e.getPlayer();
         Em a = naMao(pl);
-        if (a == null || a.r() != Raca.FADA || !p.aventura.jogando(pl)) return;
+        if (a == null || (a.r() != Raca.FADA && a.r() != Raca.GNOMO && a.r() != Raca.KITSUNE) || !p.aventura.jogando(pl)) return;
         e.setCancelled(true);
         if (pl.hasCooldown(Material.BLAZE_ROD)) return;
         int t = a.t();
+        if (a.r() == Raca.KITSUNE) {
+            int cdTicks = t == 1 ? 24 : t == 2 ? 22 : 20;
+            pl.setCooldown(Material.BLAZE_ROD, cdTicks);
+            double alcance = t == 1 ? 18 : t == 2 ? 21 : 24;
+            double dano = ArmasRaciais.perfil(Raca.KITSUNE).dano(t);
+            Location olho = pl.getEyeLocation();
+            Vector dir = olho.getDirection();
+            RayTraceResult hit = pl.getWorld().rayTrace(olho, dir, alcance, FluidCollisionMode.NEVER, true, 0.45,
+                    en -> en instanceof LivingEntity le && le != pl && !aliados.containsKey(le.getUniqueId()) && p.combate.pode(pl, le));
+            double dist = hit == null ? alcance : hit.getHitPosition().distance(olho.toVector());
+            for (double d = 1; d < dist; d += .6) pl.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, olho.clone().add(dir.clone().multiply(d)), 1, 0, 0, 0, 0);
+            pl.getWorld().playSound(olho, Sound.ENTITY_BLAZE_SHOOT, .8f, 1.4f);
+            if (hit == null || !(hit.getHitEntity() instanceof LivingEntity alvo)) return;
+            ferir(pl, alvo, dano);
+            p.aventura.marcarCombate(pl);
+            fx(alvo.getLocation().add(0, 1, 0), Particle.FLAME, 10);
+            if (t >= 2) efeito(alvo, PotionEffectType.BLINDNESS, 30, 0);
+            if (t >= 3) alvo.setFireTicks(Math.max(alvo.getFireTicks(), 60));
+            return;
+        }
+        if (a.r() == Raca.GNOMO) {
+            int cdTicks = t == 1 ? 22 : t == 2 ? 20 : 18;
+            pl.setCooldown(Material.BLAZE_ROD, cdTicks);
+            long agora = System.currentTimeMillis();
+            long ult = cargaTelurica.getOrDefault(pl.getUniqueId(), 0L);
+            boolean carregado = ult > 0 && (agora - ult) >= 3000L;
+            cargaTelurica.put(pl.getUniqueId(), agora);
+            double alcance = t == 1 ? 14 : t == 2 ? 17 : 20;
+            double base = ArmasRaciais.perfil(Raca.GNOMO).dano(t);
+            double mult = !carregado ? 1.0 : (t == 1 ? 1.25 : t == 2 ? 1.35 : 1.50);
+            double dano = base * mult;
+            Location olho = pl.getEyeLocation();
+            Vector dir = olho.getDirection();
+            RayTraceResult hit = pl.getWorld().rayTrace(olho, dir, alcance, FluidCollisionMode.NEVER, true, 0.4,
+                    en -> en instanceof LivingEntity le && le != pl && !aliados.containsKey(le.getUniqueId()) && p.combate.pode(pl, le));
+            double dist = hit == null ? alcance : hit.getHitPosition().distance(olho.toVector());
+            Particle trilha = carregado ? Particle.WAX_ON : Particle.CRIT;
+            for (double d = 1; d < dist; d += .6) pl.getWorld().spawnParticle(trilha, olho.clone().add(dir.clone().multiply(d)), carregado ? 2 : 1, 0, 0, 0, 0);
+            pl.getWorld().playSound(olho, carregado ? Sound.BLOCK_AMETHYST_CLUSTER_BREAK : Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, carregado ? 1.1f : 1.5f);
+            if (carregado) pl.sendActionBar(Component.text("✦ Carga Telúrica disparada!", NamedTextColor.GOLD));
+            if (hit == null || !(hit.getHitEntity() instanceof LivingEntity alvo)) return;
+            ferir(pl, alvo, dano);
+            p.aventura.marcarCombate(pl);
+            fx(alvo.getLocation().add(0, 1, 0), Particle.WAX_ON, carregado ? 16 : 8);
+            if (carregado) {
+                if (t == 1) {
+                    Vector emp = dir.clone().setY(0);
+                    if (emp.lengthSquared() > .01) alvo.setVelocity(alvo.getVelocity().add(emp.normalize().multiply(.45).setY(.2)));
+                } else {
+                    efeito(alvo, PotionEffectType.SLOWNESS, 40, 0);
+                }
+                if (t >= 3) {
+                    for (LivingEntity o : ao(pl, alvo.getLocation(), 2.0, alvo)) {
+                        ferir(pl, o, dano * 0.4);
+                        fx(o.getLocation().add(0, 1, 0), Particle.CRIT, 6);
+                    }
+                }
+            }
+            return;
+        }
         pl.setCooldown(Material.BLAZE_ROD, 24);
         double dano = ArmasRaciais.perfil(Raca.FADA).dano(t);
         Location olho = pl.getEyeLocation();

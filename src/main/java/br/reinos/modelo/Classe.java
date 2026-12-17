@@ -37,7 +37,7 @@ public enum Classe {
     }
 
     static {
-        COMANDOS = new String[]{"Agachar + clique direito (com algo na m\u00e3o)", "Agachar + F", "Clique direito com uma arma"};
+        COMANDOS = new String[]{"Agachar + clique direito", "Agachar + F", "Agachar + Q"};
     }
 }
 

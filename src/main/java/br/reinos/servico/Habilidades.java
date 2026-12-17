@@ -96,13 +96,13 @@ implements Listener {
             if (this.usar(pl, 1)) {
                 e.setCancelled(true);
             }
-        } else {
-            ItemStack mao = pl.getInventory().getItemInMainHand();
-            Material tipoMao = mao == null ? null : mao.getType();
-            boolean bloqueiaUso = tipoMao == Material.TRIDENT || tipoMao == Material.BOW || tipoMao == Material.CROSSBOW;
-            if (!bloqueiaUso && (Habilidades.arma(mao) || this.p.armas.ehArma(mao)) && this.usar(pl, 3)) {
-                e.setCancelled(true);
-            }
+        }
+    }
+
+    @EventHandler
+    public void soltarItem(org.bukkit.event.player.PlayerDropItemEvent e) {
+        if (e.getPlayer().isSneaking() && this.usar(e.getPlayer(), 3)) {
+            e.setCancelled(true);
         }
     }
 

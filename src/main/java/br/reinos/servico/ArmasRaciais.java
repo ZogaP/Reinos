@@ -34,46 +34,46 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
     private static double[] d(double... v){return v;}
     public static final int VERSAO=2;
     public static Arma perfil(Raca r){return switch(r){
-        case HUMANO->new Arma(s("Espada Longa de Milícia","Espada Real de Aço","Lâmina Soberana dos Reinos"),s("IRON_SWORD","IRON_SWORD","DIAMOND_SWORD"),d(7.5,10,14),d(1.6,1.7,1.8),0,
-            s("+15% de XP ao abater","+25% de XP e +20% de dano contra monstros","+25% de XP e dano contra monstros; Força I e Resistência I ao abater"));
-        case ANAO->new Arma(s("Picareta-Martelo de Forja","Martelo de Guerra Rúnico","Quebra-Montanhas de Oricalco"),s("DIAMOND_PICKAXE","NETHERITE_PICKAXE","NETHERITE_PICKAXE"),d(8.5,11.5,15.5),d(1.15,1.2,1.25),0,
-            s("Minera como diamante","Minera como netherite; golpe com repulsão","Minera 3x3 (agache para 1 bloco); atordoa escudos"));
-        case GNOMO->new Arma(s("Picareta-Adaga de Garimpo","Pico de Cristal Polido","Sonda Estelar de Ametista"),s("IRON_PICKAXE","DIAMOND_PICKAXE","NETHERITE_PICKAXE"),d(6.5,8.5,11.5),d(2.1,2.2,2.3),0,
-            s("Dobra a chance do Olho de Joalheiro","Olho de Joalheiro dobrado; Fortuna II natural","Brilha perto de minérios; golpes lançam estilhaços de ametista"));
-        case GOBLIN->new Arma(s("Faca Dentada de Sucata","Cutelo Enferrujado dos Pântanos","Estripadora da Ganância"),s("IRON_SWORD","IRON_SWORD","DIAMOND_SWORD"),d(6,8,11),d(2.3,2.4,2.5),0,
-            s("25% de chance de Veneno I","40% de Veneno I; Saque I natural","Rouba pepitas/esmeraldas ao bater; 40% de Veneno II"));
-        case ELFO->new Arma(s("Arco Curto de Madeira Viva","Arco Longo de Mithril","Arco Astral da Floresta Antiga"),s("BOW","BOW","BOW"),d(8,11.5,15.5),d(0,0,0),0,
-            s("Flecha sem queda; Velocidade I segurando o arco","Linha reta; perfura 1 alvo","Flechas infinitas; rajada de vento no impacto"));
-        case ELFO_SOMBRIO->new Arma(s("Adaga de Obsidiana Lascada","Lâmina Crepuscular","Presa do Abismo Subterrâneo"),s("STONE_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(6,8,11),d(2.4,2.5,2.6),0,
-            s("Crítico 1.6x pelas costas","Crítico 1.8x pelas costas ou no escuro + Cegueira","Crítico 2.2x; abater reseta o Manto Sombrio"));
-        case FADA->new Arma(s("Varinha de Pólen Estelar","Cetro das Flores Silvestres","Cajado da Rainha Feérica"),s("BLAZE_ROD","BLAZE_ROD","BLAZE_ROD"),d(7,10,14),d(0,0,0),0,
-            s("Botão direito: disparo mágico (recarga 1.2s)","Disparo teleguiado; cura aliados do reino por perto","3 esferas de luz; acertar adianta a recarga do poder"));
-        case ORC->new Arma(s("Machado de Guerra Serrilhado","Machado Duplo de Ferro Negro","Devastador de Clãs"),s("IRON_AXE","IRON_AXE","NETHERITE_AXE"),d(9.5,12.5,16.5),d(1.05,1.1,1.15),0,
-            s("Quebra escudos","Quebra escudos; dano em cone + sangramento","Cone + sangramento; cada abate estende a Fúria Orc"));
-        case MEIO_GIGANTE->new Arma(s("Clava de Tronco Reforçado","Malho de Granito Maciço","Pilar dos Titãs"),s("WOODEN_AXE","STONE_AXE","NETHERITE_AXE"),d(10.5,13.5,17.5),d(.85,.9,.95),.5,
-            s("Lentidão I no alvo","Onda de choque em área","Onda de choque que arremessa inimigos para o alto"));
-        case DRACONIANO->new Arma(s("Cimitarra de Escama Quente","Alabarda de Magma","Lâmina do Sopro Ancestral"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(7.5,10.5,14.5),d(1.6,1.55,1.65),0,
-            s("Incendeia por 3s","+1.5 de alcance; incendeia por 5s","+1.5 de alcance; ondas de fogo; regenera no calor"));
-        case MORTO_VIVO->new Arma(s("Foice Enferrujada das Criptas","Foice de Osso Negro","Ceifadora das Almas Perdidas"),s("STONE_HOE","IRON_HOE","NETHERITE_HOE"),d(7.5,10,13.5),d(1.55,1.6,1.7),.2,
-            s("Cura 1 coração por abate","Varredura ampla; cura 1.5 coração por abate","Varredura; Wither ao bater; abates podem erguer um esqueleto aliado"));
-        case TRITAO->new Arma(s("Arpão de Coral e Sílex","Lança de Prismarinho","Tridente do Abismo Oceânico"),s("TRIDENT","TRIDENT","TRIDENT"),d(7.5,10,14),d(1.5,1.6,1.7),1.5,
-            s("+1.5 de alcance; +2.5 de dano na água","Arremessável com retorno imediato (Lealdade III)","Raios na água/chuva; impulso aquático"));
-        case LICANTROPO->new Arma(s("Garras de Ferro Bruto","Garras de Aço Lunar","Presas da Lua Cheia"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(6.5,8.5,11.5),d(2.2,2.3,2.4),0,
-            s("+2 de dano à noite","+3 de dano à noite; sangramento","+3 à noite, +5 na forma de fera; rouba 15% como vida"));
-        case VAMPIRO->new Arma(s("Florete Carmesim","Sabre de Sangue","Lâmina de Nosferatu"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(6.5,9,12.5),d(2.1,2.2,2.3),0,
-            s("Sangramento contínuo","Sangramento; rouba 15% do dano como vida","Rouba 25% como vida; Velocidade II à noite segurando"));
-        case MUMIA->new Arma(s("Khopesh de Areia Antiga","Khopesh de Ouro Real","Cetro-Lâmina do Faraó Eterno"),s("IRON_SWORD","GOLDEN_SWORD","NETHERITE_SWORD"),d(7.5,10,14),d(1.5,1.55,1.6),0,
-            s("Fome I e Cegueira breve","Fraqueza I e Fome II em área","Área + tempestade de areia que cega e drena"));
-        case SACI->new Arma(s("Cajado do Redemoinho","Bordão da Mata Fechada","Vara dos Ventos Travessos"),s("WOODEN_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(6.5,9,12.5),d(2.2,2.3,2.4),0,
-            s("Velocidade I após acertar","Repulsão leve e Velocidade I","Rajada de vento e evasão em combate"));
-        case ANANSI->new Arma(s("Lâmina de Teia","Foice do Tecelão","Presas de Anansi"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(7,9.5,13),d(2.0,2.1,2.2),0,
-            s("Lentidão I no alvo","Lentidão II e Veneno I","Prende e envenena inimigos em emboscada"));
-        case KITSUNE->new Arma(s("Leque de Fogo-Fátuo","Lâmina das Nove Caudas","Orbe Ilusório da Raposa"),s("GOLDEN_SWORD","DIAMOND_SWORD","NETHERITE_SWORD"),d(7,9.5,13.5),d(2.0,2.1,2.2),0,
-            s("Velocidade breve ao atacar","Cegueira curta e mobilidade","Ilusão que confunde e incendeia"));
-        case VALHALLA->new Arma(s("Machado de Escudeiro","Machado Rúnico de Valhalla","Lâmina dos Einherjar"),s("IRON_AXE","DIAMOND_AXE","NETHERITE_AXE"),d(8.5,11.5,15.5),d(1.2,1.25,1.3),0,
-            s("Resistência breve ao abater","Quebra escudos e fortalece aliados","Golpe heroico com aura de proteção"));
-        case ARBOREO->new Arma(s("Cajado de Raiz Viva","Bordão do Bosque Antigo","Galho do Coração da Floresta"),s("WOODEN_AXE","IRON_AXE","NETHERITE_AXE"),d(8,11,14.5),d(1.15,1.2,1.25),.5,
-            s("Lentidão I no impacto","Raízes e regeneração leve","Controle em área e cura natural"));
+        case HUMANO->new Arma(s("Espada Longa do Legado","Espada Longa do Legado II","Espada Longa do Legado III"),s("IRON_SWORD","IRON_SWORD","DIAMOND_SWORD"),d(7.5,9,11),d(1.6,1.7,1.8),0,
+            s("Sequência de golpes no mesmo alvo","Bônus crescente na sequência contra o mesmo alvo","Pressão constante em combate equilibrado"));
+        case ANAO->new Arma(s("Picareta-Martelo da Forja","Picareta-Martelo da Forja II","Picareta-Martelo da Forja III"),s("DIAMOND_PICKAXE","NETHERITE_PICKAXE","NETHERITE_PICKAXE"),d(9,11,14),d(1.1,1.15,1.2),0,
+            s("Minera como diamante; impacto pesado","Minera como netherite; repulsão de forja","Onda de combate (sem quebrar terreno) e mineração pesada"));
+        case GNOMO->new Arma(s("Cetro Telúrico","Cetro Telúrico II","Cetro Telúrico III"),s("BLAZE_ROD","BLAZE_ROD","BLAZE_ROD"),d(6.5,8.5,11),d(1.1,1.0,0.9),0,
+            s("Disparo mágico telúrico (14 blocos)","Disparo mágico carregado (17 blocos)","Disparo mágico potente (20 blocos)"));
+        case ELFO->new Arma(s("Arco da Madeira Viva","Arco da Madeira Viva II","Arco da Madeira Viva III"),s("BOW","BOW","BOW"),d(8,10,12),d(0,0,0),0,
+            s("Flecha precisa com bônus racial","Flecha veloz de longo alcance","Disparo perfurante da floresta antiga"));
+        case ELFO_SOMBRIO->new Arma(s("Adaga do Crepúsculo","Adaga do Crepúsculo II","Adaga do Crepúsculo III"),s("STONE_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(5.5,7.5,9.5),d(1.8,1.9,2.0),-0.5,
+            s("Crítico pelas costas ou no escuro","Crítico ampliado nas sombras + cegueira breve","Eliminação silenciosa no escuro"));
+        case GOBLIN->new Arma(s("Faca do Trapaceiro","Faca do Trapaceiro II","Faca do Trapaceiro III"),s("IRON_SWORD","IRON_SWORD","DIAMOND_SWORD"),d(5.5,7.5,9.5),d(1.9,2.0,2.0),-0.5,
+            s("Golpes rápidos com veneno leve","Veneno constante e ataques pelas costas","Veneno aprimorado em emboscada"));
+        case ORC->new Arma(s("Machado de Guerra do Clã","Machado de Guerra do Clã II","Machado de Guerra do Clã III"),s("IRON_AXE","IRON_AXE","NETHERITE_AXE"),d(9.5,12.5,15.5),d(1.0,1.05,1.1),0,
+            s("Quebra escudos com dano bruto","Ferimento grave em golpes diretos","Devastação em sequência de abates"));
+        case MEIO_GIGANTE->new Arma(s("Clava dos Antigos","Clava dos Antigos II","Clava dos Antigos III"),s("WOODEN_AXE","STONE_AXE","NETHERITE_AXE"),d(11,14,17),d(.85,.9,.95),.5,
+            s("Impacto pesado com lentidão","Onda de choque em área (sem quebrar terreno)","Golpe titânico de alto alcance"));
+        case DRACONIANO->new Arma(s("Cimitarra da Brasa Ancestral","Cimitarra da Brasa Ancestral II","Cimitarra da Brasa Ancestral III"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(7.5,10,13),d(1.6,1.65,1.7),0,
+            s("Incendeia o alvo em combate","Dano extra em alvos em chamas","Pressão de fogo; regenera fora de combate no calor"));
+        case MORTO_VIVO->new Arma(s("Foice das Criptas","Foice das Criptas II","Foice das Criptas III"),s("STONE_HOE","IRON_HOE","NETHERITE_HOE"),d(7.5,10,13),d(1.5,1.55,1.6),.5,
+            s("Cura ao abater inimigos","Varredura ampla com cura por abate","Wither ao bater e invocação por abate"));
+        case TRITAO->new Arma(s("Tridente das Marés","Tridente das Marés II","Tridente das Marés III"),s("TRIDENT","TRIDENT","TRIDENT"),d(7.5,10,13),d(1.5,1.55,1.6),.5,
+            s("Bônus em combate na água","Retorno rápido em alvos molhados","Domínio das marés na água e chuva"));
+        case LICANTROPO->new Arma(s("Garra da Lua","Garra da Lua II","Garra da Lua III"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(6,8,10),d(1.8,1.9,2.0),-0.5,
+            s("Dano ampliado à noite","Sangramento em ataques rápidos à noite","Fúria lunar na forma de fera"));
+        case FADA->new Arma(s("Varinha do Pólen Estelar","Varinha do Pólen Estelar II","Varinha do Pólen Estelar III"),s("BLAZE_ROD","BLAZE_ROD","BLAZE_ROD"),d(7,9.5,12),d(1.2,1.1,1.0),0,
+            s("Disparo mágico feérico","Acertar inimigos cura aliados próximos","Esferas de luz e suporte constante"));
+        case VAMPIRO->new Arma(s("Presas Sanguinárias","Presas Sanguinárias II","Presas Sanguinárias III"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(7,9.5,12),d(1.1,1.2,1.3),-1.0,
+            s("Mordida próxima com roubo de vida","Marca sanguínea e roubo de vida","Sustentação vampírica em curta distância"));
+        case MUMIA->new Arma(s("Khopesh dos Selos Antigos","Khopesh dos Selos Antigos II","Khopesh dos Selos Antigos III"),s("IRON_SWORD","GOLDEN_SWORD","NETHERITE_SWORD"),d(7.5,10,13.5),d(1.4,1.45,1.5),0,
+            s("Selo de enfraquecimento ao acertar","Fraqueza e fome em inimigos marcados","Maldição antiga que reduz a ameaça do alvo"));
+        case SACI->new Arma(s("Bastão de Taquara","Bastão de Taquara II","Bastão de Taquara III"),s("WOODEN_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(6,8,10),d(1.6,1.7,1.8),.5,
+            s("Agilidade e ataques em salto","Perturbação e reposicionamento aéreo","Domínio de mobilidade em campo aberto"));
+        case ANANSI->new Arma(s("Agulha do Tecelão","Agulha do Tecelão II","Agulha do Tecelão III"),s("IRON_SWORD","IRON_SWORD","NETHERITE_SWORD"),d(5.5,7.5,9.5),d(1.9,2.0,2.0),-0.5,
+            s("Golpes rápidos em emboscada","Dano ampliado em inimigos na teia","Controle e perfuração de curta distância"));
+        case KITSUNE->new Arma(s("Leque das Chamas de Raposa","Leque das Chamas de Raposa II","Leque das Chamas de Raposa III"),s("BLAZE_ROD","BLAZE_ROD","BLAZE_ROD"),d(6.5,8.5,11),d(1.2,1.1,1.0),0,
+            s("Disparo mágico de fogo-fátuo (18 blocos)","Disparo ilusório (21 blocos)","Chamas de raposa com cópias (24 blocos)"));
+        case VALHALLA->new Arma(s("Lança do Salão Dourado","Lança do Salão Dourado II","Lança do Salão Dourado III"),s("IRON_SWORD","DIAMOND_SWORD","NETHERITE_SWORD"),d(7.5,10,13),d(1.3,1.4,1.5),1.0,
+            s("Lança corpo a corpo de longo alcance (+1 bloco)","Proteção para aliados próximos em combate","Presença heroica de linha de frente"));
+        case ARBOREO->new Arma(s("Bastão de Seiva Viva","Bastão de Seiva Viva II","Bastão de Seiva Viva III"),s("WOODEN_AXE","IRON_AXE","NETHERITE_AXE"),d(7,9.5,12),d(1.3,1.4,1.5),.5,
+            s("Controle natural com alcance extra","Cura atrasada por seiva viva","Escudo e sustentação no posicionamento"));
     };}
     private final ReinosPlugin p;
     private final NamespacedKey tipo,tier,versao;

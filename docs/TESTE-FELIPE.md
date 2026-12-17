@@ -82,4 +82,4 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] Botões do menu de pausa em madeira; descrição dos itens (passar o mouse) em madeira escura com borda dourada.
 - [ ] Barra de atalhos em madeira, com o item escolhido em moldura dourada.
 - [ ] Armas raciais (`/arma` ou o comando de teste): sprite 32x32 nítido no inventário, com volume na mão; gema e pomo em 3D saltando dos dois lados; no tier III a gema brilha no escuro.
-- [ ] Malho, machado, foice, tridente e martelo aparecem um pouco maiores na mão.
+- [ ] Na mão as armas ficam 20% maiores que a espada do jogo; malho, machado, foice, tridente e martelo de 30% a 45%. No inventário ocupam o espaço inteiro.

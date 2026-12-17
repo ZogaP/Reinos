@@ -289,19 +289,21 @@ def pintar(raca, t):
 
 # ------------------------------------------------------------------ modelos
 
-GRANDES = {'meio_gigante': 1.25, 'orc': 1.15, 'morto_vivo': 1.2, 'tritao': 1.15, 'anao': 1.1}
+# tamanho na mão: todas 20% maiores que a espada do jogo; as armas pesadas ainda mais
+BASE = 1.2
+GRANDES = {'meio_gigante': 1.45, 'orc': 1.35, 'morto_vivo': 1.4, 'tritao': 1.35, 'anao': 1.3}
 
 def display(raca):
-    k = GRANDES.get(raca, 1.0)
+    k = GRANDES.get(raca, BASE)
     s = lambda base: [round(base * k, 3)] * 3
     return {
         'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4, .5], 'scale': s(.85)},
         'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4, .5], 'scale': s(.85)},
         'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [1.13, 3.2, 1.13], 'scale': s(.68)},
         'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [1.13, 3.2, 1.13], 'scale': s(.68)},
-        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [.5, .5, .5]},
+        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': s(.5)},
         'head': {'rotation': [0, 180, 0], 'translation': [0, 13, 7], 'scale': [1, 1, 1]},
-        'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
+        'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': s(1)},
         'gui': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
     }
 

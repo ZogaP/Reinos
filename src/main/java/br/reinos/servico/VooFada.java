@@ -15,7 +15,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
-/** Passiva da Fada: voo livre com pulo duplo, sem poder atacar enquanto voa e sem funcionar na água. */
+/** Passiva da Fada: voo livre com pulo duplo (não funciona debaixo d'água). */
 public final class VooFada implements Listener {
     private static final float VELOCIDADE_VOO = 0.06f;
 
@@ -87,7 +87,7 @@ public final class VooFada implements Listener {
         pl.setFlySpeed(VELOCIDADE_VOO);
         if (forcarFlying && !pl.isFlying()) pl.setFlying(true);
         pl.getWorld().playSound(pl.getLocation(), Sound.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, 1.8f);
-        pl.sendActionBar(Component.text("✦ Asas da Fada (voo livre · sem ataques no ar)", NamedTextColor.LIGHT_PURPLE));
+        pl.sendActionBar(Component.text("✦ Asas da Fada", NamedTextColor.LIGHT_PURPLE));
     }
 
     private void encerrarVoo(Player pl, boolean revogarPermissao) {
@@ -167,38 +167,6 @@ public final class VooFada implements Listener {
                 // NÃO cancelar o evento: deixa o cliente/Paper encerrar o voo suavemente
                 encerrarVoo(pl, false);
             }
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void bloquearDano(EntityDamageByEntityEvent e) {
-        Player atacante = null;
-        if (e.getDamager() instanceof Player pl) {
-            atacante = pl;
-        } else if (e.getDamager() instanceof Projectile proj && proj.getShooter() instanceof Player pl) {
-            atacante = pl;
-        }
-        if (atacante != null && voando(atacante)) {
-            e.setCancelled(true);
-            avisarSemAtaque(atacante);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void bloquearArco(EntityShootBowEvent e) {
-        if (e.getEntity() instanceof Player pl && voando(pl)) {
-            e.setCancelled(true);
-            avisarSemAtaque(pl);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void bloquearProjetil(ProjectileLaunchEvent e) {
-        Projectile proj = e.getEntity();
-        if (proj instanceof EnderPearl) return;
-        if (proj.getShooter() instanceof Player pl && voando(pl)) {
-            e.setCancelled(true);
-            avisarSemAtaque(pl);
         }
     }
 

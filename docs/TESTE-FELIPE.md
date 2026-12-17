@@ -81,4 +81,5 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] Inventário, baú, bancada, fornalha, bigorna, aldeão: fundo de pergaminho, espaços no lugar de sempre, título legível.
 - [ ] Botões do menu de pausa em madeira; descrição dos itens (passar o mouse) em madeira escura com borda dourada.
 - [ ] Barra de atalhos em madeira, com o item escolhido em moldura dourada.
-- [ ] Arma racial no inventário aparece como ícone desenhado; na mão, no chão e na moldura continua em 3D.
+- [ ] Armas raciais (`/arma` ou o comando de teste): sprite 32x32 nítido no inventário, com volume na mão; gema e pomo em 3D saltando dos dois lados; no tier III a gema brilha no escuro.
+- [ ] Malho, machado, foice, tridente e martelo aparecem um pouco maiores na mão.

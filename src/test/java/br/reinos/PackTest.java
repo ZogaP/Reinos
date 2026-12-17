@@ -125,12 +125,11 @@ class PackTest {
                     String item = ler(z, "assets/reinos/items/armas/" + chave + ".json");
                     assertTrue(item.contains("reinos:item/armas/" + chave), "definição do item " + chave);
                     String modelo = ler(z, "assets/reinos/models/item/armas/" + chave + ".json");
-                    assertTrue(modelo.contains("\"elements\""), "geometria do item " + chave);
-                    assertTrue(modelo.contains("reinos:item/armas/" + chave), "textura própria do item " + chave);
-                    assertTrue(item.contains("minecraft:display_context") && item.contains("reinos:item/armas/" + chave + "_icone"), "ícone 2D no inventário " + chave);
-                    BufferedImage icone = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/reinos/textures/item/armas/" + chave + "_icone.png")).readAllBytes()));
-                    assertEquals(16, icone.getWidth(), "ícone 16x16 " + chave);
-                    assertEquals(16, icone.getHeight(), "ícone 16x16 " + chave);
+                    assertTrue(modelo.contains("minecraft:item/handheld") && modelo.contains("reinos:item/armas/" + chave), "sprite na mão " + chave);
+                    BufferedImage sprite = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/reinos/textures/item/armas/" + chave + ".png")).readAllBytes()));
+                    assertEquals(32, sprite.getWidth(), "sprite 32x32 " + chave);
+                    assertEquals(32, sprite.getHeight(), "sprite 32x32 " + chave);
+                    if (item.contains("minecraft:composite")) assertNotNull(z.getEntry("assets/reinos/models/item/armas/" + chave + "_3d.json"), "peças 3D de " + chave);
                 }
             }
             for (Raca r : Raca.values()) for (int t = 1; t <= 3; t++)

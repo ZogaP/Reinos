@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Modelos 3D das armas raciais (14 raças × 3 tiers; o arco do elfo continua vanilla de propósito).
+"""SUBSTITUÍDO por scripts/armas_pixel.py (sprites 32x32 com peças 3D). Rodar este sobrescreve as armas novas;
+só roda com --forcar. A PALETA daqui continua sendo usada pelo armas_pixel.py.
+
+Modelos 3D das armas raciais (14 raças × 3 tiers; o arco do elfo continua vanilla de propósito).
 
 Antes cada arma era 3 a 7 caixas com textura de bloco vanilla esticada, e os três tiers tinham a mesma forma.
 Aqui cada raça ganha uma forma própria, com textura em pixel e paleta por tier; o tier 2 acrescenta detalhes
@@ -247,6 +250,8 @@ FORMAS = {'humano': humano, 'anao': anao, 'gnomo': gnomo, 'goblin': goblin, 'elf
 
 
 def main():
+    if '--forcar' not in sys.argv:
+        print('Substituído por scripts/armas_pixel.py; use --forcar para gerar os modelos antigos.'); return
     with zipfile.ZipFile(PACK) as z:
         data = {n: z.read(n) for n in z.namelist() if not n.endswith('/')}
     for raca, forma in FORMAS.items():

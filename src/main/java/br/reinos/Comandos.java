@@ -527,6 +527,55 @@ TabCompleter {
 
     private void coroas(Player pl, String[] a) {
         Dados.Jogador j = this.p.armazem.jogador(pl.getUniqueId(), pl.getName());
+        if (a.length >= 3 && a[0].equalsIgnoreCase("dar")) {
+            if (!pl.hasPermission("reinos.admin")) {
+                Comandos.info(pl, "Apenas administradores podem usar /coroas dar.");
+                return;
+            }
+            double v;
+            try {
+                v = Double.parseDouble(a[2].replace(',', '.'));
+            } catch (NumberFormatException e) {
+                Comandos.info(pl, "Valor inválido.");
+                return;
+            }
+            if (!Double.isFinite(v) || v <= 0.0) {
+                Comandos.info(pl, "Use /coroas dar <jogador|todos> <valor>");
+                return;
+            }
+            if (a[1].equalsIgnoreCase("todos")) {
+                int qtd = 0;
+                for (Dados.Jogador x : this.p.armazem.jogadores.values()) {
+                    x.coroas += v;
+                    qtd++;
+                }
+                for (Player on : Bukkit.getOnlinePlayers()) {
+                    if (!this.p.armazem.jogadores.containsKey(on.getUniqueId())) {
+                        this.p.armazem.jogador(on.getUniqueId(), on.getName()).coroas += v;
+                        qtd++;
+                    }
+                    Comandos.info(on, "✦ Você recebeu +" + Diplomacia.fmt(v) + " coroas!");
+                }
+                Comandos.msg(pl, new Reinos.R(true, "Adicionadas +" + Diplomacia.fmt(v) + " coroas para todos (" + qtd + " jogadores)."));
+                return;
+            }
+            Player alvo = Bukkit.getPlayerExact(a[1]);
+            if (alvo != null) {
+                this.p.armazem.jogador(alvo.getUniqueId(), alvo.getName()).coroas += v;
+                Comandos.msg(pl, new Reinos.R(true, "Adicionadas +" + Diplomacia.fmt(v) + " coroas para " + alvo.getName() + "."));
+                Comandos.info(alvo, "✦ Você recebeu +" + Diplomacia.fmt(v) + " coroas!");
+                return;
+            }
+            for (Dados.Jogador x : this.p.armazem.jogadores.values()) {
+                if (x.nome != null && x.nome.equalsIgnoreCase(a[1])) {
+                    x.coroas += v;
+                    Comandos.msg(pl, new Reinos.R(true, "Adicionadas +" + Diplomacia.fmt(v) + " coroas para " + x.nome + " (offline)."));
+                    return;
+                }
+            }
+            Comandos.info(pl, "Jogador não encontrado: " + a[1]);
+            return;
+        }
         if (a.length >= 3 && a[0].equalsIgnoreCase("pagar")) {
             double v;
             Player alvo = Bukkit.getPlayerExact(a[1]);
@@ -924,7 +973,7 @@ TabCompleter {
             case "reino" -> List.of("fundar", "info", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
-            case "coroas" -> List.of("pagar");
+            case "coroas" -> List.of("pagar", "dar");
             case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "info");
             case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir", "caravana", "pedidos", "testerotina", "pix");
             case "origem" -> List.of("classe", "skin", "salao", "sair");

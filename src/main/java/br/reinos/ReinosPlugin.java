@@ -107,7 +107,12 @@ implements Listener {
         this.getConfig().options().copyDefaults(true);
         this.saveConfig();
         this.armazem = new Armazem(this.getDataFolder(), this.getLogger());
+        this.armazem.coroasIniciais = Math.max(0.0, this.getConfig().getDouble("economia.coroas-iniciais", 300.0));
         this.armazem.carregar();
+        int bonus = this.armazem.concederCoroasIniciaisPendentes();
+        if (bonus > 0) {
+            this.getLogger().info("REINOS: +" + (long)this.armazem.coroasIniciais + " coroas iniciais concedidas para " + bonus + " jogador(es) existentes.");
+        }
         this.reinos = new Reinos(this.armazem);
         this.reinos.umaRacaPorReino = this.getConfig().getBoolean("reinos.uma-raca-por-reino", true);
         this.diplomacia = new Diplomacia(this.armazem, new Random());
@@ -329,7 +334,12 @@ implements Listener {
     public void entrou(PlayerJoinEvent e) {
         boolean mandouPack;
         Player pl = e.getPlayer();
+        boolean novo = !this.armazem.jogadores.containsKey(pl.getUniqueId());
         Dados.Jogador j = this.armazem.jogador(pl.getUniqueId(), pl.getName());
+        if (novo && this.armazem.coroasIniciais > 0.0) {
+            pl.sendMessage(Component.text("✦ Você começou com " + br.reinos.servico.Diplomacia.fmt(j.coroas) + " coroas iniciais!", NamedTextColor.GOLD));
+            this.armazem.salvar();
+        }
         j.nome = pl.getName();
         pl.sendMessage(Component.text("Missões: /missoes · Nível: /nivel · Talentos: /talentos · Poder racial: /poder (ou agache + clique esquerdo no ar)",NamedTextColor.GOLD));
         j.ultimoLogin = this.armazem.agora();

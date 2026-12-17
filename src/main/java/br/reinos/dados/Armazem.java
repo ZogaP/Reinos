@@ -28,6 +28,7 @@ public final class Armazem {
     private final File pasta;
     private final Logger log;
     public long deslocamento;
+    public double coroasIniciais = 300.0;
 
     public List<Dados.Espiao> espioesEm(String reino) {
         return this.espioes.stream().filter(e -> e.alvo.equals(reino)).toList();
@@ -52,7 +53,28 @@ public final class Armazem {
     }
 
     public Dados.Jogador jogador(UUID id, String nome) {
-        return this.jogadores.computeIfAbsent(id, k -> new Dados.Jogador((UUID)k, nome));
+        return this.jogadores.computeIfAbsent(id, k -> {
+            Dados.Jogador j = new Dados.Jogador((UUID)k, nome);
+            if (this.coroasIniciais > 0.0) {
+                j.coroas = this.coroasIniciais;
+                j.coroasIniciaisRecebidas = true;
+            }
+            return j;
+        });
+    }
+
+    public int concederCoroasIniciaisPendentes() {
+        if (this.coroasIniciais <= 0.0) return 0;
+        int n = 0;
+        for (Dados.Jogador j : this.jogadores.values()) {
+            if (!j.coroasIniciaisRecebidas) {
+                j.coroas += this.coroasIniciais;
+                j.coroasIniciaisRecebidas = true;
+                n++;
+            }
+        }
+        if (n > 0) this.salvar();
+        return n;
     }
 
     public Dados.Reino reinoDe(UUID id) {
@@ -98,6 +120,7 @@ public final class Armazem {
                 jogador.divorciadoEm = s.getLong("divorciadoEm");
                 jogador.traidor = s.getBoolean("traidor");
                 jogador.coroas = s.getDouble("coroas");
+                jogador.coroasIniciaisRecebidas = s.getBoolean("coroasIniciaisRecebidas");
                 ProgressoYaml.carregar(s.getConfigurationSection("aventura"),jogador.aventura);
                 jogador.armaRecebida=s.getBoolean("armaRecebida");
                 this.jogadores.put(jogador.id, jogador);
@@ -250,6 +273,7 @@ public final class Armazem {
             y.set(string + "divorciadoEm", jogador.divorciadoEm);
             y.set(string + "traidor", jogador.traidor);
             y.set(string + "coroas", jogador.coroas);
+            y.set(string + "coroasIniciaisRecebidas", jogador.coroasIniciaisRecebidas);
             ProgressoYaml.salvar(y.createSection(string + "aventura"),jogador.aventura);
             y.set(string+"armaRecebida",jogador.armaRecebida);
         }

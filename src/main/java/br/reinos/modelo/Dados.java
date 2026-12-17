@@ -173,6 +173,7 @@ public final class Dados {
         public long divorciadoEm;
         public boolean traidor;
         public double coroas;
+        public boolean coroasIniciaisRecebidas;
         public final Progresso aventura = new Progresso();
         public boolean armaRecebida;
 

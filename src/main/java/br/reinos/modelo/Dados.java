@@ -164,11 +164,12 @@ public final class Dados {
             if (this.npc) {
                 return Regras.raioTerritorio(this.nivel);
             }
-            int[] t = new int[]{0, 70, 85, 100, 120, 140};
+            // Nível 1 = 35 de raio (70 blocos de diâmetro)
+            int[] t = new int[]{0, 35, 45, 55, 70, 85};
             if (this.nivel < t.length) {
                 return t[Math.max(0, this.nivel)];
             }
-            return 140 + (this.nivel - 5) * 16;
+            return 85 + (this.nivel - 5) * 15;
         }
 
         public int raio() {

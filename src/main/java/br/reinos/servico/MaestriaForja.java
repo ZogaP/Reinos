@@ -218,7 +218,10 @@ public final class MaestriaForja implements Listener, CommandExecutor {
             if (r < 0.12 && p.runas != null) {
                 pl.getInventory().addItem(p.runas.criarPedraAleatoria());
                 pl.sendMessage(Component.text("🎣 Baú Submerso! Você pescou uma Pedra Rúnica rara!", NamedTextColor.LIGHT_PURPLE));
-            } else if (r < 0.40) {
+            } else if (r < 0.27 && p.cacaTesouro != null) {
+                pl.getInventory().addItem(p.cacaTesouro.criarMapa());
+                pl.sendMessage(Component.text("🎣 Baú Submerso! Você pescou um Mapa do Tesouro Lacrado!", NamedTextColor.GOLD));
+            } else if (r < 0.45) {
                 pl.getInventory().addItem(new ItemStack(Material.DIAMOND, 1));
                 pl.sendMessage(Component.text("🎣 Baú Submerso! Você pescou +1 Diamante!", NamedTextColor.AQUA));
             } else {

@@ -590,7 +590,8 @@ TabCompleter {
                     Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
                     return;
                 }
-                double custoPorBloco = this.p.getConfig().getDouble("reinos.expansao-custo-por-bloco", 10.0);
+                double custoPorBloco = this.p.getConfig().getDouble("reinos.expansao-custo-por-bloco", 10.0)
+                        * (this.p.senado != null ? this.p.senado.multCustoExpansao() : 1.0);
                 int raioMax = this.p.getConfig().getInt("reinos.raio-maximo", 250);
                 if (a.length < 2) {
                     Comandos.info(pl, "Raio atual de " + r.nome + ": " + r.raio() + " blocos (base " + r.raioBase() + " + " + r.raioExtra + " manual · m\u00e1x. " + raioMax + ").");

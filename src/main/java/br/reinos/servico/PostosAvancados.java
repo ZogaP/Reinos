@@ -284,7 +284,8 @@ public final class PostosAvancados implements CommandExecutor, TabCompleter {
     }
 
     private void entregarProducao(Posto po, Dados.Reino r) {
-        r.tesouro += po.tipo.coroasPorCiclo;
+        int coroasGanhas = (int) Math.round(po.tipo.coroasPorCiclo * (p.senado != null ? p.senado.multCoroasPostos() : 1.0));
+        r.tesouro += coroasGanhas;
         // Deposita recurso comum e raro no Baú de Estoque (ou estoque virtual se sem baú)
         if (p.estoqueBau != null && p.estoqueBau.temBau(r)) {
             p.estoqueBau.depositarItem(r, new ItemStack(po.tipo.itemComum, po.tipo.qtdComum));

@@ -140,6 +140,29 @@ commands:
   eventos:
     description: Mostra os eventos dinâmicos de mundo (Feira Itinerante, Invasão de Horda e Festival).
     usage: /eventos [feira|horda]
+  pet:
+    description: Adota, chama e abre a mochila do seu Mascote Companheiro de Aventura.
+    usage: /pet [mochila|guardar]
+    aliases: [pets, mascote]
+  tesouro:
+    description: Caça ao Tesouro com Mapas Lacrados e Baús Ancestrais enterrados.
+    usage: /tesouro [comprar|dar]
+    aliases: [mapa]
+  lojabau:
+    description: Cria uma Loja Física com vitrine 3D girando em cima de um Baú ou Barril.
+    usage: /lojabau <preco> [qtd] | remover
+    aliases: [barraca]
+  senado:
+    description: Abre o Senado dos Reis para votar na Lei Global do servidor.
+    usage: /senado [apurar]
+    aliases: [leis]
+  cerco:
+    description: Inicia ou acompanha um Cerco Oficial de Guerra (15 min na fronteira, sem destruir bases).
+    usage: /cerco [iniciar <reino>|status]
+  pesca:
+    description: Abre ou mostra o placar do Torneio de Pesca com peixes raros e pesos.
+    usage: /pesca [abrir]
+    aliases: [torneiopesca]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

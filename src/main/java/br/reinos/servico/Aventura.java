@@ -88,7 +88,7 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
         Integer antiga=barraTarefa.remove(id);if(antiga!=null)Bukkit.getScheduler().cancelTask(antiga);
         barraTarefa.put(id,Bukkit.getScheduler().runTaskLater(p,()->{barraTarefa.remove(id);Player o=Bukkit.getPlayer(id);if(o!=null)o.hideBossBar(b);},120L).getTaskId());
     }
-    public void atividade(Player pl,String fonte){if(!jogando(pl))return;Progresso a=jogador(pl).aventura;int n=a.nivel();double mult=(p.arvore==null?1.0:1.0+p.arvore.bonus(pl).bonusXp)*(p.monumentos==null?1.0:p.monumentos.multXpAventura(pl))*(p.casamentoBuffs==null?1.0:p.casamentoBuffs.multXpConjuge(pl));int base=(int)Math.round(20*mult);ganhou(pl,n,a.atividade(fonte,base,maiorNivel(),System.currentTimeMillis()));}
+    public void atividade(Player pl,String fonte){if(!jogando(pl))return;Progresso a=jogador(pl).aventura;int n=a.nivel();double mult=(p.arvore==null?1.0:1.0+p.arvore.bonus(pl).bonusXp)*(p.monumentos==null?1.0:p.monumentos.multXpAventura(pl))*(p.casamentoBuffs==null?1.0:p.casamentoBuffs.multXpConjuge(pl))*(p.senado==null?1.0:p.senado.multXpAventura());int base=(int)Math.round(20*mult);ganhou(pl,n,a.atividade(fonte,base,maiorNivel(),System.currentTimeMillis()));}
     public void evento(Player pl,String fonte){
         if(!jogando(pl))return;
         jogador(pl).aventura.contar(fonte);sujo=true;
@@ -174,7 +174,7 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
             }
             p.reinos.depositar(p.armazem.reinoDe(j.id),br.reinos.regras.Regras.categoria(m.entrega().name()),m.quantidade());
         }
-        a.concluir(id);int nivel=a.nivel();double mult=(p.arvore==null?1.0:1.0+p.arvore.bonus(pl).bonusXp)*(p.monumentos==null?1.0:p.monumentos.multXpAventura(pl))*(p.casamentoBuffs==null?1.0:p.casamentoBuffs.multXpConjuge(pl));int xpFinal=(int)Math.round(m.xp()*mult);ganhou(pl,nivel,a.conceder(xpFinal,maiorNivel()));
+        a.concluir(id);int nivel=a.nivel();double mult=(p.arvore==null?1.0:1.0+p.arvore.bonus(pl).bonusXp)*(p.monumentos==null?1.0:p.monumentos.multXpAventura(pl))*(p.casamentoBuffs==null?1.0:p.casamentoBuffs.multXpConjuge(pl))*(p.senado==null?1.0:p.senado.multXpAventura());int xpFinal=(int)Math.round(m.xp()*mult);ganhou(pl,nivel,a.conceder(xpFinal,maiorNivel()));
         mensagem(pl,"Missão concluída: "+m.titulo());p.armazem.salvar();return true;
     }
     private static Component botao(String texto,String cmd){return Component.text(texto,NamedTextColor.DARK_GREEN).clickEvent(ClickEvent.runCommand(cmd));}

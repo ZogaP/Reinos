@@ -121,6 +121,7 @@ public final class ReinosPlugin
     public br.reinos.servico.Senado senado;
     public br.reinos.servico.Cerco cerco;
     public br.reinos.servico.TorneioPesca torneioPesca;
+    public br.reinos.servico.Lockpick lockpick;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
     public br.reinos.servico.PixQr pixQr;
@@ -291,6 +292,8 @@ public final class ReinosPlugin
         this.cerco.iniciar();
         this.torneioPesca = new br.reinos.servico.TorneioPesca(this);
         this.torneioPesca.iniciar();
+        this.lockpick = new br.reinos.servico.Lockpick(this);
+        this.lockpick.iniciar();
         if (this.getCommand("estacao") != null) { this.getCommand("estacao").setExecutor(this.estacoes); this.getCommand("estacao").setTabCompleter(this.estacoes); }
         if (this.getCommand("posto") != null) { this.getCommand("posto").setExecutor(this.postos); this.getCommand("posto").setTabCompleter(this.postos); }
         if (this.getCommand("monumentos") != null) { this.getCommand("monumentos").setExecutor(this.monumentos); }
@@ -695,9 +698,13 @@ public final class ReinosPlugin
             return;
         }
         if (!this.podeMexer(e.getPlayer(), e.getClickedBlock().getLocation())) {
-            e.setCancelled(true);
-            e.getPlayer().sendActionBar(Component.text("Ba\u00fa de outro reino. S\u00f3 um Ladino consegue arrombar.",
-                    (TextColor) NamedTextColor.RED));
+            if (this.lockpick != null) {
+                this.lockpick.tentarAbrir(e);
+            } else {
+                e.setCancelled(true);
+                e.getPlayer().sendActionBar(Component.text("Ba\u00fa de outro reino. S\u00f3 um Ladino consegue arrombar.",
+                        (TextColor) NamedTextColor.RED));
+            }
         }
     }
 

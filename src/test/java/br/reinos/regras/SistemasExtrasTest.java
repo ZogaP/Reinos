@@ -38,4 +38,21 @@ class SistemasExtrasTest {
     void senadoTemTodasAs4LeisGlobais() {
         assertEquals(4, Senado.LeiGlobal.values().length);
     }
+
+    @Test
+    void lockpickCursorEAlvoFuncionamCorretamente() {
+        br.reinos.servico.Lockpick.Sessao s = new br.reinos.servico.Lockpick.Sessao(
+                java.util.UUID.randomUUID(), "r1", "Valoria", null, 5, 3, 2);
+        s.cursor = 2;
+        assertFalse(s.noAlvo());
+        s.avancarCursor();
+        assertEquals(3, s.cursor);
+        assertTrue(s.noAlvo());
+        s.avancarCursor();
+        assertEquals(4, s.cursor);
+        assertTrue(s.noAlvo());
+        s.avancarCursor();
+        assertEquals(5, s.cursor);
+        assertFalse(s.noAlvo());
+    }
 }

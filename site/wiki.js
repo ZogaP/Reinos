@@ -126,7 +126,7 @@
     { cmd: '/feira', desc: 'Abre a loja do Mercador Viajante da Feira Itinerante no Spawn quando ativa.' },
     { cmd: '/festival', desc: '(Rei) Dá um Festival de 15 min na vila (150 coroas: buffs para visitantes e +25% felicidade).' },
     { cmd: '/casar tp', desc: 'Teleporta até o seu cônjuge (use /casar alianca para forjar sua Aliança de Casamento).' },
-    { cmd: '/pet', desc: 'Adota e chama seu Mascote Companheiro (Lobo, Raposa, Axolote, Golem ou Dragãozinho) + /pet mochila.' },
+    { cmd: '/pet', desc: 'Adota e chama o Mascote Exclusivo da sua raça (20 mascotes únicos!) + /pet mochila (9–18 slots).' },
     { cmd: '/tesouro comprar', desc: 'Compra um Mapa do Tesouro Lacrado (120 coroas) para achar Baús Ancestrais enterrados.' },
     { cmd: '/lojabau <preco> [qtd]', desc: 'Transforma o Baú/Barril mirado numa barraca física com vitrine 3D giratória!' },
     { cmd: '/senado', desc: 'Abre o Senado dos Reis para consultar e votar na Lei Global do servidor.' },

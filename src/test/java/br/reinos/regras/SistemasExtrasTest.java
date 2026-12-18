@@ -10,11 +10,14 @@ class SistemasExtrasTest {
 
     @Test
     void petsNiveisETiposFuncionam() {
-        assertEquals(5, Pets.TipoPet.values().length);
+        assertEquals(br.reinos.modelo.Raca.values().length, Pets.TipoPet.values().length);
+        assertEquals(20, Pets.TipoPet.values().length);
         assertEquals(1, Pets.nivelDeXp(0));
         assertTrue(Pets.nivelDeXp(2000) >= 5);
         assertEquals(10, Pets.nivelDeXp(99999));
-        for (Pets.TipoPet t : Pets.TipoPet.values()) {
+        for (br.reinos.modelo.Raca r : br.reinos.modelo.Raca.values()) {
+            Pets.TipoPet t = Pets.TipoPet.daRaca(r);
+            assertNotNull(t, "Falta mascote racial para " + r);
             assertEquals(t, Pets.TipoPet.porChave(t.chave));
             assertTrue(t.preco > 0);
         }

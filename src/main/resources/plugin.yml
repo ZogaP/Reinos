@@ -113,6 +113,33 @@ commands:
     description: Abre ou participa de um Torneio de Duelos mata-mata seguro no Spawn.
     usage: /torneio <abrir|entrar|sair>
     aliases: [torneioduelos]
+  masmorra:
+    description: Abre ou entra em Masmorras Co-op instanciadas (1-5 jogadores, ondas + chefe).
+    usage: /masmorra [entrar|sair]
+    aliases: [masmorras, dungeon]
+  reliquias:
+    description: Mostra as 4 Relíquias Únicas 1-de-1 do servidor e quem as detém.
+    usage: /reliquias [dar|resetar]
+    aliases: [reliquia]
+  profissoes:
+    description: Mostra suas profissões pessoais (Ferreiro, Pescador, Alquimista e Fazendeiro) e qualidade de forja.
+    aliases: [forja, profissao]
+  rotas:
+    description: Gerencia Rotas Comerciais e Caravanas entre reinos de jogadores.
+    usage: /rotas [propor|aceitar|encerrar] [reino]
+    aliases: [rota, caravanas]
+  bestiario:
+    description: Abre o Bestiário do Aventureiro (maestrias, +5% dano e pontos bônus em /talentos).
+    aliases: [codex]
+  feira:
+    description: Abre a loja da Feira Itinerante do Spawn quando ativa.
+    usage: /feira [abrir]
+  festival:
+    description: (Rei) Organiza um Festival de 15 minutos na vila (+25% felicidade e buffs para visitantes).
+    aliases: [banquete]
+  eventos:
+    description: Mostra os eventos dinâmicos de mundo (Feira Itinerante, Invasão de Horda e Festival).
+    usage: /eventos [feira|horda]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

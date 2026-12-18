@@ -108,6 +108,13 @@ public final class ReinosPlugin
     public br.reinos.servico.ChefesMundiais chefes;
     public br.reinos.servico.Runas runas;
     public br.reinos.servico.ContratosTorneio contratos;
+    public br.reinos.servico.Masmorras masmorras;
+    public br.reinos.servico.Reliquias reliquias;
+    public br.reinos.servico.MaestriaForja maestriaForja;
+    public br.reinos.servico.RotasComerciais rotasComerciais;
+    public br.reinos.servico.Bestiario bestiario;
+    public br.reinos.servico.EventosMundo eventosMundo;
+    public br.reinos.servico.CasamentoBuffs casamentoBuffs;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
     public br.reinos.servico.PixQr pixQr;
@@ -252,6 +259,20 @@ public final class ReinosPlugin
         this.chefes.iniciar();
         this.contratos = new br.reinos.servico.ContratosTorneio(this);
         this.contratos.iniciar();
+        this.masmorras = new br.reinos.servico.Masmorras(this);
+        this.masmorras.iniciar();
+        this.reliquias = new br.reinos.servico.Reliquias(this);
+        this.reliquias.iniciar();
+        this.maestriaForja = new br.reinos.servico.MaestriaForja(this);
+        this.maestriaForja.iniciar();
+        this.rotasComerciais = new br.reinos.servico.RotasComerciais(this);
+        this.rotasComerciais.iniciar();
+        this.bestiario = new br.reinos.servico.Bestiario(this);
+        this.bestiario.iniciar();
+        this.eventosMundo = new br.reinos.servico.EventosMundo(this);
+        this.eventosMundo.iniciar();
+        this.casamentoBuffs = new br.reinos.servico.CasamentoBuffs(this);
+        this.casamentoBuffs.iniciar();
         if (this.getCommand("estacao") != null) { this.getCommand("estacao").setExecutor(this.estacoes); this.getCommand("estacao").setTabCompleter(this.estacoes); }
         if (this.getCommand("posto") != null) { this.getCommand("posto").setExecutor(this.postos); this.getCommand("posto").setTabCompleter(this.postos); }
         if (this.getCommand("monumentos") != null) { this.getCommand("monumentos").setExecutor(this.monumentos); }
@@ -259,6 +280,14 @@ public final class ReinosPlugin
         if (this.getCommand("runas") != null) { this.getCommand("runas").setExecutor(this.runas); this.getCommand("runas").setTabCompleter(this.runas); }
         if (this.getCommand("contrato") != null) { this.getCommand("contrato").setExecutor(this.contratos); this.getCommand("contrato").setTabCompleter(this.contratos); }
         if (this.getCommand("torneio") != null) { this.getCommand("torneio").setExecutor(this.contratos); this.getCommand("torneio").setTabCompleter(this.contratos); }
+        if (this.getCommand("masmorra") != null) { this.getCommand("masmorra").setExecutor(this.masmorras); this.getCommand("masmorra").setTabCompleter(this.masmorras); }
+        if (this.getCommand("reliquias") != null) { this.getCommand("reliquias").setExecutor(this.reliquias); this.getCommand("reliquias").setTabCompleter(this.reliquias); }
+        if (this.getCommand("profissoes") != null) { this.getCommand("profissoes").setExecutor(this.maestriaForja); }
+        if (this.getCommand("rotas") != null) { this.getCommand("rotas").setExecutor(this.rotasComerciais); this.getCommand("rotas").setTabCompleter(this.rotasComerciais); }
+        if (this.getCommand("bestiario") != null) { this.getCommand("bestiario").setExecutor(this.bestiario); }
+        if (this.getCommand("feira") != null) { this.getCommand("feira").setExecutor(this.eventosMundo); this.getCommand("feira").setTabCompleter(this.eventosMundo); }
+        if (this.getCommand("festival") != null) { this.getCommand("festival").setExecutor(this.eventosMundo); }
+        if (this.getCommand("eventos") != null) { this.getCommand("eventos").setExecutor(this.eventosMundo); this.getCommand("eventos").setTabCompleter(this.eventosMundo); }
         this.rotina = new br.reinos.servico.Rotina(this);
         this.rotina.iniciar();
         Bukkit.getPluginManager().registerEvents(this.salao, this);

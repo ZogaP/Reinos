@@ -250,6 +250,11 @@ TabCompleter {
                 if (this.p.monumentos != null) this.p.monumentos.abrir(pl);
                 break;
             }
+            case "festival":
+            case "banquete": {
+                if (this.p.eventosMundo != null) this.p.eventosMundo.iniciarFestival(pl);
+                break;
+            }
             case "diplomacia":
             case "guerra":
             case "aliados": {
@@ -1013,6 +1018,15 @@ TabCompleter {
                 Comandos.info(pl, "Voc\u00ea " + (nova ? "ligou" : "desligou") + " as intrigas de casamento. " + (c.intrigasLigadas() ? "Est\u00e3o ativas: casos secretos com nobres NPC s\u00e3o poss\u00edveis." : "S\u00f3 ficam ativas quando os dois c\u00f4njuges ligarem."));
                 break;
             }
+            case "tp": {
+                if (this.p.casamentoBuffs != null) this.p.casamentoBuffs.teleportarConjuge(pl);
+                break;
+            }
+            case "alianca":
+            case "alian\u00e7a": {
+                if (this.p.casamentoBuffs != null) this.p.casamentoBuffs.entregarAlianca(pl);
+                break;
+            }
             default: {
                 Dados.Casamento c = this.p.armazem.casamentoDe(u);
                 if (c == null) {
@@ -1210,11 +1224,11 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "estoque", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
+            case "reino" -> List.of("fundar", "info", "estoque", "monumentos", "festival", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("menu", "lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");
-            case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "info");
+            case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "tp", "alianca", "info");
             case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir", "caravana", "pedidos", "testerotina", "pix");
             case "origem" -> List.of("classe", "skin", "salao", "sair");
             case "titulo" -> s instanceof Player x ? this.p.eventos.titulosTab(x) : List.of();

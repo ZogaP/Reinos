@@ -364,6 +364,9 @@ public final class ChefesMundiais implements Listener, CommandExecutor, TabCompl
         if (p.runas != null) {
             loc.getWorld().dropItemNaturally(loc, p.runas.criarPedraAleatoria());
         }
+        if (p.reliquias != null && heroi != null) {
+            p.reliquias.tentarConcederLivre(heroi);
+        }
 
         // Recompensa todos os participantes com coroas e XP!
         for (UUID u : ca.danoPorJogador.keySet()) {

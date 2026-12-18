@@ -34,6 +34,9 @@ public final class Sangue implements Listener {
                 double base=SangueRegras.consumo(1,reservaMin,false,!noiteEfetiva);
                 gasto=base+(gasto-base)*p.arvore.multSangueVoo(pl);
             }
+            if(p.reliquias!=null&&p.reliquias.jogadorPossui(pl,Reliquias.TipoReliquia.CALICE_SANGUE)){
+                gasto*=0.5;
+            }
             j.sangue=SangueRegras.limitar(j.sangue-gasto);
             if(j.sangue<20)pl.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS,40,0,true,false,false));
             if(j.sangue<=0){

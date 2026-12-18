@@ -102,6 +102,9 @@ public final class Magia implements Listener {
             case "cajado_glacial" -> glacial(pl);
             case "cajado_cura" -> cura(pl);
             case "grimorio_teleporte" -> teleporte(pl);
+            case "cajado_estelar" -> chuvaEstelar(pl);
+            case "amuleto_celeste" -> bencaoCeleste(pl);
+            case "orbe_retorno" -> retornoEstelar(pl);
             default -> false;
         };
         if (!lancou) return;
@@ -209,6 +212,63 @@ public final class Magia implements Listener {
         return true;
     }
 
+    private boolean chuvaEstelar(Player pl) {
+        RayTraceResult r = mirar(pl, 28);
+        Location centro = fim(pl, r, 28);
+        pl.getWorld().playSound(pl.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.4f);
+        for (int k = 0; k < 3; k++) {
+            final int idx = k;
+            Bukkit.getScheduler().runTaskLater(p, () -> {
+                if (!pl.isOnline() || centro.getWorld() == null) return;
+                double ox = (idx == 0 ? 0.0 : (idx == 1 ? 1.8 : -1.8));
+                double oz = (idx == 0 ? 0.0 : (idx == 1 ? -1.4 : 1.4));
+                Location alvo = centro.clone().add(ox, 0, oz);
+                Location topo = alvo.clone().add(0, 14, 0);
+                for (double h = 0; h <= 14; h += 0.7) {
+                    alvo.getWorld().spawnParticle(Particle.END_ROD, topo.clone().subtract(0, h, 0), 2, 0.08, 0.08, 0.08, 0.01);
+                }
+                alvo.getWorld().spawnParticle(Particle.FLASH, alvo.clone().add(0, 0.5, 0), 1, 0, 0, 0, 0, Color.AQUA);
+                alvo.getWorld().spawnParticle(Particle.FIREWORK, alvo.clone().add(0, 0.5, 0), 22, 0.8, 0.4, 0.8, 0.08);
+                alvo.getWorld().playSound(alvo, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.1f, 1.3f);
+                for (LivingEntity le : alvo.getNearbyLivingEntities(3.5)) {
+                    if (le == pl || le instanceof ArmorStand || !p.pode(pl, le)) continue;
+                    le.damage(6.0, pl);
+                    le.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 80, 0));
+                }
+            }, k * 7L);
+        }
+        return true;
+    }
+
+    private boolean bencaoCeleste(Player pl) {
+        pl.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 240, 1));
+        pl.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 240, 0));
+        pl.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 240, 0));
+        pl.removePotionEffect(PotionEffectType.POISON);
+        pl.removePotionEffect(PotionEffectType.WITHER);
+        pl.removePotionEffect(PotionEffectType.WEAKNESS);
+        pl.removePotionEffect(PotionEffectType.SLOWNESS);
+        pl.getWorld().spawnParticle(Particle.END_ROD, pl.getLocation().add(0, 1.1, 0), 35, 0.7, 0.8, 0.7, 0.08);
+        pl.getWorld().playSound(pl.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.9f, 1.6f);
+        pl.sendActionBar(Component.text("✦ Bênção das Estrelas ativada!", NamedTextColor.AQUA));
+        return true;
+    }
+
+    private boolean retornoEstelar(Player pl) {
+        Location destino = pl.getRespawnLocation();
+        if (destino == null || destino.getWorld() == null) destino = Bukkit.getWorlds().get(0).getSpawnLocation();
+        Location origem = pl.getLocation();
+        origem.getWorld().spawnParticle(Particle.END_ROD, origem.clone().add(0, 1, 0), 40, 0.5, 0.9, 0.5, 0.08);
+        origem.getWorld().playSound(origem, Sound.BLOCK_PORTAL_TRAVEL, 0.5f, 1.6f);
+        if (pl.getVehicle() != null) pl.leaveVehicle();
+        pl.teleport(destino);
+        pl.setFallDistance(0);
+        destino.getWorld().spawnParticle(Particle.END_ROD, destino.clone().add(0, 1, 0), 40, 0.5, 0.9, 0.5, 0.08);
+        destino.getWorld().playSound(destino, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.4f);
+        pl.sendActionBar(Component.text("✦ Retorno Estelar concluído!", NamedTextColor.AQUA));
+        return true;
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void queda(EntityDamageEvent e) {
         if (e.getCause() != EntityDamageEvent.DamageCause.FALL) return;
@@ -250,6 +310,16 @@ public final class Magia implements Listener {
                     }
                     pl.getWorld().spawnParticle(Particle.SWEEP_ATTACK, alvo.getLocation().add(0, 1, 0), 3, 0.8, 0.1, 0.8);
                 } finally { golpeFoice.remove(pl.getUniqueId()); }
+            }
+            case "espada_celeste" -> {
+                alvo.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 80, 0));
+                if (pl.getAttackCooldown() >= 0.85f) {
+                    boolean noite = EventosMundo.noite(pl.getWorld());
+                    double extra = (noite || alvo instanceof Monster) ? 4.0 : 2.0;
+                    e.setDamage(e.getDamage() + extra);
+                    pl.getWorld().spawnParticle(Particle.END_ROD, alvo.getLocation().add(0, 1.1, 0), 14, 0.4, 0.5, 0.4, 0.08);
+                    pl.getWorld().playSound(alvo.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.7f);
+                }
             }
             default -> {}
         }

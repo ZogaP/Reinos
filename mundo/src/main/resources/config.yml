@@ -25,9 +25,9 @@ spawn:
   # constrói a praça do spawn sozinho na primeira vez que o servidor liga (mundo novo)
   construir: true
   # ninguém quebra, coloca, abre baú, acende fogo ou briga dentro deste raio (em blocos)
-  raio-protecao: 80
+  raio-protecao: 300
   # ninguém funda reino a menos desta distância do spawn
-  raio-sem-reino: 400
+  raio-sem-reino: 300
   # /spawn espera estes segundos parado (0 = na hora)
   espera-segundos: 5
   # baú de boas-vindas perto do chafariz: cada jogador abre o seu e recebe o kit UMA vez (só tira, não guarda)
@@ -62,7 +62,9 @@ moveis:
 
 eventos:
   chance-lua-de-sangue: 0.08
-  chance-chuva-de-estrelas: 0.12
+  chance-chuva-de-estrelas: 0.04
+  chance-estrela-por-ciclo: 0.06
+  max-estrelas-por-jogador: 3
 
 pack:
   # O pack vai pelo mesmo servidor do REINOS (porta 8164) quando ele está instalado.

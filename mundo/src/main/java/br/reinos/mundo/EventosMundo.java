@@ -37,6 +37,7 @@ public final class EventosMundo implements Listener {
     private final Map<UUID, Long> sorteadoNoDia = new HashMap<>();
     private final Map<UUID, String> ultimoBioma = new HashMap<>();
     private final Map<UUID, WorldBorder> bordas = new HashMap<>();
+    private final Map<UUID, Integer> estrelasPorJogador = new HashMap<>();
 
     public EventosMundo(MundoPlugin p) { this.p = p; }
 
@@ -58,12 +59,21 @@ public final class EventosMundo implements Listener {
                 if (w.getPlayers().isEmpty()) continue;
                 double x = r.nextDouble();
                 double lua = p.getConfig().getDouble("eventos.chance-lua-de-sangue", 0.08);
-                double est = p.getConfig().getDouble("eventos.chance-chuva-de-estrelas", 0.12);
+                double est = p.getConfig().getDouble("eventos.chance-chuva-de-estrelas", 0.04);
                 if (x < lua) iniciar(w, Evento.LUA_DE_SANGUE);
                 else if (x < lua + est && !w.hasStorm()) iniciar(w, Evento.CHUVA_DE_ESTRELAS);
             }
-            if (evento(w) == Evento.CHUVA_DE_ESTRELAS && !w.hasStorm())
-                for (Player pl : w.getPlayers()) if (r.nextDouble() < 0.45) estrela(pl);
+            if (evento(w) == Evento.CHUVA_DE_ESTRELAS && !w.hasStorm()) {
+                double chanceEstrela = p.getConfig().getDouble("eventos.chance-estrela-por-ciclo", 0.06);
+                int maxPorJog = p.getConfig().getInt("eventos.max-estrelas-por-jogador", 3);
+                for (Player pl : w.getPlayers()) {
+                    int ja = estrelasPorJogador.getOrDefault(pl.getUniqueId(), 0);
+                    if (ja < maxPorJog && r.nextDouble() < chanceEstrela) {
+                        estrelasPorJogador.put(pl.getUniqueId(), ja + 1);
+                        estrela(pl);
+                    }
+                }
+            }
         }
         if (p.getConfig().getBoolean("biomas.aviso-ao-entrar", true)) for (Player pl : Bukkit.getOnlinePlayers()) avisoBioma(pl);
     }
@@ -71,6 +81,9 @@ public final class EventosMundo implements Listener {
     public void iniciar(World w, Evento ev) {
         terminar(w);
         ativo.put(w.getUID(), ev);
+        if (ev == Evento.CHUVA_DE_ESTRELAS) {
+            for (Player pl : w.getPlayers()) estrelasPorJogador.remove(pl.getUniqueId());
+        }
         if (ev == Evento.LUA_DE_SANGUE) {
             for (Player pl : w.getPlayers()) {
                 pl.showTitle(Title.title(Component.text("Lua de Sangue", NamedTextColor.DARK_RED), Component.text("Os monstros estão mais fortes esta noite…", NamedTextColor.RED),
@@ -90,6 +103,7 @@ public final class EventosMundo implements Listener {
     public void terminar(World w) {
         Evento ev = ativo.remove(w.getUID());
         if (ev == Evento.LUA_DE_SANGUE) for (Player pl : w.getPlayers()) limpar(pl);
+        if (ev == Evento.CHUVA_DE_ESTRELAS) for (Player pl : w.getPlayers()) estrelasPorJogador.remove(pl.getUniqueId());
     }
 
     /** Borda virtual só para o jogador: a tela fica com a vinheta vermelha de aviso. */

@@ -119,6 +119,9 @@ public final class Itens implements Listener {
             case "cajado_glacial" -> "Raio de gelo que fere e congela uma área";
             case "cajado_cura" -> "Cura você e os aliados próximos";
             case "grimorio_teleporte" -> "Teleporta até o bloco que você mira (24 blocos)";
+            case "cajado_estelar" -> "Invoca 3 estrelas cadentes no ponto mirado (dano em área)";
+            case "amuleto_celeste" -> "Bênção estelar: +4 corações de absorção, Resistência, Velocidade e limpa venenos";
+            case "orbe_retorno" -> "Teleporta você de volta para sua cama ou Spawn";
             default -> "";
         };
     }
@@ -129,6 +132,7 @@ public final class Itens implements Listener {
             case "alabarda" -> "Alcance longo (4,5 blocos)";
             case "martelo_guerra" -> "Lento e pesado; atordoa e quebra escudos";
             case "foice" -> "Golpe em arco que atinge quem estiver ao lado";
+            case "espada_celeste" -> "Lâmina estelar: +2 dano mágico (+4 à noite) e marca o alvo com Brilho";
             default -> "";
         };
     }
@@ -141,6 +145,7 @@ public final class Itens implements Listener {
         return switch (n) {
             case "STRENGTH" -> "Força"; case "REGENERATION" -> "Regeneração"; case "HASTE" -> "Pressa";
             case "SPEED" -> "Velocidade"; case "RESISTANCE" -> "Resistência"; case "NAUSEA" -> "Tontura";
+            case "NIGHT_VISION" -> "Visão Noturna"; case "ABSORPTION" -> "Absorção";
             default -> n.toLowerCase(Locale.ROOT);
         };
     }

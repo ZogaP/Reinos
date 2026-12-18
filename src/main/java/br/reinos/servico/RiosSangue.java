@@ -47,6 +47,8 @@ public final class RiosSangue implements Listener {
                 pl.getInventory().setItemInMainHand(v==25?new ItemStack(Material.BUCKET):p.itensSistemas.criar(id,v-25));return;
             }
             if(b==null)return;
+            // Se o vampiro estiver com sede (<100%) e não estiver agachado, deixa Sangue.beberCliqueRapido beber o balde!
+            if(!pl.isSneaking()&&p.sangue!=null&&p.sangue.vampiro(pl)&&p.sangue.nivel(pl)<100)return;
             e.setCancelled(true);if(p.itensSistemas.sangue(item)!=100){pl.sendMessage("É preciso um balde cheio (100) para criar uma fonte. Agache com um frasco na outra mão para separar sangue.");return;}
             Block destino=b.getRelative(e.getBlockFace());if(!destino.getType().isAir()||!acesso(pl,destino)||p.salao.dentro(pl))return;
             Celula celula=new Celula(pl.getUniqueId(),reino(destino),true,100);if(!limite(celula)){pl.sendMessage("Limite de sangue colocado atingido. Recolha fontes antigas.");return;}

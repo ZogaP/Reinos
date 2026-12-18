@@ -97,6 +97,9 @@ implements Listener {
             if (mao != null && !mao.getType().isAir() && mao.getType().isBlock()) {
                 return;
             }
+            if (mao != null && this.p.itensSistemas != null && ItensSistemas.capacidade(this.p.itensSistemas.id(mao)) > 0) {
+                return;
+            }
             if ((mao == null || mao.getType().isAir()) && e.getAction() == Action.RIGHT_CLICK_BLOCK) {
                 ItemStack off = pl.getInventory().getItemInOffHand();
                 if (off != null && !off.getType().isAir() && off.getType().isBlock()) {

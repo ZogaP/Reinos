@@ -682,7 +682,11 @@ public final class Trabalho
         restos.put(cat, Math.max(0.0, acum - paraVila));
         int paraCid = q - paraVila;
         if (paraVila > 0) {
-            r.estoque.merge(cat, paraVila, Integer::sum);
+            if (this.p.estoqueBau != null) {
+                this.p.estoqueBau.depositar(r, cat, paraVila);
+            } else {
+                r.estoque.merge(cat, paraVila, Integer::sum);
+            }
             this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<>()).merge(cat, paraVila, Integer::sum);
         }
         if (paraCid > 0) {

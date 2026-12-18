@@ -98,6 +98,8 @@ public final class ReinosPlugin
     public br.reinos.servico.MercadorVila mercadorVila;
     public br.reinos.servico.FazendaCidadao fazendas;
     public br.reinos.servico.ClimaLocal climaLocal;
+    public br.reinos.servico.DiplomaciaGui diplomaciaGui;
+    public br.reinos.servico.EstoqueBau estoqueBau;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
     public br.reinos.servico.PixQr pixQr;
@@ -221,6 +223,11 @@ public final class ReinosPlugin
         this.fazendas.iniciar();
         this.climaLocal = new br.reinos.servico.ClimaLocal(this);
         this.climaLocal.iniciar();
+        this.diplomaciaGui = new br.reinos.servico.DiplomaciaGui(this);
+        Bukkit.getPluginManager().registerEvents(this.diplomaciaGui, this);
+        this.estoqueBau = new br.reinos.servico.EstoqueBau(this);
+        this.estoqueBau.iniciar();
+        this.intrigas.estoqueBau = this.estoqueBau;
         this.rotina = new br.reinos.servico.Rotina(this);
         this.rotina.iniciar();
         Bukkit.getPluginManager().registerEvents(this.salao, this);

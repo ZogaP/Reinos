@@ -200,7 +200,12 @@ TabCompleter {
                 this.p.reinos.produzir(r);
                 Comandos.info(pl, "\u2014 " + r.nome + " \u00b7 " + Regras.nomeNivel(r.nivel) + " \u2014");
                 pl.sendMessage(Component.text("Cidad\u00e3os: " + r.cidadaos() + " \u00b7 Territ\u00f3rio: " + r.raio() + " blocos" + (r.raioExtra > 0 ? " (+" + r.raioExtra + " manual)" : "") + " \u00b7 Membros: " + r.membros.size(), (TextColor)NamedTextColor.YELLOW));
-                pl.sendMessage(Component.text("Estoque: " + String.valueOf(r.estoque), (TextColor)NamedTextColor.GRAY));
+                if (this.p.estoqueBau != null && r.bauEstoque != null) {
+                    Map<String, Integer> noBau = this.p.estoqueBau.conteudoBau(r);
+                    pl.sendMessage(Component.text("Ba\u00fa de Estoque (" + r.bauEstoque + "): " + noBau + (r.estoque.isEmpty() ? "" : " \u00b7 pendente: " + r.estoque), (TextColor)NamedTextColor.GRAY));
+                } else {
+                    pl.sendMessage(Component.text("Estoque (use /reino estoque mirando num ba\u00fa!): " + String.valueOf(r.estoque), (TextColor)NamedTextColor.GRAY));
+                }
                 LinkedHashMap pronta = new LinkedHashMap();
                 r.producao.forEach((k, v) -> {
                     if (v >= 1.0) {
@@ -236,12 +241,26 @@ TabCompleter {
                 Comandos.info(pl, "Cidad\u00e3os de " + r.nome + ": " + String.valueOf(cont));
                 break;
             }
+            case "estoque": {
+                if (this.p.estoqueBau != null) this.p.estoqueBau.comando(pl, r, a);
+                break;
+            }
+            case "diplomacia":
+            case "guerra":
+            case "aliados": {
+                if (this.p.diplomaciaGui != null) this.p.diplomaciaGui.abrirLista(pl);
+                break;
+            }
             case "recolher": {
                 if (r == null) {
                     Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
                     return;
                 }
-                Comandos.msg(pl, new Reinos.R(true, "Entrou no estoque do reino: " + String.valueOf(this.p.reinos.recolherParaEstoque(r))));
+                Map<String, Integer> entrou = this.p.reinos.recolherParaEstoque(r);
+                int noBau = this.p.estoqueBau != null && r.bauEstoque != null ? this.p.estoqueBau.despejarPendentes(r) : 0;
+                Comandos.msg(pl, new Reinos.R(true, (r.bauEstoque != null
+                        ? "Produ\u00e7\u00e3o enviada ao Ba\u00fa de Estoque (" + noBau + " itens): " + entrou
+                        : "Entrou no estoque do reino: " + entrou + " (mire num ba\u00fa e use /reino estoque)")));
                 break;
             }
             case "depositar": {
@@ -253,11 +272,15 @@ TabCompleter {
                 for (ItemStack it : pl.getInventory().getStorageContents()) {
                     String cat;
                     if (it == null || (cat = Regras.categoria(it.getType().name())) == null) continue;
-                    this.p.reinos.depositar(r, cat, it.getAmount());
+                    if (this.p.estoqueBau != null && r.bauEstoque != null) {
+                        this.p.estoqueBau.depositar(r, cat, it.getAmount());
+                    } else {
+                        this.p.reinos.depositar(r, cat, it.getAmount());
+                    }
                     entrou.merge(cat, it.getAmount(), Integer::sum);
                     it.setAmount(0);
                 }
-                Comandos.msg(pl, new Reinos.R(!entrou.isEmpty(), (String)(entrou.isEmpty() ? "Nada no invent\u00e1rio serve ao reino (madeira, pedra, comida, ferro, ouro...)." : "Depositado: " + String.valueOf(entrou))));
+                Comandos.msg(pl, new Reinos.R(!entrou.isEmpty(), (String)(entrou.isEmpty() ? "Nada no invent\u00e1rio serve ao reino (madeira, pedra, comida, ferro, ouro...)." : "Depositado" + (r.bauEstoque != null ? " no Ba\u00fa de Estoque: " : ": ") + String.valueOf(entrou))));
                 break;
             }
             case "retirar": {
@@ -271,7 +294,10 @@ TabCompleter {
                     Comandos.info(pl, "Categorias: " + String.valueOf(Regras.ITEM_DA_CATEGORIA.keySet()));
                     return;
                 }
-                int qtd = this.p.reinos.retirar(r, cat, Math.max(0, Integer.parseInt(a[2])));
+                int pedidoQtd = Math.max(0, Integer.parseInt(a[2]));
+                int qtd = this.p.estoqueBau != null && r.bauEstoque != null
+                        ? this.p.estoqueBau.retirar(r, cat, pedidoQtd)
+                        : this.p.reinos.retirar(r, cat, pedidoQtd);
                 if (qtd > 0) {
                     pl.getInventory().addItem(new ItemStack(Material.valueOf(mat), qtd)).values().forEach(sobra -> pl.getWorld().dropItem(pl.getLocation(), (ItemStack)sobra));
                 }
@@ -811,6 +837,12 @@ TabCompleter {
     }
 
     private void diplomacia(Player pl, String[] a) {
+        if (a.length == 0 || a[0].equalsIgnoreCase("menu")) {
+            if (this.p.diplomaciaGui != null) {
+                this.p.diplomaciaGui.abrirLista(pl);
+                return;
+            }
+        }
         Dados.Reino alvo;
         Diplomacia d = this.p.diplomacia;
         Dados.Reino meu = this.p.armazem.reinoDe(pl.getUniqueId());
@@ -877,6 +909,8 @@ TabCompleter {
         if(r.ok()&&sub.equals("missao")&&a.length>2&&a[2].equalsIgnoreCase("cumprir"))this.p.aventura.evento(pl,"encomenda");
         if (r.ok() && (sub.equals("guerra") || sub.equals("aceitar") || sub.equals("romper") || sub.equals("aliar") && alvo.npc)) {
             Bukkit.broadcast(Component.text("\u00bb " + r.msg(), (TextColor)(sub.equals("guerra") ? NamedTextColor.RED : NamedTextColor.GOLD)));
+        } else if (r.ok() && !alvo.npc && (sub.equals("aliar") || sub.equals("paz")) && this.p.diplomaciaGui != null) {
+            this.p.diplomaciaGui.notificarProposta(meu, alvo, sub.equals("paz") ? "paz" : "alianca");
         }
         if (r.ok() && !alvo.npc && (sub.equals("aliar") || sub.equals("paz"))) {
             Player outro;
@@ -1151,6 +1185,9 @@ TabCompleter {
             if (a[0].equalsIgnoreCase("base")) {
                 return List.of("anterior","proxima","confirmar","cancelar").stream().filter(x->x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
             }
+            if (a[0].equalsIgnoreCase("estoque")) {
+                return List.of("definir", "remover").stream().filter(x -> x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            }
             if (a[0].equalsIgnoreCase("eclipse")) {
                 return List.of("listar", "modo", "raio").stream().filter(x -> x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
             }
@@ -1168,9 +1205,9 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
+            case "reino" -> List.of("fundar", "info", "estoque", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
-            case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
+            case "diplomacia" -> List.of("menu", "lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");
             case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "info");
             case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir", "caravana", "pedidos", "testerotina", "pix");

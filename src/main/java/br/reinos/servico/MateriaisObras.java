@@ -13,6 +13,14 @@ public final class MateriaisObras {
     public MateriaisObras(ReinosPlugin p){this.p=p;}
     public static Map<String,Integer> receita(int alvo){return alvo<=1?Map.of("madeira",32,"pedra",16,"comida",16):Regras.recursosParaNivel(alvo);}
     public static Map<String,Integer> faltam(Dados.Reino r,int alvo){Map<String,Integer> falta=new TreeMap<>();receita(alvo).forEach((k,v)->{int n=v-r.estoque.getOrDefault(k,0);if(n>0)falta.put(k,n);});return falta;}
+    public Map<String,Integer> faltamComBau(Dados.Reino r,int alvo){
+        Map<String,Integer> falta=new TreeMap<>();
+        receita(alvo).forEach((k,v)->{
+            int tem=p.estoqueBau!=null?p.estoqueBau.totalDisponivel(r,k):r.estoque.getOrDefault(k,0);
+            int n=v-tem;if(n>0)falta.put(k,n);
+        });
+        return falta;
+    }
     public static boolean pagarInicial(Dados.Reino r){
         if(r.obraPagaAte>=r.nivel)return false;
         if(!faltam(r,r.nivel).isEmpty())return false;
@@ -54,6 +62,16 @@ public final class MateriaisObras {
         if(r.pedidoObra<=r.nivel || p.evolucao==null || !p.evolucao.liberado(r) || !povoPronto(r))return;
         if(r.ampliacaoAlvo==0){
             p.reinos.recolherParaEstoque(r);
+            int alvo=r.nivel+1;
+            if(p.estoqueBau!=null&&r.bauEstoque!=null&&faltamComBau(r,alvo).isEmpty()){
+                receita(alvo).forEach((k,v)->{
+                    int faltaNoVirtual=v-r.estoque.getOrDefault(k,0);
+                    if(faltaNoVirtual>0){
+                        int tirado=p.estoqueBau.retirar(r,k,faltaNoVirtual);
+                        if(tirado>0)r.estoque.merge(k,tirado,Integer::sum);
+                    }
+                });
+            }
             if(!Ampliacao.iniciar(r))return;
             p.armazem.salvar(); // pagamento e pedido no mesmo arquivo atômico
             avisar(r,"Materiais pagos. Cidadãos iniciaram os acabamentos e a vistoria das construções. O avanço fica salvo.");

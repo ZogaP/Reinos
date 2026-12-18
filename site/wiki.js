@@ -115,6 +115,7 @@
     { cmd: '/reino expandir <blocos>', desc: 'Expande manualmente o raio do território (10 coroas/bloco, até 250 de raio).' },
     { cmd: '/reino cota [0-100]', desc: 'Abre o painel visual ou define % da produção que vai para a vila (afeta felicidade).' },
     { cmd: '/reino impostos [0,5-2,0]', desc: 'Abre o painel visual ou ajusta impostos em coroas pagos pelos cidadãos.' },
+    { cmd: '/reino estoque [remover]', desc: 'Mire num Baú ou Barril da vila para definir o Baú de Estoque físico dos trabalhadores.' },
     { cmd: '/reino mercador', desc: 'Posiciona o Mercador da Vila exatamente onde você está (só soberano).' },
     { cmd: '/reino bairro [raio|limpar]', desc: 'Delimita a área onde os cidadãos podem morar (padrão 20 blocos).' },
     { cmd: '/reino casaprivada [raio|limpar]', desc: 'Marca sua casa como privada (/reino minhacasa): cidadãos não moram nem fazem horta ali.' },
@@ -142,7 +143,7 @@
     { cmd: '/recompensa <jogador> <valor>', desc: 'Coloca coroas pela cabeça de outro jogador.' },
     { cmd: '/carta <jogador> <msg>', desc: 'Envia carta offline (/cartas para ler).' },
     { cmd: '/rc <msg>', desc: 'Chat exclusivo do seu reino (/ac para aliados).' },
-    { cmd: '/diplomacia lista', desc: 'Gerencia alianças, guerras, paz e presentes entre reinos.' },
+    { cmd: '/diplomacia', desc: 'Abre o painel visual de Diplomacia (alianças, guerras, paz e propostas) — também /reino guerra e /reino aliados.' },
     { cmd: '/casar pedir <jogador>', desc: 'Casamento, herdeiros e dinastia.' },
     { cmd: '/pix', desc: 'Contribuição voluntária para apoiar o servidor (+ QR Code no Spawn).' }
   ];

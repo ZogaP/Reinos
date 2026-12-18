@@ -27,6 +27,7 @@ public final class Intrigas {
     private final Map<UUID, String> pendentes = new HashMap<UUID, String>();
     private long ultimoTique;
     public Reinos pr;
+    public EstoqueBau estoqueBau;
     private static final String[] PISTAS = new String[]{"Um cidad\u00e3o foi visto perto do port\u00e3o de madrugada.", "Um imigrante recente faz perguntas demais sobre o tesouro.", "Algu\u00e9m mexeu nos ba\u00fas \u00e0 noite; as marcas na poeira n\u00e3o batem.", "Um mensageiro desconhecido saiu da vila antes do amanhecer.", "Um morador fala com sotaque de outro reino quando acha que ningu\u00e9m ouve."};
 
     public Intrigas(Armazem a, Diplomacia d, Random rnd) {
@@ -79,7 +80,8 @@ public final class Intrigas {
     }
 
     public double comidaDisponivel(Dados.Reino r) {
-        return (double)r.estoque.getOrDefault("comida", 0).intValue() + r.producao.getOrDefault("comida", 0.0);
+        int est = this.estoqueBau != null ? this.estoqueBau.totalDisponivel(r, "comida") : r.estoque.getOrDefault("comida", 0);
+        return (double)est + r.producao.getOrDefault("comida", 0.0);
     }
 
     public int alvoLealdade(Dados.Reino r) {

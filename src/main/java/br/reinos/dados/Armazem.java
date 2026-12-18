@@ -205,6 +205,7 @@ public final class Armazem {
                     }
                 }
                 r.mercadorPos = configurationSection2.getString("mercadorPos");
+                r.bauEstoque = configurationSection2.getString("bauEstoque");
                 r.bairroCidadaos = configurationSection2.getString("bairroCidadaos");
                 r.casasPrivadas.addAll(configurationSection2.getStringList("casasPrivadas"));
                 r.ultimaLealdade = configurationSection2.getLong("ultimaLealdade");
@@ -340,6 +341,7 @@ public final class Armazem {
             y.set(string + "cotaVila", reino.cotaVila);
             reino.reservaCidadaos.forEach((k, v) -> y.set(string + "reservaCidadaos." + k, v));
             if (reino.mercadorPos != null) y.set(string + "mercadorPos", reino.mercadorPos);
+            if (reino.bauEstoque != null) y.set(string + "bauEstoque", reino.bauEstoque);
             if (reino.bairroCidadaos != null) y.set(string + "bairroCidadaos", reino.bairroCidadaos);
             if (!reino.casasPrivadas.isEmpty()) y.set(string + "casasPrivadas", new ArrayList<>(reino.casasPrivadas));
             y.set(string + "ultimaLealdade", reino.ultimaLealdade);

@@ -384,8 +384,8 @@ public final class Evolucao implements Listener {
         pl.sendMessage(Component.text("Missão do reino:", NamedTextColor.YELLOW));
         pl.sendMessage(Component.text((m.feita() ? " ✔ " : " ✘ ") + m.texto(), m.feita() ? NamedTextColor.GREEN : NamedTextColor.RED));
         pl.sendMessage(Component.text(p.materiais.estado(r), NamedTextColor.AQUA));
-        Map<String, Integer> falta = r.ampliacaoAlvo==alvo ? Map.of() : MateriaisObras.faltam(r, alvo);
-        pl.sendMessage(Component.text("Materiais: " + (falta.isEmpty() ? "✔ completos" : "faltam " + falta + " (/reino depositar)"), falta.isEmpty() ? NamedTextColor.GREEN : NamedTextColor.RED));
+        Map<String, Integer> falta = r.ampliacaoAlvo==alvo ? Map.of() : p.materiais.faltamComBau(r, alvo);
+        pl.sendMessage(Component.text("Materiais: " + (falta.isEmpty() ? "✔ completos" : "faltam " + falta + " (coloque no Baú de Estoque ou /reino depositar)"), falta.isEmpty() ? NamedTextColor.GREEN : NamedTextColor.RED));
         pl.sendMessage(Component.text("Os níveis sobem um de cada vez. Ajuda dos trabalhadores: /reino obra · /reino molde · /reino ajudantes", NamedTextColor.GRAY));
     }
 

@@ -52,7 +52,7 @@ public final class Eventos implements Listener {
     private final Map<String, OfertaCidadao> ofertasCidadaos = new HashMap<>(); // identidade estável -> oferta do dia do jogo
     private int passo;
 
-    private record OfertaCidadao(long dia, Material material, String nomeItem, int qtd, int premio) {}
+    private record OfertaCidadao(long dia, Material material, String nomeItem, int qtd, Material trocaMat, String trocaNome, int trocaQtd) {}
     private static final class TelaTrocaCidadao implements InventoryHolder {
         final Dados.Reino reino;
         final Entity cidadao;
@@ -60,16 +60,49 @@ public final class Eventos implements Listener {
         final Material material;
         final String nomeItem;
         final int qtd;
-        final int premio;
+        final Material trocaMat;
+        final String trocaNome;
+        final int trocaQtd;
         final String nomeCidadao;
         final long diaAoAbrir;
         Inventory inv;
-        TelaTrocaCidadao(Dados.Reino r, Entity c, String chave, Material m, String nomeItem, int qtd, int premio, String nomeCidadao) {
+        TelaTrocaCidadao(Dados.Reino r, Entity c, String chave, Material m, String nomeItem, int qtd,
+                         Material trocaMat, String trocaNome, int trocaQtd, String nomeCidadao) {
             this.reino = r; this.cidadao = c; this.pedidoChave = chave; this.material = m;
-            this.nomeItem = nomeItem; this.qtd = qtd; this.premio = premio; this.nomeCidadao = nomeCidadao;
+            this.nomeItem = nomeItem; this.qtd = qtd;
+            this.trocaMat = trocaMat; this.trocaNome = trocaNome; this.trocaQtd = trocaQtd;
+            this.nomeCidadao = nomeCidadao;
             this.diaAoAbrir = TrocaDiaria.dia(c.getWorld().getFullTime());
         }
         @Override public Inventory getInventory() { return inv; }
+    }
+
+    private record RecompensaEscambo(Material mat, String nome, int min, int max, int nivel) {}
+    private static final List<RecompensaEscambo> ESCAMBOS = List.of(
+            new RecompensaEscambo(Material.WHEAT, "trigo", 6, 14, 1),
+            new RecompensaEscambo(Material.BREAD, "pão", 3, 7, 1),
+            new RecompensaEscambo(Material.CARROT, "cenouras", 6, 14, 1),
+            new RecompensaEscambo(Material.POTATO, "batatas", 6, 14, 1),
+            new RecompensaEscambo(Material.COOKED_BEEF, "bifes assados", 2, 5, 1),
+            new RecompensaEscambo(Material.COOKED_MUTTON, "carneiro assado", 3, 6, 1),
+            new RecompensaEscambo(Material.COOKED_PORKCHOP, "porco assado", 2, 5, 1),
+            new RecompensaEscambo(Material.WHITE_WOOL, "lã branca", 4, 10, 1),
+            new RecompensaEscambo(Material.LEATHER, "couro", 2, 6, 1),
+            new RecompensaEscambo(Material.EGG, "ovos", 4, 10, 1),
+            new RecompensaEscambo(Material.OAK_LOG, "toras de carvalho", 6, 14, 1),
+            new RecompensaEscambo(Material.COBBLESTONE, "pedregulhos", 12, 24, 1),
+            new RecompensaEscambo(Material.APPLE, "maçãs", 3, 8, 1),
+            new RecompensaEscambo(Material.HONEY_BOTTLE, "frascos de mel", 1, 3, 2),
+            new RecompensaEscambo(Material.PUMPKIN_PIE, "tortas de abóbora", 2, 4, 2),
+            new RecompensaEscambo(Material.IRON_INGOT, "barras de ferro", 2, 4, 2),
+            new RecompensaEscambo(Material.ARROW, "flechas", 8, 20, 2),
+            new RecompensaEscambo(Material.EXPERIENCE_BOTTLE, "frascos de XP", 2, 4, 3));
+
+    private RecompensaEscambo escolherEscambo(Random rng, Material pedidoMat, int nivel) {
+        List<RecompensaEscambo> cand = ESCAMBOS.stream()
+                .filter(e -> e.nivel() <= Math.max(1, nivel) && e.mat() != pedidoMat).toList();
+        if (cand.isEmpty()) return ESCAMBOS.get(0);
+        return cand.get(rng.nextInt(cand.size()));
     }
 
     public static String nomeEspecifico(String cat) {
@@ -320,12 +353,16 @@ public final class Eventos implements Listener {
         for (int i = 0; i < n; i++) {
             Tipo t = possiveis.get(rnd.nextInt(possiveis.size()));
             int q = t.min() + rnd.nextInt(t.max() - t.min() + 1);
+            RecompensaEscambo esc = escolherEscambo(rnd, t.m(), r.nivel);
+            int eq = esc.min() + rnd.nextInt(esc.max() - esc.min() + 1);
             String k = pr(r) + ".lista." + i;
             y.set(k + ".cidadao", sorteio.get(i).getUniqueId().toString());
             y.set(k + ".material", t.m().name());
             y.set(k + ".nome", t.nome());
             y.set(k + ".qtd", q);
-            y.set(k + ".premio", 10 + 6 * r.nivel + rnd.nextInt(10));
+            y.set(k + ".trocaMat", esc.mat().name());
+            y.set(k + ".trocaNome", esc.nome());
+            y.set(k + ".trocaQtd", eq);
             y.set(k + ".feito", false);
         }
         marcar(r, cid);
@@ -397,17 +434,27 @@ public final class Eventos implements Listener {
                 Material m = Material.matchMaterial(s.getString("material", "BREAD"));
                 if (m == null) m = Material.BREAD;
                 int q = Math.max(1, s.getInt("qtd", 1));
-                int premio = s.getInt("premio", 10 + 6 * r.nivel);
-                if (!s.contains("premio")) s.set("premio", premio);
+                Material tm = Material.matchMaterial(s.getString("trocaMat", ""));
+                String tn = s.getString("trocaNome");
+                int tq = s.getInt("trocaQtd", 0);
+                if (tm == null || tn == null || tq <= 0) {
+                    RecompensaEscambo esc = escolherEscambo(new Random(k.hashCode() + r.id.hashCode()), m, r.nivel);
+                    tm = esc.mat();
+                    tn = esc.nome();
+                    tq = esc.min();
+                    s.set("trocaMat", tm.name());
+                    s.set("trocaNome", tn);
+                    s.set("trocaQtd", tq);
+                }
                 if (!r.membros.contains(pl.getUniqueId())) {
                     pl.sendMessage(Component.text(nomeCid + " precisa de " + q + "x " + s.getString("nome") + ", mas só negocia este pedido com membros de " + r.nome + ".", NamedTextColor.GRAY));
                     return true;
                 }
-                abrirTrocaCidadao(pl, r, en, k, m, s.getString("nome", m.name()), q, premio, nomeCid);
+                abrirTrocaCidadao(pl, r, en, k, m, s.getString("nome", m.name()), q, tm, tn, tq, nomeCid);
                 return true;
             }
         }
-        // 2. Qualquer outro cidadão também oferece uma troca diária (estilo villager)
+        // 2. Qualquer outro cidadão também oferece uma troca diária (escambo de itens, sem coroas)
         if (!r.membros.contains(pl.getUniqueId()) && p.diplomacia.relacao(p.armazem.reinoDe(pl.getUniqueId()), r) == Mundo.Relacao.GUERRA) {
             pl.sendMessage(Component.text(nomeCid + " se recusa a negociar em tempo de guerra.", NamedTextColor.RED));
             return true;
@@ -420,11 +467,12 @@ public final class Eventos implements Listener {
             Random rCid = new Random((long)identidade.hashCode() * 31 + hoje);
             Tipo t = possiveis.get(rCid.nextInt(possiveis.size()));
             int q = t.min() + rCid.nextInt(t.max() - t.min() + 1);
-            int premio = 8 + 4 * Math.max(1, r.nivel) + rCid.nextInt(8);
-            of = new OfertaCidadao(hoje, t.m(), t.nome(), q, premio);
+            RecompensaEscambo esc = escolherEscambo(rCid, t.m(), r.nivel);
+            int eq = esc.min() + rCid.nextInt(esc.max() - esc.min() + 1);
+            of = new OfertaCidadao(hoje, t.m(), t.nome(), q, esc.mat(), esc.nome(), eq);
             ofertasCidadaos.put(identidade, of);
         }
-        abrirTrocaCidadao(pl, r, en, null, of.material(), of.nomeItem(), of.qtd(), of.premio(), nomeCid);
+        abrirTrocaCidadao(pl, r, en, null, of.material(), of.nomeItem(), of.qtd(), of.trocaMat(), of.trocaNome(), of.trocaQtd(), nomeCid);
         return true;
     }
 
@@ -446,9 +494,10 @@ public final class Eventos implements Listener {
         }
     }
 
-    private void abrirTrocaCidadao(Player pl, Dados.Reino r, Entity en, String chavePedido, Material m, String nomeItem, int qtd, int premio, String nomeCid) {
-        TelaTrocaCidadao h = new TelaTrocaCidadao(r, en, chavePedido, m, nomeItem, qtd, premio, nomeCid);
-        h.inv = Bukkit.createInventory(h, 27, Component.text("Troca com " + nomeCid));
+    private void abrirTrocaCidadao(Player pl, Dados.Reino r, Entity en, String chavePedido, Material m, String nomeItem, int qtd,
+                                   Material trocaMat, String trocaNome, int trocaQtd, String nomeCid) {
+        TelaTrocaCidadao h = new TelaTrocaCidadao(r, en, chavePedido, m, nomeItem, qtd, trocaMat, trocaNome, trocaQtd, nomeCid);
+        h.inv = Bukkit.createInventory(h, 27, Component.text("Escambo · " + nomeCid));
         ItemStack vidro = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         ItemMeta vm = vidro.getItemMeta();
         vm.displayName(Component.text(" "));
@@ -460,35 +509,46 @@ public final class Eventos implements Listener {
 
         ItemStack pedido = new ItemStack(m, Math.min(64, Math.max(1, qtd)));
         ItemMeta pm = pedido.getItemMeta();
-        pm.displayName(Component.text("Entrega: " + qtd + "x " + nomeItem, NamedTextColor.GOLD));
+        pm.displayName(Component.text("Você entrega: " + qtd + "x " + nomeItem, NamedTextColor.GOLD));
         pm.lore(List.of(
                 Component.text("Item específico pedido por " + nomeCid, NamedTextColor.GRAY),
                 Component.text("Você tem no inventário: " + tem + "/" + qtd, pode ? NamedTextColor.GREEN : NamedTextColor.RED)));
         pedido.setItemMeta(pm);
         h.inv.setItem(11, pedido);
 
+        String falaHumor = r.lealdade < 35
+                ? "\"A cota de " + r.cotaVila + "% está pesada... mas posso trocar itens.\""
+                : "\"Troco " + trocaQtd + "x " + trocaNome + " da minha produção por " + qtd + "x " + nomeItem + "!\"";
         ItemStack seta = new ItemStack(Material.PAPER);
         ItemMeta sm = seta.getItemMeta();
         sm.displayName(Component.text(nomeCid + " de " + r.nome, NamedTextColor.YELLOW));
         sm.lore(List.of(
-                Component.text("\"Traga " + qtd + "x " + nomeItem + " e eu pago " + premio + " coroas!\"", NamedTextColor.WHITE),
-                Component.text(chavePedido != null ? "Pedido do reino (+3 lealdade) · usa sua troca diária" : "Uma troca por jogador com este cidadão a cada dia do jogo", NamedTextColor.GRAY)));
+                Component.text(falaHumor, NamedTextColor.WHITE),
+                Component.text("Felicidade: " + r.lealdade + "% (" + Intriga.humor(r.lealdade) + ") · Cota da vila: " + r.cotaVila + "%", NamedTextColor.AQUA),
+                Component.text("Cidadãos fazem escambo (sem coroas).", NamedTextColor.GRAY),
+                Component.text("Coroas vêm dos impostos ou do Mercador da Vila.", NamedTextColor.DARK_GRAY)));
         seta.setItemMeta(sm);
         h.inv.setItem(13, seta);
 
-        ItemStack recompensa = new ItemStack(Material.GOLD_INGOT);
+        ItemStack recompensa = new ItemStack(trocaMat, Math.min(64, Math.max(1, trocaQtd)));
         ItemMeta rm = recompensa.getItemMeta();
-        rm.displayName(Component.text("Recebe: " + premio + " coroas", NamedTextColor.GREEN));
+        rm.displayName(Component.text("Você recebe: " + trocaQtd + "x " + trocaNome, NamedTextColor.GREEN));
         rm.lore(chavePedido != null
-                ? List.of(Component.text("+" + premio + " coroas no seu bolso", NamedTextColor.GOLD), Component.text("+3 lealdade para " + r.nome, NamedTextColor.AQUA))
-                : List.of(Component.text("+" + premio + " coroas no seu bolso", NamedTextColor.GOLD)));
+                ? List.of(
+                        Component.text("+" + trocaQtd + "x " + trocaNome + " da produção do cidadão", NamedTextColor.GREEN),
+                        Component.text("+4 felicidade/lealdade para " + r.nome, NamedTextColor.AQUA),
+                        Component.text("Sem coroas (escambo direto)", NamedTextColor.DARK_GRAY))
+                : List.of(
+                        Component.text("+" + trocaQtd + "x " + trocaNome + " da produção do cidadão", NamedTextColor.GREEN),
+                        Component.text("+1 felicidade/lealdade para " + r.nome, NamedTextColor.AQUA),
+                        Component.text("Sem coroas (escambo direto)", NamedTextColor.DARK_GRAY)));
         recompensa.setItemMeta(rm);
         h.inv.setItem(15, recompensa);
 
         ItemStack aceitar = new ItemStack(pode ? Material.LIME_CONCRETE : Material.YELLOW_CONCRETE);
         ItemMeta am = aceitar.getItemMeta();
-        am.displayName(Component.text(pode ? "✔ Aceitar troca" : "✖ Faltam itens (" + tem + "/" + qtd + ")", pode ? NamedTextColor.GREEN : NamedTextColor.RED));
-        am.lore(List.of(Component.text(pode ? "Clique para entregar " + qtd + "x " + nomeItem + " e receber " + premio + " coroas" : "Traga " + qtd + "x " + nomeItem + " no inventário", NamedTextColor.GRAY)));
+        am.displayName(Component.text(pode ? "✔ Aceitar escambo" : "✖ Faltam itens (" + tem + "/" + qtd + ")", pode ? NamedTextColor.GREEN : NamedTextColor.RED));
+        am.lore(List.of(Component.text(pode ? "Clique para trocar " + qtd + "x " + nomeItem + " por " + trocaQtd + "x " + trocaNome : "Traga " + qtd + "x " + nomeItem + " no inventário", NamedTextColor.GRAY)));
         aceitar.setItemMeta(am);
         h.inv.setItem(21, aceitar);
 
@@ -534,32 +594,35 @@ public final class Eventos implements Listener {
             ConfigurationSection l = lista(h.reino);
             ConfigurationSection s = l == null ? null : l.getConfigurationSection(h.pedidoChave);
             if (s == null || s.getBoolean("feito") || !h.cidadao.getUniqueId().toString().equals(s.getString("cidadao"))
-                    || !h.material.name().equals(s.getString("material")) || h.qtd!=s.getInt("qtd") || h.premio!=s.getInt("premio")) {
+                    || !h.material.name().equals(s.getString("material")) || h.qtd != s.getInt("qtd")) {
                 pl.sendMessage(Component.text("Esse pedido já foi atendido.", NamedTextColor.GRAY));
                 pl.closeInventory();
                 return;
             }
             removerMaterial(pl, h.material, h.qtd);
+            pl.getInventory().addItem(new ItemStack(h.trocaMat, h.trocaQtd))
+                    .values().forEach(sobra -> pl.getWorld().dropItem(pl.getLocation(), sobra));
             s.set("feito", true);
             if (h.cidadao != null && h.cidadao.isValid()) limparNome(h.cidadao);
-            Dados.Jogador j = p.armazem.jogador(pl.getUniqueId(), pl.getName());
-            j.coroas += h.premio;
-            h.reino.lealdade = Intriga.clamp(h.reino.lealdade + 3);
+            h.reino.lealdade = Intriga.clamp(h.reino.lealdade + 4);
             p.armazem.salvar();
-            pl.sendMessage(Component.text("✔ Troca aceita com " + h.nomeCidadao + "! +" + h.premio + " coroas e lealdade de " + h.reino.nome + " agora " + h.reino.lealdade + ".", NamedTextColor.GREEN));
+            pl.sendMessage(Component.text("✔ Escambo feito com " + h.nomeCidadao + "! Recebeu " + h.trocaQtd + "x " + h.trocaNome
+                    + " e felicidade de " + h.reino.nome + " subiu para " + h.reino.lealdade + "%.", NamedTextColor.GREEN));
             somar(pl.getUniqueId(), "pedidos");
         } else {
             OfertaCidadao of = h.cidadao == null ? null : ofertasCidadaos.get(identidadeCidadao(h.reino,h.cidadao));
-            if (of == null || of.dia()!=hoje || of.material()!=h.material || of.qtd()!=h.qtd || of.premio()!=h.premio) {
+            if (of == null || of.dia()!=hoje || of.material()!=h.material || of.qtd()!=h.qtd || of.trocaMat()!=h.trocaMat || of.trocaQtd()!=h.trocaQtd) {
                 pl.sendMessage(Component.text("Essa troca já foi concluída hoje.", NamedTextColor.GRAY));
                 pl.closeInventory();
                 return;
             }
             removerMaterial(pl, h.material, h.qtd);
-            Dados.Jogador j = p.armazem.jogador(pl.getUniqueId(), pl.getName());
-            j.coroas += h.premio;
+            pl.getInventory().addItem(new ItemStack(h.trocaMat, h.trocaQtd))
+                    .values().forEach(sobra -> pl.getWorld().dropItem(pl.getLocation(), sobra));
+            h.reino.lealdade = Intriga.clamp(h.reino.lealdade + 1);
             p.armazem.salvar();
-            pl.sendMessage(Component.text("✔ Você trocou " + h.qtd + "x " + h.nomeItem + " com " + h.nomeCidadao + " por +" + h.premio + " coroas!", NamedTextColor.GREEN));
+            pl.sendMessage(Component.text("✔ Você trocou " + h.qtd + "x " + h.nomeItem + " com " + h.nomeCidadao
+                    + " por " + h.trocaQtd + "x " + h.trocaNome + " (+1 felicidade).", NamedTextColor.GREEN));
             somar(pl.getUniqueId(), "negocios");
         }
         y.set(registroTroca(pl,h.reino,h.cidadao),hoje);

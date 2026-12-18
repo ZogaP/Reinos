@@ -234,6 +234,7 @@ implements Listener {
             ArrayList<Entity> cid = new ArrayList<Entity>();
             ArrayList<Entity> guardas = new ArrayList<Entity>();
             ArrayList<Entity> rei = new ArrayList<Entity>();
+            ArrayList<Entity> mercadores = new ArrayList<Entity>();
             for (Entity e : this.entidades(r, null)) {
                 String pa = this.papel(e);
                 if ("cidadao".equals(pa)) {
@@ -242,6 +243,10 @@ implements Listener {
                 }
                 if ("guarda".equals(pa)) {
                     guardas.add(e);
+                    continue;
+                }
+                if ("mercador".equals(pa)) {
+                    mercadores.add(e);
                     continue;
                 }
                 if (!"rei".equals(pa)) continue;
@@ -280,18 +285,25 @@ implements Listener {
                 this.criarRei(r, c);
             }
             if (!r.npc) {
+                while (mercadores.size() > 1) {
+                    mercadores.remove(mercadores.size() - 1).remove();
+                }
+                if (mercadores.isEmpty()) {
+                    this.criarMercador(r, c);
+                }
                 this.marcarEspioes(r, cid);
             }
             for (Entity e : this.entidades(r, null)) {
                 String pa = this.papel(e);
                 if (!(e instanceof Mob)) continue;
                 Mob mob = (Mob)e;
-                if (!"cidadao".equals(pa) && !"rei".equals(pa)) continue;
+                if (!"cidadao".equals(pa) && !"rei".equals(pa) && !"mercador".equals(pa)) continue;
                 this.p.corpos.vestir(mob, r, pa, e.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, 0));
             }
             double lim = r.raio();
             for (Entity e : this.entidades(r, null)) {
-                if ("raid".equals(this.papel(e)) || !(e instanceof Mob)) continue;
+                String paMob = this.papel(e);
+                if ("raid".equals(paMob) || "mercador".equals(paMob) || "rei".equals(paMob) || !(e instanceof Mob)) continue;
                 Mob m = (Mob)e;
                 double d = Math.hypot(e.getLocation().getX() - c.getX(), e.getLocation().getZ() - c.getZ());
                 if (d > lim + 24.0 || e.isInWater() && !(e instanceof IronGolem) && this.racaDo(r) != Raca.TRITAO) {
@@ -365,6 +377,58 @@ implements Listener {
             v.setCustomNameVisible(true);
             this.escalar((LivingEntity)v, r.racaNpc.escala);
         });
+    }
+
+    private Location localMercador(Dados.Reino r, Location c) {
+        if (r.mercadorPos != null && !r.mercadorPos.isBlank()) {
+            try {
+                String[] parts = r.mercadorPos.split(",");
+                if (parts.length >= 3) {
+                    return new Location(c.getWorld(), Double.parseDouble(parts[0]) + 0.5, Double.parseDouble(parts[1]), Double.parseDouble(parts[2]) + 0.5);
+                }
+            } catch (RuntimeException ignored) {}
+        }
+        Raca raca = this.racaDo(r);
+        if (raca == Raca.TRITAO && this.p.rotina != null) {
+            Location sub = this.p.rotina.localSubmerso(r, c);
+            if (sub != null) return sub;
+        }
+        Location l = this.seco(c.getWorld(), c.getBlockX() + 2, c.getBlockZ() + 2);
+        return l != null ? l : c.clone().add(0.0, 1.0, 0.0);
+    }
+
+    private void criarMercador(Dados.Reino r, Location c) {
+        Raca raca = this.racaDo(r);
+        Location l = this.localMercador(r, c);
+        if (l == null || !l.getWorld().isChunkLoaded(l.getBlockX() >> 4, l.getBlockZ() >> 4)) return;
+        c.getWorld().spawn(l, Villager.class, v -> {
+            this.marcar((Entity)v, r, "mercador", 99);
+            v.setProfession(Villager.Profession.CARTOGRAPHER);
+            v.setVillagerType(Vida.tipo(raca));
+            v.setVillagerLevel(5);
+            v.setRecipes(List.of());
+            v.setPersistent(true);
+            v.setRemoveWhenFarAway(false);
+            v.setAI(false);
+            v.setInvulnerable(true);
+            v.customName(Component.text("\u2696 Mercador de " + r.nome, (TextColor)NamedTextColor.GOLD));
+            v.setCustomNameVisible(true);
+            this.escalar((LivingEntity)v, raca.escala);
+        });
+    }
+
+    /** Move ou invoca o Mercador da Vila exatamente no ponto escolhido pelo soberano. */
+    public void posicionarMercador(Dados.Reino r, Location l) {
+        r.mercadorPos = l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ();
+        List<Entity> existentes = this.entidades(r, "mercador");
+        Location destino = new Location(l.getWorld(), l.getBlockX() + 0.5, l.getBlockY(), l.getBlockZ() + 0.5, l.getYaw(), 0f);
+        if (existentes.isEmpty()) {
+            this.criarMercador(r, this.centro(r));
+        } else {
+            for (int i = 1; i < existentes.size(); i++) existentes.get(i).remove();
+            existentes.get(0).teleport(destino);
+        }
+        this.p.armazem.salvar();
     }
 
     public int passear() {
@@ -668,6 +732,10 @@ implements Listener {
         }
         if ("rei".equals(pa)) {
             this.p.menus.abrirDiplomacia(pl, r);
+        } else if ("mercador".equals(pa)) {
+            if (this.p.mercadorVila != null) {
+                this.p.mercadorVila.abrirLoja(pl, r);
+            }
         } else if ("cidadao".equals(pa) && en.customName() != null) {
             if (this.p.eventos != null && this.p.eventos.clicouCidadao(pl, en, r)) {
                 return;

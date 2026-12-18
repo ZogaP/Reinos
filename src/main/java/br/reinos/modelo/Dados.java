@@ -134,6 +134,9 @@ public final class Dados {
         public int missaoRecompensa;
         public int lealdade = 70;
         public double taxa = 1.0;
+        public int cotaVila = br.reinos.regras.EconomiaVila.COTA_PADRAO;
+        public final Map<String, Integer> reservaCidadaos = new LinkedHashMap<String, Integer>();
+        public String mercadorPos;
         public long ultimaLealdade;
         public long ultimoConsumo;
         public long festaAte;

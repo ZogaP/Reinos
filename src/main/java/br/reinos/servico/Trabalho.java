@@ -65,6 +65,7 @@ public final class Trabalho
     private final Map<UUID, Tarefa> tarefas = new HashMap<UUID, Tarefa>();
     private final Map<Location, Long> inalcancaveis = new HashMap<Location, Long>();
     public final Map<String, Map<String, Integer>> feito = new HashMap<String, Map<String, Integer>>();
+    private final Map<String, Map<String, Double>> restosCota = new HashMap<String, Map<String, Double>>();
     private final Map<String, Location> forjas = new HashMap<String, Location>();
     private final Map<String, List<Location>> plantacoes = new HashMap<String, List<Location>>();
     private final Map<String, Long> varridoEm = new HashMap<String, Long>();
@@ -382,6 +383,7 @@ public final class Trabalho
             if (!(e instanceof Cow) && !(e instanceof Pig) && !(e instanceof Sheep) && !(e instanceof Chicken)
                     && !(e instanceof Rabbit) || !this.noTerritorio(r, e.getLocation()) || !an.isAdult()
                     || an.customName() != null || an.isLeashed()
+                    || (this.p.fazendas != null && this.p.fazendas.ehAnimalDeCurral(e))
                     || an instanceof Tameable && (t = (Tameable) an).isTamed())
                 continue;
             por.computeIfAbsent(e.getType(), k -> new ArrayList()).add(an);
@@ -660,11 +662,32 @@ public final class Trabalho
     }
 
     private void ganhar(Dados.Reino r, String cat, int q) {
+        this.entregarComCota(r, cat, q);
+    }
+
+    /** Divide o recurso produzido entre a vila (r.cotaVila%) e a reserva pessoal dos cidadãos. */
+    public void entregarComCota(Dados.Reino r, String cat, int q) {
         if (q <= 0) {
             return;
         }
-        r.estoque.merge(cat, q, Integer::sum);
-        this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<>()).merge(cat, q, Integer::sum);
+        if (r.npc) {
+            r.estoque.merge(cat, q, Integer::sum);
+            this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<>()).merge(cat, q, Integer::sum);
+            return;
+        }
+        var div = br.reinos.regras.EconomiaVila.dividir(q, r.cotaVila);
+        Map<String, Double> restos = this.restosCota.computeIfAbsent(r.id, k -> new HashMap<>());
+        double acum = restos.getOrDefault(cat, 0.0) + div.paraVila();
+        int paraVila = Math.min(q, (int) Math.floor(acum + 1e-9));
+        restos.put(cat, Math.max(0.0, acum - paraVila));
+        int paraCid = q - paraVila;
+        if (paraVila > 0) {
+            r.estoque.merge(cat, paraVila, Integer::sum);
+            this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<>()).merge(cat, paraVila, Integer::sum);
+        }
+        if (paraCid > 0) {
+            r.reservaCidadaos.merge(cat, paraCid, Integer::sum);
+        }
     }
 
     private void quebrar(Block b) {

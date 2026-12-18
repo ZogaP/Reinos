@@ -197,6 +197,14 @@ public final class Armazem {
                 r.missaoRecompensa = configurationSection2.getInt("missao.recompensa");
                 r.lealdade = configurationSection2.getInt("lealdade", 70);
                 r.taxa = configurationSection2.getDouble("taxa", 1.0);
+                r.cotaVila = br.reinos.regras.EconomiaVila.limitarCota(configurationSection2.getInt("cotaVila", br.reinos.regras.EconomiaVila.COTA_PADRAO));
+                ConfigurationSection resCid = configurationSection2.getConfigurationSection("reservaCidadaos");
+                if (resCid != null) {
+                    for (String rk : resCid.getKeys(false)) {
+                        r.reservaCidadaos.put(rk, resCid.getInt(rk));
+                    }
+                }
+                r.mercadorPos = configurationSection2.getString("mercadorPos");
                 r.ultimaLealdade = configurationSection2.getLong("ultimaLealdade");
                 r.ultimoConsumo = configurationSection2.getLong("ultimoConsumo");
                 r.festaAte = configurationSection2.getLong("festaAte");
@@ -327,6 +335,9 @@ public final class Armazem {
             reino.saturacao.forEach((k, v) -> y.set(string + "saturacao." + k, v));
             y.set(string + "lealdade", reino.lealdade);
             y.set(string + "taxa", reino.taxa);
+            y.set(string + "cotaVila", reino.cotaVila);
+            reino.reservaCidadaos.forEach((k, v) -> y.set(string + "reservaCidadaos." + k, v));
+            if (reino.mercadorPos != null) y.set(string + "mercadorPos", reino.mercadorPos);
             y.set(string + "ultimaLealdade", reino.ultimaLealdade);
             y.set(string + "ultimoConsumo", reino.ultimoConsumo);
             y.set(string + "festaAte", reino.festaAte);

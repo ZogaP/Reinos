@@ -210,7 +210,12 @@ TabCompleter {
                 pl.sendMessage(Component.text("Produ\u00e7\u00e3o pronta (use /reino recolher): " + String.valueOf(pronta), (TextColor)NamedTextColor.GRAY));
                 pl.sendMessage(Component.text("Próximo nível (" + Regras.nomeNivel(r.nivel + 1) + "): " + p.materiais.estado(r), NamedTextColor.AQUA));
                 this.p.intrigas.povo(r);
-                pl.sendMessage(Component.text("Povo: lealdade " + r.lealdade + " (" + Intriga.humor(r.lealdade) + ", tende a " + this.p.intrigas.alvoLealdade(r) + ") \u00b7 impostos " + r.taxa + "x \u00b7 comida para " + r.estoque.getOrDefault("comida", 0) / Math.max(1, r.cidadaos()) + " dias", (TextColor)NamedTextColor.LIGHT_PURPLE));
+                double impEf = br.reinos.regras.EconomiaVila.impostoEfetivoPorHora(r.cidadaos(), r.nivel, r.taxa, r.lealdade);
+                pl.sendMessage(Component.text("Povo: felicidade " + r.lealdade + "% (" + Intriga.humor(r.lealdade) + ", tende a " + this.p.intrigas.alvoLealdade(r) + "%) \u00b7 cota " + r.cotaVila + "% vila/" + (100 - r.cotaVila) + "% cidad\u00e3o \u00b7 impostos " + r.taxa + "x (" + Diplomacia.fmt(impEf) + " coroas/h)", (TextColor)NamedTextColor.LIGHT_PURPLE));
+                if (this.p.fazendas != null) {
+                    int[] hc = this.p.fazendas.contarEstruturas(r);
+                    pl.sendMessage(Component.text("Casas dos cidad\u00e3os: " + hc[0] + " horta(s), " + hc[1] + " curral(is) \u00b7 reserva pessoal: " + (r.reservaCidadaos.isEmpty() ? "{}" : r.reservaCidadaos.toString()), (TextColor)NamedTextColor.GRAY));
+                }
                 Map<String, Integer> feito = this.p.trabalho.feito.get(r.id);
                 if (feito != null && !feito.isEmpty()) {
                     pl.sendMessage(Component.text("Trabalho dos cidad\u00e3os desde que o servidor ligou: " + String.valueOf(feito), (TextColor)NamedTextColor.GRAY));
@@ -312,7 +317,8 @@ TabCompleter {
                         j.coroas += v2;
                     }
                 }
-                Comandos.info(pl, "Tesouro de " + r.nome + ": " + Diplomacia.fmt(r.tesouro) + " coroas (impostos: " + Diplomacia.fmt(Mundo.impostoPorHora(r.cidadaos(), r.nivel)) + "/hora). Suas: " + Diplomacia.fmt(j.coroas));
+                double impHora = br.reinos.regras.EconomiaVila.impostoEfetivoPorHora(r.cidadaos(), r.nivel, r.taxa, r.lealdade);
+                Comandos.info(pl, "Tesouro de " + r.nome + ": " + Diplomacia.fmt(r.tesouro) + " coroas (impostos: " + Diplomacia.fmt(impHora) + "/hora com taxa " + r.taxa + "x). Suas: " + Diplomacia.fmt(j.coroas));
                 break;
             }
             case "vender": 
@@ -347,16 +353,56 @@ TabCompleter {
                 break;
             }
             case "impostos": {
-                if (r == null || !pl.getUniqueId().equals(r.dono) || a.length < 2) {
-                    Comandos.info(pl, "Use /reino impostos <0,5 a 2,0> (s\u00f3 o soberano).");
+                if (r == null || !pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "S\u00f3 o soberano ajusta os impostos (/reino impostos [0,5 a 2,0]).");
+                    return;
+                }
+                if (a.length < 2) {
+                    if (this.p.mercadorVila != null) this.p.mercadorVila.abrirGestao(pl, r);
                     return;
                 }
                 try {
                     Comandos.msg(pl, this.p.intrigas.taxa(r, Double.parseDouble(a[1].replace(',', '.'))));
                 }
                 catch (NumberFormatException e) {
-                    Comandos.info(pl, "Valor inv\u00e1lido.");
+                    Comandos.info(pl, "Valor inv\u00e1lido. Use /reino impostos <0,5 a 2,0> ou /reino impostos para abrir o painel.");
                 }
+                break;
+            }
+            case "cota": {
+                if (r == null || !pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "S\u00f3 o soberano ajusta a cota de recursos da vila (/reino cota [0 a 100]).");
+                    return;
+                }
+                if (a.length < 2) {
+                    if (this.p.mercadorVila != null) this.p.mercadorVila.abrirGestao(pl, r);
+                    return;
+                }
+                try {
+                    int pct = Integer.parseInt(a[1].replace("%", "").trim());
+                    Comandos.msg(pl, this.p.intrigas.cota(r, pct));
+                }
+                catch (NumberFormatException e) {
+                    Comandos.info(pl, "Informe um n\u00famero de 0 a 100 (ex.: /reino cota 40) ou /reino cota para abrir o painel.");
+                }
+                break;
+            }
+            case "mercador": {
+                if (r == null) {
+                    Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
+                    return;
+                }
+                if (!pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "Procure o Mercador de " + r.nome + " na vila (s\u00f3 o soberano pode reposicion\u00e1-lo com /reino mercador).");
+                    return;
+                }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r) {
+                    Comandos.info(pl, "Fique dentro do territ\u00f3rio de " + r.nome + " para posicionar o Mercador da Vila.");
+                    return;
+                }
+                this.p.vida.posicionarMercador(r, l);
+                Comandos.info(pl, "Mercador de " + r.nome + " posicionado aqui! Clique direito nele para negociar ou ajustar cota/impostos.");
                 break;
             }
             case "investigar": {
@@ -1036,7 +1082,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
+            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");

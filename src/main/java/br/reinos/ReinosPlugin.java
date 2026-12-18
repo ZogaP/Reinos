@@ -95,6 +95,8 @@ public final class ReinosPlugin
 
     public br.reinos.servico.Eventos eventos;
     public br.reinos.servico.Rotina rotina;
+    public br.reinos.servico.MercadorVila mercadorVila;
+    public br.reinos.servico.FazendaCidadao fazendas;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
     public br.reinos.servico.PixQr pixQr;
@@ -212,6 +214,10 @@ public final class ReinosPlugin
 
         this.eventos = new br.reinos.servico.Eventos(this);
         this.eventos.iniciar();
+        this.mercadorVila = new br.reinos.servico.MercadorVila(this);
+        Bukkit.getPluginManager().registerEvents(this.mercadorVila, this);
+        this.fazendas = new br.reinos.servico.FazendaCidadao(this);
+        this.fazendas.iniciar();
         this.rotina = new br.reinos.servico.Rotina(this);
         this.rotina.iniciar();
         Bukkit.getPluginManager().registerEvents(this.salao, this);
@@ -296,6 +302,8 @@ public final class ReinosPlugin
             this.salao.fechar();
         if (this.eventos != null)
             this.eventos.desligar();
+        if (this.fazendas != null)
+            this.fazendas.salvar();
         if (this.evolucao != null)
             this.evolucao.pararTudo();
         if (this.rotina != null)

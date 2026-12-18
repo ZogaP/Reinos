@@ -119,7 +119,6 @@ class PackTest {
     void armasReferenciadasPeloPluginExistemNosTresTiers() throws Exception {
         try (ZipFile z = new ZipFile(PACK.toFile())) {
             for (Raca r : Raca.values()) {
-                if (r == Raca.ELFO) continue; // animação do arco vanilla
                 for (int tier = 1; tier <= 3; tier++) {
                     String chave = r.chave() + "_" + tier;
                     String item = ler(z, "assets/reinos/items/armas/" + chave + ".json");
@@ -129,6 +128,16 @@ class PackTest {
                     BufferedImage sprite = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/reinos/textures/item/armas/" + chave + ".png")).readAllBytes()));
                     assertTrue(sprite.getWidth() == 64 || sprite.getWidth() == 128, "textura de materiais 64 ou 128 px " + chave);
                     assertEquals(sprite.getWidth(), sprite.getHeight(), "textura de materiais quadrada " + chave);
+                    // inventário com ícone 2D próprio; mão com o modelo 3D
+                    assertTrue(item.contains("minecraft:display_context") && item.contains("reinos:item/armas/" + chave + "_gui"), "ícone do inventário " + chave);
+                    BufferedImage icone = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/reinos/textures/item/armas/" + chave + "_gui.png")).readAllBytes()));
+                    assertEquals(32, icone.getWidth(), "ícone 32x32 " + chave);
+                    assertNotNull(z.getEntry("assets/reinos/models/item/armas/" + chave + "_gui.json"), "modelo do ícone " + chave);
+                    if (r == Raca.ELFO) {   // arco: parado e três estados de puxada, como o arco do jogo
+                        assertTrue(item.contains("minecraft:use_duration") && item.contains("minecraft:using_item"), "puxada do arco " + chave);
+                        for (int p = 0; p < 3; p++) assertNotNull(z.getEntry("assets/reinos/models/item/armas/" + chave + "_puxando_" + p + ".json"), "estado de puxada " + p + " de " + chave);
+                    }
+                    if (r == Raca.TRITAO) assertNotNull(z.getEntry("assets/reinos/models/item/armas/" + chave + "_carregando.json"), "tridente carregando " + chave);
                 }
             }
             for (Raca r : Raca.values()) for (int t = 1; t <= 3; t++)

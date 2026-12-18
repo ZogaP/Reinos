@@ -2,9 +2,11 @@ package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Dados;
+import java.time.Duration;
 import java.util.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.title.Title;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.command.*;
@@ -15,8 +17,13 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -62,6 +69,143 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
     public Utilidades(ReinosPlugin p) {
         this.p = p;
         Bukkit.getScheduler().runTaskTimer(p, this::tiqueCombate, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(p, this::lembrarEchestTodos, 1200L, 1200L);
+    }
+
+    // ------------------------------------------------------------------
+    // /echest exclusivo para OP (com modo só-retirada para quem ainda tem itens)
+
+    public static boolean echestTemItens(Player pl) {
+        if (pl == null) return false;
+        for (ItemStack it : pl.getEnderChest().getContents()) {
+            if (it != null && !it.getType().isAir()) return true;
+        }
+        return false;
+    }
+
+    public static boolean ehOpEchest(Player pl) {
+        return pl != null && (pl.isOp() || pl.hasPermission("reinos.admin"));
+    }
+
+    private void avisarRetirarEchest(Player pl) {
+        pl.showTitle(Title.title(
+                Component.text("⚠ RETIRE SEUS ITENS DO /ECHEST", NamedTextColor.RED),
+                Component.text("Use /echest para esvaziar! Depois ele será só para OP.", NamedTextColor.YELLOW),
+                Title.Times.times(Duration.ofMillis(400), Duration.ofSeconds(5), Duration.ofMillis(700))));
+        pl.sendMessage(Component.text("⚠ Você ainda tem itens guardados no /echest! Use /echest para retirar tudo — assim que esvaziar, o acesso será encerrado (exclusivo OP).", NamedTextColor.GOLD));
+        pl.playSound(pl.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 0.9f);
+    }
+
+    private void lembrarEchestTodos() {
+        for (Player pl : Bukkit.getOnlinePlayers()) {
+            if (!ehOpEchest(pl) && echestTemItens(pl)) {
+                avisarRetirarEchest(pl);
+            }
+        }
+    }
+
+    @EventHandler
+    public void entrouVerificarEchest(PlayerJoinEvent e) {
+        Player pl = e.getPlayer();
+        Bukkit.getScheduler().runTaskLater(p, () -> {
+            if (pl.isOnline() && !ehOpEchest(pl) && echestTemItens(pl)) {
+                avisarRetirarEchest(pl);
+            }
+        }, 40L);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void abrirEnderChestFisico(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null) return;
+        if (e.getClickedBlock().getType() != Material.ENDER_CHEST) return;
+        Player pl = e.getPlayer();
+        if (ehOpEchest(pl)) return;
+        if (!echestTemItens(pl)) {
+            e.setCancelled(true);
+            pl.sendMessage(Component.text("🔒 O Baú do Fim (/echest) agora é exclusivo para administradores (OP).", NamedTextColor.RED));
+        } else {
+            pl.sendMessage(Component.text("⚠ Modo de retirada: tire todos os seus itens do Baú do Fim! Depois o acesso será encerrado.", NamedTextColor.GOLD));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void cliqueEnderChestSoRetirada(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player pl)) return;
+        if (e.getView().getTopInventory().getType() != InventoryType.ENDER_CHEST) return;
+        if (ehOpEchest(pl)) return;
+
+        int topSize = e.getView().getTopInventory().getSize();
+        int raw = e.getRawSlot();
+        boolean clicouTopo = raw >= 0 && raw < topSize;
+
+        // Bloqueia colocar itens dentro do Ender Chest (shift-click de baixo para cima, colocar com cursor, trocar com hotbar/offhand)
+        if (!clicouTopo && e.isShiftClick()) {
+            e.setCancelled(true);
+            pl.sendActionBar(Component.text("🔒 Apenas retirada permitida! Retire seus itens do /echest.", NamedTextColor.RED));
+            return;
+        }
+        if (clicouTopo) {
+            ItemStack cursor = e.getCursor();
+            boolean cursorTem = cursor != null && !cursor.getType().isAir();
+            if (cursorTem) {
+                e.setCancelled(true);
+                pl.sendActionBar(Component.text("🔒 Apenas retirada permitida! Não dá para guardar itens no /echest.", NamedTextColor.RED));
+                return;
+            }
+            if (e.getClick() == ClickType.NUMBER_KEY) {
+                ItemStack hb = pl.getInventory().getItem(e.getHotbarButton());
+                if (hb != null && !hb.getType().isAir()) {
+                    e.setCancelled(true);
+                    pl.sendActionBar(Component.text("🔒 Apenas retirada permitida!", NamedTextColor.RED));
+                    return;
+                }
+            }
+            if (e.getClick() == ClickType.SWAP_OFFHAND) {
+                ItemStack off = pl.getInventory().getItemInOffHand();
+                if (off != null && !off.getType().isAir()) {
+                    e.setCancelled(true);
+                    pl.sendActionBar(Component.text("🔒 Apenas retirada permitida!", NamedTextColor.RED));
+                    return;
+                }
+            }
+            // Se tirou o último item, avisa e fecha no próximo tick!
+            Bukkit.getScheduler().runTask(p, () -> {
+                if (pl.isOnline() && pl.getOpenInventory().getTopInventory().getType() == InventoryType.ENDER_CHEST && !echestTemItens(pl)) {
+                    pl.closeInventory();
+                }
+            });
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void arrastarEnderChestSoRetirada(InventoryDragEvent e) {
+        if (!(e.getWhoClicked() instanceof Player pl)) return;
+        if (e.getView().getTopInventory().getType() != InventoryType.ENDER_CHEST) return;
+        if (ehOpEchest(pl)) return;
+        int topSize = e.getView().getTopInventory().getSize();
+        for (int slot : e.getRawSlots()) {
+            if (slot < topSize) {
+                e.setCancelled(true);
+                pl.sendActionBar(Component.text("🔒 Apenas retirada permitida no /echest!", NamedTextColor.RED));
+                return;
+            }
+        }
+    }
+
+    @EventHandler
+    public void fechouEnderChest(InventoryCloseEvent e) {
+        if (!(e.getPlayer() instanceof Player pl)) return;
+        if (e.getInventory().getType() != InventoryType.ENDER_CHEST) return;
+        if (ehOpEchest(pl)) return;
+        if (!echestTemItens(pl)) {
+            pl.showTitle(Title.title(
+                    Component.text("✔ /echest esvaziado!", NamedTextColor.GREEN),
+                    Component.text("Todos os itens foram retirados. Acesso encerrado.", NamedTextColor.GRAY),
+                    Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(3), Duration.ofMillis(500))));
+            pl.sendMessage(Component.text("✔ Você retirou todos os seus itens do /echest! A partir de agora o /echest é exclusivo para OP.", NamedTextColor.GREEN));
+        } else {
+            pl.sendMessage(Component.text("⚠ Ainda restam itens no seu /echest! Retire tudo com /echest.", NamedTextColor.YELLOW));
+        }
     }
 
     // ------------------------------------------------------------------
@@ -846,10 +990,31 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                     pl.sendMessage(Component.text("/echest está desativado neste servidor.", NamedTextColor.GRAY));
                     return true;
                 }
+                if (ehOpEchest(pl)) {
+                    if (a.length >= 1) {
+                        Player alvo = Bukkit.getPlayerExact(a[0]);
+                        if (alvo == null) {
+                            pl.sendMessage(Component.text("Jogador não está online: " + a[0], NamedTextColor.RED));
+                            return true;
+                        }
+                        pl.openInventory(alvo.getEnderChest());
+                        pl.sendMessage(Component.text("Abrindo /echest de " + alvo.getName() + ".", NamedTextColor.GOLD));
+                        return true;
+                    }
+                    pl.openInventory(pl.getEnderChest());
+                    pl.playSound(pl.getLocation(), Sound.BLOCK_ENDER_CHEST_OPEN, 0.8f, 1.0f);
+                    return true;
+                }
+                // Jogador comum (não OP): só abre se ainda tiver itens para retirar!
+                if (!echestTemItens(pl)) {
+                    pl.sendMessage(Component.text("🔒 O /echest agora é exclusivo para administradores (OP).", NamedTextColor.RED));
+                    return true;
+                }
                 if (emCombatePvp(pl) || (p.aventura != null && p.aventura.emCombate(pl))) {
                     pl.sendMessage(Component.text("Você não pode abrir o Baú do Fim em combate!", NamedTextColor.RED));
                     return true;
                 }
+                pl.sendMessage(Component.text("⚠ Retire seus itens do /echest! Não é possível colocar novos itens — ao esvaziar, você perde o acesso.", NamedTextColor.GOLD));
                 pl.openInventory(pl.getEnderChest());
                 pl.playSound(pl.getLocation(), Sound.BLOCK_ENDER_CHEST_OPEN, 0.8f, 1.0f);
                 return true;

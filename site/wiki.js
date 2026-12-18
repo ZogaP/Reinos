@@ -159,7 +159,7 @@
     { cmd: '/mundo guia', desc: 'Consulta biomas, criaturas, montarias e magias do REINOS Mundo (/mundo mana).' },
     { cmd: '/tpa <jogador>', desc: 'Pede para se teleportar até outro jogador (fora de combate).' },
     { cmd: '/tpaccept', desc: 'Aceita o pedido de teleporte (/tpdeny para recusar).' },
-    { cmd: '/echest', desc: 'Abre o Baú do Fim portátil (fora de combate).' },
+    { cmd: '/echest', desc: 'Exclusivo para OP (jogadores que ainda tiverem itens podem abrir só para retirar tudo).' },
     { cmd: '/mercado', desc: 'Abre o mercado entre jogadores em coroas (/mercado vender <preço>).' },
     { cmd: '/coroas pagar <jogador> <valor>', desc: 'Transfere coroas para outro jogador (todo jogador começa com 300 coroas).' },
     { cmd: '/recompensa <jogador> <valor>', desc: 'Coloca coroas pela cabeça de outro jogador.' },

@@ -137,6 +137,8 @@ public final class Dados {
         public int cotaVila = br.reinos.regras.EconomiaVila.COTA_PADRAO;
         public final Map<String, Integer> reservaCidadaos = new LinkedHashMap<String, Integer>();
         public String mercadorPos;
+        public String bairroCidadaos;
+        public final List<String> casasPrivadas = new ArrayList<String>();
         public long ultimaLealdade;
         public long ultimoConsumo;
         public long festaAte;

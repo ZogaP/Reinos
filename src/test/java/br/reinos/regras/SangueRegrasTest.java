@@ -16,8 +16,8 @@ class SangueRegrasTest {
     @Test void fomeOnlineEConsumoAdicionalDiurnoSaoPrevisiveis(){
         assertEquals(100,SangueRegras.consumo(1200,20,false,false),.00001);
         double base=SangueRegras.consumo(1,20,false,false);
-        assertEquals(.25,SangueRegras.consumo(1,20,true,false)-base,.00001);
-        assertEquals(1,SangueRegras.consumo(1,20,true,true)-base,.00001);
+        assertEquals(0.20,SangueRegras.consumo(1,20,true,false)-base,.00001);
+        assertEquals(0.35,SangueRegras.consumo(1,20,true,true)-base,.00001);
         assertEquals(0,SangueRegras.consumo(0,20,true,true));
         assertEquals(0,SangueRegras.limitar(100-1000));assertEquals(100,SangueRegras.limitar(130));
     }

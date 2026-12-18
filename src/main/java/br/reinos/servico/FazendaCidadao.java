@@ -285,6 +285,7 @@ public final class FazendaCidadao {
                 int bx = porta.getBlockX() + (int) Math.round(Math.cos(rad) * dist);
                 int bz = porta.getBlockZ() + (int) Math.round(Math.sin(rad) * dist);
                 if (Math.hypot(bx + tam / 2.0 - centro.getX(), bz + tam / 2.0 - centro.getZ()) > raioLim) continue;
+                if (Evolucao.dentroDeCasaPrivada(r, bx + tam / 2, bz + tam / 2)) continue;
                 if (!longeDeExistentes(r, bx, bz, tam, evitar)) continue;
                 if (!w.isChunkLoaded(bx >> 4, bz >> 4) || !w.isChunkLoaded((bx + tam) >> 4, (bz + tam) >> 4)) continue;
 

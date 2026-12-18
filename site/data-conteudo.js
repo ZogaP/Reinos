@@ -3,7 +3,7 @@ window.REINOS_CONTEUDO = {
   "versao": "sangue-defesas",
   "fontesSha256": {
     "mundo": "4d5645b9407b8bc325c3346ce8fde8f59c96dbfa891e5ea59e345b5ced46ec86",
-    "sistemas": "fefab7b8f462f4b91d75454a3ac123260e55110c27650b1ec788a1b497112290",
+    "sistemas": "16f7b1b6ca7d0c50c27a3d4b94456bd43a129d2c90f01d7e970cf74309883a2d",
     "armas": "2d93b3f84713cab0fc8fbaff4ef670617c8309c1ff1da53afa8e3335dc95966e"
   },
   "materiais": {
@@ -128,7 +128,7 @@ window.REINOS_CONTEUDO = {
     "STONE_BRICKS": "Tijolos de pedra",
     "IRON_BARS": "Grades de ferro"
   },
-  "receitas": 90,
+  "receitas": 91,
   "itens": [
     {
       "id": "chifre_estelar",
@@ -4068,6 +4068,48 @@ window.REINOS_CONTEUDO = {
         "base": "MILK_BUCKET",
         "descricao": "Até 100 de sangue. Cheio, coloca uma fonte com física de água.",
         "obtencao": "Agache ao ferir criaturas vivas, com balde na mão secundária; pode acumular até 100. Ou recolha uma fonte de sangue."
+      }
+    },
+    {
+      "id": "obelisco_eclipse",
+      "nome": "Obelisco do Eclipse",
+      "fonte": "Reinos",
+      "tipo": "sistemas",
+      "imagem": "assets/catalogo/reinos-obelisco_eclipse.png",
+      "forma": [
+        "OAO",
+        "ACA",
+        "OAO"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "O",
+          "id": "OBSIDIAN",
+          "nome": "Obsidiana",
+          "quantidade": 4,
+          "custom": false
+        },
+        {
+          "simbolo": "A",
+          "id": "AMETHYST_SHARD",
+          "nome": "Fragmento de ametista",
+          "quantidade": 4,
+          "custom": false
+        },
+        {
+          "simbolo": "C",
+          "id": "CLOCK",
+          "nome": "Relógio",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Obelisco do Eclipse",
+        "base": "CRYING_OBSIDIAN",
+        "descricao": "Cria Noite, Chuva ou Ambos só na área ao redor (protege do sol jogadores, cidadãos e criaturas)."
       }
     }
   ],

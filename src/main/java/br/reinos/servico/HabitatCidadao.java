@@ -39,7 +39,8 @@ public final class HabitatCidadao implements Listener {
     public static boolean exposto(Location l){return diaSolar(l.getWorld())&&!agua(l.getBlock())
             &&l.getBlock().getLightFromSky()>=14&&!coberto(l);}
     private Raca raca(Entity e){Dados.Reino r=p.armazem.reinos.get(p.vida.reinoDe(e));return r==null?null:p.vida.racaDo(r);}
-    public boolean podeTrabalhar(Entity e){Raca r=raca(e);return !(temeSol(r)&&diaSolar(e.getWorld()))
+    private boolean sobEclipse(Location l){return p.climaLocal!=null&&p.climaLocal.protegidoDoSol(l);}
+    public boolean podeTrabalhar(Entity e){Raca r=raca(e);return !(temeSol(r)&&diaSolar(e.getWorld())&&!sobEclipse(e.getLocation()))
             &&(r!=Raca.TRITAO||e instanceof LivingEntity le&&agua(le.getEyeLocation().getBlock()));}
 
     private void atributo(LivingEntity e,Attribute atributo,double valor,AttributeModifier.Operation operacao) {
@@ -61,7 +62,7 @@ public final class HabitatCidadao implements Listener {
         atributos(v,r);
         if(r==Raca.FADA)efeito(v,PotionEffectType.SLOW_FALLING);
         if(r==Raca.DRACONIANO&&v.isInWater())efeito(v,PotionEffectType.SLOWNESS);
-        if(r==Raca.ELFO_SOMBRIO&&exposto(v.getEyeLocation())){efeito(v,PotionEffectType.WEAKNESS);efeito(v,PotionEffectType.SLOWNESS);}
+        if(r==Raca.ELFO_SOMBRIO&&exposto(v.getEyeLocation())&&!sobEclipse(v.getLocation())){efeito(v,PotionEffectType.WEAKNESS);efeito(v,PotionEffectType.SLOWNESS);}
         if(r==Raca.ELFO||r==Raca.ELFO_SOMBRIO||r==Raca.VAMPIRO)efeito(v,PotionEffectType.NIGHT_VISION);
         if(r==Raca.ANAO||r==Raca.DRACONIANO)efeito(v,PotionEffectType.FIRE_RESISTANCE);
         if(r==Raca.TRITAO||r==Raca.MORTO_VIVO||r==Raca.MUMIA){efeito(v,PotionEffectType.WATER_BREATHING);v.setRemainingAir(v.getMaximumAir());}
@@ -77,7 +78,7 @@ public final class HabitatCidadao implements Listener {
             assumirNado(v);
             if(v.isSleeping())v.wakeup();
         }
-        if(temeSol(r)&&diaSolar(v.getWorld())) {
+        if(temeSol(r)&&diaSolar(v.getWorld())&&!sobEclipse(v.getLocation())) {
             if(exposto(v.getEyeLocation()))v.setFireTicks(Math.max(v.getFireTicks(),60));
             Location abrigo=coberto(v.getEyeLocation())?v.getLocation():abrigos.get(v.getUniqueId());
             if(abrigo==null||!coberto(abrigo)||!abrigo.getBlock().isPassable()) {
@@ -102,7 +103,7 @@ public final class HabitatCidadao implements Listener {
         for(int raio=0;raio<=16;raio++)for(int dx=-raio;dx<=raio;dx++)for(int dz=-raio;dz<=raio;dz++) {
             if(Math.max(Math.abs(dx),Math.abs(dz))!=raio)continue;
             int x=origem.getBlockX()+dx,z=origem.getBlockZ()+dz;
-            if(!w.isChunkLoaded(x>>4,z>>4)||Math.hypot(x-r.x,z-r.z)>r.raio())continue;
+            if(!w.isChunkLoaded(x>>4,z>>4)||Math.hypot(x-r.x,z-r.z)>r.raio()||Evolucao.dentroDeCasaPrivada(r,x,z))continue;
             int cima=Math.min(w.getMaxHeight()-2,origem.getBlockY()+5);
             int baixo=Math.max(w.getMinHeight(),Math.min(r.y-4,origem.getBlockY()-36));
             for(int y=cima;y>=baixo;y--) {
@@ -120,7 +121,7 @@ public final class HabitatCidadao implements Listener {
         for(int raio=0;raio<=20;raio++)for(int dx=-raio;dx<=raio;dx++)for(int dz=-raio;dz<=raio;dz++) {
             if(Math.max(Math.abs(dx),Math.abs(dz))!=raio)continue;
             int x=origem.getBlockX()+dx,z=origem.getBlockZ()+dz;
-            if(!w.isChunkLoaded(x>>4,z>>4)||Math.hypot(x-r.x,z-r.z)>r.raio())continue;
+            if(!w.isChunkLoaded(x>>4,z>>4)||Math.hypot(x-r.x,z-r.z)>r.raio()||Evolucao.dentroDeCasaPrivada(r,x,z))continue;
             for(int dy=-5;dy<=5;dy++) {
                 int y=origem.getBlockY()+dy;if(y<=w.getMinHeight()||y>=w.getMaxHeight()-2)continue;
                 Location l=new Location(w,x+.5,y,z+.5);

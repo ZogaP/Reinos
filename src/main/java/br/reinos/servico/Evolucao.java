@@ -164,13 +164,54 @@ public final class Evolucao implements Listener {
     /** Varre o território em segundo plano e chama o retorno na thread principal. */
     public void examinar(Dados.Reino r, Consumer<Exame> fim) { examinar(r, fim, false); }
 
-    /** Quantas casas válidas (cama + teto + porta) existem no território; agenda nova varredura se desatualizada. */
+    /** Checa se (x,z) está dentro de uma zona no formato "x,y,z,raio". */
+    public static boolean dentroDeZona(String zona, int x, int z) {
+        if (zona == null || zona.isBlank()) return false;
+        String[] pts = zona.split(",");
+        if (pts.length < 4) return false;
+        try {
+            int zx = Integer.parseInt(pts[0].trim());
+            int zz = Integer.parseInt(pts[2].trim());
+            int zr = Math.max(1, Integer.parseInt(pts[3].trim()));
+            return Math.hypot(x - zx, z - zz) <= zr;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    /** Checa se (x,z) está em alguma casa privada de jogador (proibida para cidadãos). */
+    public static boolean dentroDeCasaPrivada(Dados.Reino r, int x, int z) {
+        if (r == null || r.casasPrivadas.isEmpty()) return false;
+        for (String zPriv : r.casasPrivadas) {
+            if (dentroDeZona(zPriv, x, z)) return true;
+        }
+        return false;
+    }
+
+    /** Uma casa em (x,z) pode ser usada por cidadãos? Respeita /reino bairro e /reino casaprivada. */
+    public static boolean casaPermitidaParaCidadao(Dados.Reino r, int x, int z) {
+        if (r == null) return true;
+        if (dentroDeCasaPrivada(r, x, z)) return false;
+        if (r.bairroCidadaos != null && !r.bairroCidadaos.isBlank()) {
+            return dentroDeZona(r.bairroCidadaos, x, z);
+        }
+        return true;
+    }
+
+    /** Força novo exame imediato do território (ex.: após alterar /reino bairro ou /reino casaprivada). */
+    public void invalidarExame(Dados.Reino r) {
+        if (r == null) return;
+        revisoes.merge(r.id, 1, Integer::sum);
+        examinar(r, e -> {}, true);
+    }
+
+    /** Quantas casas válidas para cidadãos existem no território; agenda nova varredura se desatualizada. */
     public int casasDetectadas(Dados.Reino r) {
         Exame c = exames.get(r.id);
         if (c == null || System.currentTimeMillis() - c.quando > 15000L) {
             examinar(r, e -> {});
         }
-        return c == null ? 0 : c.get("casas");
+        return c == null ? 0 : c.portasDeCasa.size();
     }
 
     public void examinar(Dados.Reino r, Consumer<Exame> fim, boolean novo) {
@@ -251,7 +292,15 @@ public final class Evolucao implements Listener {
             }
         // casas: cama com teto e uma porta a até 7 blocos
         for (int[] c : camas) {
-            for (int[] pt : portas) if (Math.abs(pt[0] - c[0]) <= 7 && Math.abs(pt[2] - c[2]) <= 7 && Math.abs(pt[1] - c[1]) <= 3) { casas++; ex.portasDeCasa.add(pt); break; }
+            for (int[] pt : portas) {
+                if (Math.abs(pt[0] - c[0]) <= 7 && Math.abs(pt[2] - c[2]) <= 7 && Math.abs(pt[1] - c[1]) <= 3) {
+                    casas++;
+                    if (casaPermitidaParaCidadao(r, c[0], c[2]) && casaPermitidaParaCidadao(r, pt[0], pt[2])) {
+                        ex.portasDeCasa.add(pt);
+                    }
+                    break;
+                }
+            }
         }
         // muralha: setores de 5° na faixa da borda
         int setores = 72, cobertos = 0, cobertosP = 0;

@@ -27,14 +27,15 @@ public final class Sangue implements Listener {
         for(Player pl:Bukkit.getOnlinePlayers()){
             if(!vampiro(pl)||!p.aventura.jogando(pl)||pl.isDead()||pl.getGameMode()==GameMode.CREATIVE||pl.getGameMode()==GameMode.SPECTATOR)continue;
             var j=p.armazem.jogadores.get(pl.getUniqueId());boolean voo=p.morcego!=null&&p.morcego.ativa(pl);
-            j.sangue=SangueRegras.limitar(j.sangue-SangueRegras.consumo(1,p.getConfig().getDouble("sangue.reserva-minutos",20),voo,!Racas.noite(pl)));
+            boolean noiteEfetiva=Racas.noite(pl)||(p.climaLocal!=null&&p.climaLocal.emNoiteLocal(pl.getLocation()));
+            j.sangue=SangueRegras.limitar(j.sangue-SangueRegras.consumo(1,p.getConfig().getDouble("sangue.reserva-minutos",20),voo,!noiteEfetiva));
             if(j.sangue<20)pl.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS,40,0,true,false,false));
             if(j.sangue<=0){
                 if(voo)p.morcego.encerrar(pl);
                 pl.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,40,0,true,false,false));
                 if(segundo%5==0&&pl.getHealth()>2)pl.damage(1);
             }
-            if(segundo%2==0)pl.sendActionBar(Component.text("🩸 Sangue "+(int)Math.ceil(j.sangue)+"%"+(voo?Racas.noite(pl)?" · voo noturno":" · voo diurno: consumo maior":"")+(j.sangue<20?" · alimente-se":""),NamedTextColor.DARK_RED));
+            if(segundo%2==0)pl.sendActionBar(Component.text("🩸 Sangue "+(int)Math.ceil(j.sangue)+"%"+(voo?noiteEfetiva?" · voo noturno":" · voo diurno":"")+(j.sangue<20?" · alimente-se":""),NamedTextColor.DARK_RED));
         }
         if(segundo%30==0)p.armazem.salvar();
     }

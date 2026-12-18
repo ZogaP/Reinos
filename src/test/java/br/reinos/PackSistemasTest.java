@@ -35,7 +35,7 @@ class PackSistemasTest {
             assertEquals(9,forma.length());for(char c:forma.toCharArray())if(c!=' '){String material=r.getAsJsonObject("legenda").get(String.valueOf(c)).getAsString();assertNotNull(Material.matchMaterial(material),material);}
         }
         String js=Files.readString(Path.of("site/data-conteudo.js"));var exportado=JsonParser.parseString(js.substring(js.indexOf(" = ")+3,js.lastIndexOf(';'))).getAsJsonObject();
-        assertEquals(total,exportado.get("receitas").getAsInt());assertEquals(90,total);assertEquals(110,exportado.getAsJsonArray("itens").size());
+        assertEquals(total,exportado.get("receitas").getAsInt());assertEquals(91,total);assertEquals(111,exportado.getAsJsonArray("itens").size());
         String sha=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of("mundo/src/main/resources/catalogo.json"))));
         assertEquals(sha,exportado.getAsJsonObject("fontesSha256").get("mundo").getAsString());
     }

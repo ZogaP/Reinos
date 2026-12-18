@@ -242,7 +242,7 @@ utilidades:
 economia:
   coroas-iniciais: 300
 
-# Reserva cai somente durante jogo ativo, não offline. Voo acrescenta 0,25/s à noite e 1/s de dia.
+# Reserva cai somente durante jogo ativo, não offline. Voo acrescenta 0,20/s à noite e 0,35/s de dia.
 sangue:
   reserva-minutos: 20
   rio-maximo-por-dono: 256
@@ -251,3 +251,7 @@ sangue:
 defesas:
   maximo-por-reino: 64
   contra-monstros: true
+# Obelisco do Eclipse: dispositivo de noite/chuva local que protege criaturas e raças do sol na área.
+eclipse:
+  raio-padrao: 36
+  maximo-por-jogador: 4

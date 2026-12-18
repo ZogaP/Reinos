@@ -8,7 +8,7 @@ public final class SangueRegras {
     public static double limitar(double valor){return Double.isFinite(valor)?Math.max(0,Math.min(100,valor)):0;}
     public static double consumo(double segundos,double duracaoMinutos,boolean voando,boolean dia){
         if(segundos<=0||!Double.isFinite(segundos))return 0;
-        return segundos*(100/(Math.max(1,duracaoMinutos)*60)+(voando?(dia?1:.25):0));
+        return segundos*(100/(Math.max(1,duracaoMinutos)*60)+(voando?(dia?0.35:0.20):0));
     }
     public static int extrair(double dano,double vida,double reserva,int capacidade){
         if(!Double.isFinite(dano)||!Double.isFinite(vida)||!Double.isFinite(reserva))return 0;

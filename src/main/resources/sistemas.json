@@ -80,6 +80,23 @@
       "base": "MILK_BUCKET",
       "descricao": "Até 100 de sangue. Cheio, coloca uma fonte com física de água.",
       "obtencao": "Agache ao ferir criaturas vivas, com balde na mão secundária; pode acumular até 100. Ou recolha uma fonte de sangue."
+    },
+    "obelisco_eclipse": {
+      "nome": "Obelisco do Eclipse",
+      "base": "CRYING_OBSIDIAN",
+      "descricao": "Cria Noite, Chuva ou Ambos só na área ao redor (protege do sol jogadores, cidadãos e criaturas).",
+      "receita": {
+        "forma": [
+          "OAO",
+          "ACA",
+          "OAO"
+        ],
+        "legenda": {
+          "O": "OBSIDIAN",
+          "A": "AMETHYST_SHARD",
+          "C": "CLOCK"
+        }
+      }
     }
   }
 }

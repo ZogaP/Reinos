@@ -45,4 +45,18 @@ class EconomiaVilaTest {
         assertEquals(normal * 2.0, alto, 1e-9);
         assertTrue(revoltado < alto * 0.5, "povo revoltado sonega parte dos impostos");
     }
+
+    @Test
+    void bairroECasaPrivadaRestringemCasasDeCidadaos() {
+        var r = new br.reinos.modelo.Dados.Reino("teste", "Teste");
+        assertTrue(br.reinos.servico.Evolucao.casaPermitidaParaCidadao(r, 10, 10));
+
+        r.casasPrivadas.add("10,64,10,8");
+        assertFalse(br.reinos.servico.Evolucao.casaPermitidaParaCidadao(r, 12, 12), "dentro da casa privada");
+        assertTrue(br.reinos.servico.Evolucao.casaPermitidaParaCidadao(r, 30, 30), "fora da casa privada");
+
+        r.bairroCidadaos = "40,64,40,15";
+        assertTrue(br.reinos.servico.Evolucao.casaPermitidaParaCidadao(r, 45, 42), "dentro do bairro");
+        assertFalse(br.reinos.servico.Evolucao.casaPermitidaParaCidadao(r, 100, 100), "fora do bairro");
+    }
 }

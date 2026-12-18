@@ -443,6 +443,86 @@ TabCompleter {
             case "camuflagem": {
                 this.p.defesas.comando(pl,sub,a.length>1?a[1]:"");break;
             }
+            case "eclipse": {
+                if (this.p.climaLocal != null) this.p.climaLocal.comando(pl, a);
+                break;
+            }
+            case "bairro": {
+                if (r == null || !pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "S\u00f3 o soberano delimita o bairro dos cidad\u00e3os (/reino bairro [raio|limpar]).");
+                    return;
+                }
+                if (a.length > 1 && a[1].equalsIgnoreCase("limpar")) {
+                    r.bairroCidadaos = null;
+                    this.p.armazem.salvar();
+                    if (this.p.evolucao != null) this.p.evolucao.invalidarExame(r);
+                    Comandos.info(pl, "Restri\u00e7\u00e3o de bairro removida: os cidad\u00e3os podem morar em qualquer casa do territ\u00f3rio (exceto casas privadas).");
+                    break;
+                }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r) {
+                    Comandos.info(pl, "Fique dentro do territ\u00f3rio de " + r.nome + " para marcar o bairro dos cidad\u00e3os.");
+                    return;
+                }
+                int raioBairro = 20;
+                if (a.length > 1) {
+                    try { raioBairro = Math.max(6, Math.min(80, Integer.parseInt(a[1]))); }
+                    catch (NumberFormatException ex) { Comandos.info(pl, "Use /reino bairro <6 a 80> ou /reino bairro limpar."); return; }
+                }
+                r.bairroCidadaos = l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ() + "," + raioBairro;
+                this.p.armazem.salvar();
+                if (this.p.evolucao != null) this.p.evolucao.invalidarExame(r);
+                // Mostra contorno com partículas
+                for (int ang = 0; ang < 36; ang++) {
+                    double rad = ang * (Math.PI * 2.0 / 36.0);
+                    Location pt = new Location(l.getWorld(), l.getX() + Math.cos(rad) * raioBairro, l.getY() + 1.2, l.getZ() + Math.sin(rad) * raioBairro);
+                    pl.spawnParticle(org.bukkit.Particle.HAPPY_VILLAGER, pt, 2, 0.1, 0.2, 0.1);
+                }
+                Comandos.info(pl, "Bairro dos cidad\u00e3os marcado aqui com raio de " + raioBairro + " blocos! Os villagers s\u00f3 v\u00e3o morar em casas dentro desta \u00e1rea. (/reino bairro limpar para desfazer)");
+                break;
+            }
+            case "casaprivada":
+            case "minhacasa": {
+                if (r == null) {
+                    Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
+                    return;
+                }
+                if (a.length > 1 && a[1].equalsIgnoreCase("limpar")) {
+                    if (!pl.getUniqueId().equals(r.dono)) {
+                        Comandos.info(pl, "S\u00f3 o soberano pode limpar todas as casas privadas.");
+                        return;
+                    }
+                    r.casasPrivadas.clear();
+                    this.p.armazem.salvar();
+                    if (this.p.evolucao != null) this.p.evolucao.invalidarExame(r);
+                    Comandos.info(pl, "Todas as zonas de casa privada de " + r.nome + " foram limpas.");
+                    break;
+                }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r) {
+                    Comandos.info(pl, "Fique dentro da sua casa no territ\u00f3rio de " + r.nome + ".");
+                    return;
+                }
+                int raioCasa = 10;
+                if (a.length > 1) {
+                    try { raioCasa = Math.max(4, Math.min(30, Integer.parseInt(a[1]))); }
+                    catch (NumberFormatException ex) { Comandos.info(pl, "Use /reino casaprivada <4 a 30> ou /reino casaprivada limpar."); return; }
+                }
+                if (r.casasPrivadas.size() >= 12) {
+                    Comandos.info(pl, "Limite de 12 casas privadas por reino. Use /reino casaprivada limpar.");
+                    return;
+                }
+                r.casasPrivadas.add(l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ() + "," + raioCasa);
+                this.p.armazem.salvar();
+                if (this.p.evolucao != null) this.p.evolucao.invalidarExame(r);
+                for (int ang = 0; ang < 24; ang++) {
+                    double rad = ang * (Math.PI * 2.0 / 24.0);
+                    Location pt = new Location(l.getWorld(), l.getX() + Math.cos(rad) * raioCasa, l.getY() + 1.2, l.getZ() + Math.sin(rad) * raioCasa);
+                    pl.spawnParticle(org.bukkit.Particle.END_ROD, pt, 1, 0.05, 0.1, 0.05, 0.0);
+                }
+                Comandos.info(pl, "Casa privada marcada (raio " + raioCasa + " blocos)! Nenhum cidad\u00e3o vai morar, dormir nem fazer horta/curral aqui dentro.");
+                break;
+            }
             case "cultivo": {
                 if (r == null || !pl.getUniqueId().equals(r.dono)) { Comandos.info(pl, "Só o soberano marca o cultivo marinho."); return; }
                 Location l = pl.getLocation();
@@ -1071,6 +1151,12 @@ TabCompleter {
             if (a[0].equalsIgnoreCase("base")) {
                 return List.of("anterior","proxima","confirmar","cancelar").stream().filter(x->x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
             }
+            if (a[0].equalsIgnoreCase("eclipse")) {
+                return List.of("listar", "modo", "raio").stream().filter(x -> x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (a[0].equalsIgnoreCase("bairro") || a[0].equalsIgnoreCase("casaprivada") || a[0].equalsIgnoreCase("minhacasa")) {
+                return List.of("10", "20", "30", "limpar").stream().filter(x -> x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            }
             String ult = a[1].toLowerCase(Locale.ROOT);
             List<String> l = br.reinos.servico.Evolucao.sugestoes(a[0].toLowerCase(Locale.ROOT), 1);
             if (!l.isEmpty()) return l.stream().filter(x -> x.startsWith(ult)).toList();
@@ -1082,7 +1168,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
+            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");

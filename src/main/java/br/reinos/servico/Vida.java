@@ -329,10 +329,10 @@ implements Listener {
                 if ("raid".equals(paMob) || "mercador".equals(paMob) || "rei".equals(paMob) || !(e instanceof Mob)) continue;
                 Mob m = (Mob)e;
                 double d = Math.hypot(e.getLocation().getX() - c.getX(), e.getLocation().getZ() - c.getZ());
-                if (d > lim + 24.0 || e.isInWater() && !(e instanceof IronGolem) && this.racaDo(r) != Raca.TRITAO) {
-                    Location retorno=this.chao(c, lim * 0.4);
-                    if(p.rotina!=null)retorno=p.rotina.nascimento(r,retorno);
-                    if(retorno!=null)m.teleport(retorno);
+                boolean tritaoLonge = this.racaDo(r) == Raca.TRITAO && d > lim;
+                if (tritaoLonge || d > lim + 24.0 || (e.isInWater() && !(e instanceof IronGolem) && this.racaDo(r) != Raca.TRITAO)) {
+                    Location retorno = this.pontoNoCentro(r, c);
+                    if (retorno != null) m.teleport(retorno);
                     continue;
                 }
                 if (!(d > lim)) continue;
@@ -341,6 +341,78 @@ implements Listener {
                 else m.getPathfinder().moveTo(retorno,0.6);
             }
         }
+    }
+
+    /** Ponto seguro bem próximo do centro da vila (na água para Tritões, no chão para demais raças). */
+    public Location pontoNoCentro(Dados.Reino r, Location c) {
+        if (c == null || c.getWorld() == null) return null;
+        if (this.racaDo(r) == Raca.TRITAO) {
+            World w = c.getWorld();
+            for (int dy = 0; dy <= 8; dy++) {
+                for (int s : new int[]{0, dy, -dy}) {
+                    int y = c.getBlockY() + s;
+                    if (y < w.getMinHeight() + 2 || y > w.getMaxHeight() - 3) continue;
+                    org.bukkit.block.Block b = w.getBlockAt(c.getBlockX(), y, c.getBlockZ());
+                    if (b.getType() == Material.WATER && b.getRelative(0, 1, 0).getType() == Material.WATER) {
+                        return new Location(w, c.getBlockX() + 0.5, y + 0.1, c.getBlockZ() + 0.5);
+                    }
+                }
+            }
+            if (p.rotina != null) {
+                Location sub = p.rotina.localSubmerso(r, c);
+                if (sub != null) return sub;
+            }
+        }
+        Location l = this.chao(c, 3.0);
+        return l != null ? l : c.clone().add(0.5, 1.0, 0.5);
+    }
+
+    /** Desespawna TODOS os trabalhadores, guardas e mercador do reino (em todo o mundo) e respawna no centro da vila! */
+    public int reunirNoCentro(Dados.Reino r) {
+        if (r == null) return 0;
+        Location c = this.centro(r);
+        if (c == null || c.getWorld() == null) return 0;
+        c.getWorld().getChunkAt(c.getBlockX() >> 4, c.getBlockZ() >> 4);
+        int removidos = 0;
+        for (Entity en : new ArrayList<>(c.getWorld().getEntities())) {
+            if (!r.id.equals(this.reinoDe(en))) continue;
+            String pa = this.papel(en);
+            if ("cidadao".equals(pa) || "guarda".equals(pa) || "mercador".equals(pa)) {
+                en.remove();
+                removidos++;
+            }
+        }
+        // Recria trabalhadores, guardas e mercador exatamente no centro da vila!
+        int alvo = Math.max(1, this.cidadaosFisicos(r));
+        if (!r.npc && r.casasConstruidas == 0 && this.p.getConfig().getBoolean("cidadaos.exigir-casa", true)) {
+            alvo = this.cidadaosFisicos(r);
+        }
+        Location centroSeguro = this.pontoNoCentro(r, c);
+        for (int i = 0; i < alvo; i++) {
+            Regras.Profissao pr = Regras.profissaoDoCidadao(i, r.nivel);
+            if (pr == Regras.Profissao.GUARDA) {
+                pr = (i % 3 == 0) ? Regras.Profissao.FAZENDEIRO : ((i % 3 == 1) ? Regras.Profissao.LENHADOR : Regras.Profissao.COLETOR);
+            }
+            Location l = centroSeguro.clone().add((rnd.nextDouble() - 0.5) * 3.0, 0.0, (rnd.nextDouble() - 0.5) * 3.0);
+            this.criarCidadaoEm(r, i, pr, l);
+        }
+        int minGuardas = Math.max(0, this.p.getConfig().getInt("cidadaos.guardas-minimo", 2));
+        int extrasQuartel = this.p.monumentos != null ? this.p.monumentos.guardasExtras(r) : 0;
+        int alvoGuardas = Math.min(4, minGuardas + Math.max(0, (r.nivel - 1) / 2)) + extrasQuartel;
+        for (int g = 0; g < alvoGuardas; g++) {
+            Location l = centroSeguro.clone().add((rnd.nextDouble() - 0.5) * 3.0, 0.0, (rnd.nextDouble() - 0.5) * 3.0);
+            this.criarGuardaEm(r, 100 + g, l);
+        }
+        if (!r.npc) {
+            this.criarMercador(r, centroSeguro);
+        }
+        for (Entity e : this.entidades(r, null)) {
+            String pa = this.papel(e);
+            if (e instanceof Mob mob && ("cidadao".equals(pa) || "mercador".equals(pa) || "guarda".equals(pa))) {
+                this.p.corpos.vestir(mob, r, pa, e.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, 0));
+            }
+        }
+        return alvo + alvoGuardas;
     }
 
     private void marcar(Entity e, Dados.Reino r, String papel, int indice) {
@@ -353,15 +425,14 @@ implements Listener {
     private void criarCidadao(Dados.Reino r, int i, Regras.Profissao pr, Location c) {
         Raca raca = this.racaDo(r);
         Location casa = (!r.npc && this.p.evolucao != null) ? this.p.evolucao.portaDeCasa(r, i) : null;
-        Location base = casa != null ? casa : this.chao(c, Math.max(4.0, (double)r.raio() * 0.5));
-        Location l = base;
-        if (p.rotina != null && (raca == Raca.TRITAO || casa == null)) {
-            Location rot = p.rotina.nascimento(r, base);
-            if (rot != null) l = rot;
-        }
-        if (l == null) l = this.chao(c, 4.0);
+        Location l = casa != null ? casa : this.pontoNoCentro(r, c);
         if (l == null) l = c.clone().add(0.5, 1.0, 0.5);
-        c.getWorld().spawn(l, Villager.class, v -> {
+        this.criarCidadaoEm(r, i, pr, l);
+    }
+
+    private void criarCidadaoEm(Dados.Reino r, int i, Regras.Profissao pr, Location l) {
+        Raca raca = this.racaDo(r);
+        l.getWorld().spawn(l, Villager.class, v -> {
             this.marcar((Entity)v, r, "cidadao", i);
             if(p.rotina!=null)p.rotina.preparar(v,raca);
             v.setProfession(Vida.prof(pr));
@@ -377,14 +448,14 @@ implements Listener {
     }
 
     private void criarGuarda(Dados.Reino r, int indice, Location c) {
-        Raca raca = this.racaDo(r);
-        Location nascimento = this.chao(c, Math.max(4.0, (double)r.raio() * 0.45));
-        if (raca == Raca.TRITAO && this.p.rotina != null) {
-            Location sub = this.p.rotina.localSubmerso(r, c);
-            if (sub != null) nascimento = sub;
-        }
+        Location nascimento = this.pontoNoCentro(r, c);
         if (nascimento == null) nascimento = c.clone().add(0.5, 1.0, 0.5);
-        c.getWorld().spawn(nascimento, Villager.class, g -> {
+        this.criarGuardaEm(r, indice, nascimento);
+    }
+
+    private void criarGuardaEm(Dados.Reino r, int indice, Location nascimento) {
+        Raca raca = this.racaDo(r);
+        nascimento.getWorld().spawn(nascimento, Villager.class, g -> {
             this.marcar((Entity)g, r, "guarda", indice);
             if (this.p.rotina != null) this.p.rotina.preparar(g, raca);
             AttributeInstance maxHp = g.getAttribute(Attribute.MAX_HEALTH);

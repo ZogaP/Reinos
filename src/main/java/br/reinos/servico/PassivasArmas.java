@@ -413,12 +413,29 @@ public final class PassivasArmas implements Listener {
         }
     }
 
+    private boolean ehInimigo(Player pl, Player o) {
+        if (pl.equals(o)) return false;
+        if (p.duelos != null && p.duelos.duelando(pl, o)) return true;
+        if (p.contratos != null && p.contratos.emLutaTorneio(pl, o)) return true;
+        Dados.Reino ra = p.armazem.reinoDe(pl.getUniqueId());
+        Dados.Reino rb = p.armazem.reinoDe(o.getUniqueId());
+        return ra != null && rb != null && !ra.id.equals(rb.id)
+                && p.armazem.relacao(ra.id, rb.id) == br.reinos.regras.Mundo.Relacao.GUERRA;
+    }
+
     private void curarAliados(Player pl) {
-        for (Player o : pl.getWorld().getPlayers())
-            if (o.getLocation().distanceSquared(pl.getLocation()) <= 36 && (o == pl || p.combate.aliado(pl, o))) {
-                double max = o.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue();
-                if (o.getHealth() < max) { o.setHealth(Math.min(max, o.getHealth() + 1)); o.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, o.getLocation().add(0, 1.2, 0), 4, .3, .3, .3, 0); }
+        for (Player o : pl.getWorld().getPlayers()) {
+            if (o.isDead() || o.getGameMode() == GameMode.SPECTATOR) continue;
+            if (o.getLocation().distanceSquared(pl.getLocation()) <= 100.0 && !ehInimigo(pl, o)) {
+                var attr = o.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+                if (attr == null) continue;
+                double max = attr.getValue();
+                if (o.getHealth() < max) {
+                    o.setHealth(Math.min(max, o.getHealth() + 2.0));
+                    o.getWorld().spawnParticle(Particle.HEART, o.getLocation().add(0, 1.4, 0), 4, .3, .3, .3, 0);
+                }
             }
+        }
     }
 
     // ------------------------------------------------------------------ abates

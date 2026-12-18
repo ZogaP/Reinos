@@ -260,6 +260,15 @@ TabCompleter {
                 if (this.p.necessidades != null) this.p.necessidades.abrir(pl);
                 break;
             }
+            case "reunir": {
+                if (!pl.getUniqueId().equals(r.dono) && !pl.hasPermission("reinos.admin")) {
+                    pl.sendMessage(Component.text("Só o soberano ou um admin pode reunir os trabalhadores no centro da vila.", NamedTextColor.RED));
+                    return;
+                }
+                int qtd = this.p.vida.reunirNoCentro(r);
+                Comandos.info(pl, "✔ Todos os trabalhadores e guardas de " + r.nome + " foram desespawnados e respawnados no centro da vila (" + qtd + " moradores)!");
+                break;
+            }
             case "diplomacia":
             case "guerra":
             case "aliados": {
@@ -1230,7 +1239,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "necessidades", "estoque", "monumentos", "festival", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
+            case "reino" -> List.of("fundar", "info", "necessidades", "reunir", "estoque", "monumentos", "festival", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("menu", "lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");

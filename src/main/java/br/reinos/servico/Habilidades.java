@@ -210,12 +210,25 @@ implements Listener {
         return l;
     }
 
+    private boolean podeAjudar(Player pl, Player o) {
+        if (pl.equals(o)) return true;
+        if (this.p.duelos != null && this.p.duelos.duelando(pl, o)) return false;
+        if (this.p.contratos != null && this.p.contratos.emLutaTorneio(pl, o)) return false;
+        Dados.Reino ra = this.p.armazem.reinoDe(pl.getUniqueId());
+        Dados.Reino rb = this.p.armazem.reinoDe(o.getUniqueId());
+        if (ra != null && rb != null && !ra.id.equals(rb.id)
+                && this.p.armazem.relacao(ra.id, rb.id) == br.reinos.regras.Mundo.Relacao.GUERRA) {
+            return false;
+        }
+        return true;
+    }
+
     private List<Player> aliadosPerto(Player pl, double raio) {
         raio *= this.p.aventura.alcance(pl);
         ArrayList<Player> l = new ArrayList<Player>(List.of(pl));
         for (Entity e : pl.getNearbyEntities(raio, raio, raio)) {
-            Player o;
-            if (!(e instanceof Player) || !this.aliado(pl, o = (Player)e)) continue;
+            if (!(e instanceof Player o) || o.equals(pl) || o.isDead() || o.getGameMode() == org.bukkit.GameMode.SPECTATOR) continue;
+            if (!this.podeAjudar(pl, o)) continue;
             l.add(o);
         }
         return l;
@@ -594,7 +607,8 @@ implements Listener {
             case CLERIGO: {
                 if (n == 1) {
                     LivingEntity a = this.alvo(pl, 10.0);
-                    LivingEntity quem = a != null && this.aliado(pl, a) ? a : pl;
+                    boolean podeCurarAlvo = a != null && (this.aliado(pl, a) || (a instanceof Player po && this.podeAjudar(pl, po)));
+                    LivingEntity quem = podeCurarAlvo ? a : pl;
                     quem.setHealth(Math.min(quem.getAttribute(Attribute.MAX_HEALTH).getValue(), quem.getHealth() + 8.0));
                     this.fx(quem.getLocation(), Particle.HEART, 8);
                 } else if (n == 2) {

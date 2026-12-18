@@ -300,6 +300,15 @@ public final class ReinosPlugin
         this.necessidades.iniciar();
         this.portasRaciais = new br.reinos.servico.PortasRaciais(this);
         this.portasRaciais.iniciar();
+        // Ao ligar o servidor, reune automaticamente trabalhadores de reinos Tritão no centro da vila
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            for (Dados.Reino r : this.armazem.reinos.values()) {
+                if (!r.npc && this.vida.racaDo(r) == br.reinos.modelo.Raca.TRITAO) {
+                    int n = this.vida.reunirNoCentro(r);
+                    this.getLogger().info("REINOS: Trabalhadores do reino Tritão " + r.nome + " reunidos no centro (" + n + " moradores).");
+                }
+            }
+        }, 80L);
         if (this.getCommand("estacao") != null) { this.getCommand("estacao").setExecutor(this.estacoes); this.getCommand("estacao").setTabCompleter(this.estacoes); }
         if (this.getCommand("posto") != null) { this.getCommand("posto").setExecutor(this.postos); this.getCommand("posto").setTabCompleter(this.postos); }
         if (this.getCommand("monumentos") != null) { this.getCommand("monumentos").setExecutor(this.monumentos); }

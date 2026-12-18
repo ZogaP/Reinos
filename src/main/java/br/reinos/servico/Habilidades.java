@@ -157,7 +157,8 @@ implements Listener {
         boolean ok = this.executar(pl, j.classe, n);
         if (ok) {
             long recargaBase = br.reinos.regras.ProgressaoHabilidades.recargaMillis(RECARGA_S[n - 1] * 1000L, nivel);
-            j.aventura.recargasClasse.put(chaveRecarga, agora + Math.round(recargaBase * j.aventura.recarga(j.classe)));
+            double multArvore = this.p.arvore == null ? 1.0 : this.p.arvore.multRecarga(pl);
+            j.aventura.recargasClasse.put(chaveRecarga, agora + Math.round(recargaBase * j.aventura.recarga(j.classe) * multArvore));
             this.p.aventura.habilidade(pl,n);
             this.p.armazem.salvar();
             pl.sendActionBar(Component.text("\u2726 " + j.classe.habilidades[n - 1], (TextColor)NamedTextColor.GOLD));

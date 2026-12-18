@@ -28,6 +28,14 @@ public final class ProgressoYaml {
         }
         ConfigurationSection cds=s.getConfigurationSection("recargasClasse");
         if(cds!=null)for(String k:cds.getKeys(false))a.recargasClasse.put(k,Math.max(0,cds.getLong(k)));
+        ConfigurationSection nos=s.getConfigurationSection("nosArvore");
+        if(nos!=null){
+            for(String k:nos.getKeys(false)){
+                int v=Math.max(0,Math.min(5,nos.getInt(k)));
+                if(v>0)a.nosArvore.put(k,v);
+            }
+            if(a.pontosArvoreGastos()>a.pontosArvoreTotais())a.nosArvore.clear();
+        }
     }
     public static void salvar(ConfigurationSection s,Progresso a){
         s.set("xp",a.xp);s.set("descanso",a.descanso);s.set("saiuEm",a.saiuEm);s.set("janelaEm",a.janelaEm);
@@ -36,5 +44,6 @@ public final class ProgressoYaml {
         a.contadores.forEach((k,v)->s.set("contadores."+k,v));a.repeticoes.forEach((k,v)->s.set("repeticoes."+k,v));
         for(Classe c:Classe.values()){int[] n=a.arvore(c);s.set("talentos."+c.name(),List.of(n[0],n[1],n[2]));}
         a.especializacoes.forEach((k,v)->s.set("especializacoes."+k,v));a.recargasClasse.forEach((k,v)->s.set("recargasClasse."+k,v));
+        a.nosArvore.forEach((k,v)->{if(v>0)s.set("nosArvore."+k,v);});
     }
 }

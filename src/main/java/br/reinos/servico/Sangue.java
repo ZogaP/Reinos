@@ -28,7 +28,13 @@ public final class Sangue implements Listener {
             if(!vampiro(pl)||!p.aventura.jogando(pl)||pl.isDead()||pl.getGameMode()==GameMode.CREATIVE||pl.getGameMode()==GameMode.SPECTATOR)continue;
             var j=p.armazem.jogadores.get(pl.getUniqueId());boolean voo=p.morcego!=null&&p.morcego.ativa(pl);
             boolean noiteEfetiva=Racas.noite(pl)||(p.climaLocal!=null&&p.climaLocal.emNoiteLocal(pl.getLocation()));
-            j.sangue=SangueRegras.limitar(j.sangue-SangueRegras.consumo(1,p.getConfig().getDouble("sangue.reserva-minutos",20),voo,!noiteEfetiva));
+            double reservaMin=p.getConfig().getDouble("sangue.reserva-minutos",20);
+            double gasto=SangueRegras.consumo(1,reservaMin,voo,!noiteEfetiva);
+            if(voo&&p.arvore!=null){
+                double base=SangueRegras.consumo(1,reservaMin,false,!noiteEfetiva);
+                gasto=base+(gasto-base)*p.arvore.multSangueVoo(pl);
+            }
+            j.sangue=SangueRegras.limitar(j.sangue-gasto);
             if(j.sangue<20)pl.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS,40,0,true,false,false));
             if(j.sangue<=0){
                 if(voo)p.morcego.encerrar(pl);

@@ -78,6 +78,7 @@ public final class ReinosPlugin
     public Trabalho trabalho;
     public Salao salao;
     public br.reinos.servico.Aventura aventura;
+    public br.reinos.servico.ArvoreService arvore;
     public br.reinos.servico.Poderes poderes;
     public br.reinos.servico.Combate combate;
     public br.reinos.servico.Duelos duelos;
@@ -158,6 +159,8 @@ public final class ReinosPlugin
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.RegrasPvp(this), this);
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.ProtecaoTerritorio(this), this);
         this.aventura = new br.reinos.servico.Aventura(this);
+        this.arvore = new br.reinos.servico.ArvoreService(this);
+        this.arvore.iniciar();
         this.poderes = new br.reinos.servico.Poderes(this);
         this.itensSistemas = new br.reinos.servico.ItensSistemas(this);
         this.sangue = new br.reinos.servico.Sangue(this);

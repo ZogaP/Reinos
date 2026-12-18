@@ -68,3 +68,18 @@ Anote o que falhar com print e a mensagem do console.
 
 - [ ] `/carta <jogador> oi`: se ele está online, recebe aviso; se offline, lê ao entrar. `/cartas` lista, `/cartas limpar` apaga.
 - [ ] A cada 10 min aparece uma dica no chat; `dicas.ativo: false` desliga.
+
+## Fundos dos menus (branch `felipe/menus`)
+
+- [ ] Com o pack novo, abrir escolha de raça, classe, aparência, diplomacia com um NPC, `/mercado`, talentos e uma caravana: cada um tem faixa de cor e emblema próprios no topo.
+- [ ] As molduras douradas caem exatamente em volta dos itens (nenhum item fora de moldura, nenhuma moldura vazia sobrando, salvo vagas de raça não liberadas).
+- [ ] O título começa na borda esquerda da faixa e não encosta no emblema da direita.
+- [ ] Se mudarem os espaços de um menu no Java, atualizar a lista em `scripts/fundos_menus.py` e rodar `python3 scripts/fundos_menus.py`.
+
+## Telas do jogo e ícones das armas (branch `felipe/visual-pack`)
+
+- [ ] Inventário (também o do criativo, com as abas), baú, bancada, fornalha, bigorna, aldeão: fundo de pergaminho, espaços no lugar de sempre, título legível.
+- [ ] Botões do menu de pausa em madeira; descrição dos itens (passar o mouse) em madeira escura com borda dourada.
+- [ ] Barra de atalhos em madeira, com o item escolhido em moldura dourada.
+- [ ] Armas raciais: desenho 32x32 com relevo no inventário; na mão são blocos com espessura (lâmina fina, cabo roliço, guarda e gema saltando); no tier III gemas e runas brilham no escuro.
+- [ ] Na mão as armas ficam 20% maiores que a espada do jogo; malho, machado, foice, tridente e martelo de 30% a 45%. No inventário ocupam o espaço inteiro.

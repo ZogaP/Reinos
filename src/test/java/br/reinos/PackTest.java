@@ -32,10 +32,11 @@ class PackTest {
     void fundoDosMenusAlinhaComOBauEOTextoCaiEmX8() throws Exception {
         try (ZipFile z = new ZipFile(PACK.toFile())) {
             String fonte = ler(z, "assets/reinos/font/gui.json");
-            for (String g : List.of("escolha_raca", "escolha_classe", "escolha_reino", "confirmacao", "perfil")) {
+            for (String g : List.of("escolha_raca", "escolha_classe", "escolha_reino", "confirmacao", "perfil", "mercado", "talentos", "caravana")) {
                 BufferedImage im = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/reinos/textures/font/gui/" + g + ".png")).readAllBytes()));
                 assertEquals(176, im.getWidth(), g + ": largura do baú");
-                assertEquals(222, im.getHeight(), g + ": altura do baú de 6 linhas");
+                boolean tres = g.equals("talentos") || g.equals("caravana");
+                assertEquals(tres ? 168 : 222, im.getHeight(), g + ": altura do baú de " + (tres ? 3 : 6) + " linhas");
                 // regra do cliente: avanço = última coluna não transparente + 1, vezes a escala, + 1
                 int ultima = -1;
                 for (int x = 0; x < im.getWidth(); x++) for (int y = 0; y < im.getHeight(); y++) if ((im.getRGB(x, y) >>> 24) != 0) { ultima = x; break; }
@@ -103,6 +104,18 @@ class PackTest {
         assertEquals(40, br.reinos.servico.ServidorPack.sha1(b).length());
     }
     @Test
+    void telasDoJogoComTemaDoReinos() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
+            for (String t : List.of("inventory", "generic_54", "crafting_table", "furnace", "anvil", "smithing", "villager")) {
+                BufferedImage im = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/minecraft/textures/gui/container/" + t + ".png")).readAllBytes()));
+                assertEquals(256, im.getWidth(), t + ": mesmo tamanho da textura do jogo");
+            }
+            // sprites com nine_slice precisam do .mcmeta junto, senão o jogo estica a imagem
+            for (String s : List.of("widget/button", "widget/button_highlighted", "widget/button_disabled", "tooltip/background", "tooltip/frame"))
+                assertNotNull(z.getEntry("assets/minecraft/textures/gui/sprites/" + s + ".png.mcmeta"), s + ".png.mcmeta");
+        }
+    }
+    @Test
     void armasReferenciadasPeloPluginExistemNosTresTiers() throws Exception {
         try (ZipFile z = new ZipFile(PACK.toFile())) {
             for (Raca r : Raca.values()) {
@@ -112,8 +125,10 @@ class PackTest {
                     String item = ler(z, "assets/reinos/items/armas/" + chave + ".json");
                     assertTrue(item.contains("reinos:item/armas/" + chave), "definição do item " + chave);
                     String modelo = ler(z, "assets/reinos/models/item/armas/" + chave + ".json");
-                    assertTrue(modelo.contains("\"elements\""), "geometria do item " + chave);
-                    assertTrue(modelo.contains("minecraft:block/"), "texturas vanilla do item " + chave);
+                    assertTrue(modelo.contains("\"elements\"") && modelo.contains("reinos:item/armas/" + chave), "arma em blocos com textura própria " + chave);
+                    BufferedImage sprite = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/reinos/textures/item/armas/" + chave + ".png")).readAllBytes()));
+                    assertEquals(32, sprite.getWidth(), "sprite 32x32 " + chave);
+                    assertEquals(32, sprite.getHeight(), "sprite 32x32 " + chave);
                 }
             }
             for (Raca r : Raca.values()) for (int t = 1; t <= 3; t++)

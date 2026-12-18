@@ -262,7 +262,8 @@ implements Listener {
                 ++qtdCid;
             }
             int minGuardas = Math.max(0, this.p.getConfig().getInt("cidadaos.guardas-minimo", 2));
-            int alvoGuardas = Math.max(qtdGuardas, Math.min(4, minGuardas + Math.max(0, (r.nivel - 1) / 2)));
+            int extrasQuartel = this.p.monumentos != null ? this.p.monumentos.guardasExtras(r) : 0;
+            int alvoGuardas = Math.max(qtdGuardas, Math.min(4, minGuardas + Math.max(0, (r.nivel - 1) / 2))) + extrasQuartel;
             // Substitui antigos guardas IronGolem pelos novos villagers guardas da raça
             guardas.removeIf(e -> {
                 if (e instanceof IronGolem) {

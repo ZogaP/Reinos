@@ -245,6 +245,11 @@ TabCompleter {
                 if (this.p.estoqueBau != null) this.p.estoqueBau.comando(pl, r, a);
                 break;
             }
+            case "monumentos":
+            case "monumento": {
+                if (this.p.monumentos != null) this.p.monumentos.abrir(pl);
+                break;
+            }
             case "diplomacia":
             case "guerra":
             case "aliados": {

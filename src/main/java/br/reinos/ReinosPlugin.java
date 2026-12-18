@@ -102,6 +102,12 @@ public final class ReinosPlugin
     public br.reinos.servico.DiplomaciaGui diplomaciaGui;
     public br.reinos.servico.EstoqueBau estoqueBau;
     public br.reinos.servico.GuardasVila guardas;
+    public br.reinos.servico.Estacoes estacoes;
+    public br.reinos.servico.PostosAvancados postos;
+    public br.reinos.servico.Monumentos monumentos;
+    public br.reinos.servico.ChefesMundiais chefes;
+    public br.reinos.servico.Runas runas;
+    public br.reinos.servico.ContratosTorneio contratos;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
     public br.reinos.servico.PixQr pixQr;
@@ -234,6 +240,25 @@ public final class ReinosPlugin
         this.intrigas.estoqueBau = this.estoqueBau;
         this.guardas = new br.reinos.servico.GuardasVila(this);
         this.guardas.iniciar();
+        this.runas = new br.reinos.servico.Runas(this);
+        this.runas.iniciar();
+        this.monumentos = new br.reinos.servico.Monumentos(this);
+        this.monumentos.iniciar();
+        this.estacoes = new br.reinos.servico.Estacoes(this);
+        this.estacoes.iniciar();
+        this.postos = new br.reinos.servico.PostosAvancados(this);
+        this.postos.iniciar();
+        this.chefes = new br.reinos.servico.ChefesMundiais(this);
+        this.chefes.iniciar();
+        this.contratos = new br.reinos.servico.ContratosTorneio(this);
+        this.contratos.iniciar();
+        if (this.getCommand("estacao") != null) { this.getCommand("estacao").setExecutor(this.estacoes); this.getCommand("estacao").setTabCompleter(this.estacoes); }
+        if (this.getCommand("posto") != null) { this.getCommand("posto").setExecutor(this.postos); this.getCommand("posto").setTabCompleter(this.postos); }
+        if (this.getCommand("monumentos") != null) { this.getCommand("monumentos").setExecutor(this.monumentos); }
+        if (this.getCommand("chefe") != null) { this.getCommand("chefe").setExecutor(this.chefes); this.getCommand("chefe").setTabCompleter(this.chefes); }
+        if (this.getCommand("runas") != null) { this.getCommand("runas").setExecutor(this.runas); this.getCommand("runas").setTabCompleter(this.runas); }
+        if (this.getCommand("contrato") != null) { this.getCommand("contrato").setExecutor(this.contratos); this.getCommand("contrato").setTabCompleter(this.contratos); }
+        if (this.getCommand("torneio") != null) { this.getCommand("torneio").setExecutor(this.contratos); this.getCommand("torneio").setTabCompleter(this.contratos); }
         this.rotina = new br.reinos.servico.Rotina(this);
         this.rotina.iniciar();
         Bukkit.getPluginManager().registerEvents(this.salao, this);

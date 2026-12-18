@@ -122,8 +122,9 @@ public final class GuardasVila implements Listener {
             }
 
             boolean tritao = p.vida.racaDo(r) == Raca.TRITAO;
-            Material espada = r.nivel >= 4 ? Material.DIAMOND_SWORD : Material.IRON_SWORD;
-            double dano = 5.0 + Math.min(6, r.nivel) * 1.0;
+            boolean temQuartel = p.monumentos != null && p.monumentos.tem(r, Monumentos.TipoMonumento.QUARTEL);
+            Material espada = (r.nivel >= 4 || temQuartel) ? Material.DIAMOND_SWORD : Material.IRON_SWORD;
+            double dano = (5.0 + Math.min(6, r.nivel) * 1.0) * (p.monumentos != null ? p.monumentos.multDanoGuardas(r) : 1.0);
 
             for (Entity ge : guardas) {
                 if (!(ge instanceof Mob m) || !m.isValid() || m.isDead()) continue;

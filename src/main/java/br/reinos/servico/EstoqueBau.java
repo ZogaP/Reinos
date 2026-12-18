@@ -155,6 +155,19 @@ public final class EstoqueBau implements Listener {
         return pend + conteudoBau(r).getOrDefault(categoria, 0);
     }
 
+    /** Deposita um ItemStack específico (ex.: loot de Posto Avançado ou Pedra Rúnica) direto no Baú de Estoque. */
+    public boolean depositarItem(Dados.Reino r, ItemStack it) {
+        if (r == null || it == null || it.getType().isAir()) return false;
+        Inventory inv = inventarioBau(r);
+        if (inv == null) return false;
+        Map<Integer, ItemStack> sobra = inv.addItem(it.clone());
+        return sobra.isEmpty();
+    }
+
+    public boolean temBau(Dados.Reino r) {
+        return inventarioBau(r) != null;
+    }
+
     /** Retira itens reais do Baú de Estoque primeiro e depois do saldo pendente em r.estoque. */
     public int retirar(Dados.Reino r, String categoria, int qtd) {
         if (r == null || qtd <= 0) return 0;

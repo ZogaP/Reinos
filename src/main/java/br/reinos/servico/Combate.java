@@ -16,6 +16,7 @@ public final class Combate {
         if(b instanceof Player o){
             if(o.getGameMode()==GameMode.SPECTATOR||o.getGameMode()==GameMode.CREATIVE)return false;
             if(p.duelos!=null&&p.duelos.duelando(a,o))return true;   // duelo combinado vale até entre aliados e sem guerra
+            if(p.contratos!=null&&p.contratos.emLutaTorneio(a,o))return true; // luta oficial de torneio de duelos
             if(aliado(a,o))return false;
             return entreReinos(p.armazem.reinoDe(a.getUniqueId()),p.armazem.reinoDe(o.getUniqueId()));
         }

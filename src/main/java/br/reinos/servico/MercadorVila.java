@@ -122,17 +122,18 @@ public final class MercadorVila implements Listener {
     }
 
     private double multHumorVenda(Dados.Reino r) {
-        if (r.lealdade >= 80) return 1.10;
-        if (r.lealdade >= 50) return 1.00;
-        if (r.lealdade >= 30) return 0.90;
-        return 0.80;
+        double base = r.lealdade >= 80 ? 1.10 : (r.lealdade >= 50 ? 1.00 : (r.lealdade >= 30 ? 0.90 : 0.80));
+        if (p.estacoes != null) base *= p.estacoes.multComercio();
+        if (p.monumentos != null) base *= p.monumentos.multVendaMercador(r);
+        return base;
     }
 
     private List<ItemLoja> ofertasDoDia(Dados.Reino r, World w) {
         long dia = TrocaDiaria.dia(w == null ? 0L : w.getFullTime());
         List<ItemLoja> copia = new ArrayList<>(ESPECIAIS);
         Collections.shuffle(copia, new Random((long) r.id.hashCode() * 997L + dia * 31L));
-        return copia.subList(0, Math.min(3, copia.size()));
+        int qtd = p.monumentos != null ? p.monumentos.ofertasMercador(r) : 3;
+        return copia.subList(0, Math.min(qtd, copia.size()));
     }
 
     /** Abre a loja do Mercador da Vila para o jogador. */
@@ -182,7 +183,7 @@ public final class MercadorVila implements Listener {
                     "▶ Clique direito: compra 16")));
         }
 
-        int[] slotsEsp = {29, 31, 33};
+        int[] slotsEsp = dia.size() >= 5 ? new int[]{28, 29, 31, 33, 34} : new int[]{29, 31, 33};
         for (int i = 0; i < dia.size() && i < slotsEsp.length; i++) {
             ItemLoja it = dia.get(i);
             h.inv.setItem(slotsEsp[i], icone(it.mat(), "★ Oferta do Dia: " + it.nome(), OURO, List.of(
@@ -319,7 +320,9 @@ public final class MercadorVila implements Listener {
                 abrirLoja(pl, r);
                 return;
             }
-            int espIdx = slot == 29 ? 0 : (slot == 31 ? 1 : (slot == 33 ? 2 : -1));
+            int[] slotsEspClick = h.ofertasDia.size() >= 5 ? new int[]{28, 29, 31, 33, 34} : new int[]{29, 31, 33};
+            int espIdx = -1;
+            for (int k = 0; k < slotsEspClick.length; k++) if (slotsEspClick[k] == slot) { espIdx = k; break; }
             if (espIdx >= 0 && espIdx < h.ofertasDia.size()) {
                 ItemLoja it = h.ofertasDia.get(espIdx);
                 double custo = it.precoBase();

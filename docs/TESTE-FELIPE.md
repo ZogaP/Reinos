@@ -81,7 +81,7 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] Inventário (também o do criativo, com as abas), baú, bancada, fornalha, bigorna, aldeão: fundo de pergaminho, espaços no lugar de sempre, título legível.
 - [ ] Botões do menu de pausa em madeira; descrição dos itens (passar o mouse) em madeira escura com borda dourada.
 - [ ] Barra de atalhos em madeira, com o item escolhido em moldura dourada.
-- [ ] Armas raciais: desenho 32x32 com relevo no inventário; na mão são blocos com espessura (lâmina fina, cabo roliço, guarda e gema saltando); no tier III gemas e runas brilham no escuro.
+- [ ] Armas raciais (estilo Vanilla+ 3D): cada peça é um bloco; no inventário a arma aparece na diagonal das ferramentas do jogo, na mão com volume; tier II com peças a mais e tier III maior e ornamentado; gemas e runas do tier III brilham no escuro. Abrir um modelo no Blockbench (Java Item Model) para conferir.
 - [ ] Na mão as armas ficam 20% maiores que a espada do jogo; malho, machado, foice, tridente e martelo de 30% a 45%. No inventário ocupam o espaço inteiro.
 
 ## Duelo e fuga (branch `felipe/jogabilidade-pvp`)

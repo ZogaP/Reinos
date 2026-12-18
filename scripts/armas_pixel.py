@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Armas raciais em pixel art 32x32 com peças em 3D (14 raças × 3 tiers; o arco do elfo continua vanilla).
+"""SUBSTITUÍDO por scripts/armas_3d.py (estilo Vanilla+ 3D, peças em bloco). Rodar este sobrescreve as armas
+novas; só roda com --forcar. As paletas (PALETA) daqui continuam sendo usadas pelo armas_3d.py.
+
+Armas raciais em pixel art 32x32 com peças em 3D (14 raças × 3 tiers; o arco do elfo continua vanilla).
 
 Cada arma é um sprite 32x32 (o dobro do vanilla) pintado com relevo: a altura de cada pixel vem da
 distância até a borda da peça e a luz vem de cima à esquerda, então lâmina tem quina, guarda tem borda e
@@ -481,6 +484,8 @@ RACAS = ['humano', 'anao', 'gnomo', 'goblin', 'elfo_sombrio', 'fada', 'orc', 'me
          'morto_vivo', 'tritao', 'licantropo', 'vampiro', 'mumia', 'saci', 'anansi', 'kitsune', 'valhalla', 'arboreo']
 
 def main():
+    if '--forcar' not in sys.argv:
+        print('Substituído por scripts/armas_3d.py; use --forcar para gerar os sprites antigos.'); return
     with zipfile.ZipFile(PACK) as z: data = {n: z.read(n) for n in z.namelist() if not n.endswith('/')}
     for n in [n for n in data if '/armas/' in n and '_icone' in n]: del data[n]      # ícones 16 px da versão anterior
     imgs = []

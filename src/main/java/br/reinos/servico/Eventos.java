@@ -5,6 +5,7 @@ import br.reinos.modelo.Dados;
 import br.reinos.regras.Intriga;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.Regras;
+import br.reinos.regras.TrocaDiaria;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -34,7 +35,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Conteúdo do mundo (0.4.2):
- *  - Pedidos dos cidadãos: alguns moradores pedem itens por dia real (limite fixo, não acumula).
+ *  - Pedidos dos cidadãos: alguns moradores pedem itens por dia do jogo (limite fixo, não acumula).
  *  - Caravanas: um reino NPC manda uma caravana ao seu reino uma vez por dia real, quando alguém do reino está lá.
  *    Dá para negociar, escoltar contra salteadores ou saquear (com consequência diplomática).
  *  - Títulos: conquistas viram títulos escolhidos com /titulo e aparecem no chat.
@@ -48,10 +49,10 @@ public final class Eventos implements Listener {
     private final Random rnd = new Random();
     private final NamespacedKey kCaravana, kBandido, kPedido;
     private final Map<UUID, Caravana> caravanas = new HashMap<>();   // mercador -> caravana
-    private final Map<UUID, OfertaCidadao> ofertasCidadaos = new HashMap<>(); // cidadao -> oferta diaria
+    private final Map<String, OfertaCidadao> ofertasCidadaos = new HashMap<>(); // identidade estável -> oferta do dia do jogo
     private int passo;
 
-    private record OfertaCidadao(long dia, Material material, String nomeItem, int qtd, int premio, boolean feita) {}
+    private record OfertaCidadao(long dia, Material material, String nomeItem, int qtd, int premio) {}
     private static final class TelaTrocaCidadao implements InventoryHolder {
         final Dados.Reino reino;
         final Entity cidadao;
@@ -61,10 +62,12 @@ public final class Eventos implements Listener {
         final int qtd;
         final int premio;
         final String nomeCidadao;
+        final long diaAoAbrir;
         Inventory inv;
         TelaTrocaCidadao(Dados.Reino r, Entity c, String chave, Material m, String nomeItem, int qtd, int premio, String nomeCidadao) {
             this.reino = r; this.cidadao = c; this.pedidoChave = chave; this.material = m;
             this.nomeItem = nomeItem; this.qtd = qtd; this.premio = premio; this.nomeCidadao = nomeCidadao;
+            this.diaAoAbrir = TrocaDiaria.dia(c.getWorld().getFullTime());
         }
         @Override public Inventory getInventory() { return inv; }
     }
@@ -294,13 +297,13 @@ public final class Eventos implements Listener {
 
     private void tiquePedidos() {
         if (!ligado("pedidos")) return;
-        long hoje = dia();
         for (Dados.Reino r : p.armazem.reinos.values()) {
             if (r.npc) continue;
             Location c = p.vida.centro(r);
             if (c == null || !c.getWorld().isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4)) continue;
             List<Entity> cid = p.vida.entidades(r, "cidadao");
             if (cid.isEmpty()) continue;
+            long hoje = TrocaDiaria.dia(c.getWorld().getFullTime());
             if (y.getLong(pr(r) + ".dia", -1) != hoje) gerarPedidos(r, cid, hoje);
             marcar(r, cid);
         }
@@ -326,6 +329,7 @@ public final class Eventos implements Listener {
             y.set(k + ".feito", false);
         }
         marcar(r, cid);
+        salvar();
         for (UUID u : r.membros) {
             Player pl = Bukkit.getPlayer(u);
             if (pl != null && n > 0) pl.sendMessage(Component.text("❗ " + n + " cidadãos de " + r.nome + " têm pedidos hoje. Procure o ❗ sobre a cabeça deles (ou /reino pedidos).", NamedTextColor.GOLD));
@@ -366,8 +370,23 @@ public final class Eventos implements Listener {
         e.customName(Component.text(antigo, NamedTextColor.YELLOW));
     }
 
+    private String identidadeCidadao(Dados.Reino r, Entity cidadao) {
+        int indice=cidadao.getPersistentDataContainer().getOrDefault(p.vida.kIndice,PersistentDataType.INTEGER,0);
+        return TrocaDiaria.cidadao(cidadao.getWorld().getUID(),r.id,indice);
+    }
+    private String registroTroca(Player pl,Dados.Reino r,Entity cidadao) {
+        return TrocaDiaria.registro(pl.getUniqueId(),identidadeCidadao(r,cidadao));
+    }
+    private boolean podeTrocarHoje(Player pl,Dados.Reino r,Entity cidadao) {
+        return TrocaDiaria.disponivel(y.getLong(registroTroca(pl,r,cidadao),-1),TrocaDiaria.dia(cidadao.getWorld().getFullTime()));
+    }
+
     /** Chamado quando alguém clica num cidadão. Abre janela de troca estilo villager para aceitar ou recusar. */
     public boolean clicouCidadao(Player pl, Entity en, Dados.Reino r) {
+        if (!podeTrocarHoje(pl,r,en)) {
+            pl.sendMessage(Component.text("Você já negociou com este cidadão hoje. A troca renova ao amanhecer no Minecraft.",NamedTextColor.GRAY));
+            return true;
+        }
         String nomeCid = PLANO.serialize(Objects.requireNonNullElse(en.customName(), Component.text("Cidadão"))).replace("❗ ", "");
         // 1. Verifica se o cidadão tem um pedido oficial do reino
         ConfigurationSection l = lista(r);
@@ -393,20 +412,17 @@ public final class Eventos implements Listener {
             pl.sendMessage(Component.text(nomeCid + " se recusa a negociar em tempo de guerra.", NamedTextColor.RED));
             return true;
         }
-        long hoje = dia();
-        OfertaCidadao of = ofertasCidadaos.get(en.getUniqueId());
+        long hoje = TrocaDiaria.dia(en.getWorld().getFullTime());
+        String identidade = identidadeCidadao(r,en);
+        OfertaCidadao of = ofertasCidadaos.get(identidade);
         if (of == null || of.dia() != hoje) {
             List<Tipo> possiveis = TIPOS.stream().filter(t -> t.nivel() <= Math.max(1, r.nivel)).toList();
-            Random rCid = new Random(en.getUniqueId().getMostSignificantBits() ^ hoje);
+            Random rCid = new Random((long)identidade.hashCode() * 31 + hoje);
             Tipo t = possiveis.get(rCid.nextInt(possiveis.size()));
             int q = t.min() + rCid.nextInt(t.max() - t.min() + 1);
             int premio = 8 + 4 * Math.max(1, r.nivel) + rCid.nextInt(8);
-            of = new OfertaCidadao(hoje, t.m(), t.nome(), q, premio, false);
-            ofertasCidadaos.put(en.getUniqueId(), of);
-        }
-        if (of.feita()) {
-            pl.sendMessage(Component.text(nomeCid + ": \"Já fizemos negócio hoje! Volte amanhã.\"", NamedTextColor.GRAY));
-            return true;
+            of = new OfertaCidadao(hoje, t.m(), t.nome(), q, premio);
+            ofertasCidadaos.put(identidade, of);
         }
         abrirTrocaCidadao(pl, r, en, null, of.material(), of.nomeItem(), of.qtd(), of.premio(), nomeCid);
         return true;
@@ -456,7 +472,7 @@ public final class Eventos implements Listener {
         sm.displayName(Component.text(nomeCid + " de " + r.nome, NamedTextColor.YELLOW));
         sm.lore(List.of(
                 Component.text("\"Traga " + qtd + "x " + nomeItem + " e eu pago " + premio + " coroas!\"", NamedTextColor.WHITE),
-                Component.text(chavePedido != null ? "Pedido oficial do reino (+3 lealdade)" : "Troca diária do morador", NamedTextColor.GRAY)));
+                Component.text(chavePedido != null ? "Pedido do reino (+3 lealdade) · usa sua troca diária" : "Uma troca por jogador com este cidadão a cada dia do jogo", NamedTextColor.GRAY)));
         seta.setItemMeta(sm);
         h.inv.setItem(13, seta);
 
@@ -496,6 +512,19 @@ public final class Eventos implements Listener {
             return;
         }
         if (e.getRawSlot() != 21) return;
+        if (h.cidadao == null || !h.cidadao.isValid() || !pl.getWorld().equals(h.cidadao.getWorld())
+                || pl.getLocation().distanceSquared(h.cidadao.getLocation()) > 64) {
+            pl.closeInventory(); return;
+        }
+        long hoje=TrocaDiaria.dia(h.cidadao.getWorld().getFullTime());
+        if (!TrocaDiaria.ofertaAtual(h.diaAoAbrir,hoje) || !podeTrocarHoje(pl,h.reino,h.cidadao)) {
+            pl.sendMessage(Component.text("Essa oferta expirou ou você já negociou hoje. Reabra a conversa com o cidadão.",NamedTextColor.GRAY));
+            pl.closeInventory(); return;
+        }
+        if (p.diplomacia.relacao(p.armazem.reinoDe(pl.getUniqueId()),h.reino)==Mundo.Relacao.GUERRA
+                || h.pedidoChave!=null && !h.reino.membros.contains(pl.getUniqueId())) {
+            pl.closeInventory(); return;
+        }
         if (contarMaterial(pl, h.material) < h.qtd) {
             pl.sendMessage(Component.text("Você precisa de " + h.qtd + "x " + h.nomeItem + " no inventário.", NamedTextColor.RED));
             pl.playSound(pl.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
@@ -504,7 +533,8 @@ public final class Eventos implements Listener {
         if (h.pedidoChave != null) {
             ConfigurationSection l = lista(h.reino);
             ConfigurationSection s = l == null ? null : l.getConfigurationSection(h.pedidoChave);
-            if (s == null || s.getBoolean("feito")) {
+            if (s == null || s.getBoolean("feito") || !h.cidadao.getUniqueId().toString().equals(s.getString("cidadao"))
+                    || !h.material.name().equals(s.getString("material")) || h.qtd!=s.getInt("qtd") || h.premio!=s.getInt("premio")) {
                 pl.sendMessage(Component.text("Esse pedido já foi atendido.", NamedTextColor.GRAY));
                 pl.closeInventory();
                 return;
@@ -519,20 +549,21 @@ public final class Eventos implements Listener {
             pl.sendMessage(Component.text("✔ Troca aceita com " + h.nomeCidadao + "! +" + h.premio + " coroas e lealdade de " + h.reino.nome + " agora " + h.reino.lealdade + ".", NamedTextColor.GREEN));
             somar(pl.getUniqueId(), "pedidos");
         } else {
-            OfertaCidadao of = h.cidadao == null ? null : ofertasCidadaos.get(h.cidadao.getUniqueId());
-            if (of == null || of.feita()) {
+            OfertaCidadao of = h.cidadao == null ? null : ofertasCidadaos.get(identidadeCidadao(h.reino,h.cidadao));
+            if (of == null || of.dia()!=hoje || of.material()!=h.material || of.qtd()!=h.qtd || of.premio()!=h.premio) {
                 pl.sendMessage(Component.text("Essa troca já foi concluída hoje.", NamedTextColor.GRAY));
                 pl.closeInventory();
                 return;
             }
             removerMaterial(pl, h.material, h.qtd);
-            ofertasCidadaos.put(h.cidadao.getUniqueId(), new OfertaCidadao(of.dia(), of.material(), of.nomeItem(), of.qtd(), of.premio(), true));
             Dados.Jogador j = p.armazem.jogador(pl.getUniqueId(), pl.getName());
             j.coroas += h.premio;
             p.armazem.salvar();
             pl.sendMessage(Component.text("✔ Você trocou " + h.qtd + "x " + h.nomeItem + " com " + h.nomeCidadao + " por +" + h.premio + " coroas!", NamedTextColor.GREEN));
             somar(pl.getUniqueId(), "negocios");
         }
+        y.set(registroTroca(pl,h.reino,h.cidadao),hoje);
+        salvar();
         pl.playSound(pl.getLocation(), Sound.ENTITY_VILLAGER_YES, 1f, 1f);
         if (h.cidadao != null && h.cidadao.isValid()) {
             h.cidadao.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, h.cidadao.getLocation().add(0, 1.8, 0), 12, 0.4, 0.4, 0.4);
@@ -540,11 +571,16 @@ public final class Eventos implements Listener {
         pl.closeInventory();
     }
 
+    @EventHandler
+    public void arrastarTroca(org.bukkit.event.inventory.InventoryDragEvent e) {
+        if(e.getInventory().getHolder() instanceof TelaTrocaCidadao) e.setCancelled(true);
+    }
+
     public void comandoPedidos(Player pl) {
         Dados.Reino r = p.armazem.reinoDe(pl.getUniqueId());
         if (r == null) { pl.sendMessage(Component.text("Você não está em um reino.", NamedTextColor.RED)); return; }
         ConfigurationSection l = lista(r);
-        pl.sendMessage(Component.text("— Pedidos de hoje em " + r.nome + " (renovam a cada dia real) —", NamedTextColor.GOLD));
+        pl.sendMessage(Component.text("— Pedidos de hoje em " + r.nome + " (renovam ao amanhecer no jogo) —", NamedTextColor.GOLD));
         if (l == null || l.getKeys(false).isEmpty()) { pl.sendMessage(Component.text("Nenhum ainda. Os pedidos aparecem quando alguém do reino está perto do centro.", NamedTextColor.GRAY)); return; }
         for (String k : l.getKeys(false)) {
             ConfigurationSection s = l.getConfigurationSection(k);

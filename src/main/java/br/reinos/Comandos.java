@@ -208,14 +208,7 @@ TabCompleter {
                     }
                 });
                 pl.sendMessage(Component.text("Produ\u00e7\u00e3o pronta (use /reino recolher): " + String.valueOf(pronta), (TextColor)NamedTextColor.GRAY));
-                Regras.Avaliacao av = Regras.avaliarEvolucao(r.nivel, r.nivelDesde, this.p.armazem.agora(), this.p.armazem.maiorNivel(), r.estoque);
-                String prox = switch (av.bloqueio()) {
-                    default -> throw new MatchException(null, null);
-                    case Regras.Bloqueio.OK -> "pronto para evoluir! /reino evoluir";
-                    case Regras.Bloqueio.TEMPO -> "falta " + Regras.duracao(av.faltaMs()) + (String)(av.faltaRecursos().isEmpty() ? "" : " e " + String.valueOf(av.faltaRecursos()));
-                    case Regras.Bloqueio.RECURSOS -> "faltam " + String.valueOf(av.faltaRecursos());
-                };
-                pl.sendMessage(Component.text("Pr\u00f3ximo n\u00edvel (" + Regras.nomeNivel(r.nivel + 1) + "): " + prox, (TextColor)NamedTextColor.AQUA));
+                pl.sendMessage(Component.text("Próximo nível (" + Regras.nomeNivel(r.nivel + 1) + "): " + p.materiais.estado(r), NamedTextColor.AQUA));
                 this.p.intrigas.povo(r);
                 pl.sendMessage(Component.text("Povo: lealdade " + r.lealdade + " (" + Intriga.humor(r.lealdade) + ", tende a " + this.p.intrigas.alvoLealdade(r) + ") \u00b7 impostos " + r.taxa + "x \u00b7 comida para " + r.estoque.getOrDefault("comida", 0) / Math.max(1, r.cidadaos()) + " dias", (TextColor)NamedTextColor.LIGHT_PURPLE));
                 Map<String, Integer> feito = this.p.trabalho.feito.get(r.id);
@@ -400,6 +393,17 @@ TabCompleter {
                 }
                 break;
             }
+            case "cultivo": {
+                if (r == null || !pl.getUniqueId().equals(r.dono)) { Comandos.info(pl, "Só o soberano marca o cultivo marinho."); return; }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r || !br.reinos.servico.HabitatCidadao.submerso(l)) {
+                    Comandos.info(pl, "Marque o cultivo dentro da água e do seu território."); return;
+                }
+                r.cultivoMarinho = l.getBlockX()+","+l.getBlockY()+","+l.getBlockZ();
+                p.armazem.salvar();
+                Comandos.info(pl, "Cultivo marinho marcado: 9×9, até 6 blocos acima/abaixo. Plante algas; fazendeiros e coletores Tritões colhem o topo e preservam a base.");
+                break;
+            }
             case "pedreira": {
                 if (r == null || !pl.getUniqueId().equals(r.dono)) {
                     Comandos.info(pl, "S\u00f3 o soberano marca a pedreira.");
@@ -471,8 +475,8 @@ TabCompleter {
                     return;
                 }
                 this.p.materiais.solicitar(r,true);
-                if (!this.p.materiais.automatica(r)) { Comandos.info(pl,"Pedido de evolução salvo: o reino sobe para " + br.reinos.regras.Regras.nomeNivel(r.nivel + 1) + " sozinho quando tudo abaixo estiver pronto."); this.p.evolucao.comando(pl, r, "requisitos", a); break; }
-                Comandos.info(pl,this.p.materiais.estado(r)+" O pedido fica salvo e começa quando materiais e tempo estiverem prontos.");
+                if (!this.p.materiais.automatica(r)) { Comandos.info(pl,"Pedido de evolução salvo: o reino sobe para " + br.reinos.regras.Regras.nomeNivel(r.nivel + 1) + " após cumprir os requisitos e os cidadãos concluírem a obra."); this.p.evolucao.comando(pl, r, "requisitos", a); break; }
+                Comandos.info(pl,this.p.materiais.estado(r)+" O pedido fica salvo e começa quando os requisitos estiverem prontos e os cidadãos concluírem o trabalho.");
                 break;
             }
             case "convidar": {
@@ -1028,7 +1032,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira", "cultivo");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");

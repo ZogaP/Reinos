@@ -166,6 +166,7 @@ implements Listener {
             if (Math.abs(yaw - lc.getYaw()) > 0.5f || Math.abs(pitch - lc.getPitch()) > 0.5f) m.setRotation(yaw, pitch);
             m.setBodyYaw(Corpos.aproximar(m.getBodyYaw(), viva.getBodyYaw(), 20.0f));
             boolean dorme = a instanceof Villager && (v = (Villager)a).isSleeping();
+            m.setFireTicks(a.getFireTicks());
             boolean nada = !dorme && this.p.rotina != null && this.p.rotina.nadando(a);
             Pose pose = dorme ? Pose.SLEEPING : (nada ? Pose.SWIMMING : Pose.STANDING);
             if (m.getPose() != pose) {

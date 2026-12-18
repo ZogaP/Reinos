@@ -95,6 +95,9 @@ public final class Dados {
     public static final class Reino {
         public boolean obraAutomatica;
         public int pedidoObra,obraPagaAte;
+        public int ampliacaoAlvo, ampliacaoProgresso, patrulhasEtapa;
+        public final Map<String,Integer> objetivosBase = new LinkedHashMap<>();
+        public String cultivoMarinho;
         public final String id;
         public String nome;
         public UUID dono;

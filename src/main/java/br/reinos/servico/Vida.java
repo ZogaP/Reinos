@@ -295,11 +295,15 @@ implements Listener {
                 Mob m = (Mob)e;
                 double d = Math.hypot(e.getLocation().getX() - c.getX(), e.getLocation().getZ() - c.getZ());
                 if (d > lim + 24.0 || e.isInWater() && !(e instanceof IronGolem) && this.racaDo(r) != Raca.TRITAO) {
-                    m.teleport(this.chao(c, lim * 0.4));
+                    Location retorno=this.chao(c, lim * 0.4);
+                    if(p.rotina!=null)retorno=p.rotina.nascimento(r,retorno);
+                    if(retorno!=null)m.teleport(retorno);
                     continue;
                 }
                 if (!(d > lim)) continue;
-                m.getPathfinder().moveTo(this.chao(c, lim * 0.4), 0.6);
+                Location retorno=this.chao(c, lim * 0.4);
+                if(p.rotina!=null)p.rotina.moverEmObra(r,m,retorno);
+                else m.getPathfinder().moveTo(retorno,0.6);
             }
         }
     }
@@ -314,8 +318,11 @@ implements Listener {
     private void criarCidadao(Dados.Reino r, int i, Regras.Profissao pr, Location c) {
         Raca raca = this.racaDo(r);
         Location l = this.chao(c, Math.max(4.0, (double)r.raio() * 0.5));
+        if (p.rotina != null) l = p.rotina.nascimento(r, l);
+        if (l == null) return; // falta habitat adequado; não nascer na superfície ou no sol
         c.getWorld().spawn(l, Villager.class, v -> {
             this.marcar((Entity)v, r, "cidadao", i);
+            if(p.rotina!=null)p.rotina.preparar(v,raca);
             v.setProfession(Vida.prof(pr));
             v.setVillagerType(Vida.tipo(raca));
             v.setVillagerLevel(Math.min(5, r.nivel));
@@ -329,7 +336,10 @@ implements Listener {
     }
 
     private void criarGuarda(Dados.Reino r, Location c) {
-        c.getWorld().spawn(this.chao(c, Math.max(4.0, (double)r.raio() * 0.5)), IronGolem.class, g -> {
+        Location nascimento=this.chao(c, Math.max(4.0, (double)r.raio() * 0.5));
+        if(p.rotina!=null)nascimento=p.rotina.nascimento(r,nascimento);
+        if(nascimento==null)return;
+        c.getWorld().spawn(nascimento, IronGolem.class, g -> {
             this.marcar((Entity)g, r, "guarda", -1);
             g.setPlayerCreated(true);
             g.setPersistent(true);
@@ -365,6 +375,7 @@ implements Listener {
         for (Dados.Reino r : this.p.armazem.reinos.values()) {
             Location c = this.centro(r);
             if (!this.carregado(c)) continue;
+            if (racaDo(r) == Raca.TRITAO || HabitatCidadao.temeSol(racaDo(r)) && HabitatCidadao.diaSolar(c.getWorld())) continue;
             double raio = Math.max(5.0, (double)r.raio() * 0.6);
             for (Entity e : this.entidades(r, "cidadao")) {
                 Villager v;

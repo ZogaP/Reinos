@@ -100,6 +100,7 @@ public final class ReinosPlugin
     public void onEnable() {
         try {
             br.reinos.dados.Migracao.preparar(this.getDataFolder());
+            br.reinos.dados.Migracao.prepararCultivosCidadaos(this.getDataFolder());
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Backup da migração falhou; os dados não serão alterados.", e);
         }

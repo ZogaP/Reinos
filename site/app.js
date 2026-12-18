@@ -827,7 +827,7 @@
             <span class="pill pill-gold">Raio ${lvObj.raio} blocos · ${lvObj.cidadaos} cidadãos</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-            <span class="pill pill-cyan">⏱ Tempo real: ${lvObj.dias ? lvObj.dias + " dias (metade se atrás 2+ nv)" : "Imediato"}</span>
+            <span class="pill pill-cyan">⚒ Evolução: ${lvObj.nivel === 1 ? "Fundação" : "Objetivos + obra dos cidadãos"}</span>
             ${lvObj.estoque.length ? lvObj.estoque.map((e) => `<span class="pill pill-live">📦 ${Math.ceil(e.qtd * mult)} ${esc(e.item)}</span>`).join("") : `<span class="pill pill-muted">Sem custo de estoque</span>`}
           </div>
 

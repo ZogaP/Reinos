@@ -47,6 +47,7 @@ public final class Evolucao implements Listener {
     private final YamlConfiguration y;
     private final Map<String, Exame> exames = new HashMap<>();
     private final Set<String> examinando = new HashSet<>();
+    private final Map<String,Integer> revisoes = new HashMap<>();
     private final Map<String, Obra> obras = new HashMap<>();
     private final Map<UUID, Location[]> selecao = new HashMap<>();
 
@@ -99,11 +100,21 @@ public final class Evolucao implements Listener {
     /** Missão do reino para chegar ao nível alvo: descrição e se está cumprida. */
     public record Missao(String texto, boolean feita) {}
 
+    private int progresso(Dados.Reino r,UUID u,String tipo) {
+        return Math.max(0,p.eventos.contador(u,tipo)-r.objetivosBase.getOrDefault(u+":"+tipo,0));
+    }
+    public void registrarNovaEtapa(Dados.Reino r) {
+        if(p.eventos==null)return;
+        // Inclui todos os jogadores conhecidos: trocar membros não reaproveita objetivos antigos.
+        for(UUID u:p.armazem.jogadores.keySet())for(String tipo:List.of("pedidos","negocios","escoltas","bandidos"))
+            r.objetivosBase.put(u+":"+tipo,p.eventos.contador(u,tipo));
+    }
+
     public Missao missao(Dados.Reino r, int alvo) {
         int pedidos = 0, negocios = 0, escoltas = 0, bandidos = 0;
         if (p.eventos != null) for (UUID u : r.membros) {
-            pedidos += p.eventos.contador(u, "pedidos"); negocios += p.eventos.contador(u, "negocios");
-            escoltas += p.eventos.contador(u, "escoltas"); bandidos += p.eventos.contador(u, "bandidos");
+            pedidos += progresso(r,u,"pedidos"); negocios += progresso(r,u,"negocios");
+            escoltas += progresso(r,u,"escoltas"); bandidos += progresso(r,u,"bandidos");
         }
         int aliancas = 0; boolean acordo = false;
         for (Dados.Reino o : p.armazem.reinos.values()) {
@@ -114,8 +125,8 @@ public final class Evolucao implements Listener {
         }
         return switch (alvo) {
             case 2 -> new Missao("Atender 3 pedidos dos cidadãos (" + Math.min(pedidos, 3) + "/3)", pedidos >= 3);
-            case 3 -> new Missao("Negociar com uma caravana ou firmar um acordo/aliança com outro reino" + (negocios > 0 || acordo ? " ✔" : ""), negocios > 0 || acordo);
-            case 4 -> new Missao("Defender o reino: vencer uma invasão ou derrotar 5 salteadores (" + Math.min(bandidos, 5) + "/5)", r.raidVencidaEm > 0 || bandidos >= 5);
+            case 3 -> new Missao("Negociar nesta etapa ou manter um acordo/aliança com outro reino" + (negocios > 0 || acordo ? " ✔" : ""), negocios > 0 || acordo);
+            case 4 -> new Missao("Defesa: 5 patrulhas completas dos guardas ("+Math.min(r.patrulhasEtapa,5)+"/5), vencer invasão nesta etapa ou derrotar 5 salteadores ("+Math.min(bandidos,5)+"/5)", r.patrulhasEtapa>=5 || r.raidVencidaEm>r.nivelDesde || bandidos>=5);
             case 5 -> new Missao("Ter 2 aliados ao mesmo tempo (" + aliancas + "/2) ou escoltar 3 caravanas (" + Math.min(escoltas, 3) + "/3)", aliancas >= 2 || escoltas >= 3);
             default -> new Missao("Ter 2 aliados ao mesmo tempo (" + aliancas + "/2)", aliancas >= 2);
         };
@@ -135,7 +146,7 @@ public final class Evolucao implements Listener {
             Material.COMPOSTER, Material.BARREL, Material.FLETCHING_TABLE, Material.CAULDRON, Material.LECTERN, Material.STONECUTTER, Material.LOOM,
             Material.SMITHING_TABLE, Material.GRINDSTONE, Material.FURNACE, Material.CRAFTING_TABLE, Material.ANVIL);
     private static final Set<Material> PLANTAS = EnumSet.of(Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS, Material.MELON_STEM,
-            Material.PUMPKIN_STEM, Material.NETHER_WART, Material.SWEET_BERRY_BUSH, Material.COCOA, Material.ATTACHED_MELON_STEM, Material.ATTACHED_PUMPKIN_STEM);
+            Material.PUMPKIN_STEM, Material.NETHER_WART, Material.SWEET_BERRY_BUSH, Material.COCOA, Material.ATTACHED_MELON_STEM, Material.ATTACHED_PUMPKIN_STEM, Material.KELP, Material.KELP_PLANT);
     private static final Set<Material> LUZES = EnumSet.of(Material.LANTERN, Material.SOUL_LANTERN, Material.TORCH, Material.WALL_TORCH, Material.SOUL_TORCH,
             Material.SOUL_WALL_TORCH, Material.GLOWSTONE, Material.SEA_LANTERN, Material.SHROOMLIGHT, Material.CAMPFIRE, Material.SOUL_CAMPFIRE, Material.JACK_O_LANTERN,
             Material.REDSTONE_LAMP, Material.END_ROD, Material.OCHRE_FROGLIGHT, Material.VERDANT_FROGLIGHT, Material.PEARLESCENT_FROGLIGHT, Material.COPPER_BULB);
@@ -168,6 +179,7 @@ public final class Evolucao implements Listener {
         Exame c = exames.get(r.id);
         if (!novo && c != null && System.currentTimeMillis() - c.quando < 15000) { fim.accept(c); return; }
         if (!examinando.add(r.id)) return;
+        int revisao=revisoes.getOrDefault(r.id,0);
         int R = Math.min(r.raio() + 4, 128);
         int ymin = Math.max(w.getMinHeight(), r.y - 24), ymax = Math.min(w.getMaxHeight() - 1, r.y + 56);
         Map<Long, ChunkSnapshot> fotos = new HashMap<>();
@@ -184,7 +196,9 @@ public final class Evolucao implements Listener {
                 try { e = analisar(r, fotos, R, ymin, ymax); }
                 catch (RuntimeException ex) { p.getLogger().log(Level.WARNING, "Exame do território falhou", ex); e = new Exame(); }
                 Exame res = e;
-                Bukkit.getScheduler().runTask(p, () -> { examinando.remove(r.id); res.quando = System.currentTimeMillis(); exames.put(r.id, res); fim.accept(res); });
+                Bukkit.getScheduler().runTask(p, () -> { examinando.remove(r.id);
+                    if(revisoes.getOrDefault(r.id,0)!=revisao){examinar(r,fim,true);return;}
+                    res.quando = System.currentTimeMillis(); exames.put(r.id, res); fim.accept(res); });
             });
         }));
     }
@@ -299,6 +313,16 @@ public final class Evolucao implements Listener {
         return construcoesProntas(r, ex) && missao(r, r.nivel + 1).feita();
     }
 
+    /** Locais reais das casas verificadas: a vistoria da ampliação visita essas entradas. */
+    public List<Location> locaisDeObra(Dados.Reino r) {
+        Exame ex=exames.get(r.id);
+        World w=Bukkit.getWorld(r.mundo);
+        if(ex==null||w==null)return List.of();
+        List<Location> locais=new ArrayList<>();
+        for(int[] xyz:ex.portasDeCasa) locais.add(new Location(w,xyz[0]+.5,xyz[1],xyz[2]+.5));
+        return locais;
+    }
+
     public boolean ativo() { return p.getConfig().getBoolean("evolucao.exigir-construcoes", true); }
 
     public void mostrar(Player pl, Dados.Reino r, Exame ex) {
@@ -310,7 +334,8 @@ public final class Evolucao implements Listener {
         Missao m = missao(r, alvo);
         pl.sendMessage(Component.text("Missão do reino:", NamedTextColor.YELLOW));
         pl.sendMessage(Component.text((m.feita() ? " ✔ " : " ✘ ") + m.texto(), m.feita() ? NamedTextColor.GREEN : NamedTextColor.RED));
-        Map<String, Integer> falta = MateriaisObras.faltam(r, alvo);
+        pl.sendMessage(Component.text(p.materiais.estado(r), NamedTextColor.AQUA));
+        Map<String, Integer> falta = r.ampliacaoAlvo==alvo ? Map.of() : MateriaisObras.faltam(r, alvo);
         pl.sendMessage(Component.text("Materiais: " + (falta.isEmpty() ? "✔ completos" : "faltam " + falta + " (/reino depositar)"), falta.isEmpty() ? NamedTextColor.GREEN : NamedTextColor.RED));
         pl.sendMessage(Component.text("Os níveis sobem um de cada vez. Ajuda dos trabalhadores: /reino obra · /reino molde · /reino ajudantes", NamedTextColor.GRAY));
     }
@@ -364,7 +389,7 @@ public final class Evolucao implements Listener {
             if (feitos > 0 && ob.i < ob.fila.size()) {
                 Location alvo = ob.fila.get(Math.min(ob.i, ob.fila.size() - 1)).l().clone().add(0.5, 1, 0.5);
                 for (UUID id : ob.equipe) if (Bukkit.getEntity(id) instanceof Mob mob) {
-                    mob.getPathfinder().moveTo(alvo, 0.65);
+                    if(p.rotina!=null&&!p.rotina.moverEmObra(ob.r,mob,alvo))continue;
                     mob.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_AXE));
                     if (mob.getLocation().distanceSquared(alvo) < 100) { mob.swingMainHand(); p.corpos.balancar(mob); }
                 }
@@ -644,13 +669,22 @@ public final class Evolucao implements Listener {
             if (entregou) {
                 w.playSound(b.getLocation(), Sound.BLOCK_BARREL_CLOSE, 0.6f, 1f);
                 for (Entity e : p.vida.entidades(r, "cidadao"))
-                    if (e instanceof Mob m && !p.construtor.ocupadoEmObra(e.getUniqueId()) && !p.trabalho.ocupado(e.getUniqueId()) && m.getLocation().distanceSquared(b.getLocation()) < 48 * 48) { m.getPathfinder().moveTo(b.getLocation().add(0.5, 1, 0.5), 0.6); break; }
+                    if (e instanceof Mob m && !p.construtor.ocupadoEmObra(e.getUniqueId()) && !p.trabalho.ocupado(e.getUniqueId()) && m.getLocation().distanceSquared(b.getLocation()) < 48 * 48) { p.rotina.moverEmObra(r,m,b.getLocation().add(0.5, 1, 0.5)); break; }
             }
         }
     }
 
+    private void invalidar(Location l) {
+        for(Dados.Reino reino:p.armazem.reinos.values())if(noTerritorio(reino,l)){
+            exames.remove(reino.id);revisoes.merge(reino.id,1,Integer::sum);
+        }
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void quebrar(org.bukkit.event.block.BlockBreakEvent e){invalidar(e.getBlock().getLocation());}
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void colocar(BlockPlaceEvent e) {
+        invalidar(e.getBlock().getLocation());
         Player pl = e.getPlayer();
         Dados.Reino r = p.armazem.reinoDe(pl.getUniqueId());
         if (r == null || !y.getBoolean(pa(r) + ".ligado", false) || !noTerritorio(r, e.getBlock().getLocation())) return;

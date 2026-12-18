@@ -145,7 +145,7 @@ window.REINOS_KINGDOM_LEVELS = [
     desbloqueios: ["Território de jogadores: raio 35 (70 blocos de diâmetro)", "Profissões: Lenhador e Coletor", "Arma Racial Tier I (via Salão das Origens)"]
   },
   {
-    nivel: 2, nome: "Vila", raio: 45, cidadaos: 6, dias: 3,
+    nivel: 2, nome: "Vila", raio: 45, cidadaos: 6, dias: 0,
     estoque: [{ item: "Comida", qtd: 64 }, { item: "Madeira", qtd: 128 }],
     construcoes: [
       "4 casas (cama com teto + porta a até 7 blocos)",
@@ -160,7 +160,7 @@ window.REINOS_KINGDOM_LEVELS = [
     ]
   },
   {
-    nivel: 3, nome: "Cidade", raio: 55, cidadaos: 12, dias: 5,
+    nivel: 3, nome: "Cidade", raio: 55, cidadaos: 12, dias: 0,
     estoque: [{ item: "Pedra", qtd: 256 }, { item: "Ferro", qtd: 32 }],
     construcoes: [
       "6 casas",
@@ -168,7 +168,7 @@ window.REINOS_KINGDOM_LEVELS = [
       "1 trono (bloco de ouro + estandarte próximo)",
       "20 pontos de luz"
     ],
-    missao: "Negociar com uma caravana NPC ou firmar acordo/aliança",
+    missao: "Negociar na etapa atual ou manter acordo/aliança",
     desbloqueios: [
       "Habilidades já disponíveis: potência +20%, duração +10%, recarga −10%",
       "Arma Racial Tier II (/arma melhorar: 1 netherite + 8 diamantes)",
@@ -177,7 +177,7 @@ window.REINOS_KINGDOM_LEVELS = [
     ]
   },
   {
-    nivel: 4, nome: "Fortaleza", raio: 70, cidadaos: 20, dias: 7,
+    nivel: 4, nome: "Fortaleza", raio: 70, cidadaos: 20, dias: 0,
     estoque: [{ item: "Pedra", qtd: 512 }, { item: "Ferro", qtd: 64 }],
     construcoes: [
       "8 casas",
@@ -185,11 +185,11 @@ window.REINOS_KINGDOM_LEVELS = [
       "2 torres com 12+ blocos de altura",
       "1 portão na muralha"
     ],
-    missao: "Defender o reino: vencer 1 invasão (raid) ou derrotar 5 salteadores",
+    missao: "Defesa: 5 patrulhas dos guardas, vencer uma invasão nesta etapa ou derrotar 5 salteadores",
     desbloqueios: ["Título: Senhor da Fortaleza", "Território de jogadores expandido para raio 70", "Até 20 cidadãos produzindo"]
   },
   {
-    nivel: 5, nome: "Reino", raio: 85, cidadaos: 30, dias: 10,
+    nivel: 5, nome: "Reino", raio: 85, cidadaos: 30, dias: 0,
     estoque: [{ item: "Ouro", qtd: 32 }, { item: "Diamante", qtd: 4 }],
     construcoes: [
       "10 casas",
@@ -205,7 +205,7 @@ window.REINOS_KINGDOM_LEVELS = [
     ]
   },
   {
-    nivel: 6, nome: "Império (6+)", raio: 100, cidadaos: 35, dias: 14,
+    nivel: 6, nome: "Império (6+)", raio: 100, cidadaos: 35, dias: 0,
     estoque: [{ item: "Ouro", qtd: 64 }, { item: "Diamante", qtd: 8 }, { item: "Esmeralda", qtd: 16 }],
     construcoes: [
       "12+ casas (10 + 2 × (nv − 5))",
@@ -358,16 +358,17 @@ window.REINOS_COMMANDS = [
   { cat: "Reino & Obras", cmd: "/reino fundar <nome>", desc: "Funda seu reino no local atual (entre 400 e 1.500 blocos do spawn; 1 reino por raça)." },
   { cat: "Reino & Obras", cmd: "/reino info", desc: "Painel completo de estoque, produção, cidadãos, tesouro e lealdade." },
   { cat: "Reino & Obras", cmd: "/reino requisitos", desc: "Examina automaticamente suas construções, estoque e missão para evoluir." },
-  { cat: "Reino & Obras", cmd: "/reino evoluir", desc: "Sobe o reino para o próximo estágio (Acampamento → Vila → Cidade → Fortaleza → Reino → Império)." },
+  { cat: "Reino & Obras", cmd: "/reino evoluir", desc: "Solicita a ampliação: construções, objetivo da etapa, população/lealdade, materiais e obra dos cidadãos. Sem dias fixos de espera." },
   { cat: "Reino & Obras", cmd: "/reino obra <estradas|luzes|palicada|fazenda|parar>", desc: "Aciona os trabalhadores para construir infraestrutura sem quebrar blocos dos jogadores." },
   { cat: "Reino & Obras", cmd: "/reino molde <canto1|canto2|salvar|construir|lista>", desc: "Salva uma construção sua (até 21×32×21) para trabalhadores replicarem." },
   { cat: "Reino & Obras", cmd: "/reino ajudantes <bau|ligar|desligar>", desc: "Trabalhadores entregam 32 tábuas e 32 pedregulhos/min no baú + Pressa I no território." },
+  { cat: "Reino & Obras", cmd: "/reino cultivo", desc: "Marca cultivo marinho de algas 9×9 para fazendeiros e coletores Tritões." },
   { cat: "Reino & Obras", cmd: "/reino pedreira", desc: "Marca a área 7×7×12 onde os Mineradores (nível 3+) podem escavar." },
   { cat: "Reino & Obras", cmd: "/reino casa", desc: "Teleporta para o centro do seu reino após 5 s parado (recarga 5 min)." },
   { cat: "Reino & Obras", cmd: "/reino painel", desc: "Liga ou desliga o placar lateral na tela." },
   { cat: "Reino & Obras", cmd: "/reino ranking [nivel|populacao|riqueza]", desc: "Exibe o ranking geral dos reinos do servidor." },
   { cat: "Reino & Obras", cmd: "/reino convidar <jogador>", desc: "Convida alguém para o reino (/reino entrar <reino> confirmar muda a raça para a do reino)." },
-  { cat: "Reino & Obras", cmd: "/reino pedidos", desc: "Lista os pedidos diários dos cidadãos (até 3/dia, dão coroas e lealdade)." },
+  { cat: "Reino & Obras", cmd: "/reino pedidos", desc: "Lista os pedidos diários dos cidadãos (até 3 por dia do jogo, dão coroas e lealdade)." },
   { cat: "Reino & Obras", cmd: "/reino festa", desc: "Promove uma festa para elevar a lealdade do povo." },
   { cat: "Reino & Obras", cmd: "/reino impostos <0,5 a 2,0>", desc: "Ajusta a taxa de impostos do reino (impacta receita e humor do povo)." },
   { cat: "Reino & Obras", cmd: "/reino cronica [reino]", desc: "Gera o livro escrito com toda a história registrada do reino." },

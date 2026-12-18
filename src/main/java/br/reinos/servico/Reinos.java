@@ -132,6 +132,10 @@ public final class Reinos {
     }
 
     public R evoluir(Dados.Reino r) {
+        if (!r.npc) {
+            if (!br.reinos.regras.Ampliacao.concluir(r, a.agora())) return R.erro("A ampliação precisa ser concluída pelos cidadãos. Use /reino evoluir e /reino requisitos.");
+            return R.ok(r.nome + " agora é " + Regras.nomeNivel(r.nivel) + "!");
+        }
         this.recolherParaEstoque(r);
         Regras.Avaliacao av = Regras.avaliarEvolucao(r.nivel, r.nivelDesde, this.a.agora(), this.a.maiorNivel(), r.estoque);
         int alvo = r.nivel + 1;

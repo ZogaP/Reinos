@@ -139,6 +139,12 @@ public final class Armazem {
                 r.raioExtra = Math.max(0, configurationSection2.getInt("raioExtra", 0));
                 r.obraAutomatica=configurationSection2.getBoolean("obraAutomatica");
                 r.pedidoObra=configurationSection2.getInt("pedidoObra");
+                r.ampliacaoAlvo=configurationSection2.getInt("ampliacaoAlvo");
+                r.patrulhasEtapa=configurationSection2.getInt("patrulhasEtapa");
+                r.ampliacaoProgresso=configurationSection2.getInt("ampliacaoProgresso");
+                var bases=configurationSection2.getConfigurationSection("objetivosBase");
+                if(bases!=null)for(String chave:bases.getKeys(false))r.objetivosBase.put(chave,bases.getInt(chave));
+                r.cultivoMarinho=configurationSection2.getString("cultivoMarinho");
                 r.obraPagaAte=configurationSection2.getInt("obraPagaAte");
                 r.versaoProjeto = configurationSection2.getInt("versaoProjeto", 1);
                 r.ambienteBase = br.reinos.servico.AmbienteBase.carregar(configurationSection2.getString("ambienteBase"));
@@ -287,6 +293,11 @@ public final class Armazem {
             if (reino.raioExtra > 0) y.set(string + "raioExtra", reino.raioExtra);
             y.set(string+"obraAutomatica",reino.obraAutomatica);
             y.set(string+"pedidoObra",reino.pedidoObra);
+            y.set(string+"ampliacaoAlvo",reino.ampliacaoAlvo);
+            y.set(string+"patrulhasEtapa",reino.patrulhasEtapa);
+            y.set(string+"ampliacaoProgresso",reino.ampliacaoProgresso);
+            y.createSection(string+"objetivosBase",reino.objetivosBase);
+            y.set(string+"cultivoMarinho",reino.cultivoMarinho);
             y.set(string+"obraPagaAte",reino.obraPagaAte);
             y.set(string + "variacaoBase", reino.variacaoBase.name());
             y.set(string + "sementeBase", reino.sementeBase);

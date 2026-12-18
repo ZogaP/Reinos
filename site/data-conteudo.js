@@ -2,8 +2,8 @@
 window.REINOS_CONTEUDO = {
   "versao": "sangue-defesas",
   "fontesSha256": {
-    "mundo": "45415b198ee787d2faf46930a601ccea327b227da0ba071d59f1108867b9191c",
-    "sistemas": "38b7c2d71137a4e81fd3f60cc050276b2525d96f848581bfb1a86fa77fffdd7f",
+    "mundo": "4d5645b9407b8bc325c3346ce8fde8f59c96dbfa891e5ea59e345b5ced46ec86",
+    "sistemas": "fefab7b8f462f4b91d75454a3ac123260e55110c27650b1ec788a1b497112290",
     "armas": "2d93b3f84713cab0fc8fbaff4ef670617c8309c1ff1da53afa8e3335dc95966e"
   },
   "materiais": {
@@ -12,6 +12,7 @@ window.REINOS_CONTEUDO = {
     "BLAZE_POWDER": "Pó de blaze",
     "BLAZE_ROD": "Vara de blaze",
     "IRON_INGOT": "Barra de ferro",
+    "IRON_BLOCK": "Bloco de ferro",
     "GOLD_INGOT": "Barra de ouro",
     "DIAMOND": "Diamante",
     "NETHERITE_INGOT": "Barra de netherita",
@@ -29,6 +30,7 @@ window.REINOS_CONTEUDO = {
     "PAPER": "Papel",
     "BOOK": "Livro",
     "BONE": "Osso",
+    "BONE_MEAL": "Farinha de osso",
     "ROTTEN_FLESH": "Carne podre",
     "BUCKET": "Balde",
     "GLASS_BOTTLE": "Frasco de vidro",
@@ -43,8 +45,22 @@ window.REINOS_CONTEUDO = {
     "OAK_PLANKS": "Tábuas de carvalho",
     "OAK_LOG": "Tronco de carvalho",
     "SPRUCE_PLANKS": "Tábuas de pinheiro",
+    "SPRUCE_LOG": "Tronco de pinheiro",
+    "BIRCH_PLANKS": "Tábuas de bétula",
+    "DARK_OAK_PLANKS": "Tábuas de carvalho escuro",
+    "DARK_OAK_LOG": "Tronco de carvalho escuro",
     "COBBLESTONE": "Pedregulho",
     "STONE": "Pedra",
+    "SMOOTH_STONE": "Pedra lisa",
+    "DEEPSLATE": "Ardósia",
+    "DEEPSLATE_BRICKS": "Tijolos de ardósia",
+    "NETHER_BRICKS": "Tijolos do Nether",
+    "SANDSTONE": "Arenito",
+    "BASALT": "Basalto",
+    "PRISMARINE": "Prismarinho",
+    "QUARTZ_BLOCK": "Bloco de quartzo",
+    "BAMBOO": "Bambu",
+    "DIRT": "Terra",
     "GLOWSTONE_DUST": "Pó de pedra luminosa",
     "GLOWSTONE": "Pedra luminosa",
     "QUARTZ": "Quartzo",
@@ -57,6 +73,7 @@ window.REINOS_CONTEUDO = {
     "EMERALD": "Esmeralda",
     "BREAD": "Pão",
     "APPLE": "Maçã",
+    "GOLDEN_APPLE": "Maçã dourada",
     "POTATO": "Batata",
     "CARROT": "Cenoura",
     "BEETROOT": "Beterraba",
@@ -85,10 +102,10 @@ window.REINOS_CONTEUDO = {
     "RABBIT_FOOT": "Pé de coelho",
     "SWEET_BERRIES": "Bagas doces",
     "CHAIN": "Corrente",
+    "IRON_CHAIN": "Corrente de ferro",
     "GLOW_BERRIES": "Bagas luminosas",
     "GLOW_INK_SAC": "Bolsa de tinta brilhante",
     "INK_SAC": "Bolsa de tinta",
-    "DARK_OAK_PLANKS": "Tábuas de carvalho escuro",
     "MOSS_BLOCK": "Bloco de musgo",
     "MOSS_CARPET": "Carpete de musgo",
     "FLOWERING_AZALEA": "Azaleia florida",
@@ -96,14 +113,22 @@ window.REINOS_CONTEUDO = {
     "LANTERN": "Lanterna",
     "SOUL_LANTERN": "Lanterna das almas",
     "TORCH": "Tocha",
+    "SOUL_TORCH": "Tocha das almas",
     "BELL": "Sino",
+    "CLOCK": "Relógio",
+    "BARREL": "Barril",
+    "PACKED_ICE": "Gelo compactado",
+    "POLISHED_ANDESITE": "Andesito polido",
     "WHITE_WOOL": "Lã branca",
+    "RED_WOOL": "Lã vermelha",
+    "BLUE_WOOL": "Lã azul",
+    "RED_CONCRETE": "Concreto vermelho",
     "WHITE_CARPET": "Carpete branco",
     "RED_CARPET": "Carpete vermelho",
     "STONE_BRICKS": "Tijolos de pedra",
     "IRON_BARS": "Grades de ferro"
   },
-  "receitas": 51,
+  "receitas": 90,
   "itens": [
     {
       "id": "chifre_estelar",
@@ -376,7 +401,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "S",
           "id": "PACKED_ICE",
-          "nome": "Packed ice",
+          "nome": "Gelo compactado",
           "quantidade": 2,
           "custom": false
         }
@@ -556,7 +581,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "I",
           "id": "IRON_BLOCK",
-          "nome": "Iron block",
+          "nome": "Bloco de ferro",
           "quantidade": 5,
           "custom": false
         },
@@ -1059,7 +1084,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "B",
           "id": "BARREL",
-          "nome": "Barrel",
+          "nome": "Barril",
           "quantidade": 1,
           "custom": false
         }
@@ -1088,7 +1113,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "C",
           "id": "IRON_CHAIN",
-          "nome": "Iron chain",
+          "nome": "Corrente de ferro",
           "quantidade": 1,
           "custom": false
         },
@@ -1258,7 +1283,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "A",
           "id": "POLISHED_ANDESITE",
-          "nome": "Polished andesite",
+          "nome": "Andesito polido",
           "quantidade": 3,
           "custom": false
         }
@@ -1303,7 +1328,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "A",
           "id": "POLISHED_ANDESITE",
-          "nome": "Polished andesite",
+          "nome": "Andesito polido",
           "quantidade": 3,
           "custom": false
         }
@@ -1847,7 +1872,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "D",
           "id": "DEEPSLATE_BRICKS",
-          "nome": "Deepslate bricks",
+          "nome": "Tijolos de ardósia",
           "quantidade": 8,
           "custom": false
         },
@@ -2039,7 +2064,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "B",
           "id": "BONE_MEAL",
-          "nome": "Bone meal",
+          "nome": "Farinha de osso",
           "quantidade": 1,
           "custom": false
         }
@@ -2239,7 +2264,7 @@ window.REINOS_CONTEUDO = {
         {
           "simbolo": "A",
           "id": "GOLDEN_APPLE",
-          "nome": "Golden apple",
+          "nome": "Maçã dourada",
           "quantidade": 1,
           "custom": false
         },
@@ -2326,6 +2351,1514 @@ window.REINOS_CONTEUDO = {
         "base": "ENDER_PEARL",
         "mana": 50,
         "recarga": 45
+      }
+    },
+    {
+      "id": "pedra_gotica",
+      "nome": "Pedra Gótica Esculpida",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-pedra_gotica.png",
+      "forma": [
+        "DD ",
+        "DR ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "D",
+          "id": "DEEPSLATE_BRICKS",
+          "nome": "Tijolos de ardósia",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "R",
+          "id": "REDSTONE",
+          "nome": "Pó de redstone",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Pedra Gótica Esculpida",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 8,
+        "luz": false,
+        "descricao": "Construção racial · Vampiro"
+      }
+    },
+    {
+      "id": "tijolo_carmesim",
+      "nome": "Tijolo Carmesim Vampírico",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-tijolo_carmesim.png",
+      "forma": [
+        "NN ",
+        "NG ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "N",
+          "id": "NETHER_BRICKS",
+          "nome": "Tijolos do Nether",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "G",
+          "id": "GOLD_NUGGET",
+          "nome": "Pepita de ouro",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Tijolo Carmesim Vampírico",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 9,
+        "luz": false,
+        "descricao": "Construção racial · Vampiro"
+      }
+    },
+    {
+      "id": "pedra_imperial",
+      "nome": "Pedra Imperial Real",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-pedra_imperial.png",
+      "forma": [
+        "SS ",
+        "SI ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "S",
+          "id": "STONE_BRICKS",
+          "nome": "Tijolos de pedra",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "I",
+          "id": "IRON_NUGGET",
+          "nome": "Pepita de ferro",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Pedra Imperial Real",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 10,
+        "luz": false,
+        "descricao": "Construção racial · Humano"
+      }
+    },
+    {
+      "id": "engrenagem_gnomica",
+      "nome": "Painel de Engrenagens Gnômicas",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-engrenagem_gnomica.png",
+      "forma": [
+        "CC ",
+        "CR ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "C",
+          "id": "COPPER_INGOT",
+          "nome": "Barra de cobre",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "R",
+          "id": "REDSTONE",
+          "nome": "Pó de redstone",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Painel de Engrenagens Gnômicas",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 11,
+        "luz": false,
+        "descricao": "Construção racial · Gnomo"
+      }
+    },
+    {
+      "id": "obsidiana_drow",
+      "nome": "Pedra Umbral Drow",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-obsidiana_drow.png",
+      "forma": [
+        "DD ",
+        "DA ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "D",
+          "id": "DEEPSLATE",
+          "nome": "Ardósia",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "A",
+          "id": "AMETHYST_SHARD",
+          "nome": "Fragmento de ametista",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Pedra Umbral Drow",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 12,
+        "luz": true,
+        "descricao": "Construção racial · Elfo Sombrio"
+      }
+    },
+    {
+      "id": "sucata_goblin",
+      "nome": "Chapa de Sucata Goblin",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-sucata_goblin.png",
+      "forma": [
+        "CC ",
+        "CI ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "C",
+          "id": "COBBLESTONE",
+          "nome": "Pedregulho",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "I",
+          "id": "IRON_INGOT",
+          "nome": "Barra de ferro",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Chapa de Sucata Goblin",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 13,
+        "luz": false,
+        "descricao": "Construção racial · Goblin"
+      }
+    },
+    {
+      "id": "madeira_guerra_orc",
+      "nome": "Madeira Reforçada Orc",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-madeira_guerra_orc.png",
+      "forma": [
+        "WW ",
+        "WI ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "W",
+          "id": "DARK_OAK_PLANKS",
+          "nome": "Tábuas de carvalho escuro",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "I",
+          "id": "IRON_INGOT",
+          "nome": "Barra de ferro",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Madeira Reforçada Orc",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 14,
+        "luz": false,
+        "descricao": "Construção racial · Orc"
+      }
+    },
+    {
+      "id": "megalito_gigante",
+      "nome": "Megalito Ancestral",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-megalito_gigante.png",
+      "forma": [
+        "SS ",
+        "SC ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "S",
+          "id": "SMOOTH_STONE",
+          "nome": "Pedra lisa",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "C",
+          "id": "COBBLESTONE",
+          "nome": "Pedregulho",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Megalito Ancestral",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 15,
+        "luz": false,
+        "descricao": "Construção racial · Meio-Gigante"
+      }
+    },
+    {
+      "id": "mosaico_atlante",
+      "nome": "Mosaico Atlante",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-mosaico_atlante.png",
+      "forma": [
+        "PP ",
+        "PG ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "P",
+          "id": "PRISMARINE",
+          "nome": "Prismarinho",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "G",
+          "id": "GOLD_NUGGET",
+          "nome": "Pepita de ouro",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Mosaico Atlante",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 16,
+        "luz": true,
+        "descricao": "Construção racial · Tritão"
+      }
+    },
+    {
+      "id": "madeira_lunar",
+      "nome": "Madeira Lunar Prateada",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-madeira_lunar.png",
+      "forma": [
+        "WW ",
+        "WB ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "W",
+          "id": "SPRUCE_PLANKS",
+          "nome": "Tábuas de pinheiro",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "B",
+          "id": "BONE_MEAL",
+          "nome": "Farinha de osso",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Madeira Lunar Prateada",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 17,
+        "luz": false,
+        "descricao": "Construção racial · Licantropo"
+      }
+    },
+    {
+      "id": "madeira_feica",
+      "nome": "Madeira Feérica Florida",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-madeira_feica.png",
+      "forma": [
+        "WW ",
+        "WG ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "W",
+          "id": "BIRCH_PLANKS",
+          "nome": "Tábuas de bétula",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "G",
+          "id": "GLOWSTONE_DUST",
+          "nome": "Pó de pedra luminosa",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Madeira Feérica Florida",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 18,
+        "luz": true,
+        "descricao": "Construção racial · Fada"
+      }
+    },
+    {
+      "id": "arenito_farao",
+      "nome": "Arenito Hieroglífico",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-arenito_farao.png",
+      "forma": [
+        "SS ",
+        "SL ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "S",
+          "id": "SANDSTONE",
+          "nome": "Arenito",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "L",
+          "id": "LAPIS_LAZULI",
+          "nome": "Lápis-lazúli",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Arenito Hieroglífico",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 19,
+        "luz": false,
+        "descricao": "Construção racial · Múmia"
+      }
+    },
+    {
+      "id": "taipa_saci",
+      "nome": "Bambu Trançado do Saci",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-taipa_saci.png",
+      "forma": [
+        "BB ",
+        "BD ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "B",
+          "id": "BAMBOO",
+          "nome": "Bambu",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "D",
+          "id": "DIRT",
+          "nome": "Terra",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Bambu Trançado do Saci",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 20,
+        "luz": false,
+        "descricao": "Construção racial · Saci"
+      }
+    },
+    {
+      "id": "seda_anansi",
+      "nome": "Pedra Tecida de Anansi",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-seda_anansi.png",
+      "forma": [
+        "DD ",
+        "DS ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "D",
+          "id": "DEEPSLATE",
+          "nome": "Ardósia",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "S",
+          "id": "STRING",
+          "nome": "Linha",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Pedra Tecida de Anansi",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 21,
+        "luz": false,
+        "descricao": "Construção racial · Aracnídeo de Anansi"
+      }
+    },
+    {
+      "id": "shoji_kitsune",
+      "nome": "Painel Shoji da Kitsune",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-shoji_kitsune.png",
+      "forma": [
+        "PP ",
+        "PS ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "P",
+          "id": "PAPER",
+          "nome": "Papel",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "S",
+          "id": "STICK",
+          "nome": "Graveto",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Painel Shoji da Kitsune",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 22,
+        "luz": true,
+        "descricao": "Construção racial · Kitsune"
+      }
+    },
+    {
+      "id": "pedra_valhalla",
+      "nome": "Mármore Dourado de Valhalla",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-pedra_valhalla.png",
+      "forma": [
+        "QQ ",
+        "QG ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "Q",
+          "id": "QUARTZ_BLOCK",
+          "nome": "Bloco de quartzo",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "G",
+          "id": "GOLD_NUGGET",
+          "nome": "Pepita de ouro",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Mármore Dourado de Valhalla",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 23,
+        "luz": false,
+        "descricao": "Construção racial · Escolhidos de Valhalla"
+      }
+    },
+    {
+      "id": "casca_viva",
+      "nome": "Casca Viva Ancestral",
+      "fonte": "Mundo",
+      "tipo": "bloco",
+      "imagem": "assets/catalogo/mundo-casca_viva.png",
+      "forma": [
+        "LL ",
+        "LM ",
+        "   "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "L",
+          "id": "OAK_LOG",
+          "nome": "Tronco de carvalho",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "M",
+          "id": "MOSS_BLOCK",
+          "nome": "Bloco de musgo",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 4,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Casca Viva Ancestral",
+        "tipo": "bloco",
+        "base": "PAPER",
+        "nota": 24,
+        "luz": true,
+        "descricao": "Construção racial · Arbóreo"
+      }
+    },
+    {
+      "id": "caixao_vampiro",
+      "nome": "Caixão Gótico",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "DDD",
+        "DRD",
+        "DDD"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "D",
+          "id": "DARK_OAK_PLANKS",
+          "nome": "Tábuas de carvalho escuro",
+          "quantidade": 8,
+          "custom": false
+        },
+        {
+          "simbolo": "R",
+          "id": "RED_WOOL",
+          "nome": "Lã vermelha",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Caixão Gótico",
+        "tipo": "movel",
+        "base": "DARK_OAK_PLANKS",
+        "modelo": "caixao_vampiro",
+        "descricao": "Decoração 3D · Vampiro"
+      }
+    },
+    {
+      "id": "candelabro_gotico",
+      "nome": "Candelabro Gótico",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "T T",
+        "III",
+        " I "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "T",
+          "id": "TORCH",
+          "nome": "Tocha",
+          "quantidade": 2,
+          "custom": false
+        },
+        {
+          "simbolo": "I",
+          "id": "IRON_INGOT",
+          "nome": "Barra de ferro",
+          "quantidade": 4,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Candelabro Gótico",
+        "tipo": "movel",
+        "base": "IRON_INGOT",
+        "modelo": "candelabro_gotico",
+        "luz": 14,
+        "descricao": "Decoração 3D · Vampiro · luz 14"
+      }
+    },
+    {
+      "id": "trono_gotico",
+      "nome": "Trono Gótico Vampírico",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "D D",
+        "DRD",
+        "D D"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "D",
+          "id": "DEEPSLATE_BRICKS",
+          "nome": "Tijolos de ardósia",
+          "quantidade": 6,
+          "custom": false
+        },
+        {
+          "simbolo": "R",
+          "id": "RED_WOOL",
+          "nome": "Lã vermelha",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Trono Gótico Vampírico",
+        "tipo": "movel",
+        "base": "DARK_OAK_STAIRS",
+        "modelo": "trono_gotico",
+        "sentar": 0.5,
+        "descricao": "Decoração 3D · Vampiro (sentável)"
+      }
+    },
+    {
+      "id": "estandarte_real",
+      "nome": "Brasão Real de Pedestal",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " B ",
+        " G ",
+        " S "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "B",
+          "id": "BLUE_WOOL",
+          "nome": "Lã azul",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "G",
+          "id": "GOLD_INGOT",
+          "nome": "Barra de ouro",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "S",
+          "id": "STONE_BRICKS",
+          "nome": "Tijolos de pedra",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Brasão Real de Pedestal",
+        "tipo": "movel",
+        "base": "GOLD_INGOT",
+        "modelo": "estandarte_real",
+        "descricao": "Decoração 3D · Humano"
+      }
+    },
+    {
+      "id": "forja_ana",
+      "nome": "Braseiro Rúnico Anão",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "I I",
+        "ICI",
+        "GGG"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "I",
+          "id": "IRON_INGOT",
+          "nome": "Barra de ferro",
+          "quantidade": 4,
+          "custom": false
+        },
+        {
+          "simbolo": "C",
+          "id": "COAL",
+          "nome": "Carvão",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "G",
+          "id": "GOLD_NUGGET",
+          "nome": "Pepita de ouro",
+          "quantidade": 3,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Braseiro Rúnico Anão",
+        "tipo": "movel",
+        "base": "IRON_BLOCK",
+        "modelo": "forja_ana",
+        "luz": 14,
+        "descricao": "Decoração 3D · Anão · luz 14"
+      }
+    },
+    {
+      "id": "relogio_gnomico",
+      "nome": "Relógio Mecânico Gnômico",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " C ",
+        "CRC",
+        " C "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "C",
+          "id": "COPPER_INGOT",
+          "nome": "Barra de cobre",
+          "quantidade": 4,
+          "custom": false
+        },
+        {
+          "simbolo": "R",
+          "id": "CLOCK",
+          "nome": "Relógio",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Relógio Mecânico Gnômico",
+        "tipo": "movel",
+        "base": "COPPER_INGOT",
+        "modelo": "relogio_gnomico",
+        "luz": 8,
+        "descricao": "Decoração 3D · Gnomo · luz 8"
+      }
+    },
+    {
+      "id": "harpa_elfica",
+      "nome": "Harpa Élfica Dourada",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "GG ",
+        "GSG",
+        "GG "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "G",
+          "id": "GOLD_INGOT",
+          "nome": "Barra de ouro",
+          "quantidade": 6,
+          "custom": false
+        },
+        {
+          "simbolo": "S",
+          "id": "STRING",
+          "nome": "Linha",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Harpa Élfica Dourada",
+        "tipo": "movel",
+        "base": "GOLD_INGOT",
+        "modelo": "harpa_elfica",
+        "descricao": "Decoração 3D · Elfo"
+      }
+    },
+    {
+      "id": "braseiro_umbral",
+      "nome": "Braseiro Umbral",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "D D",
+        "DAD",
+        "DDD"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "D",
+          "id": "DEEPSLATE",
+          "nome": "Ardósia",
+          "quantidade": 7,
+          "custom": false
+        },
+        {
+          "simbolo": "A",
+          "id": "AMETHYST_SHARD",
+          "nome": "Fragmento de ametista",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Braseiro Umbral",
+        "tipo": "movel",
+        "base": "OBSIDIAN",
+        "modelo": "braseiro_umbral",
+        "luz": 13,
+        "descricao": "Decoração 3D · Elfo Sombrio · luz 13"
+      }
+    },
+    {
+      "id": "bau_tesouro_goblin",
+      "nome": "Pilha de Tesouro Goblin",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " G ",
+        "GEG",
+        "GGG"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "G",
+          "id": "GOLD_NUGGET",
+          "nome": "Pepita de ouro",
+          "quantidade": 6,
+          "custom": false
+        },
+        {
+          "simbolo": "E",
+          "id": "EMERALD",
+          "nome": "Esmeralda",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Pilha de Tesouro Goblin",
+        "tipo": "movel",
+        "base": "GOLD_INGOT",
+        "modelo": "bau_tesouro_goblin",
+        "luz": 6,
+        "descricao": "Decoração 3D · Goblin · luz 6"
+      }
+    },
+    {
+      "id": "totem_guerra_orc",
+      "nome": "Totem de Guerra Orc",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " B ",
+        " W ",
+        " W "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "B",
+          "id": "BONE",
+          "nome": "Osso",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "W",
+          "id": "DARK_OAK_LOG",
+          "nome": "Tronco de carvalho escuro",
+          "quantidade": 2,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Totem de Guerra Orc",
+        "tipo": "movel",
+        "base": "DARK_OAK_LOG",
+        "modelo": "totem_guerra_orc",
+        "descricao": "Decoração 3D · Orc"
+      }
+    },
+    {
+      "id": "pedra_runica_gigante",
+      "nome": "Monólito dos Gigantes",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " S ",
+        "SLS",
+        " S "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "S",
+          "id": "STONE",
+          "nome": "Pedra",
+          "quantidade": 4,
+          "custom": false
+        },
+        {
+          "simbolo": "L",
+          "id": "LAPIS_LAZULI",
+          "nome": "Lápis-lazúli",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Monólito dos Gigantes",
+        "tipo": "movel",
+        "base": "SMOOTH_STONE",
+        "modelo": "pedra_runica_gigante",
+        "luz": 10,
+        "descricao": "Decoração 3D · Meio-Gigante · luz 10"
+      }
+    },
+    {
+      "id": "altar_chama_dragao",
+      "nome": "Pedestal de Chama Dracônica",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " F ",
+        " B ",
+        "BBB"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "F",
+          "id": "BLAZE_POWDER",
+          "nome": "Pó de blaze",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "B",
+          "id": "BASALT",
+          "nome": "Basalto",
+          "quantidade": 4,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Pedestal de Chama Dracônica",
+        "tipo": "movel",
+        "base": "BASALT",
+        "modelo": "altar_chama_dragao",
+        "luz": 15,
+        "descricao": "Decoração 3D · Draconiano · luz 15"
+      }
+    },
+    {
+      "id": "lapide_cripta",
+      "nome": "Lápide de Cripta",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " S ",
+        "SSS",
+        "SMS"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "S",
+          "id": "COBBLESTONE",
+          "nome": "Pedregulho",
+          "quantidade": 6,
+          "custom": false
+        },
+        {
+          "simbolo": "M",
+          "id": "MOSS_BLOCK",
+          "nome": "Bloco de musgo",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Lápide de Cripta",
+        "tipo": "movel",
+        "base": "COBBLESTONE",
+        "modelo": "lapide_cripta",
+        "luz": 8,
+        "descricao": "Decoração 3D · Morto-vivo · luz 8"
+      }
+    },
+    {
+      "id": "concha_atlante",
+      "nome": "Concha Pérola Atlante",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " G ",
+        " P ",
+        "PPP"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "G",
+          "id": "GLOW_INK_SAC",
+          "nome": "Bolsa de tinta brilhante",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "P",
+          "id": "PRISMARINE",
+          "nome": "Prismarinho",
+          "quantidade": 4,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Concha Pérola Atlante",
+        "tipo": "movel",
+        "base": "PRISMARINE",
+        "modelo": "concha_atlante",
+        "luz": 14,
+        "descricao": "Decoração 3D · Tritão · luz 14"
+      }
+    },
+    {
+      "id": "totem_lua_lobo",
+      "nome": "Totem da Lua Cheia",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " Q ",
+        " W ",
+        " W "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "Q",
+          "id": "QUARTZ",
+          "nome": "Quartzo",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "W",
+          "id": "SPRUCE_LOG",
+          "nome": "Tronco de pinheiro",
+          "quantidade": 2,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Totem da Lua Cheia",
+        "tipo": "movel",
+        "base": "SPRUCE_LOG",
+        "modelo": "totem_lua_lobo",
+        "luz": 11,
+        "descricao": "Decoração 3D · Licantropo · luz 11"
+      }
+    },
+    {
+      "id": "lanterna_feica",
+      "nome": "Lanterna Feérica Suspensa",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " G ",
+        "PGP",
+        " G "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "G",
+          "id": "GOLD_NUGGET",
+          "nome": "Pepita de ouro",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "P",
+          "id": "GLOWSTONE_DUST",
+          "nome": "Pó de pedra luminosa",
+          "quantidade": 2,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Lanterna Feérica Suspensa",
+        "tipo": "movel",
+        "base": "GLOWSTONE_DUST",
+        "modelo": "lanterna_feica",
+        "luz": 15,
+        "teto": true,
+        "descricao": "Decoração 3D · Fada · luz 15"
+      }
+    },
+    {
+      "id": "altar_faraonico",
+      "nome": "Altar Faraônico",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " L ",
+        " G ",
+        "SSS"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "L",
+          "id": "LAPIS_LAZULI",
+          "nome": "Lápis-lazúli",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "G",
+          "id": "GOLD_INGOT",
+          "nome": "Barra de ouro",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "S",
+          "id": "SANDSTONE",
+          "nome": "Arenito",
+          "quantidade": 3,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Altar Faraônico",
+        "tipo": "movel",
+        "base": "SANDSTONE",
+        "modelo": "altar_faraonico",
+        "luz": 10,
+        "descricao": "Decoração 3D · Múmia · luz 10"
+      }
+    },
+    {
+      "id": "braseiro_saci",
+      "nome": "Braseiro da Mata do Saci",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "B B",
+        "BCB",
+        "BBB"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "B",
+          "id": "BAMBOO",
+          "nome": "Bambu",
+          "quantidade": 7,
+          "custom": false
+        },
+        {
+          "simbolo": "C",
+          "id": "COAL",
+          "nome": "Carvão",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Braseiro da Mata do Saci",
+        "tipo": "movel",
+        "base": "BAMBOO",
+        "modelo": "braseiro_saci",
+        "luz": 12,
+        "descricao": "Decoração 3D · Saci · luz 12"
+      }
+    },
+    {
+      "id": "tear_anansi",
+      "nome": "Tear Sagrado de Anansi",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "WSW",
+        "WSW",
+        "WWW"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "W",
+          "id": "DARK_OAK_PLANKS",
+          "nome": "Tábuas de carvalho escuro",
+          "quantidade": 7,
+          "custom": false
+        },
+        {
+          "simbolo": "S",
+          "id": "STRING",
+          "nome": "Linha",
+          "quantidade": 2,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Tear Sagrado de Anansi",
+        "tipo": "movel",
+        "base": "DARK_OAK_PLANKS",
+        "modelo": "tear_anansi",
+        "luz": 9,
+        "descricao": "Decoração 3D · Aracnídeo de Anansi · luz 9"
+      }
+    },
+    {
+      "id": "lanterna_torii",
+      "nome": "Lanterna de Pedra Kitsune",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " R ",
+        "STS",
+        " S "
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "R",
+          "id": "RED_CONCRETE",
+          "nome": "Concreto vermelho",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "S",
+          "id": "STONE",
+          "nome": "Pedra",
+          "quantidade": 3,
+          "custom": false
+        },
+        {
+          "simbolo": "T",
+          "id": "SOUL_TORCH",
+          "nome": "Tocha das almas",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Lanterna de Pedra Kitsune",
+        "tipo": "movel",
+        "base": "STONE",
+        "modelo": "lanterna_torii",
+        "luz": 15,
+        "descricao": "Decoração 3D · Kitsune · luz 15"
+      }
+    },
+    {
+      "id": "trono_valhalla",
+      "nome": "Trono Dourado de Valhalla",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        "Q Q",
+        "QGQ",
+        "Q Q"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "Q",
+          "id": "QUARTZ_BLOCK",
+          "nome": "Bloco de quartzo",
+          "quantidade": 6,
+          "custom": false
+        },
+        {
+          "simbolo": "G",
+          "id": "GOLD_INGOT",
+          "nome": "Barra de ouro",
+          "quantidade": 1,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Trono Dourado de Valhalla",
+        "tipo": "movel",
+        "base": "QUARTZ_STAIRS",
+        "modelo": "trono_valhalla",
+        "luz": 10,
+        "sentar": 0.5,
+        "descricao": "Decoração 3D · Escolhidos de Valhalla (sentável) · luz 10"
+      }
+    },
+    {
+      "id": "fonte_seiva",
+      "nome": "Santuário de Seiva Viva",
+      "fonte": "Mundo",
+      "tipo": "movel",
+      "imagem": null,
+      "forma": [
+        " M ",
+        " L ",
+        "LLL"
+      ],
+      "ingredientes": [
+        {
+          "simbolo": "M",
+          "id": "MOSS_BLOCK",
+          "nome": "Bloco de musgo",
+          "quantidade": 1,
+          "custom": false
+        },
+        {
+          "simbolo": "L",
+          "id": "OAK_LOG",
+          "nome": "Tronco de carvalho",
+          "quantidade": 4,
+          "custom": false
+        }
+      ],
+      "quantidade": 1,
+      "obtencao": "Fabricado na bancada de trabalho",
+      "dados": {
+        "nome": "Santuário de Seiva Viva",
+        "tipo": "movel",
+        "base": "OAK_LOG",
+        "modelo": "fonte_seiva",
+        "luz": 14,
+        "descricao": "Decoração 3D · Arbóreo · luz 14"
       }
     },
     {

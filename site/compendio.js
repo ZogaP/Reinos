@@ -33,7 +33,7 @@
   }
   function abrir(id, origem) {
     const i=itens.get(id); if(!dialogo.open) ultimoFoco=origem;
-    const detalhe = i ? `${icone(i)}<h2 id="catalogo-detalhe-titulo">${escapar(i.nome)}</h2><p>${escapar(i.dados.descricao || i.obtencao)}</p>${receita(i)}<dl class="item-atributos">${[['tipo',tipos[i.tipo]||i.tipo],['origem',i.fonte],['fome',i.dados.fome],['saturação',i.dados.saturacao],['dano',i.dados.dano],['mana',i.dados.mana],['recarga (s)',i.dados.recarga],['alcance',i.dados.alcance]].filter(([,v])=>v!==undefined).map(([k,v])=>`<div><dt>${escapar(k)}</dt><dd>${escapar(v)}</dd></div>`).join('')}</dl>${i.dados.efeitos ? `<p>Efeitos: ${escapar(i.dados.efeitos.map(e=>`${e[0]} ${e[2]+1} por ${e[1]}s`).join('; '))}</p>`:''}<small>ID do catálogo: ${escapar(i.id)}</small>` : `<h2 id="catalogo-detalhe-titulo">${escapar(nome(id))}</h2><p>Ingrediente do Minecraft: ${escapar(id)}. Use o item comum, sem modificações do REINOS.</p>`;
+    const detalhe = i ? `${icone(i)}<h2 id="catalogo-detalhe-titulo">${escapar(i.nome)}</h2><p>${escapar(i.dados.descricao || i.obtencao)}</p>${receita(i)}<dl class="item-atributos">${[['tipo',tipos[i.tipo]||i.tipo],['origem',i.fonte],['fome',i.dados.fome],['saturação',i.dados.saturacao],['dano',i.dados.dano],['mana',i.dados.mana],['recarga (s)',i.dados.recarga],['alcance',i.dados.alcance],['luz',typeof i.dados.luz==='number'&&i.dados.luz>0?i.dados.luz:(i.dados.luz===true?'Sim':undefined)],['sentável',i.dados.sentar?'Sim (clique direito)':undefined],['montagem',i.dados.teto?'Teto (pendurado)':undefined]].filter(([,v])=>v!==undefined).map(([k,v])=>`<div><dt>${escapar(k)}</dt><dd>${escapar(v)}</dd></div>`).join('')}</dl>${i.dados.efeitos ? `<p>Efeitos: ${escapar(i.dados.efeitos.map(e=>`${e[0]} ${e[2]+1} por ${e[1]}s`).join('; '))}</p>`:''}<small>ID do catálogo: ${escapar(i.id)}</small>` : `<h2 id="catalogo-detalhe-titulo">${escapar(nome(id))}</h2><p>Ingrediente do Minecraft: ${escapar(id)}. Use o item comum, sem modificações do REINOS.</p>`;
     dialogo.querySelector('.catalogo-detalhe-corpo').innerHTML=detalhe;
     if(!dialogo.open) dialogo.showModal();
   }
@@ -46,6 +46,28 @@
     mais.textContent=`Mostrar mais (${Math.max(0,lista.length-limite)} restantes)`;
   }
   [busca,filtro,modo].forEach(el=>el.addEventListener(el===busca?'input':'change',()=>{limite=24;render();}));
+  const atalhos = document.getElementById('compendio-atalhos');
+  if (atalhos) {
+    const botoes = [...atalhos.querySelectorAll('.chip')];
+    const marcar = ativo => botoes.forEach(b => b.classList.toggle('active', b === ativo));
+    atalhos.addEventListener('click', e => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      marcar(btn);
+      if (btn.dataset.compBusca !== undefined) {
+        filtro.value = '';
+        busca.value = btn.dataset.compBusca;
+        modo.value = 'todos';
+      } else {
+        busca.value = '';
+        filtro.value = btn.dataset.compTipo || '';
+        modo.value = btn.dataset.compTipo === 'sistemas' ? 'todos' : 'receitas';
+      }
+      limite = 36;
+      render();
+    });
+    if (botoes[0]) marcar(botoes[0]);
+  }
   mais.addEventListener('click',()=>{limite+=24;render();});
   document.addEventListener('click',e=>{const alvo=e.target.closest('[data-ingrediente]');if(alvo)abrir(alvo.dataset.ingrediente,alvo);});
   dialogo.querySelector('[data-fechar]').addEventListener('click',()=>dialogo.close());

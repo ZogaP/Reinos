@@ -680,7 +680,7 @@ window.REINOS_RACES = [
     coracoes: 8,
     passivas: [
       { nome: "Corpo feérico", desc: "Escala de 40% e velocidade +10%." },
-      { nome: "Asas", desc: "Voo a no máximo 3 blocos acima do chão e Queda Lenta. Não funciona como voo subaquático." },
+      { nome: "Asas", desc: "Voo livre ativado com pulo duplo (Espaço 2×), podendo atacar normalmente no ar, com Queda Lenta ao descer. Não funciona debaixo d'água." },
       { nome: "Véu feérico", desc: "Após 15 s sem causar nem receber dano, o próximo golpe de combate recebido tem o dano reduzido em 50%." },
       { nome: "Aura restauradora", desc: "Cura recebida por si e aliados a até 6 blocos +25%. Auras iguais não acumulam; o efeito não cria fonte de cura sozinho." }
     ],
@@ -711,7 +711,7 @@ window.REINOS_RACES = [
     atual050: {
       escala: "40% (hitbox minúscula)",
       vida: "5 corações (10 HP)",
-      passivas: "+10% velocidade, +10 queda segura, Queda Lenta constante; única que fabrica Pó de Fada.",
+      passivas: "+10% velocidade, +10 queda segura, Voo Livre (pulo duplo, ataque liberado no ar), Queda Lenta constante; variação de skin Fada Negra (v04) disponível; única que fabrica Pó de Fada.",
       fraquezas: "−10 HP (5 corações — vida mínima).",
       poder: "Encanto Feérico (50 s): inimigo (12 blocos) levita 2 s e desce devagar.",
       armas: [

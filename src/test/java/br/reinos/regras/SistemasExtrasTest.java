@@ -19,7 +19,7 @@ class SistemasExtrasTest {
             Pets.TipoPet t = Pets.TipoPet.daRaca(r);
             assertNotNull(t, "Falta mascote racial para " + r);
             assertEquals(t, Pets.TipoPet.porChave(t.chave));
-            assertTrue(t.preco > 0);
+            assertEquals(0, t.preco);
         }
     }
 

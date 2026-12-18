@@ -128,7 +128,7 @@ public final class ArvoreService implements Listener {
         Progresso a = j.aventura;
         Bonus b = ArvoreHabilidades.calcular(a, j.raca, j.classe);
         HolderArvore h = new HolderArvore(pl.getUniqueId(), aba);
-        h.inv = Bukkit.createInventory(h, 54, Menus.titulo(Menus.TALENTOS, "Árvore · " + aba.titulo));
+        h.inv = Bukkit.createInventory(h, 54, Component.text("Árvore · " + aba.titulo, OURO));
 
         // Barra superior de abas (0..8)
         int[] slotsAba = {1, 3, 5, 7};

@@ -176,7 +176,7 @@ public final class Bestiario implements Listener, CommandExecutor {
 
     public void abrir(Player pl) {
         HolderBest h = new HolderBest();
-        Inventory inv = Bukkit.createInventory(h, 45, Menus.titulo(Menus.TALENTOS, "Bestiário do Aventureiro"));
+        Inventory inv = Bukkit.createInventory(h, 45, Component.text("Bestiário do Aventureiro"));
         h.inv = inv;
 
         int tot = maestriasCompletas(pl.getUniqueId());

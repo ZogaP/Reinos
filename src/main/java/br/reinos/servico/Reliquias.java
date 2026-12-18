@@ -299,7 +299,7 @@ public final class Reliquias implements Listener, CommandExecutor, TabCompleter 
 
     public void abrir(Player pl) {
         HolderMenu h = new HolderMenu();
-        Inventory inv = Bukkit.createInventory(h, 27, Menus.titulo(Menus.TALENTOS, "Relíquias Únicas (1-de-1)"));
+        Inventory inv = Bukkit.createInventory(h, 27, Component.text("Relíquias Únicas (1-de-1)"));
         h.inv = inv;
         int[] slots = {10, 12, 14, 16};
         TipoReliquia[] vals = TipoReliquia.values();

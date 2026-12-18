@@ -283,7 +283,7 @@ public final class MaestriaForja implements Listener, CommandExecutor {
 
     public void abrir(Player pl) {
         HolderMenu h = new HolderMenu();
-        Inventory inv = Bukkit.createInventory(h, 27, Menus.titulo(Menus.TALENTOS, "Profissões & Forja"));
+        Inventory inv = Bukkit.createInventory(h, 27, Component.text("Profissões & Forja"));
         h.inv = inv;
         int[] slots = {10, 12, 14, 16};
         Profissao[] vals = Profissao.values();

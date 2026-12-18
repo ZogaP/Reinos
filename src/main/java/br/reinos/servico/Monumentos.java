@@ -232,7 +232,7 @@ public final class Monumentos implements Listener, CommandExecutor {
         }
         StatusReino st = escanear(r);
         HolderMon h = new HolderMon(r.id);
-        Inventory inv = Bukkit.createInventory(h, 27, Menus.titulo(Menus.TALENTOS, "Monumentos · " + r.nome));
+        Inventory inv = Bukkit.createInventory(h, 27, Component.text("Monumentos · " + r.nome));
         h.inv = inv;
 
         int[] slots = {10, 12, 14, 16};

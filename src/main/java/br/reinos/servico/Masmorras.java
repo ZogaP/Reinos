@@ -380,7 +380,7 @@ public final class Masmorras implements Listener, CommandExecutor, TabCompleter 
 
     public void abrirMenu(Player pl) {
         HolderMenu h = new HolderMenu();
-        Inventory inv = Bukkit.createInventory(h, 27, Menus.titulo(Menus.TALENTOS, "Masmorras Co-op"));
+        Inventory inv = Bukkit.createInventory(h, 27, Component.text("Masmorras Co-op"));
         h.inv = inv;
         int[] slots = {11, 13, 15};
         TipoMasmorra[] tipos = TipoMasmorra.values();

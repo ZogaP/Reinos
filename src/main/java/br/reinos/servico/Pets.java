@@ -22,6 +22,7 @@ import org.bukkit.event.*;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.*;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.persistence.PersistentDataType;
@@ -37,45 +38,45 @@ import org.bukkit.potion.PotionEffectType;
 public final class Pets implements Listener, CommandExecutor, TabCompleter {
 
     public enum TipoPet {
-        HUMANO(Raca.HUMANO, "Cão de Guarda Real", "🐕", EntityType.WOLF, Material.BONE, 250,
+        HUMANO(Raca.HUMANO, "Cão de Guarda Real", "🐕", EntityType.WOLF, Material.BONE, 0,
                 "+10% XP de aventura e ajuda fiel contra monstros!"),
-        ANAO(Raca.ANAO, "Golem da Forja", "🤖", EntityType.IRON_GOLEM, Material.IRON_BLOCK, 250,
+        ANAO(Raca.ANAO, "Golem da Forja", "🤖", EntityType.IRON_GOLEM, Material.IRON_BLOCK, 0,
                 "Pressa I constante e Visão Noturna automática em cavernas (Y < 50)!"),
-        GNOMO(Raca.GNOMO, "Lebre das Colinas", "🐇", EntityType.RABBIT, Material.RABBIT_FOOT, 250,
+        GNOMO(Raca.GNOMO, "Lebre das Colinas", "🐇", EntityType.RABBIT, Material.RABBIT_FOOT, 0,
                 "Aura de Sorte I e Velocidade I ao minerar e explorar!"),
-        ELFO(Raca.ELFO, "Falcão Silvestre", "🦜", EntityType.PARROT, Material.FEATHER, 250,
+        ELFO(Raca.ELFO, "Falcão Silvestre", "🦜", EntityType.PARROT, Material.FEATHER, 0,
                 "Velocidade I e -25% dano de queda nas florestas e campos!"),
-        ELFO_SOMBRIO(Raca.ELFO_SOMBRIO, "Pantera Umbral", "🐈", EntityType.CAT, Material.ENDER_EYE, 250,
+        ELFO_SOMBRIO(Raca.ELFO_SOMBRIO, "Pantera Umbral", "🐈", EntityType.CAT, Material.ENDER_EYE, 0,
                 "Visão Noturna e +8% dano à noite ou sob Obelisco do Eclipse!"),
-        GOBLIN(Raca.GOBLIN, "Raposa Ladina", "🦊", EntityType.FOX, Material.GOLD_NUGGET, 250,
+        GOBLIN(Raca.GOBLIN, "Raposa Ladina", "🦊", EntityType.FOX, Material.GOLD_NUGGET, 0,
                 "Sorte I e +4 coroas extras em cada monstro abatido!"),
-        ORC(Raca.ORC, "Javali de Guerra", "🐗", EntityType.PIG, Material.PORKCHOP, 250,
+        ORC(Raca.ORC, "Javali de Guerra", "🐗", EntityType.PIG, Material.PORKCHOP, 0,
                 "+6% dano corpo a corpo (escala com o nível do pet)!"),
-        MEIO_GIGANTE(Raca.MEIO_GIGANTE, "Urso Titânico", "🐻", EntityType.POLAR_BEAR, Material.SNOW_BLOCK, 250,
+        MEIO_GIGANTE(Raca.MEIO_GIGANTE, "Urso Titânico", "🐻", EntityType.POLAR_BEAR, Material.SNOW_BLOCK, 0,
                 "Resistência I em combate e presença imponente ao seu lado!"),
-        DRACONIANO(Raca.DRACONIANO, "Dragãozinho de Brasa", "🔥", EntityType.ALLAY, Material.BLAZE_POWDER, 250,
+        DRACONIANO(Raca.DRACONIANO, "Dragãozinho de Brasa", "🔥", EntityType.ALLAY, Material.BLAZE_POWDER, 0,
                 "Resistência ao Fogo constante e incendeia inimigos próximos!"),
-        MORTO_VIVO(Raca.MORTO_VIVO, "Corcel Espectral", "💀", EntityType.SKELETON_HORSE, Material.BONE_BLOCK, 250,
+        MORTO_VIVO(Raca.MORTO_VIVO, "Corcel Espectral", "💀", EntityType.SKELETON_HORSE, Material.BONE_BLOCK, 0,
                 "Regeneração I à noite/sombra e +6% dano noturno!"),
-        TRITAO(Raca.TRITAO, "Axolote Atlante", "🦎", EntityType.AXOLOTL, Material.AXOLOTL_BUCKET, 250,
+        TRITAO(Raca.TRITAO, "Axolote Atlante", "🦎", EntityType.AXOLOTL, Material.AXOLOTL_BUCKET, 0,
                 "Respiração Aquática e Regeneração I automática na água!"),
-        LICANTROPO(Raca.LICANTROPO, "Lobo Alfa Sombrio", "🐺", EntityType.WOLF, Material.MUTTON, 250,
+        LICANTROPO(Raca.LICANTROPO, "Lobo Alfa Sombrio", "🐺", EntityType.WOLF, Material.MUTTON, 0,
                 "Velocidade I à noite e +8% dano sob a lua!"),
-        FADA(Raca.FADA, "Abelhinha Feérica", "✨", EntityType.BEE, Material.HONEYCOMB, 250,
+        FADA(Raca.FADA, "Abelhinha Feérica", "✨", EntityType.BEE, Material.HONEYCOMB, 0,
                 "Queda Lenta automática ao cair e Regeneração leve fora de combate!"),
-        MUMIA(Raca.MUMIA, "Camelo das Dunas", "🐪", EntityType.CAMEL, Material.SANDSTONE, 250,
+        MUMIA(Raca.MUMIA, "Camelo das Dunas", "🐪", EntityType.CAMEL, Material.SANDSTONE, 0,
                 "Resistência ao Fogo constante e +4 coroas extras ao abater monstros!"),
-        VAMPIRO(Raca.VAMPIRO, "Morcego Carmesim", "🦇", EntityType.BAT, Material.REDSTONE, 250,
+        VAMPIRO(Raca.VAMPIRO, "Morcego Carmesim", "🦇", EntityType.BAT, Material.REDSTONE, 0,
                 "-15% gasto de sangue (inclusive voando!) e roubo de vida (+1 HP / 5s)!"),
-        SACI(Raca.SACI, "Arara do Redemoinho", "🦜", EntityType.PARROT, Material.WIND_CHARGE, 250,
+        SACI(Raca.SACI, "Arara do Redemoinho", "🦜", EntityType.PARROT, Material.WIND_CHARGE, 0,
                 "Velocidade I e Pulo Turbinado I constantes!"),
-        ANANSI(Raca.ANANSI, "Aranhinha Tecelã", "🕷", EntityType.CAVE_SPIDER, Material.COBWEB, 250,
+        ANANSI(Raca.ANANSI, "Aranhinha Tecelã", "🕷", EntityType.CAVE_SPIDER, Material.COBWEB, 0,
                 "Inimigos atingidos sofrem Lentidão I e +6% dano em alvos lentos!"),
-        KITSUNE(Raca.KITSUNE, "Raposa Espiritual Branca", "🦊", EntityType.FOX, Material.AMETHYST_SHARD, 250,
+        KITSUNE(Raca.KITSUNE, "Raposa Espiritual Branca", "🦊", EntityType.FOX, Material.AMETHYST_SHARD, 0,
                 "Sorte I, Velocidade I e +10% XP de aventura!"),
-        VALHALLA(Raca.VALHALLA, "Corvo de Odin", "🦅", EntityType.PARROT, Material.GOLDEN_SWORD, 250,
+        VALHALLA(Raca.VALHALLA, "Corvo de Odin", "🦅", EntityType.PARROT, Material.GOLDEN_SWORD, 0,
                 "+6% dano corpo a corpo e Absorção breve ao abater inimigos!"),
-        ARBOREO(Raca.ARBOREO, "Broto Farejador", "🌿", EntityType.SNIFFER, Material.OAK_SAPLING, 250,
+        ARBOREO(Raca.ARBOREO, "Broto Farejador", "🌿", EntityType.SNIFFER, Material.OAK_SAPLING, 0,
                 "Regeneração I na natureza e afinidade com a flora!");
 
         public final Raca raca;
@@ -116,6 +117,9 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
         public TipoPet ativo;
         public int xp;
         public ItemStack[] mochila = new ItemStack[18];
+        public boolean reembolsoFeito = false;
+        public int avisoReembolso = 0;
+        public int qtdSalva = 0;
     }
 
     private static final class HolderMenu implements InventoryHolder {
@@ -146,8 +150,52 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
 
     public void iniciar() {
         carregar();
+        reembolsarComprasAntigas();
         Bukkit.getPluginManager().registerEvents(this, p);
         Bukkit.getScheduler().runTaskTimer(p, this::tique, 40L, 40L);
+    }
+
+    /** Devolve automaticamente 250 coroas por pet para quem comprou antes de ficarem gratuitos (executa 1 única vez). */
+    private void reembolsarComprasAntigas() {
+        int totalJogadores = 0;
+        for (var e : dados.entrySet()) {
+            DadosPet dp = e.getValue();
+            if (dp.reembolsoFeito) continue;
+            dp.reembolsoFeito = true;
+            if (!dp.desbloqueados.isEmpty() || dp.qtdSalva > 0) {
+                int qtd = Math.max(dp.desbloqueados.size(), dp.qtdSalva);
+                int valor = qtd * 250;
+                Dados.Jogador j = p.armazem.jogadores.get(e.getKey());
+                if (j != null) {
+                    j.coroas += valor;
+                    dp.avisoReembolso = valor;
+                    totalJogadores++;
+                }
+            }
+        }
+        if (totalJogadores > 0) {
+            p.armazem.salvar();
+            salvar();
+            p.getLogger().info("REINOS: Reembolso automático de pets concluído para " + totalJogadores + " jogador(es).");
+        } else {
+            salvar();
+        }
+    }
+
+    @EventHandler
+    public void entrou(PlayerJoinEvent e) {
+        DadosPet dp = dados.get(e.getPlayer().getUniqueId());
+        if (dp != null && dp.avisoReembolso > 0) {
+            int val = dp.avisoReembolso;
+            dp.avisoReembolso = 0;
+            salvar();
+            Bukkit.getScheduler().runTaskLater(p, () -> {
+                if (e.getPlayer().isOnline()) {
+                    e.getPlayer().sendMessage(Component.text("💰 Reembolso automático: +" + val
+                            + " coroas devolvidas! Agora os Mascotes Raciais em /pet são GRATUITOS!", NamedTextColor.GOLD));
+                }
+            }, 40L);
+        }
     }
 
     public static int nivelDeXp(int xp) {
@@ -463,7 +511,7 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
         int nv = nivelDeXp(dp.xp);
 
         HolderMenu h = new HolderMenu();
-        Inventory inv = Bukkit.createInventory(h, 54, Menus.titulo(Menus.TALENTOS, "Mascotes Raciais · Nv." + nv));
+        Inventory inv = Bukkit.createInventory(h, 54, Component.text("Mascotes Raciais · Nv." + nv));
         h.inv = inv;
 
         // Slot 4: Mascote exclusivo da raça do jogador
@@ -476,7 +524,7 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
             lore.add("");
             if (ativo) lore.add("✔ ATIVO AGORA (clique para guardar)");
             else if (tem) lore.add("▶ Clique para chamar seu mascote!");
-            else lore.add("💰 Clique para adotar por " + meuPet.preco + " coroas!");
+            else lore.add("✦ GRATUITO! Clique para adotar agora!");
 
             ItemStack it = new ItemStack(meuPet.icone);
             it.setData(DataComponentTypes.ITEM_NAME, Component.text("★ SEU MASCOTE: " + meuPet.iconeTxt + " " + meuPet.nome,
@@ -516,7 +564,7 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
             if (ehMeu) {
                 if (ativo) lore.add("✔ ATIVO (clique para guardar)");
                 else if (tem) lore.add("▶ Clique para chamar!");
-                else lore.add("💰 Adotar por " + t.preco + " coroas!");
+                else lore.add("✦ GRATUITO! Clique para adotar!");
             } else {
                 lore.add("🔒 Exclusivo para jogadores da raça " + t.raca.masculino);
             }
@@ -575,12 +623,15 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
             abrirMenu(pl);
             return;
         }
-        if (j.coroas < meuPet.preco) {
-            pl.sendMessage(Component.text("Faltam coroas! Precisa de " + meuPet.preco + ".", NamedTextColor.RED));
-            return;
+        if (meuPet.preco > 0) {
+            if (j.coroas < meuPet.preco) {
+                pl.sendMessage(Component.text("Faltam coroas! Precisa de " + meuPet.preco + ".", NamedTextColor.RED));
+                return;
+            }
+            j.coroas -= meuPet.preco;
+            p.armazem.salvar();
         }
-        j.coroas -= meuPet.preco;
-        p.armazem.salvar();
+        dp.reembolsoFeito = true;
         dp.desbloqueados.add(meuPet);
         dp.ativo = meuPet;
         invocarEntidade(pl, meuPet);
@@ -607,7 +658,11 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
                 DadosPet dp = new DadosPet();
                 dp.xp = s.getInt("xp", 0);
                 dp.ativo = TipoPet.porChave(s.getString("ativo"));
-                for (String k : s.getStringList("desbloqueados")) {
+                dp.reembolsoFeito = s.getBoolean("reembolsoFeito", false);
+                dp.avisoReembolso = s.getInt("avisoReembolso", 0);
+                List<String> listaDesb = s.getStringList("desbloqueados");
+                dp.qtdSalva = listaDesb.size();
+                for (String k : listaDesb) {
                     TipoPet t = TipoPet.porChave(k);
                     if (t != null) dp.desbloqueados.add(t);
                 }
@@ -630,6 +685,8 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
             DadosPet dp = e.getValue();
             y.set(k + "xp", dp.xp);
             y.set(k + "ativo", dp.ativo == null ? null : dp.ativo.chave);
+            y.set(k + "reembolsoFeito", dp.reembolsoFeito);
+            if (dp.avisoReembolso > 0) y.set(k + "avisoReembolso", dp.avisoReembolso);
             y.set(k + "desbloqueados", dp.desbloqueados.stream().map(t -> t.chave).toList());
             for (int i = 0; i < dp.mochila.length; i++) {
                 if (dp.mochila[i] != null) y.set(k + "mochila." + i, dp.mochila[i]);

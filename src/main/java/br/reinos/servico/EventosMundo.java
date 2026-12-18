@@ -117,7 +117,7 @@ public final class EventosMundo implements Listener, CommandExecutor, TabComplet
             return;
         }
         HolderFeira h = new HolderFeira(ofertasAtuais);
-        Inventory inv = Bukkit.createInventory(h, 27, Menus.titulo(Menus.MERCADO, "Feira Itinerante do Spawn"));
+        Inventory inv = Bukkit.createInventory(h, 27, Component.text("Feira Itinerante do Spawn"));
         h.inv = inv;
         int[] slots = {11, 12, 13, 14, 15};
         for (int i = 0; i < ofertasAtuais.size() && i < slots.length; i++) {

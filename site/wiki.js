@@ -324,7 +324,7 @@
   const NOVIDADES = [
     {
       icone: '🐾', titulo: '20 Mascotes Raciais Exclusivos + Mochila', cat: 'RPG', tag: 'NOVÍSSIMO', hot: true,
-      desc: 'Cada uma das 20 raças tem seu próprio mascote fiel (Morcego Carmesim do Vampiro reduz -15% gasto de sangue, Golem da Forja do Anão, Axolote do Tritão, Dragãozinho do Draconiano, Aranhinha de Anansi...). Nunca morrem de verdade, sobem do Nv. 1–10 e abrem Mochila Portátil de 9 a 18 slots!',
+      desc: 'Cada uma das 20 raças tem seu próprio mascote fiel GRATUITO (Morcego Carmesim do Vampiro reduz -15% gasto de sangue, Golem da Forja do Anão, Axolote do Tritão, Dragãozinho do Draconiano, Aranhinha de Anansi...). Nunca morrem de verdade, sobem do Nv. 1–10 e abrem Mochila Portátil de 9 a 18 slots!',
       cmds: ['/pet', '/pet mochila', '/pet guardar']
     },
     {

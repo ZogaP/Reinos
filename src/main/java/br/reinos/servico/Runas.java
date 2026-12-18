@@ -304,7 +304,7 @@ public final class Runas implements Listener, CommandExecutor, TabCompleter {
 
     public void abrirGuia(Player pl) {
         HolderGuia h = new HolderGuia();
-        Inventory inv = Bukkit.createInventory(h, 27, Menus.titulo(Menus.TALENTOS, "Runas do REINOS"));
+        Inventory inv = Bukkit.createInventory(h, 27, Component.text("Runas do REINOS"));
         h.inv = inv;
         int[] slots = {10, 11, 12, 14, 15, 16};
         TipoRuna[] vals = TipoRuna.values();

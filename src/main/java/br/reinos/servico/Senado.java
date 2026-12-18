@@ -126,7 +126,7 @@ public final class Senado implements Listener, CommandExecutor, TabCompleter {
 
     public void abrir(Player pl) {
         HolderSenado h = new HolderSenado();
-        Inventory inv = Bukkit.createInventory(h, 27, Menus.titulo(Menus.TALENTOS, "Senado dos Reis"));
+        Inventory inv = Bukkit.createInventory(h, 27, Component.text("Senado dos Reis"));
         h.inv = inv;
 
         Dados.Reino meu = p.armazem.reinoDe(pl.getUniqueId());

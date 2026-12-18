@@ -111,7 +111,6 @@ public final class ReinosPlugin
     public br.reinos.servico.Masmorras masmorras;
     public br.reinos.servico.Reliquias reliquias;
     public br.reinos.servico.MaestriaForja maestriaForja;
-    public br.reinos.servico.RotasComerciais rotasComerciais;
     public br.reinos.servico.Bestiario bestiario;
     public br.reinos.servico.EventosMundo eventosMundo;
     public br.reinos.servico.CasamentoBuffs casamentoBuffs;
@@ -122,6 +121,7 @@ public final class ReinosPlugin
     public br.reinos.servico.Cerco cerco;
     public br.reinos.servico.TorneioPesca torneioPesca;
     public br.reinos.servico.Lockpick lockpick;
+    public br.reinos.servico.MadeiraSubmersa madeiraSubmersa;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
     public br.reinos.servico.PixQr pixQr;
@@ -272,8 +272,6 @@ public final class ReinosPlugin
         this.reliquias.iniciar();
         this.maestriaForja = new br.reinos.servico.MaestriaForja(this);
         this.maestriaForja.iniciar();
-        this.rotasComerciais = new br.reinos.servico.RotasComerciais(this);
-        this.rotasComerciais.iniciar();
         this.bestiario = new br.reinos.servico.Bestiario(this);
         this.bestiario.iniciar();
         this.eventosMundo = new br.reinos.servico.EventosMundo(this);
@@ -294,6 +292,8 @@ public final class ReinosPlugin
         this.torneioPesca.iniciar();
         this.lockpick = new br.reinos.servico.Lockpick(this);
         this.lockpick.iniciar();
+        this.madeiraSubmersa = new br.reinos.servico.MadeiraSubmersa(this);
+        this.madeiraSubmersa.iniciar();
         if (this.getCommand("estacao") != null) { this.getCommand("estacao").setExecutor(this.estacoes); this.getCommand("estacao").setTabCompleter(this.estacoes); }
         if (this.getCommand("posto") != null) { this.getCommand("posto").setExecutor(this.postos); this.getCommand("posto").setTabCompleter(this.postos); }
         if (this.getCommand("monumentos") != null) { this.getCommand("monumentos").setExecutor(this.monumentos); }
@@ -304,7 +304,6 @@ public final class ReinosPlugin
         if (this.getCommand("masmorra") != null) { this.getCommand("masmorra").setExecutor(this.masmorras); this.getCommand("masmorra").setTabCompleter(this.masmorras); }
         if (this.getCommand("reliquias") != null) { this.getCommand("reliquias").setExecutor(this.reliquias); this.getCommand("reliquias").setTabCompleter(this.reliquias); }
         if (this.getCommand("profissoes") != null) { this.getCommand("profissoes").setExecutor(this.maestriaForja); }
-        if (this.getCommand("rotas") != null) { this.getCommand("rotas").setExecutor(this.rotasComerciais); this.getCommand("rotas").setTabCompleter(this.rotasComerciais); }
         if (this.getCommand("bestiario") != null) { this.getCommand("bestiario").setExecutor(this.bestiario); }
         if (this.getCommand("feira") != null) { this.getCommand("feira").setExecutor(this.eventosMundo); this.getCommand("feira").setTabCompleter(this.eventosMundo); }
         if (this.getCommand("festival") != null) { this.getCommand("festival").setExecutor(this.eventosMundo); }

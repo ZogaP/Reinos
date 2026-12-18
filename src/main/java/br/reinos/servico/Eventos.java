@@ -133,7 +133,7 @@ public final class Eventos implements Listener {
     public void iniciar() {
         Bukkit.getPluginManager().registerEvents(this, p);
         Bukkit.getScheduler().runTaskTimer(p, this::tiquePedidos, 200L, 600L);
-        Bukkit.getScheduler().runTaskTimer(p, this::tiqueCaravanas, 100L, 20L);
+        // Caravanas removidas por decisão do servidor
         Bukkit.getScheduler().runTaskTimer(p, this::gravarCronicas, 40L, 40L);
         Bukkit.getScheduler().runTaskTimer(p, this::salvar, 1200L, 1200L);
     }
@@ -708,6 +708,10 @@ public final class Eventos implements Listener {
     public String enviarCaravana(Dados.Reino destino, Dados.Reino origemForcada) { return enviarCaravana(destino, origemForcada, 0); }
 
     public String enviarCaravana(Dados.Reino destino, Dados.Reino origemForcada, int distancia) {
+        return "Caravanas foram removidas deste servidor.";
+    }
+    @SuppressWarnings("unused")
+    private String enviarCaravanaLegado(Dados.Reino destino, Dados.Reino origemForcada, int distancia) {
         Location centro = p.vida.centro(destino);
         if (centro == null) return "Reino sem centro carregado.";
         Dados.Reino origem = origemForcada;

@@ -341,6 +341,10 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                             }
                             continue;
                         }
+                        if (tipo == Material.WARPED_STEM && viz.getType() == Material.WARPED_WART_BLOCK) {
+                            temFolhasNaturais = true;
+                            continue;
+                        }
                         if (viz.getType() != tipo || !vistos.add(viz))
                             continue;
                         if (p.trabalho != null && p.trabalho.colocadoPorJogador(viz))

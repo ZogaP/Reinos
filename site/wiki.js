@@ -121,7 +121,6 @@
     { cmd: '/masmorra', desc: 'Abre ou entra em Masmorras Co-op (1–5 jogadores, 4 ondas + Chefe, sem perder itens).' },
     { cmd: '/reliquias', desc: 'Mostra as 4 Relíquias Únicas 1-de-1 do servidor, seus portadores e região aproximada.' },
     { cmd: '/profissoes', desc: 'Abre suas profissões pessoais (Ferreiro, Pescador, Alquimista e Fazendeiro) e chance de forja Lendária.' },
-    { cmd: '/rotas propor <reino>', desc: 'Propõe uma Rota Comercial de caravanas entre reinos (/rotas aceitar para inaugurar).' },
     { cmd: '/bestiario', desc: 'Abre o Bestiário do Aventureiro (+5% dano por maestria e +1 ponto bônus em /talentos a cada 5!).' },
     { cmd: '/feira', desc: 'Abre a loja do Mercador Viajante da Feira Itinerante no Spawn quando ativa.' },
     { cmd: '/festival', desc: '(Rei) Dá um Festival de 15 min na vila (150 coroas: buffs para visitantes e +25% felicidade).' },
@@ -323,6 +322,11 @@
   // ---------------- 5.5. Aba Novos (Últimas Atualizações) ----------------
   const NOVIDADES = [
     {
+      icone: '🌊', titulo: 'Madeira Abissal Submersa dos Tritões', cat: 'Mundo', tag: 'NOVÍSSIMO', hot: true,
+      desc: 'Árvores Abissais agora nascem naturalmente no fundo dos oceanos! Troncos turquesa funcionam em todas as receitas de madeira, estoque da vila e TreeCapitator — Tritões têm +40% de bônus ao colher e podem plantar florestas submersas com o 🌱 Broto Abissal!',
+      cmds: ['Alga + Prismarinho + Muda = Broto Abissal']
+    },
+    {
       icone: '🔐', titulo: 'Roubo de Baús com Minigame de Lockpick', cat: 'Reinos', tag: 'NOVÍSSIMO', hot: true,
       desc: 'Clique direito num baú de outro reino (só funciona enquanto alguém do reino estiver online!) para abrir o minigame de Lockpick: acerte os 5 pinos na zona verde sem errar para roubar SILENCIOSAMENTE! Se errar, dispara alarme para o dono e para todo o servidor (sem revelar o nome do ladrão)!',
       cmds: ['Clique Direito no Baú Inimigo']
@@ -396,11 +400,6 @@
       icone: '⚒️', titulo: 'Profissões Pessoais & Forja Lendária', cat: 'Economia', tag: 'CRAFT', hot: false,
       desc: 'Independente da Classe, evolua Ferreiro (forja armas/armaduras Refinadas +5%, Obra-Prima +10% e Lendárias +15%!), Pescador (Baús Submersos), Alquimista (item extra) e Mestre Fazendeiro!',
       cmds: ['/profissoes']
-    },
-    {
-      icone: '🐪', titulo: 'Rotas Comerciais com Emboscada', cat: 'Economia', tag: 'CARAVANA', hot: false,
-      desc: 'Reinos parceiros inauguram Rotas Comerciais com Caravanas físicas brilhantes gerando +120 coroas e ouro/esmeraldas a cada 15 min — mas inimigos em guerra recebem alerta para emboscar!',
-      cmds: ['/rotas propor <reino>', '/rotas aceitar']
     },
     {
       icone: '📖', titulo: 'Bestiário (+5% Dano & +Pontos na Árvore)', cat: 'RPG', tag: 'COLEÇÃO', hot: false,

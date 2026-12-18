@@ -55,4 +55,12 @@ class SistemasExtrasTest {
         assertEquals(5, s.cursor);
         assertFalse(s.noAlvo());
     }
+
+    @Test
+    void madeiraSubmersaReconheceSoloMarinhoEOceano() {
+        assertTrue(br.reinos.servico.MadeiraSubmersa.ehSoloMarinho(org.bukkit.Material.SAND));
+        assertTrue(br.reinos.servico.MadeiraSubmersa.ehSoloMarinho(org.bukkit.Material.PRISMARINE));
+        assertFalse(br.reinos.servico.MadeiraSubmersa.ehSoloMarinho(org.bukkit.Material.OAK_PLANKS));
+        assertEquals("madeira", Regras.categoria("WARPED_STEM"));
+    }
 }

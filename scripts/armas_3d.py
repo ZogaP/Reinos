@@ -40,6 +40,8 @@ class Arma:
         """Bloco de y0 a y1, largura w (centrado em x), espessura d (centrado em z)."""
         d = w if d is None else d
         self.pecas.append(((x - w / 2, y0, z - d / 2), (x + w / 2, y1, z + d / 2), mat))
+        if abs(z) > .5:   # enfeite de frente vale para os dois lados da arma
+            self.pecas.append(((x - w / 2, y0, -z - d / 2), (x + w / 2, y1, -z + d / 2), mat))
     def afina(self, y0, y1, w0, w1, d, mat, passos, x0=0.0, x1=None):
         """Lâmina que afina em degraus (cada degrau é um bloco)."""
         x1 = x0 if x1 is None else x1
@@ -172,51 +174,121 @@ def desenho(raca, t):
             if t >= 2 and i < n - 2: b(y0, y0 + 2.2 * G, .5, 1.1, 'luz', x=off)
             if t >= 2 and i % 3 == 1: b(y0 + .4, y0 + 1.6, 1, .9, 'metal', x=off + w / 2 + .5)
         if t == 3: b(7.1, 7.9, 1.4, 2.4, 'gema')
-    elif raca == 'morto_vivo':
-        a.cabo(0, 25, 1.4, (8, 9, 17), mat='cabo' if t == 1 else 'osso', faixa='couro'); b(-.6, .4, 1.8, 1.8, 'ferro')
-        b(23.8, 26.2, 2.2, 2.2, 'ferro')
-        segs = ((25, 27, 3.2, -2.2), (24.4, 26.6, 3.2, -5.2), (23.2, 25.6, 3, -8), (21.6, 24, 2.6, -10.4), (20, 22.2, 2, -12.2), (18.8, 20.4, 1.2, -13.4))
-        for (y0, y1, w, x) in segs: b(y0, y1, w, 1, 'metal', x=x * G)
-        for (y0, y1, w, x) in segs[1:]: b(y0, y0 + .6, w, 1.05, 'fio' if t == 1 else 'luz', x=x * G)
-        if t == 3: b(24.4, 26.6, 2.2, 2.8, 'osso'); b(25.2, 25.8, .5, 3, 'luz', x=-.5); b(25.2, 25.8, .5, 3, 'luz', x=.5)
-    elif raca == 'tritao':
-        L = 20 * G
-        a.cabo(0, L, 1.2, (2, 4, 6) if t >= 2 else ()); b(-.6, .4, 1.6, 1.6, 'acento')
-        b(L, L + 1.5, 8.6, 1.5, 'metal')
-        for x in (-3.6, 0, 3.6):
-            top = L + (9 if x == 0 else 6.5) * G
-            b(L + 1.5, top, 1.2, 1.2, 'metal', x=x * G); a.afina(top, top + 2.4, 1.6, .3, 1.2, 'metal', 2, x0=x * G)
-            b(top - 1.4, top - .4, .9, 1, 'metal', x=x * G + (.9 if x >= 0 else -.9))   # farpa
-            if t == 3: b(top - 2.5, top, .5, 1.3, 'luz', x=x * G)
-        if t >= 2: b(L - .6, L + .6, 1.6, 1.6, 'acento', x=-4.6); b(L - .6, L + .6, 1.6, 1.6, 'acento', x=4.6)
-        if t == 3: b(L + .2, L + 1.3, 1.6, 2.2, 'gema')
-    elif raca == 'licantropo':
-        b(0, 2.6, 6.4, 3.6, 'metal'); b(2.6, 7.4, 5.8, 3.2, 'couro'); b(7.4, 9.4, 6.6, 3.6, 'metal')
-        for x in (-2.2, 0, 2.2):
-            L = (11 if x == 0 else 9.5) * G
-            parts = ((0, .32, 1.1), (.32, .6, .9), (.6, .82, .7), (.82, 1, .45))
-            for (f0, f1, w) in parts: b(9.4 + L * f0, 9.4 + L * f1, w, w, 'metal', x=x - 2.2 * f0 ** 2)
-            if t == 3: b(9.4 + L * .82, 9.4 + L, .5, .5, 'luz', x=x - 2.2 * .82 ** 2 - .1)
+    elif raca == 'morto_vivo':   # foice: madeira e ferro velho → caveira → caveira de olhos acesos e lâmina espectral
+        haste = {1: '#6b4428', 2: '#3a2a22', 3: '#24242c'}[t]
+        faixa = {1: '#a8a8a8', 2: '#e0c890', 3: '#3fe0d0+luz'}[t]
+        suporte = {1: '#8a4a2a', 2: '#2a2a30', 3: '#2a2a30'}[t]
+        lamina, sombra = {1: ('#e8dcc0', '#c4b48e'), 2: ('#e8dcc0', '#b8a47c'), 3: ('#5ff0e0+luz', '#1f8a86')}[t]
+        b(-1, 1.2, 2.8, 2.8, '#5e3320' if t == 1 else '#2a2a30')
+        if t == 3: b(-.6, .8, 3, 1.2, '#3fe0d0+luz')
+        b(1.2, 25, 1.8, 1.8, haste)
+        for y in ((7, 10) if t == 1 else (4, 7, 10, 13, 16)): b(y, y + .8, 2.15, 2.15, faixa)
+        b(23.5, 28, 3.6, 3.6, suporte); b(28, 29, 2.8, 2.8, suporte)
         if t >= 2:
-            for x in (-2.2, 0, 2.2): b(8, 8.8, .8, 4, 'acento', x=x)
-        if t == 3: b(3.6, 6.4, 2.6, 3.8, 'gema')
-    elif raca == 'vampiro':
-        b(-.4, 1.4, 1.8, 1.8, 'gema' if t >= 2 else 'acento'); a.cabo(1.4, 7, 1.1, (2.6, 4.2, 5.8))
-        b(1.6, 2.4, 2, 1, 'acento', x=1.4); b(2.4, 6.6, .8, 1, 'acento', x=2.6); b(6.6, 7.4, 2, 1, 'acento', x=1.8)   # arco da mão
-        b(7, 8.6, 4.6, 2.8, 'acento'); b(7.6, 8.2, 8, .8, 'acento')
+            for (x, y) in ((-2.4, 27.4), (2.4, 27.4), (-2.2, 24), (0, 29.4)): b(y, y + 1.2, 1, 1, suporte if t == 2 else '#3fe0d0', x=x)
+            b(24.6, 28.6, 4.2, 4, 'osso', z=.2)                                                   # caveira
+            olho = '#18181c' if t == 2 else '#3fe0d0+luz'
+            b(26.6, 27.6, 1, .5, olho, x=-1, z=2.3); b(26.6, 27.6, 1, .5, olho, x=1, z=2.3)
+            b(25.3, 26, .6, .5, '#18181c', z=2.3); b(24, 24.8, 3, 3.4, 'osso')                     # nariz e queixo
+        seg = ((25.5, 28.6, 3.2, 3.0), (25, 28.2, 5.6, 2.6), (23.6, 27, 7.6, 2.2), (21.6, 25.4, 9.0, 2.0), (19.2, 23, 9.9, 1.8),
+               (16.6, 20.6, 10.2, 1.6), (14.2, 17.6, 10.0, 1.4), (12.4, 15, 9.5, 1.1))
+        k = 1.0 + .08 * (t - 1)
+        for i, (y0, y1, x, w) in enumerate(seg):
+            b(y0 * k - 2 * (k - 1) * 10, y1 * k - 2 * (k - 1) * 10, w, 1.3, lamina, x=x * k)
+            b(y0 * k - 2 * (k - 1) * 10, y1 * k - 2 * (k - 1) * 10, .5, 1.36, sombra, x=x * k - w / 2 + .25)          # fio interno
+    elif raca == 'tritao':   # lança com coral → lança de jade com guarda → tridente dourado
+        haste = {1: '#7a4a2a', 2: '#2f8a84', 3: '#2f8a84'}[t]
+        ouro, jade, jade2 = '#e8b040', '#7fe0b8', '#4fb894'
+        b(-1, 1.2, 2.4, 2.4, {1: '#5a3a22', 2: jade, 3: ouro}[t])
+        if t == 3: b(-.4, .6, 1, 2.6, '#3fe0d0+luz')
+        b(1.2, 24, 1.5, 1.5, haste)
+        if t >= 2:
+            for y in (2, 9, 16): b(y, y + .7, 1.8, 1.8, ouro if t == 3 else jade2)
+        if t == 1:   # coral vermelho enrolado na haste
+            for (y0, y1, w, x) in ((8.4, 9.4, 4.6, 0), (7.4, 8.4, .9, -2), (9.4, 11, .9, 2), (10.2, 11, 2.2, -1.6), (6.4, 7.4, .9, 1.6),
+                                   (11, 12.2, .9, -2.4), (9.6, 10.4, 1.6, 2.8)):
+                b(y0, y1, w, .9, '#d8443c', x=x)
+        if t == 1:
+            b(23.5, 25.5, 2, 2, '#5a5a60')
+            a.afina(25.5, 28.5, 1.2, 4, 1.2, '#9aa0a8', 2); a.afina(28.5, 35, 4, .3, 1.2, '#9aa0a8', 5)
+            b(26, 32, .6, 1.3, '#70767e')
+        elif t == 2:
+            b(22.6, 24.6, 7, 1.6, haste); b(23, 24.2, 1.8, 1.8, jade, x=-4); b(23, 24.2, 1.8, 1.8, jade, x=4)
+            b(22.4, 25.2, 2.6, 2.6, ouro); b(23.2, 24.4, 1.2, 2.8, '#3fe0d0')
+            a.afina(25.2, 28.4, 1.4, 4.6, 1.3, jade, 2); a.afina(28.4, 36, 4.6, .3, 1.3, jade, 5)
+            b(26, 33, .6, 1.4, jade2)
+        else:
+            b(21.6, 23.8, 10, 1.9, ouro); b(21.2, 24.2, 3, 2.6, ouro); b(22, 23.4, 1.4, 2.8, '#3fe0d0+luz')
+            for x in (-4.2, 0, 4.2):
+                top = 32 if x == 0 else 29.5
+                b(23.8, top, 1.4, 1.4, jade, x=x); a.afina(top, top + 3, 2.4, .3, 1.4, jade, 2, x0=x)
+                b(top - 1.6, top - .6, 1, 1.2, jade2, x=x + (1 if x >= 0 else -1))
+                b(top + .6, top + 2.4, .5, 1.5, '#a8fff0+luz', x=x)
+            for s_ in (-1, 1): b(22, 26, .9, 1.6, ouro, x=5.1 * s_); b(26, 27, 1.8, 1.6, ouro, x=4.6 * s_)   # volutas de ouro
+    elif raca == 'licantropo':   # manopla: couro e ferro → azul com lua → prata com gema e quatro garras
+        corpo = {1: '#6a4028', 2: '#2a3c7a', 3: '#2a3c7a'}[t]
+        moldura = {1: '#6e7078', 2: '#6e7078', 3: '#b8bcc8'}[t]
+        W, D = (6, 4) if t < 3 else (7, 4.6)
+        b(0, 7, W, D, corpo)
+        b(-.6, 1, W + .6, D + .6, moldura); b(6, 7.8, W + .6, D + .6, moldura)
+        b(0, 7, .8, D + .4, moldura, x=-W / 2); b(0, 7, .8, D + .4, moldura, x=W / 2)
+        for x in (-W / 2, W / 2):
+            for y in (-.2, 6.6): b(y, y + .8, .9, D + .9, '#a8acb4', x=x)                         # rebites
+        if t == 2:
+            b(2, 5.4, 3.6, .4, '#1a2550', z=D / 2 + .1)
+            b(2.6, 4.8, .8, .5, '#f0e090', x=-.9, z=D / 2 + .3); b(2.2, 2.9, 1.4, .5, '#f0e090', x=-.2, z=D / 2 + .3); b(4.5, 5.2, 1.4, .5, '#f0e090', x=-.2, z=D / 2 + .3)
         if t == 3:
-            for s in (-1, 1): b(8.2, 9.4, 1.6, .8, 'acento', x=4 * s); b(9.4, 10.4, 1, .7, 'acento', x=4.8 * s)
-        L = 29 * G
-        b(8.6, 11, 1.4, 1, 'metal'); a.afina(11, L, 1.1, .7, .8, 'metal', 3); a.afina(L, L + 3, .7, .2, .8, 'metal', 2)
-        if t >= 2: b(11.5, L - 3, .35, .9, 'luz')
-    elif raca == 'mumia':
-        a.cabo(0, 8, 1.4, (1.5, 3.5, 5.5) if t >= 2 else (2, 5), mat='couro' if t == 1 else 'cabo', faixa='acento')
-        b(-.5, .5, 1.8, 1.8, 'acento'); b(8, 9.2, 3.8, 1.8, 'acento')
-        b(9.2, 16, 2.6, 1, 'metal')
-        hook = ((16, 18.4, 2.8, -.5), (18.4, 20.6, 3, -1.4), (20.6, 22.6, 2.8, -2.7), (22.2, 24.2, 2.4, -4.2), (23, 24.8, 2, -5.7), (22.4, 24, 1.4, -6.9), (21, 22.6, .9, -7.6))
-        for (y0, y1, w, x) in hook: b(y0 * G, y1 * G, w, 1, 'metal', x=x * G)
-        if t >= 2: b(10, 15.4, .5, 1.1, 'luz')
-        if t == 3: b(8, 9.2, 1.6, 2.4, 'gema')
+            b(1.6, 5.8, 4.2, .6, '#b8bcc8', z=D / 2 + .1); b(2.2, 5.2, 3, 1.2, '#4a7cf0+luz', z=D / 2 + .4); b(4.2, 5, 1, 1.3, '#cfe0ff+luz', x=-.6, z=D / 2 + .5)
+        garras = (-2, 0, 2) if t < 3 else (-2.7, -.9, .9, 2.7)
+        L = {1: 9.5, 2: 11.5, 3: 13}[t]
+        for x in garras:
+            b(7.8, 9, 1.6, 1.6, moldura, x=x)
+            a.afina(9, 9 + L, 1.4, .2, 1.1, '#c8ccd4', 5, x0=x, x1=x - .6)
+            b(9, 9 + L * .7, .4, 1.15, '#9a9ea8', x=x + .35)
+    elif raca == 'vampiro':   # adaga de prata → espada de sangue com ganchos → lâmina escura com ganchos duplos
+        prata, rubi = '#b8b8c0', '#e02030'
+        b(-1.2, 1, 2.2, 2.2, prata if t == 1 else rubi)
+        if t >= 2: b(.8, 1.6, 1.6, 1.6, prata)
+        b(1, 6, 1.4, 1.4, '#7a3a30' if t == 1 else '#3a3036'); 
+        for y in (2, 3.6, 5): b(y, y + .5, 1.6, 1.6, '#4a2420')
+        G = 1.0 + .1 * (t - 1)
+        b(6, 7.6, 8 * G, 1.6, prata)
+        if t == 1:
+            for s_ in (-1, 1): b(6.2, 7.4, .8, 1.7, '#c4202c', x=3 * s_)
+        else:
+            b(5.8, 8, 2.2, 2.4, rubi)
+            for s_ in (-1, 1):
+                b(4.4, 6, 1, 1.2, prata, x=4.2 * G * s_); b(3.6, 4.4, 2, 1.2, prata, x=3.6 * G * s_)          # gancho de baixo
+                b(7.6, 9.2, 1, 1.2, prata, x=4.6 * G * s_); b(9.2, 10, 1.8, 1.2, prata, x=4.1 * G * s_)       # gancho de cima
+                if t == 3:
+                    b(4.6, 7.6, .8, 1, '#2a2a30', x=5.6 * s_); b(4, 4.8, 1.6, 1, '#2a2a30', x=6.1 * s_)
+                    b(9.6, 11, .9, 1.1, prata, x=2.4 * s_)
+        L = {1: 22, 2: 28, 3: 31}[t]
+        cor, fio = {1: ('#a8aab0', '#c4202c'), 2: ('#c4202c', '#7a1018'), 3: ('#6a0a14', '#ff3040+luz')}[t]
+        a.afina(7.6, L, 2.6 * G, 1.9 * G, .8, cor, 4); a.afina(L, L + 4, 1.9 * G, .2, .8, cor, 3)
+        b(8.6, L - 1, .5, .9, fio)
+        if t >= 2:
+            for s_ in (-1, 1): b(9, L - 1, .3, .85, fio if t == 3 else '#ff5060', x=s_ * 1.05 * G)
+    elif raca == 'mumia':   # gancho de arenito → ouro e lápis → ouro, turquesa e escaravelho alado
+        lamina, inlay = {1: ('#d8b880', '#a88a58'), 2: ('#e8b040', '#2850b0'), 3: ('#e8b040', '#38c8b0+luz')}[t]
+        b(-1.2, 1, 2.6, 2.6, '#d8b880' if t == 1 else '#e8b040')
+        if t >= 2: b(-.6, .4, 1.2, 2.8, '#2850b0' if t == 2 else '#38c8b0')
+        b(1, 10, 1.8, 1.8, '#6b4428' if t == 1 else '#2850b0')
+        for y in ((3, 6) if t == 1 else (2, 3.6, 5.2, 6.8, 8.4)): b(y, y + .8, 2.1, 2.1, '#d8b880' if t == 1 else '#e8b040')
+        b(9.6, 12.2, 3, 3, '#d8b880' if t == 1 else '#e8b040')
+        if t >= 2: b(10.4, 11.4, 1, 3.2, '#2850b0' if t == 2 else '#38c8b0')
+        b(12.2, 20, 3, 1.6, lamina); b(12.6, 19.6, .8, 1.66, inlay, x=-.8)
+        gancho = ((20, 23, .6, 3.2), (22.6, 25.2, 2.0, 3.2), (24.4, 26.6, 3.8, 3.0), (25.4, 27.2, 5.8, 2.8), (25.4, 27, 7.8, 2.4),
+                  (24.4, 26.2, 9.4, 2.0), (22.8, 24.8, 10.4, 1.6), (21.4, 23.2, 10.8, 1.2))
+        k = 1.0 + .07 * (t - 1)
+        for (y0, y1, x, w) in gancho:
+            b(y0, y1, w * k, 1.6, lamina, x=x * k)
+            b(y0 + .1, y1 - .1, .7, 1.66, inlay, x=x * k - w * k / 2 + .45)
+        if t == 3:   # escaravelho alado na guarda
+            b(10, 13, 2.6, 1.8, '#3050c0', z=1.6); b(12.6, 13.4, 1.4, 1.6, '#3050c0', z=1.6)
+            for s_ in (-1, 1):
+                b(10.4, 12.6, 2.6, .5, '#f0f0f0', x=2.6 * s_, z=1.2); b(10.8, 12.2, 1.8, .5, '#7fb0f0', x=4.4 * s_, z=1.2)
+                b(11.2, 11.9, 1.2, .5, '#2850b0', x=5.6 * s_, z=1.2)
     elif raca == 'saci':
         L = 28 * G
         a.cabo(0, L, 1.6, [y for y in (5, 10, 15, 20, 25) if y < L], faixa='no')
@@ -287,7 +359,7 @@ def ruido(x, y, s):
     h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
     return ((h ^ (h >> 16)) & 0xffff) / 0xffff
 
-def textura(raca, t):
+def textura(raca, t, extras=()):
     metal, cabo, acento, gema = PALETA[raca][t - 1]
     gema = gema or acento
     cores = dict(metal=metal, fio=mistura(metal, (255, 255, 245), .55), ferro=mul(metal, .62), cabo=cabo,
@@ -295,13 +367,17 @@ def textura(raca, t):
                  osso=(226, 214, 186), pedra=(150, 146, 156) if t < 3 else (172, 156, 182), papel=mul(metal, 1.05),
                  preto=(28, 24, 30), folha=(96, 168, 70) if t < 3 else (120, 210, 96), no=mul(cabo, .78),
                  branco=(236, 236, 236), ferrugem=(150, 84, 46))
-    img = Image.new('RGBA', (64, 64))
+    nomes = LADRILHOS + [e for e in extras if e not in LADRILHOS]
+    for e in nomes:
+        if e.startswith('#'): cores[e] = tuple(int(e[i:i + 2], 16) for i in (1, 3, 5))   # cor própria da peça
+    cols = 4 if len(nomes) <= 16 else 8
+    img = Image.new('RGBA', (cols * 16, cols * 16))
     px = img.load()
-    for i, nome in enumerate(LADRILHOS):
-        c = cores[nome]; ox, oy = (i % 4) * 16, (i // 4) * 16
+    for i, nome in enumerate(nomes):
+        c = cores[nome]; ox, oy = (i % cols) * 16, (i // cols) * 16
         for y in range(16):
             for x in range(16):
-                f = 1.0 + (.06 if nome in ('metal', 'fio', 'gema', 'luz') else .1) * (ruido(x, y, i) - .5)
+                f = 1.0 + (.06 if nome in ('metal', 'fio', 'gema', 'luz') or nome.startswith('#') else .1) * (ruido(x, y, i) - .5)
                 if nome in ('cabo', 'no') and (x * 3 + y // 5) % 7 == 0: f *= .9          # veio
                 if nome == 'couro' and (x + y) % 5 == 0: f *= .86                          # trama
                 if nome == 'pedra' and ruido(x, y, 9) > .9: f *= .8
@@ -311,9 +387,17 @@ def textura(raca, t):
                 px[ox + x, oy + y] = mul(c, f) + (255,)
     return img
 
-def uv_ladrilho(mat):
-    i = LADRILHOS.index(mat); ox, oy = (i % 4) * 4, (i // 4) * 4
-    return [ox + .05, oy + .05, ox + 3.95, oy + 3.95]
+def uv_ladrilho(mat, nomes):
+    cols = 4 if len(nomes) <= 16 else 8; tam = 16 / cols
+    i = nomes.index(mat); ox, oy = (i % cols) * tam, (i // cols) * tam
+    return [round(ox + .05, 3), round(oy + .05, 3), round(ox + tam - .05, 3), round(oy + tam - .05, 3)]
+
+def materiais(arma):
+    extras = []
+    for (_, _, mat) in arma.pecas:
+        m = mat.split('+')[0]
+        if m not in LADRILHOS and m not in extras: extras.append(m)
+    return LADRILHOS + extras
 
 # ------------------------------------------------------------------ modelo
 
@@ -336,6 +420,7 @@ def display(raca):
 C45 = math.cos(math.radians(45))
 
 def modelo(chave, arma, tier):
+    nomes = materiais(arma); cols = 4 if len(nomes) <= 16 else 8
     """Escala a arma para caber no quadrado 0–16 depois de girar −45° em z e grava os elementos."""
     pts = []
     for (a, b_, _) in arma.pecas:
@@ -349,13 +434,14 @@ def modelo(chave, arma, tier):
     for (a, b_, mat) in arma.pecas:
         f = [round(a[0] * s + tx, 3), round(a[1] * s + ty, 3), round(8 + a[2] * s, 3)]
         tt = [round(b_[0] * s + tx, 3), round(b_[1] * s + ty, 3), round(8 + b_[2] * s, 3)]
-        uv = uv_ladrilho(mat)
+        luz_propria = mat.endswith('+luz'); mat = mat.split('+')[0]
+        uv = uv_ladrilho(mat, nomes)
         el = {'from': f, 'to': tt, 'rotation': {'angle': -45, 'axis': 'z', 'origin': [8, 8, 8]},
               'faces': {fc: {'uv': uv, 'texture': '#0'} for fc in ('north', 'east', 'south', 'west', 'up', 'down')}}
-        if tier == 3 and mat in ('gema', 'luz'): el['light_emission'] = 12
-        if mat == 'luz': el['shade'] = False
+        if (tier == 3 and mat in ('gema', 'luz')) or luz_propria: el['light_emission'] = 12
+        if mat == 'luz' or luz_propria: el['shade'] = False
         els.append(el)
-    return {'credit': 'REINOS · scripts/armas_3d.py', 'texture_size': [64, 64],
+    return {'credit': 'REINOS · scripts/armas_3d.py', 'texture_size': [cols * 16, cols * 16],
             'textures': {'0': f'reinos:item/armas/{chave}', 'particle': f'reinos:item/armas/{chave}'},
             'gui_light': 'front', 'elements': els}
 
@@ -368,7 +454,7 @@ def main():
         if so and raca not in so: continue
         for t in (1, 2, 3):
             k = f'{raca}_{t}'
-            arma = desenho(raca, t); tex = textura(raca, t)
+            arma = desenho(raca, t); tex = textura(raca, t, materiais(arma)[len(LADRILHOS):])
             buf = io.BytesIO(); tex.save(buf, 'PNG')
             data[f'assets/reinos/textures/item/armas/{k}.png'] = buf.getvalue()
             m = modelo(k, arma, t); m['display'] = display(raca)

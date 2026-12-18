@@ -127,8 +127,8 @@ class PackTest {
                     String modelo = ler(z, "assets/reinos/models/item/armas/" + chave + ".json");
                     assertTrue(modelo.contains("\"elements\"") && modelo.contains("reinos:item/armas/" + chave), "arma em blocos com textura própria " + chave);
                     BufferedImage sprite = ImageIO.read(new ByteArrayInputStream(z.getInputStream(z.getEntry("assets/reinos/textures/item/armas/" + chave + ".png")).readAllBytes()));
-                    assertEquals(64, sprite.getWidth(), "textura 64x64 de materiais " + chave);
-                    assertEquals(64, sprite.getHeight(), "textura 64x64 de materiais " + chave);
+                    assertTrue(sprite.getWidth() == 64 || sprite.getWidth() == 128, "textura de materiais 64 ou 128 px " + chave);
+                    assertEquals(sprite.getWidth(), sprite.getHeight(), "textura de materiais quadrada " + chave);
                 }
             }
             for (Raca r : Raca.values()) for (int t = 1; t <= 3; t++)

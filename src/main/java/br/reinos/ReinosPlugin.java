@@ -86,6 +86,11 @@ public final class ReinosPlugin
     public br.reinos.servico.PassivasArmas passivasArmas;
     public br.reinos.servico.TritaoBlocos tritaoBlocos;
     public br.reinos.servico.FormaMorcego morcego;
+    public br.reinos.servico.ItensSistemas itensSistemas;
+    public br.reinos.servico.Sangue sangue;
+    public br.reinos.servico.RiosSangue riosSangue;
+    public br.reinos.servico.Defesas defesas;
+    public br.reinos.servico.Invocacoes invocacoes;
     public br.reinos.servico.VooFada vooFada;
 
     public br.reinos.servico.Eventos eventos;
@@ -101,6 +106,7 @@ public final class ReinosPlugin
         try {
             br.reinos.dados.Migracao.preparar(this.getDataFolder());
             br.reinos.dados.Migracao.prepararCultivosCidadaos(this.getDataFolder());
+            br.reinos.dados.Migracao.prepararSangueDefesas(this.getDataFolder());
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Backup da migração falhou; os dados não serão alterados.", e);
         }
@@ -147,6 +153,16 @@ public final class ReinosPlugin
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.ProtecaoTerritorio(this), this);
         this.aventura = new br.reinos.servico.Aventura(this);
         this.poderes = new br.reinos.servico.Poderes(this);
+        this.itensSistemas = new br.reinos.servico.ItensSistemas(this);
+        this.sangue = new br.reinos.servico.Sangue(this);
+        this.riosSangue = new br.reinos.servico.RiosSangue(this);
+        this.defesas = new br.reinos.servico.Defesas(this);
+        this.invocacoes = new br.reinos.servico.Invocacoes(this);
+        for(org.bukkit.event.Listener listener:java.util.List.of(itensSistemas,sangue,riosSangue,defesas,invocacoes))Bukkit.getPluginManager().registerEvents(listener,this);
+        Bukkit.getScheduler().runTaskTimer(this,sangue::tique,20L,20L);
+        Bukkit.getScheduler().runTaskTimer(this,riosSangue::tique,5L,5L);
+        Bukkit.getScheduler().runTaskTimer(this,defesas::tique,10L,10L);
+        Bukkit.getScheduler().runTaskTimer(this,invocacoes::tique,2L,2L);
         this.morcego = new br.reinos.servico.FormaMorcego(this);
         Bukkit.getPluginManager().registerEvents(this.morcego, this);
         Bukkit.getScheduler().runTaskTimer(this, this.morcego::tique, 2L, 2L);
@@ -260,6 +276,9 @@ public final class ReinosPlugin
 
     @Override
     public void onDisable() {
+        if(this.riosSangue!=null)this.riosSangue.desligar();
+        if(this.defesas!=null)this.defesas.desligar();
+        if(this.invocacoes!=null)this.invocacoes.limpar();
         if (this.perfil != null)
             this.perfil.encerrar();
         if (this.aventura != null)

@@ -697,6 +697,7 @@ implements Listener {
         Dados.Reino dono = this.p.armazem.reinos.get(this.reinoDe(e.getEntity()));
         Player atk = e.getDamager() instanceof Player player ? player
             : e.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player player ? player : null;
+        if(atk==null){Entity agressor=e.getDamager() instanceof Projectile proj&&proj.getShooter() instanceof Entity autor?autor:e.getDamager();UUID invocador=Invocacoes.dono(agressor);if(invocador!=null)atk=Bukkit.getPlayer(invocador);}
         if (atk != null) {
             Dados.Reino meu = this.p.armazem.reinoDe(atk.getUniqueId());
             if (dono == null || meu == null || this.p.armazem.relacao(meu.id, dono.id) != Mundo.Relacao.GUERRA) {

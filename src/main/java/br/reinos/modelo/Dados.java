@@ -188,6 +188,7 @@ public final class Dados {
         public int variacao = 1;
         public Classe classe;
         public long classeTrocadaEm;
+        public double sangue = 100;
         public String reino;
         public long ultimoLogin;
         public long divorciadoEm;

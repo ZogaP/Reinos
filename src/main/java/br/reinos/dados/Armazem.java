@@ -115,6 +115,7 @@ public final class Armazem {
                 jogador.variacao = s.getInt("variacao", 1);
                 jogador.classe = Armazem.enumOu(Classe.class, s.getString("classe"));
                 jogador.classeTrocadaEm = s.getLong("classeTrocadaEm");
+                jogador.sangue = br.reinos.regras.SangueRegras.limitar(s.getDouble("sangue",100));
                 jogador.reino = s.getString("reino");
                 jogador.ultimoLogin = s.getLong("ultimoLogin");
                 jogador.divorciadoEm = s.getLong("divorciadoEm");
@@ -275,6 +276,7 @@ public final class Armazem {
             y.set(string + "variacao", jogador.variacao);
             y.set(string + "classe", jogador.classe == null ? null : jogador.classe.name());
             y.set(string + "classeTrocadaEm", jogador.classeTrocadaEm);
+            y.set(string + "sangue", jogador.sangue);
             y.set(string + "reino", jogador.reino);
             y.set(string + "ultimoLogin", jogador.ultimoLogin);
             y.set(string + "divorciadoEm", jogador.divorciadoEm);

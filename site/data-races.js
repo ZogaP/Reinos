@@ -737,12 +737,12 @@ window.REINOS_RACES = [
     passivas: [
       { nome: "Senhor da noite", desc: "À noite, velocidade +15% e dano ofensivo +20%." },
       { nome: "Sede de sangue", desc: "Rouba vida equivalente a 20% do dano real causado a inimigos vivos, limitado a 1 coração/s. Não funciona em aliados nem mortos-vivos." },
-      { nome: "Forma de morcego", desc: "Pode voar como morcego à noite após 10 s fora de combate. Sofrer dano encerra a forma; precisa voltar à forma normal para atacar." },
+      { nome: "Forma de morcego", desc: "Voa de dia e de noite, inclusive em combate; pode atacar e colocar blocos. A forma reduz a vida para 4 corações. Voar consome sangue, com gasto adicional quatro vezes maior de dia; sem proteção ainda queima no sol." },
       { nome: "Proteção solar conquistada", desc: "Capacete comum apenas atrasa a ignição e reduz o dano solar pela metade. Capuz Sombrio fabricável a partir da Vila dá proteção solar total (não vem no kit inicial)." }
     ],
     ativas: [],
     fraquezas: [
-      "Queima sob sol direto sem proteção total. De dia perde bônus noturnos e forma de morcego.",
+      "Queima sob sol direto sem proteção total, inclusive como morcego. Voar de dia gasta mais sangue.",
       "Não regenera vida naturalmente pela comida (pode usar poções e cura de aliados). Mortos-vivos impedem a alimentação."
     ],
     arma: {
@@ -767,7 +767,7 @@ window.REINOS_RACES = [
     atual050: {
       escala: "100%",
       vida: "10 corações (20 HP)",
-      passivas: "Visão Noturna; Forma de Morcego (/poder morcego à noite fora de combate).",
+      passivas: "Visão Noturna; Forma de Morcego de dia/noite, ataques e construção durante o voo. Reserva de sangue: agache ao atacar para alimentar-se; use frascos/baldes na mão secundária para coletar.",
       fraquezas: "Queima no sol (morrer queimado dropa 1–2 Cinzas de Vampiro).",
       poder: "Mordida Vampírica (55 s): próximo golpe em 8 s dá +2 dano e cura 35% (máx. 3 HP).",
       armas: [

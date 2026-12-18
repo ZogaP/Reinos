@@ -113,6 +113,8 @@
     { cmd: '/reino requisitos', desc: 'Verifica casas (cama+teto+porta), oficinas, plantações e missão.' },
     { cmd: '/reino evoluir', desc: 'Solicita o próximo estágio: construções, objetivo da etapa e obra presencial dos cidadãos. Sem espera por dias reais.' },
     { cmd: '/reino requisitos', desc: 'Mostra construções, objetivos, materiais, população/lealdade e progresso da ampliação.' },
+    { cmd: '/reino defesas [remover]', desc: 'Mostra armadilhas e suas posições. Remover devolve a armadilha do piso mirado.' },
+    { cmd: '/reino camuflagem remover', desc: 'Retira a aparência falsa sem alterar o bloco real ou seu conteúdo.' },
     { cmd: '/reino cultivo', desc: 'Marca um cultivo de algas 9×9 submerso para fazendeiros e coletores Tritões.' },
     { cmd: '/reino pedidos', desc: 'Pedidos renovados ao amanhecer do Minecraft. Uma troca por jogador com cada cidadão a cada dia do jogo.' },
     { cmd: '/reino casa', desc: 'Teleporta ao centro do seu reino após 5s parado.' },

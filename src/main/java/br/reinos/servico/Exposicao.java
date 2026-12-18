@@ -64,7 +64,7 @@ public final class Exposicao implements Listener {
     }
 
     private Raca raca(Player pl) { Dados.Jogador j = p.armazem.jogadores.get(pl.getUniqueId()); return j == null ? null : j.raca; }
-    static boolean sofreComSol(Raca r) { return r == Raca.VAMPIRO || r == Raca.MORTO_VIVO || r == Raca.ELFO_SOMBRIO; }
+    static boolean sofreComSol(Raca r) { return r != null && r.sofreComSol(); }
     private String idMundo(ItemStack it) {
         if (it == null || it.getType().isAir() || !it.hasItemMeta() || kMundo == null) return null;
         return it.getItemMeta().getPersistentDataContainer().get(kMundo, PersistentDataType.STRING);

@@ -22,12 +22,14 @@ public final class HabitatCidadao implements Listener {
     private final NamespacedKey kGravidade;
     private final Map<UUID,Long> proximaBusca=new HashMap<>();
     private final Map<UUID,Location> abrigos=new HashMap<>();
+    private final Map<UUID,Long> buscarAbrigoApos=new HashMap<>();
     private final Map<UUID,Boolean> gravidade=new HashMap<>();
     private final Map<UUID,Nado> nadadores=new HashMap<>();
+    private final Map<UUID,Location> repousos=new HashMap<>();
     private record Nado(Location alvo,Deque<Location> passos) {}
     public HabitatCidadao(ReinosPlugin p){this.p=p;kGravidade=new NamespacedKey(p,"gravidade_antes_nado");Bukkit.getPluginManager().registerEvents(this,p);}
 
-    public static boolean temeSol(Raca r){return r==Raca.VAMPIRO||r==Raca.MORTO_VIVO;}
+    public static boolean temeSol(Raca r){return r!=null&&r.queimaNoSol();}
     public static boolean diaSolar(World w){return w.getEnvironment()==World.Environment.NORMAL&&w.getTime()<12300&&!w.hasStorm();}
     public static boolean agua(Block b){return b.getType()==Material.WATER||b.getType()==Material.BUBBLE_COLUMN||b.getType()==Material.KELP||b.getType()==Material.KELP_PLANT
             ||b.getType()==Material.SEAGRASS||b.getType()==Material.TALL_SEAGRASS
@@ -77,9 +79,12 @@ public final class HabitatCidadao implements Listener {
         }
         if(temeSol(r)&&diaSolar(v.getWorld())) {
             if(exposto(v.getEyeLocation()))v.setFireTicks(Math.max(v.getFireTicks(),60));
-            Location abrigo=abrigos.get(v.getUniqueId());
+            Location abrigo=coberto(v.getEyeLocation())?v.getLocation():abrigos.get(v.getUniqueId());
             if(abrigo==null||!coberto(abrigo)||!abrigo.getBlock().isPassable()) {
-                abrigo=localAbrigo(reino,v.getLocation());
+                if(buscarAbrigoApos.getOrDefault(v.getUniqueId(),0L)<=System.currentTimeMillis()){
+                    abrigo=localAbrigo(reino,v.getLocation(),v);
+                    buscarAbrigoApos.put(v.getUniqueId(),System.currentTimeMillis()+3000);
+                }
                 if(abrigo!=null)abrigos.put(v.getUniqueId(),abrigo);
             }
             if(abrigo!=null) {
@@ -108,7 +113,9 @@ public final class HabitatCidadao implements Listener {
         return null;
     }
 
-    public Location localAbrigo(Dados.Reino r,Location origem) {
+    public Location localAbrigo(Dados.Reino r,Location origem) { return localAbrigo(r,origem,null); }
+    private Location localAbrigo(Dados.Reino r,Location origem,Mob morador) {
+        int tentativas=0;
         World w=origem.getWorld();
         for(int raio=0;raio<=20;raio++)for(int dx=-raio;dx<=raio;dx++)for(int dz=-raio;dz<=raio;dz++) {
             if(Math.max(Math.abs(dx),Math.abs(dz))!=raio)continue;
@@ -118,7 +125,12 @@ public final class HabitatCidadao implements Listener {
                 int y=origem.getBlockY()+dy;if(y<=w.getMinHeight()||y>=w.getMaxHeight()-2)continue;
                 Location l=new Location(w,x+.5,y,z+.5);
                 if(l.getBlock().isPassable()&&!l.getBlock().isLiquid()&&l.clone().add(0,1,0).getBlock().isPassable()
-                        &&w.getBlockAt(x,y-1,z).getType().isSolid()&&coberto(l))return l;
+                        &&w.getBlockAt(x,y-1,z).getType().isSolid()&&coberto(l)){
+                    if(morador==null)return l;
+                    if(++tentativas>24)return null;
+                    var caminho=morador.getPathfinder().findPath(l);
+                    if(caminho!=null&&caminho.canReachFinalPoint())return l;
+                }
             }
         }
         return null;
@@ -128,7 +140,8 @@ public final class HabitatCidadao implements Listener {
         var dados=m.getPersistentDataContainer();
         if(!dados.has(kGravidade,PersistentDataType.BYTE))dados.set(kGravidade,PersistentDataType.BYTE,(byte)(m.hasGravity()?1:0));
         gravidade.putIfAbsent(m.getUniqueId(),dados.get(kGravidade,PersistentDataType.BYTE)!=0);
-        m.setGravity(false);m.setAware(false);
+        repousos.putIfAbsent(m.getUniqueId(),m.getLocation().clone());
+        m.setGravity(false);m.setAware(false);m.setJumping(false);
     }
     public boolean irNaAgua(Mob m,Location destino) {
         if(!m.getWorld().equals(destino.getWorld())||!m.isInWater())return false;
@@ -144,11 +157,13 @@ public final class HabitatCidadao implements Listener {
         if(caminho.isEmpty()&&!inicio.equals(fim)){proximaBusca.put(m.getUniqueId(),System.currentTimeMillis()+2000);return false;}
         proximaBusca.remove(m.getUniqueId());
         Deque<Location> passos=new ArrayDeque<>();for(var q:caminho)passos.add(new Location(w,q.x()+.5,q.y()+.05,q.z()+.5));
+        // Mesmo dentro da célula atual é preciso descer até a altura segura dos olhos.
+        if(passos.isEmpty())passos.add(destino.clone());
         assumirNado(m);m.getPathfinder().stopPathfinding();nadadores.put(m.getUniqueId(),new Nado(destino.clone(),passos));return true;
     }
-    public void pararNado(Mob m){nadadores.remove(m.getUniqueId());if(m.isInWater()){assumirNado(m);m.setVelocity(new Vector());}}
+    public void pararNado(Mob m){nadadores.remove(m.getUniqueId());if(m.isInWater()){assumirNado(m);Location l=m.getLocation();l.setY(Math.min(l.getY(),l.getBlockY()+.05));repousos.put(m.getUniqueId(),l);m.setVelocity(new Vector());}}
     private void devolver(UUID id,Entity e){
-        nadadores.remove(id);Boolean anterior=gravidade.remove(id);proximaBusca.remove(id);
+        nadadores.remove(id);repousos.remove(id);Boolean anterior=gravidade.remove(id);proximaBusca.remove(id);
         if(e instanceof Mob m){
             var dados=m.getPersistentDataContainer();
             if(dados.has(kGravidade,PersistentDataType.BYTE)){anterior=dados.get(kGravidade,PersistentDataType.BYTE)!=0;dados.remove(kGravidade);}
@@ -166,13 +181,22 @@ public final class HabitatCidadao implements Listener {
         for(UUID id:new ArrayList<>(gravidade.keySet())) {
             Entity e=Bukkit.getEntity(id);
             if(!(e instanceof Mob m)||!m.isValid()||!m.isInWater()||raca(m)!=Raca.TRITAO){devolver(id,e);continue;}
-            Nado n=nadadores.get(id);if(n==null){m.setVelocity(new Vector());continue;}
-            while(!n.passos().isEmpty()&&m.getLocation().distanceSquared(n.passos().peek())<.3)n.passos().poll();
-            if(n.passos().isEmpty()){m.setVelocity(new Vector());continue;}
+            m.setJumping(false);
+            Nado n=nadadores.get(id);if(n==null){
+                Location ancora=repousos.get(id);
+                if(ancora==null||!submerso(ancora)){m.setVelocity(new Vector());continue;}
+                Vector correcao=ancora.toVector().subtract(m.getLocation().toVector());
+                double tamanho=correcao.length();m.setVelocity(tamanho>.01?correcao.multiply(Math.min(.12,tamanho*.5)/tamanho):new Vector());continue;
+            }
+            while(!n.passos().isEmpty()&&m.getLocation().distanceSquared(n.passos().peek())<.01)n.passos().poll();
+            if(n.passos().isEmpty()){
+                Vector correcao=n.alvo().toVector().subtract(m.getLocation().toVector());double tamanho=correcao.length();
+                m.setVelocity(tamanho>.01?correcao.multiply(Math.min(.12,tamanho*.5)/tamanho):new Vector());continue;
+            }
             Location alvo=n.passos().peek();if(!submerso(alvo)){pararNado(m);continue;}
             Vector d=alvo.toVector().subtract(m.getLocation().toVector());double len=d.length();
             if(len>.01){m.setVelocity(d.multiply(.12/len));m.setRotation((float)Math.toDegrees(Math.atan2(-d.getX(),d.getZ())),0);}
         }
     }
-    public void desligar(){for(UUID id:new ArrayList<>(gravidade.keySet()))devolver(id,Bukkit.getEntity(id));abrigos.clear();}
+    public void desligar(){for(UUID id:new ArrayList<>(gravidade.keySet()))devolver(id,Bukkit.getEntity(id));abrigos.clear();buscarAbrigoApos.clear();}
 }

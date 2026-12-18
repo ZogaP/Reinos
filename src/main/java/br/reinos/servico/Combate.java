@@ -19,6 +19,8 @@ public final class Combate {
             if(aliado(a,o))return false;
             return entreReinos(p.armazem.reinoDe(a.getUniqueId()),p.armazem.reinoDe(o.getUniqueId()));
         }
+        java.util.UUID invocador=Invocacoes.dono(b);
+        if(invocador!=null){if(a.getUniqueId().equals(invocador))return false;return entreReinos(p.armazem.reinoDe(a.getUniqueId()),p.armazem.reinoDe(invocador));}
         if(b instanceof Tameable t&&t.getOwner()!=null){
             if(a.getUniqueId().equals(t.getOwner().getUniqueId()))return false;
             return entreReinos(p.armazem.reinoDe(a.getUniqueId()),p.armazem.reinoDe(t.getOwner().getUniqueId()));

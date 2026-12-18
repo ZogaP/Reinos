@@ -431,7 +431,8 @@ public final class Trabalho
                     if (y+dy<=m.getWorld().getMinHeight() || y+dy>=m.getWorld().getMaxHeight()-2) continue;
                     Block b = m.getWorld().getBlockAt(x+dx,y+dy,z+dz);
                     if (b.getType()==Material.KELP && b.getRelative(BlockFace.DOWN).getType()==Material.KELP_PLANT
-                            && noTerritorio(r,b.getLocation()) && !inalcancavel(b.getLocation())) return b;
+                            && noTerritorio(r,b.getLocation()) && !inalcancavel(b.getLocation())
+                            && tarefas.values().stream().noneMatch(t->t.alvo.getBlock().equals(b))) return b;
                 }
             }
         } catch (RuntimeException ex) { return null; }
@@ -610,21 +611,11 @@ public final class Trabalho
                 t.melhorDist = d;
                 t.ultimoAvanco = System.currentTimeMillis();
             } else if (System.currentTimeMillis() - t.ultimoAvanco > 8000L) {
-                if (tritao(r) || t.tipo==Tipo.PATRULHA || t.saltos >= 2 || destino.distance(m.getLocation()) > 40.0
-                        || Math.hypot(destino.getX() - this.centro(r).getX(),
-                                destino.getZ() - this.centro(r).getZ()) > (double) this.raio(r)) {
-                    if (t.presa == null) {
-                        this.inalcancaveis.put(t.alvo.getBlock().getLocation(), System.currentTimeMillis() + 120000L);
-                    }
-                    this.tarefas.remove(m.getUniqueId());
-                    return;
-                }
-                destino.setYaw(m.getLocation().getYaw());
-                m.teleport(destino);
-                m.getWorld().spawnParticle(Particle.CLOUD, destino.clone().add(0.0, 0.3, 0.0), 4, 0.2, 0.1, 0.2, 0.01);
-                ++t.saltos;
-                t.melhorDist = Double.MAX_VALUE;
-                t.ultimoAvanco = System.currentTimeMillis();
+                if(t.presa==null)this.inalcancaveis.put(t.alvo.getBlock().getLocation(),System.currentTimeMillis()+60000);
+                m.getPathfinder().stopPathfinding();
+                this.tarefas.remove(m.getUniqueId());
+                m.getEquipment().setItemInMainHand(null);
+
             }
             return;
         }

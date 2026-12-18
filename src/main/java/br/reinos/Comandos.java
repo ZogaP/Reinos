@@ -393,6 +393,10 @@ TabCompleter {
                 }
                 break;
             }
+            case "defesas":
+            case "camuflagem": {
+                this.p.defesas.comando(pl,sub,a.length>1?a[1]:"");break;
+            }
             case "cultivo": {
                 if (r == null || !pl.getUniqueId().equals(r.dono)) { Comandos.info(pl, "Só o soberano marca o cultivo marinho."); return; }
                 Location l = pl.getLocation();
@@ -1032,7 +1036,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira", "cultivo");
+            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");

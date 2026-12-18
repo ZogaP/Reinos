@@ -239,3 +239,13 @@ utilidades:
 # Economia inicial: coroas entregues automaticamente a todos os jogadores novos (e uma vez aos existentes)
 economia:
   coroas-iniciais: 300
+
+# Reserva cai somente durante jogo ativo, não offline. Voo acrescenta 0,25/s à noite e 1/s de dia.
+sangue:
+  reserva-minutos: 20
+  rio-maximo-por-dono: 256
+  rio-maximo-global: 2048
+# Armadilhas e camuflagens por reino; não atingem neutros/aliados fora das regras de guerra.
+defesas:
+  maximo-por-reino: 64
+  contra-monstros: true

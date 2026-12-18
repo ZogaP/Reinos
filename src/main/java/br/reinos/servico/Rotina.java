@@ -234,14 +234,14 @@ public final class Rotina {
     }
 
     private Location casa(Dados.Reino r, int indice) {
-        int casas = Math.max(1, r.casasConstruidas > 0 ? r.casasConstruidas : Construtor.casasPara(r.nivel));
-        int[] xz = PlantaAldeia.casa(Math.floorMod(indice, casas));
-        World w = Bukkit.getWorld(r.mundo);
-        if (w == null) return null;
-        Location l = new Location(w, r.x + xz[0] + 0.5, r.y + 1, r.z + xz[1] + 0.5);
-        // dentro da casa (piso no nível do centro); se ali não couber, usa o chão mais próximo
-        if (l.getBlock().isPassable() && l.clone().add(0, 1, 0).getBlock().isPassable()) return l;
-        return perto(w, l, 2);
+        List<Location> portas=p.evolucao.locaisDeObra(r);
+        if(portas.isEmpty()){p.evolucao.examinar(r,ex->{});return p.vida.centro(r);}
+        Location porta=portas.get(Math.floorMod(indice,portas.size()));
+        for(int[] delta:new int[][]{{0,1},{1,0},{0,-1},{-1,0}}){
+            Location l=porta.clone().add(delta[0],0,delta[1]);
+            if(l.getBlock().isPassable()&&l.clone().add(0,1,0).getBlock().isPassable()&&l.clone().subtract(0,1,0).getBlock().getType().isSolid())return l;
+        }
+        return porta;
     }
 
     private Location perto(World w, Location c, int raio) {

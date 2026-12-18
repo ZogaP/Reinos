@@ -254,6 +254,7 @@ implements Listener {
                     b.setAnger(0);
                 }
             });
+            p.invocacoes.registrar(m,pl,this.tempo(pl,seg*20));
             this.donoInvocado.put(m.getUniqueId(), pl.getUniqueId());
             LivingEntity alvo = this.inimigosPerto(pl, 12.0).stream().filter(e -> !(e instanceof Player)).findFirst().orElse(null);
             if (alvo != null) {
@@ -399,6 +400,7 @@ implements Listener {
                         cv.getInventory().setSaddle(new ItemStack(Material.SADDLE));
                         cv.customName(Component.text("Cavalo de " + pl.getName()));
                     });
+                    p.invocacoes.registrar(h,pl,this.tempo(pl,2400));
                     h.addPassenger(pl);
                     this.som(pl, Sound.ENTITY_HORSE_AMBIENT);
                     break;

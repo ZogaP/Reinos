@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="wiki.css">
+  <link rel="stylesheet" href="compendio.css">
 </head>
 <body>
   <div class="bg-grid"></div>
@@ -25,6 +26,7 @@
       <a href="#classes">16 Classes</a>
       <a href="#armas">Armas (4 Estágios)</a>
       <a href="#reinos">Reinos & Cidadãos</a>
+        <a href="#compendio">Receitas & Compêndio</a>
       <a href="#utilidades">Utilidades</a>
       <a href="#comandos">Comandos</a>
     </nav>
@@ -200,6 +202,28 @@
       </div>
     </section>
 
+    <section id="compendio">
+      <div class="sec-head"><div><div class="eyebrow">CONSULTA DE JOGO</div><h2>Compêndio do REINOS</h2><p class="sec-sub">Receitas, ingredientes e obtenção extraídos dos catálogos do projeto. Clique em um ingrediente para saber mais.</p><p id="catalogo-numeros" class="catalogo-contador"></p></div></div>
+      <div class="catalogo-ferramentas">
+        <label>Buscar item, ingrediente ou efeito<input id="catalogo-busca" type="search" placeholder="Ex.: ferro, sangue, cura, tomate…" autocomplete="off"></label>
+        <label>Categoria<select id="catalogo-tipo"><option value="">Todas as categorias</option></select></label>
+        <label>Obtenção<select id="catalogo-modo"><option value="receitas">Fabricáveis na bancada</option><option value="todos">Todos os itens</option><option value="obtencao">Coleta, drops e cultivo</option></select></label>
+      </div>
+      <p id="catalogo-contador" class="catalogo-contador" aria-live="polite"></p>
+      <div id="catalogo-grid" class="catalogo-grid"></div><button id="catalogo-mais" class="catalogo-mais" type="button">Mostrar mais</button>
+      <h3 class="catalogo-subtitulo">Sangue, defesas e cidadãos</h3>
+      <div class="sistemas-guia">
+        <details><summary>Vampiros: alimentação e forma de morcego</summary><p>A reserva cai enquanto você joga. Agache ao causar dano corpo a corpo a uma criatura viva para beber sangue. Com frasco ou balde na mão secundária, o sangue vai para o recipiente.</p><p>Mortos-vivos, construtos e criaturas invocadas não fornecem sangue. Cada vítima tem reserva limitada e se recupera em 30 minutos. Dano negado pelas regras de PvP não dá sangue.</p><p>O frasco leva 25 e o balde leva 100. Beba olhando para o ar; cada gole repõe até 25. Agache com balde de sangue na mão e frasco vazio na secundária, e clique para separar um frasco.</p><p>Use <code>/poder morcego</code> ou pulo duplo para voar. Pode atacar e colocar blocos durante o voo. A vida fica reduzida. O voo acrescenta consumo de 0,25 por segundo à noite e 1 por segundo de dia, além do consumo normal. <strong>O sol continua queimando sem proteção.</strong> Ao acabar o sangue, a forma termina e há queda lenta para pousar.</p></details>
+        <details><summary>Construir um rio de sangue</summary><p>Um balde cheio coloca uma fonte ao clicar num bloco. É água de verdade, com correnteza e física vanilla, coberta por textura vermelha animada apenas nas células identificadas como sangue.</p><p>A água comum permanece intacta. Recolha apenas as fontes; frascos retiram até 25 e o balde recolhe o restante. Correntezas não geram sangue infinito.</p><p>Limites padrão: 256 células por dono e 2.048 no servidor. Não atravessa territórios de terceiros nem transforma um oceano inteiro. A névoa e os efeitos submersos continuam os do cliente vanilla.</p></details>
+        <details><summary>Camuflagem e armadilhas</summary><p>Fabrique a Lente de Camuflagem. Segure o bloco de aparência na mão secundária e clique no bloco a esconder. O bloco real, seu inventário e seus dados continuam no lugar; a colisão também continua a original.</p><p>Laços prendem por 2 segundos; estacas causam 4 de dano; selos de alarme avisam membros online. Instale num piso sólido do seu reino. Cada armadilha tem recarga de 10 segundos.</p><p>Moradores e aliados não são alvos. Jogadores neutros continuam protegidos pelas regras de guerra. <code>/reino defesas</code> mostra os pontos só para você; <code>/reino defesas remover</code> e <code>/reino camuflagem remover</code> removem o componente mirado sem quebrar o bloco.</p></details>
+        <details><summary>Cidadãos e invocações</summary><p>Todas as raças que queimam no sol procuram abrigo: atualmente Vampiros e Mortos-vivos. Elfos Sombrios sofrem ofuscamento, em vez de queimar. Tritões navegam e trabalham submersos; marque o cultivo de algas com <code>/reino cultivo</code>.</p><p>Moradores procuram casas reais e deixam de teleportar até tarefas bloqueadas. Construções, objetivos e obra dos cidadãos substituem a espera por dias reais. As trocas renovam ao amanhecer do Minecraft.</p><p>Invocados de classes e armas têm modelos e texturas próprios, nome do dono, duração limitada e nenhum drop/experiência. Mantêm o mob real como IA e hitbox; as regras de aliados continuam valendo.</p></details>
+      </div>
+      <h3 class="catalogo-subtitulo">Cultivos</h3><div id="cultivos-grid" class="catalogo-grid"></div>
+      <h3 class="catalogo-subtitulo">Criaturas e seus materiais</h3><p class="sec-sub">Abra uma criatura para consultar os biomas, horários e possíveis drops do catálogo.</p><div id="criaturas-grid" class="criaturas-grid"></div>
+      <h3 class="catalogo-subtitulo">Biomas próprios</h3><div id="biomas-grid" class="catalogo-grid"></div>
+    </section>
+    <dialog id="catalogo-detalhe" class="catalogo-detalhe" aria-labelledby="catalogo-detalhe-titulo"><button type="button" class="catalogo-fechar" data-fechar>Fechar</button><div class="catalogo-detalhe-corpo"></div></dialog>
+
     <!-- UTILIDADES SURVIVAL -->
     <section id="utilidades" class="reveal">
       <div class="sec-head">
@@ -274,10 +298,12 @@
   <div class="toast" id="toast">Copiado!</div>
 
   <footer>
-    <strong>REINOS v0.5.0</strong> · Minecraft Java 26.3 (Paper) · Wiki Oficial com Glassmorphism &amp; Dados Sincronizados do Plugin
+    <strong>REINOS v0.5.0</strong> · Minecraft Java 26.3 (Paper) · Guia do servidor e catálogo de receitas
   </footer>
 
   <script src="data-races.js"></script>
+  <script src="data-conteudo.js"></script>
+  <script src="compendio.js"></script>
   <script src="wiki.js"></script>
 </body>
 </html>

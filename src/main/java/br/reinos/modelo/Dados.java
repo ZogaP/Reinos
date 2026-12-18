@@ -101,6 +101,7 @@ public final class Dados {
         public final Set<UUID> membros = new LinkedHashSet<UUID>();
         public final Set<UUID> convites = new HashSet<UUID>();
         public int nivel = 1;
+        public int raioExtra;
         public br.reinos.servico.AmbienteBase ambienteBase = br.reinos.servico.AmbienteBase.PADRAO;
         public int versaoProjeto = 1; // Saved seeds without a version keep the first procedural generator.
         public Long sementeBase; // null preserves the pre-procedural settlement, never auto-migrate.
@@ -157,6 +158,10 @@ public final class Dados {
 
         public int cidadaos() {
             return Regras.cidadaosPorNivel(this.nivel);
+        }
+
+        public int raio() {
+            return Regras.raioTerritorio(this.nivel) + Math.max(0, this.raioExtra);
         }
     }
 

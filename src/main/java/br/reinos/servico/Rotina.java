@@ -277,7 +277,7 @@ public final class Rotina {
     private Location lugarPreferido(Dados.Reino r, Raca raca, Villager v) {
         Location c = p.vida.centro(r);
         World w = c.getWorld();
-        double raio = Math.max(8.0, Regras.raioTerritorio(r.nivel) * 0.75);
+        double raio = Math.max(8.0, r.raio() * 0.75);
         boolean dia = w.isDayTime();
         Location melhor = null;
         double nota = -1e9;

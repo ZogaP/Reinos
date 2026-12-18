@@ -141,7 +141,7 @@ implements Listener {
     }
 
     private int raio(Dados.Reino r) {
-        return Regras.raioTerritorio(r.nivel);
+        return r.raio();
     }
 
     private boolean noTerritorio(Dados.Reino r, Location l) {

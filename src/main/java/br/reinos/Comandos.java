@@ -191,7 +191,7 @@ TabCompleter {
                 }
                 this.p.reinos.produzir(r);
                 Comandos.info(pl, "\u2014 " + r.nome + " \u00b7 " + Regras.nomeNivel(r.nivel) + " \u2014");
-                pl.sendMessage(Component.text("Cidad\u00e3os: " + r.cidadaos() + " \u00b7 Territ\u00f3rio: " + Regras.raioTerritorio(r.nivel) + " blocos \u00b7 Membros: " + r.membros.size(), (TextColor)NamedTextColor.YELLOW));
+                pl.sendMessage(Component.text("Cidad\u00e3os: " + r.cidadaos() + " \u00b7 Territ\u00f3rio: " + r.raio() + " blocos" + (r.raioExtra > 0 ? " (+" + r.raioExtra + " manual)" : "") + " \u00b7 Membros: " + r.membros.size(), (TextColor)NamedTextColor.YELLOW));
                 pl.sendMessage(Component.text("Estoque: " + String.valueOf(r.estoque), (TextColor)NamedTextColor.GRAY));
                 LinkedHashMap pronta = new LinkedHashMap();
                 r.producao.forEach((k, v) -> {
@@ -405,6 +405,46 @@ TabCompleter {
                 r.pedreira = l.getBlockX() - 3 + "," + (l.getBlockY() - 1) + "," + (l.getBlockZ() - 3);
                 r.pedreiraFundo = l.getBlockY() - 13;
                 Comandos.msg(pl, new Reinos.R(true, "Pedreira marcada: 7x7 centrada aqui, at\u00e9 12 blocos de profundidade. Os mineradores v\u00e3o cavar s\u00f3 dentro dela."));
+                break;
+            }
+            case "expandir": {
+                if (r == null) {
+                    Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
+                    return;
+                }
+                double custoPorBloco = this.p.getConfig().getDouble("reinos.expansao-custo-por-bloco", 10.0);
+                int raioMax = this.p.getConfig().getInt("reinos.raio-maximo", 200);
+                if (a.length < 2) {
+                    Comandos.info(pl, "Raio atual de " + r.nome + ": " + r.raio() + " blocos (base " + Regras.raioTerritorio(r.nivel) + " + " + r.raioExtra + " manual · m\u00e1x. " + raioMax + ").");
+                    pl.sendMessage(Component.text("Use /reino expandir <blocos> (" + Diplomacia.fmt(custoPorBloco) + " coroas por bloco de raio; ex.: /reino expandir 10).", NamedTextColor.YELLOW));
+                    return;
+                }
+                int blocos;
+                try {
+                    blocos = Integer.parseInt(a[1]);
+                } catch (NumberFormatException e) {
+                    Comandos.info(pl, "Informe um n\u00famero inteiro de blocos. Ex.: /reino expandir 10");
+                    return;
+                }
+                boolean gratis = a.length >= 3 && a[2].equalsIgnoreCase("gratis") && pl.hasPermission("reinos.admin");
+                Reinos.R res = this.p.reinos.expandir(pl.getUniqueId(), blocos, custoPorBloco, raioMax, gratis);
+                Comandos.msg(pl, res);
+                if (res.ok()) {
+                    org.bukkit.World w = Bukkit.getWorld(r.mundo);
+                    if (w != null && w.equals(pl.getWorld())) {
+                        int novoRaio = r.raio();
+                        int py = pl.getLocation().getBlockY();
+                        for (int ang = 0; ang < 360; ang += 6) {
+                            double rad = Math.toRadians(ang);
+                            double px = r.x + 0.5 + Math.cos(rad) * novoRaio;
+                            double pz = r.z + 0.5 + Math.sin(rad) * novoRaio;
+                            if (Math.hypot(px - pl.getLocation().getX(), pz - pl.getLocation().getZ()) <= 96.0) {
+                                w.spawnParticle(org.bukkit.Particle.HAPPY_VILLAGER, px, py + 1.2, pz, 2, 0.2, 0.6, 0.2, 0);
+                            }
+                        }
+                        pl.playSound(pl.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
+                    }
+                }
                 break;
             }
             case "evoluir": {
@@ -970,7 +1010,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");

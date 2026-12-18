@@ -136,6 +136,7 @@ public final class Armazem {
                 r.dono = d == null ? null : UUID.fromString(d);
                 configurationSection2.getStringList("membros").forEach(m -> r.membros.add(UUID.fromString(m)));
                 r.nivel = configurationSection2.getInt("nivel", 1);
+                r.raioExtra = Math.max(0, configurationSection2.getInt("raioExtra", 0));
                 r.obraAutomatica=configurationSection2.getBoolean("obraAutomatica");
                 r.pedidoObra=configurationSection2.getInt("pedidoObra");
                 r.obraPagaAte=configurationSection2.getInt("obraPagaAte");
@@ -283,6 +284,7 @@ public final class Armazem {
             y.set(string + "dono", reino.dono == null ? null : reino.dono.toString());
             y.set(string + "membros", reino.membros.stream().map(UUID::toString).toList());
             y.set(string + "nivel", reino.nivel);
+            if (reino.raioExtra > 0) y.set(string + "raioExtra", reino.raioExtra);
             y.set(string+"obraAutomatica",reino.obraAutomatica);
             y.set(string+"pedidoObra",reino.pedidoObra);
             y.set(string+"obraPagaAte",reino.obraPagaAte);

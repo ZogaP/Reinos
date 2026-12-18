@@ -217,7 +217,7 @@ implements Listener {
         if (c == null) {
             return List.of();
         }
-        double raio = Regras.raioTerritorio(r.nivel) + 48;
+        double raio = r.raio() + 48;
         ArrayList<Entity> l = new ArrayList<Entity>();
         for (Entity e : c.getWorld().getNearbyEntities(c, raio, 128.0, raio)) {
             if (!r.id.equals(this.reinoDe(e)) || papel != null && !papel.equals(this.papel(e))) continue;
@@ -289,7 +289,7 @@ implements Listener {
                 if (!"cidadao".equals(pa) && !"rei".equals(pa)) continue;
                 this.p.corpos.vestir(mob, r, pa, e.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, 0));
             }
-            double lim = Regras.raioTerritorio(r.nivel);
+            double lim = r.raio();
             for (Entity e : this.entidades(r, null)) {
                 if ("raid".equals(this.papel(e)) || !(e instanceof Mob)) continue;
                 Mob m = (Mob)e;
@@ -313,7 +313,7 @@ implements Listener {
 
     private void criarCidadao(Dados.Reino r, int i, Regras.Profissao pr, Location c) {
         Raca raca = this.racaDo(r);
-        Location l = this.chao(c, Math.max(4.0, (double)Regras.raioTerritorio(r.nivel) * 0.5));
+        Location l = this.chao(c, Math.max(4.0, (double)r.raio() * 0.5));
         c.getWorld().spawn(l, Villager.class, v -> {
             this.marcar((Entity)v, r, "cidadao", i);
             v.setProfession(Vida.prof(pr));
@@ -329,7 +329,7 @@ implements Listener {
     }
 
     private void criarGuarda(Dados.Reino r, Location c) {
-        c.getWorld().spawn(this.chao(c, Math.max(4.0, (double)Regras.raioTerritorio(r.nivel) * 0.5)), IronGolem.class, g -> {
+        c.getWorld().spawn(this.chao(c, Math.max(4.0, (double)r.raio() * 0.5)), IronGolem.class, g -> {
             this.marcar((Entity)g, r, "guarda", -1);
             g.setPlayerCreated(true);
             g.setPersistent(true);
@@ -365,7 +365,7 @@ implements Listener {
         for (Dados.Reino r : this.p.armazem.reinos.values()) {
             Location c = this.centro(r);
             if (!this.carregado(c)) continue;
-            double raio = Math.max(5.0, (double)Regras.raioTerritorio(r.nivel) * 0.6);
+            double raio = Math.max(5.0, (double)r.raio() * 0.6);
             for (Entity e : this.entidades(r, "cidadao")) {
                 Villager v;
                 if (!(e instanceof Villager) || (v = (Villager)e).isSleeping() || this.rnd.nextDouble() > 0.5 || this.p.construtor.ocupadoEmObra(v.getUniqueId()) || this.p.trabalho.ocupado(v.getUniqueId()) || !v.getPathfinder().moveTo(this.chao(c, raio), 0.55)) continue;
@@ -529,7 +529,7 @@ implements Listener {
         }
         String id = npc.id + "->" + alvo.id + "@" + System.currentTimeMillis();
         Raid raid = new Raid(id, npc.id, alvo.id, System.currentTimeMillis());
-        double lim = Regras.raioTerritorio(alvo.nivel);
+        double lim = alvo.raio();
         Location cn = this.centro(npc);
         double ang = cn == null ? this.rnd.nextDouble() * Math.PI * 2.0 : Math.atan2(cn.getZ() - c.getZ(), cn.getX() - c.getX());
         Location borda = c.clone().add(Math.cos(ang) * lim, 0.0, Math.sin(ang) * lim);
@@ -627,7 +627,7 @@ implements Listener {
         for (Player player : Bukkit.getOnlinePlayers()) {
             Dados.Reino r = this.p.armazem.reinoDe(player.getUniqueId());
             Location c = r == null ? null : this.centro(r);
-            if (c == null || !c.getWorld().equals(player.getWorld()) || !(player.getLocation().distance(c) <= (double)(Regras.raioTerritorio(r.nivel) + 16))) continue;
+            if (c == null || !c.getWorld().equals(player.getWorld()) || !(player.getLocation().distance(c) <= (double)(r.raio() + 16))) continue;
             s.add(r.id);
         }
         return s;

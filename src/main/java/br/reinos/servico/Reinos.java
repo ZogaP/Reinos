@@ -62,7 +62,7 @@ public final class Reinos {
         }
         for (Dados.Reino o : this.a.reinos.values()) {
             double d;
-            if (o.mundo == null || !o.mundo.equals(mundo) || !((d = Math.hypot(o.x - x, o.z - z)) < (double)(Regras.raioTerritorio(o.nivel) + 32))) continue;
+            if (o.mundo == null || !o.mundo.equals(mundo) || !((d = Math.hypot(o.x - x, o.z - z)) < (double)(o.raio() + 32))) continue;
             return R.erro("Muito perto do territ\u00f3rio de " + o.nome + ".");
         }
         return R.ok("Local disponível.");
@@ -146,7 +146,48 @@ public final class Reinos {
         Regras.recursosParaNivel(alvo).forEach((k, v) -> r.estoque.merge((String)k, -v.intValue(), Integer::sum));
         r.nivel = alvo;
         r.nivelDesde = this.a.agora();
-        return R.ok(r.nome + " agora \u00e9 " + Regras.nomeNivel(alvo) + "! Cidad\u00e3os: " + r.cidadaos() + ", territ\u00f3rio: " + Regras.raioTerritorio(alvo) + " blocos.");
+        return R.ok(r.nome + " agora \u00e9 " + Regras.nomeNivel(alvo) + "! Cidad\u00e3os: " + r.cidadaos() + ", territ\u00f3rio: " + r.raio() + " blocos.");
+    }
+
+    public R expandir(UUID quem, int blocos, double custoPorBloco, int raioMax, boolean gratis) {
+        Dados.Reino r = this.a.reinoDe(quem);
+        if (r == null) {
+            return R.erro("Voc\u00ea n\u00e3o tem reino.");
+        }
+        if (!quem.equals(r.dono) && !gratis) {
+            return R.erro("S\u00f3 o soberano pode expandir o territ\u00f3rio do reino.");
+        }
+        if (blocos < 1 || blocos > 100) {
+            return R.erro("Informe entre 1 e 100 blocos de raio por expans\u00e3o.");
+        }
+        int atual = r.raio();
+        int novo = atual + blocos;
+        if (novo > raioMax) {
+            return R.erro("Limite m\u00e1ximo de raio do servidor: " + raioMax + " blocos (atual: " + atual + ").");
+        }
+        for (Dados.Reino o : this.a.reinos.values()) {
+            if (o == r || o.mundo == null || !o.mundo.equals(r.mundo)) continue;
+            double d = Math.hypot(o.x - r.x, o.z - r.z);
+            if (d < (double)(novo + o.raio() + 8)) {
+                int maxLivre = Math.max(0, (int)Math.floor(d - o.raio() - 8) - atual);
+                return R.erro("Essa expans\u00e3o encostaria no territ\u00f3rio de " + o.nome + " (m\u00e1ximo livre nessa dire\u00e7\u00e3o: +" + maxLivre + " blocos).");
+            }
+        }
+        double custo = gratis ? 0.0 : (double)blocos * Math.max(0.0, custoPorBloco);
+        if (custo > 0.0) {
+            Dados.Jogador j = this.a.jogadores.get(quem);
+            double pessoal = j == null ? 0.0 : j.coroas;
+            if (pessoal + r.tesouro + 1e-6 < custo) {
+                return R.erro("Faltam coroas: precisa de " + Diplomacia.fmt(custo) + " coroas (voc\u00ea: " + Diplomacia.fmt(pessoal) + " + tesouro: " + Diplomacia.fmt(r.tesouro) + ").");
+            }
+            double doJogador = Math.min(pessoal, custo);
+            if (j != null) j.coroas -= doJogador;
+            double doTesouro = custo - doJogador;
+            if (doTesouro > 0.0) r.tesouro = Math.max(0.0, r.tesouro - doTesouro);
+        }
+        r.raioExtra += blocos;
+        return R.ok(r.nome + " expandido em +" + blocos + " blocos! Novo raio: " + r.raio() + " blocos"
+                + (custo > 0.0 ? " (-" + Diplomacia.fmt(custo) + " coroas)." : " (gr\u00e1tis)."));
     }
 
     public R convidar(UUID dono, UUID alvo) {
@@ -246,7 +287,7 @@ public final class Reinos {
         double md = Double.MAX_VALUE;
         for (Dados.Reino r : this.a.reinos.values()) {
             double d;
-            if (r.mundo == null || !r.mundo.equals(mundo) || !((d = Math.hypot(r.x - x, r.z - z)) <= (double)Regras.raioTerritorio(r.nivel)) || !(d < md)) continue;
+            if (r.mundo == null || !r.mundo.equals(mundo) || !((d = Math.hypot(r.x - x, r.z - z)) <= (double)r.raio()) || !(d < md)) continue;
             md = d;
             melhor = r;
         }

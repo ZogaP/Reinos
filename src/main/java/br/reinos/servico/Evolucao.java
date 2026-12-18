@@ -168,7 +168,7 @@ public final class Evolucao implements Listener {
         Exame c = exames.get(r.id);
         if (!novo && c != null && System.currentTimeMillis() - c.quando < 15000) { fim.accept(c); return; }
         if (!examinando.add(r.id)) return;
-        int R = Regras.raioTerritorio(Math.max(1, r.nivel)) + 4;
+        int R = Math.min(r.raio() + 4, 128);
         int ymin = Math.max(w.getMinHeight(), r.y - 24), ymax = Math.min(w.getMaxHeight() - 1, r.y + 56);
         Map<Long, ChunkSnapshot> fotos = new HashMap<>();
         List<java.util.concurrent.CompletableFuture<Chunk>> fut = new ArrayList<>();
@@ -401,7 +401,7 @@ public final class Evolucao implements Listener {
     }
 
     private boolean noTerritorio(Dados.Reino r, Location l) {
-        return l.getWorld().getName().equals(r.mundo) && Math.hypot(l.getX() - r.x, l.getZ() - r.z) <= Regras.raioTerritorio(r.nivel);
+        return l.getWorld().getName().equals(r.mundo) && Math.hypot(l.getX() - r.x, l.getZ() - r.z) <= r.raio();
     }
 
     /** A — estradas das casas até o centro, de 3 de largura, seguindo o chão. */
@@ -449,7 +449,7 @@ public final class Evolucao implements Listener {
                 pontos.add(new int[]{x + (eixoX ? 0 : 2), z + (eixoX ? 2 : 0)});
             }
         }
-        int R = Math.max(8, Regras.raioTerritorio(r.nivel) / 2);
+        int R = Math.max(8, r.raio() / 2);
         for (int k = 0; k < 360; k += 30) pontos.add(new int[]{r.x + (int) Math.round(Math.cos(Math.toRadians(k)) * R), r.z + (int) Math.round(Math.sin(Math.toRadians(k)) * R)});
         List<Op> fila = new ArrayList<>();
         for (int[] pt : pontos) {
@@ -468,7 +468,7 @@ public final class Evolucao implements Listener {
     /** A — paliçada de troncos na borda do território, com passagens onde as estradas cruzam. */
     private List<Op> palicada(Dados.Reino r, Exame ex) {
         World w = Bukkit.getWorld(r.mundo);
-        int R = Regras.raioTerritorio(r.nivel) - 2;
+        int R = r.raio() - 2;
         List<Double> passagens = new ArrayList<>();
         passagens.add(Math.PI / 2);  // sul
         for (int[] pt : ex.portasDeCasa) passagens.add(Math.atan2(pt[2] - r.z, pt[0] - r.x));

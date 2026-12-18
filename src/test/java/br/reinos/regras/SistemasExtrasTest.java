@@ -63,4 +63,13 @@ class SistemasExtrasTest {
         assertFalse(br.reinos.servico.MadeiraSubmersa.ehSoloMarinho(org.bukkit.Material.OAK_PLANKS));
         assertEquals("madeira", Regras.categoria("WARPED_STEM"));
     }
+
+    @Test
+    void portasRaciaisTemTresTamanhosParaCadaEscala() {
+        assertEquals(3, br.reinos.servico.PortasRaciais.TipoPorta.values().length);
+        assertEquals(1, br.reinos.servico.PortasRaciais.TipoPorta.FEERICA.alturaBlocos);
+        assertEquals(0.75f, br.reinos.servico.PortasRaciais.TipoPorta.COMPACTA.escalaY, 1e-4f);
+        assertEquals(2, br.reinos.servico.PortasRaciais.TipoPorta.GIGANTE.largura);
+        assertEquals(3, br.reinos.servico.PortasRaciais.TipoPorta.GIGANTE.alturaBlocos);
+    }
 }

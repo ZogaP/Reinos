@@ -134,6 +134,7 @@
     { cmd: '/reino fundar <nome>', desc: 'Funda seu reino (a 300+ blocos do Spawn) com 70 blocos de diâmetro inicial.' },
     { cmd: '/reino info', desc: 'Mostra estoque, produção, felicidade, cota, impostos, hortas e currais da vila.' },
     { cmd: '/reino necessidades', desc: 'Abre o painel com tudo que os cidadãos precisam (comida, casas, felicidade, estoque e alertas).' },
+    { cmd: '/portas', desc: 'Mostra receitas das Portas Raciais: Feérica (1 bloco), Compacta (1,5 bloco) e Portão Gigante (2×3).' },
     { cmd: '/reino expandir <blocos>', desc: 'Expande manualmente o raio do território (10 coroas/bloco, até 250 de raio).' },
     { cmd: '/reino cota [0-100]', desc: 'Abre o painel visual ou define % da produção que vai para a vila (afeta felicidade).' },
     { cmd: '/reino impostos [0,5-2,0]', desc: 'Abre o painel visual ou ajusta impostos em coroas pagos pelos cidadãos.' },
@@ -322,6 +323,11 @@
 
   // ---------------- 5.5. Aba Novos (Últimas Atualizações) ----------------
   const NOVIDADES = [
+    {
+      icone: '🚪', titulo: 'Portas Pequenas & Gigantes por Raça', cat: 'Reinos', tag: 'NOVÍSSIMO', hot: true,
+      desc: 'Crafte 3 tamanhos reais com abertura 3D: 🧚 Porta Feérica (1 bloco — só Fadas e Goblins cabem!), ⛏ Porta Compacta (1,5 bloco — Anões e Gnomos!) e 🗿 Portão Gigante duplo (2×3 blocos — perfeito para Meio-Gigantes, Orcs, Arbóreos e Licantropos!).',
+      cmds: ['/portas']
+    },
     {
       icone: '🌊', titulo: 'Madeira Abissal Submersa dos Tritões', cat: 'Mundo', tag: 'NOVÍSSIMO', hot: true,
       desc: 'Árvores Abissais agora nascem naturalmente no fundo dos oceanos! Troncos turquesa funcionam em todas as receitas de madeira, estoque da vila e TreeCapitator — Tritões têm +40% de bônus ao colher e podem plantar florestas submersas com o 🌱 Broto Abissal!',

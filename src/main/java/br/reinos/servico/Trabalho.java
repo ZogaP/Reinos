@@ -58,7 +58,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class Trabalho
-implements Listener {
+        implements Listener {
     private final ReinosPlugin p;
     private final Random rnd = new Random();
     private final NamespacedKey kColocados;
@@ -71,7 +71,9 @@ implements Listener {
 
     public String estado(UUID u) {
         Tarefa t = this.tarefas.get(u);
-        return t == null ? "sem tarefa" : String.valueOf((Object)t.tipo) + " em " + t.alvo.getBlockX() + "," + t.alvo.getBlockY() + "," + t.alvo.getBlockZ() + " h\u00e1 " + (System.currentTimeMillis() - t.criada) / 1000L + "s";
+        return t == null ? "sem tarefa"
+                : String.valueOf((Object) t.tipo) + " em " + t.alvo.getBlockX() + "," + t.alvo.getBlockY() + ","
+                        + t.alvo.getBlockZ() + " h\u00e1 " + (System.currentTimeMillis() - t.criada) / 1000L + "s";
     }
 
     public Trabalho(ReinosPlugin p) {
@@ -80,7 +82,7 @@ implements Listener {
     }
 
     private static long pack(Block b) {
-        return (long)(b.getX() & 0xF) << 40 | (long)(b.getZ() & 0xF) << 32 | (long)b.getY() & 0xFFFFFFFFL;
+        return (long) (b.getX() & 0xF) << 40 | (long) (b.getZ() & 0xF) << 32 | (long) b.getY() & 0xFFFFFFFFL;
     }
 
     private Set<Long> colocados(Chunk c) {
@@ -95,14 +97,15 @@ implements Listener {
     }
 
     private void salvarColocados(Chunk c, Set<Long> s) {
-        c.getPersistentDataContainer().set(this.kColocados, PersistentDataType.LONG_ARRAY, s.stream().mapToLong(Long::longValue).toArray());
+        c.getPersistentDataContainer().set(this.kColocados, PersistentDataType.LONG_ARRAY,
+                s.stream().mapToLong(Long::longValue).toArray());
     }
 
     public boolean colocadoPorJogador(Block b) {
         return this.colocados(b.getChunk()).contains(Trabalho.pack(b));
     }
 
-    @EventHandler(priority=EventPriority.MONITOR, ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void colocou(BlockPlaceEvent e) {
         if (!Tag.LOGS.isTagged(e.getBlock().getType())) {
             return;
@@ -113,7 +116,7 @@ implements Listener {
         this.salvarColocados(c, s);
     }
 
-    @EventHandler(priority=EventPriority.MONITOR, ignoreCancelled=true)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void quebrou(BlockBreakEvent e) {
         if (!Tag.LOGS.isTagged(e.getBlock().getType())) {
             return;
@@ -126,7 +129,7 @@ implements Listener {
     }
 
     private boolean arvoreProtegida(Block b) {
-        return colocadoPorJogador(b)||p.construtor.protegidoDaColeta(b);
+        return colocadoPorJogador(b) || p.construtor.protegidoDaColeta(b);
     }
 
     public void marcarColocado(Block b) {
@@ -146,7 +149,7 @@ implements Listener {
 
     private boolean noTerritorio(Dados.Reino r, Location l) {
         Location c = this.centro(r);
-        return Math.hypot(l.getX() - c.getX(), l.getZ() - c.getZ()) <= (double)(this.raio(r) - 2);
+        return Math.hypot(l.getX() - c.getX(), l.getZ() - c.getZ()) <= (double) (this.raio(r) - 2);
     }
 
     private Location ondeFicar(Block alvo) {
@@ -154,12 +157,16 @@ implements Listener {
             for (int raio = 1; raio <= 2; ++raio) {
                 for (int dx = -raio; dx <= raio; ++dx) {
                     for (int dz = -raio; dz <= raio; ++dz) {
-                        if (Math.max(Math.abs(dx), Math.abs(dz)) != raio) continue;
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != raio)
+                            continue;
                         for (int dy = 0; dy >= -1; --dy) {
                             boolean livre;
                             Block pe = alvo.getRelative(dx, dy, dz);
                             boolean bl = livre = passe == 0 ? pe.getType().isAir() : pe.isPassable();
-                            if (!livre || !pe.getRelative(BlockFace.UP).isPassable() || !pe.getRelative(BlockFace.DOWN).getType().isSolid() || pe.getRelative(BlockFace.DOWN).getType() == Material.FARMLAND) continue;
+                            if (!livre || !pe.getRelative(BlockFace.UP).isPassable()
+                                    || !pe.getRelative(BlockFace.DOWN).getType().isSolid()
+                                    || pe.getRelative(BlockFace.DOWN).getType() == Material.FARMLAND)
+                                continue;
                             return pe.getLocation().add(0.5, 0.0, 0.5);
                         }
                     }
@@ -180,12 +187,19 @@ implements Listener {
             BlockData blockData;
             int z;
             boolean local = tent % 2 == 0 || c == null;
-            int x = local ? perto.getBlockX() + this.rnd.nextInt(33) - 16 : c.getBlockX() + this.rnd.nextInt(2 * rr + 1) - rr;
-            int n = z = local ? perto.getBlockZ() + this.rnd.nextInt(33) - 16 : c.getBlockZ() + this.rnd.nextInt(2 * rr + 1) - rr;
-            if (!w.isChunkLoaded(x >> 4, z >> 4) || !((blockData = (topo = w.getHighestBlockAt(x, z)).getBlockData()) instanceof Leaves) || (lv = (Leaves)blockData).isPersistent() || !this.noTerritorio(r, topo.getLocation())) continue;
+            int x = local ? perto.getBlockX() + this.rnd.nextInt(33) - 16
+                    : c.getBlockX() + this.rnd.nextInt(2 * rr + 1) - rr;
+            int n = z = local ? perto.getBlockZ() + this.rnd.nextInt(33) - 16
+                    : c.getBlockZ() + this.rnd.nextInt(2 * rr + 1) - rr;
+            if (!w.isChunkLoaded(x >> 4, z >> 4)
+                    || !((blockData = (topo = w.getHighestBlockAt(x, z)).getBlockData()) instanceof Leaves)
+                    || (lv = (Leaves) blockData).isPersistent() || !this.noTerritorio(r, topo.getLocation()))
+                continue;
             Block b = topo;
             int lim = 0;
-            while (lim++ < 12 && !Tag.LOGS.isTagged(b.getType()) && ((b = b.getRelative(BlockFace.DOWN)).getBlockData() instanceof Leaves || Tag.LOGS.isTagged(b.getType()))) {
+            while (lim++ < 12 && !Tag.LOGS.isTagged(b.getType())
+                    && ((b = b.getRelative(BlockFace.DOWN)).getBlockData() instanceof Leaves
+                            || Tag.LOGS.isTagged(b.getType()))) {
             }
             if (!Tag.LOGS.isTagged(b.getType())) {
                 Block achou = null;
@@ -193,18 +207,23 @@ implements Listener {
                     for (int dz = -2; dz <= 2 && achou == null; ++dz) {
                         for (int dy = -4; dy <= 0 && achou == null; ++dy) {
                             Block q = topo.getRelative(dx, dy, dz);
-                            if (!Tag.LOGS.isTagged(q.getType())) continue;
+                            if (!Tag.LOGS.isTagged(q.getType()))
+                                continue;
                             achou = q;
                         }
                     }
                 }
-                if (achou == null) continue;
+                if (achou == null)
+                    continue;
                 b = achou;
             }
             while (Tag.LOGS.isTagged(b.getRelative(BlockFace.DOWN).getType())) {
                 b = b.getRelative(BlockFace.DOWN);
             }
-            if (this.arvoreProtegida(b) || (chao = b.getRelative(BlockFace.DOWN).getType()) != Material.DIRT && chao != Material.GRASS_BLOCK && chao != Material.PODZOL && chao != Material.COARSE_DIRT && chao != Material.MYCELIUM && chao != Material.ROOTED_DIRT) continue;
+            if (this.arvoreProtegida(b) || (chao = b.getRelative(BlockFace.DOWN).getType()) != Material.DIRT
+                    && chao != Material.GRASS_BLOCK && chao != Material.PODZOL && chao != Material.COARSE_DIRT
+                    && chao != Material.MYCELIUM && chao != Material.ROOTED_DIRT)
+                continue;
             return b;
         }
         return null;
@@ -221,13 +240,18 @@ implements Listener {
         ArrayList<Location> l = new ArrayList<Location>();
         for (int x = c.getBlockX() - rr; x <= c.getBlockX() + rr; ++x) {
             block1: for (int z = c.getBlockZ() - rr; z <= c.getBlockZ() + rr; ++z) {
-                if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
+                if (!w.isChunkLoaded(x >> 4, z >> 4))
+                    continue;
                 int y0 = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
                 for (int y = y0 + 1; y >= y0 - 2; --y) {
                     Block b = w.getBlockAt(x, y, z);
                     Material m = b.getType();
-                    if (m != Material.WHEAT && m != Material.CARROTS && m != Material.POTATOES && m != Material.BEETROOTS && m != Material.SWEET_BERRY_BUSH && m != Material.MELON && m != Material.PUMPKIN) continue;
-                    if (!this.noTerritorio(r, b.getLocation())) continue block1;
+                    if (m != Material.WHEAT && m != Material.CARROTS && m != Material.POTATOES
+                            && m != Material.BEETROOTS && m != Material.SWEET_BERRY_BUSH && m != Material.MELON
+                            && m != Material.PUMPKIN)
+                        continue;
+                    if (!this.noTerritorio(r, b.getLocation()))
+                        continue block1;
                     l.add(b.getLocation());
                     continue block1;
                 }
@@ -243,12 +267,15 @@ implements Listener {
         if (!fruto) {
             Ageable ag;
             BlockData blockData;
-            return (m == Material.WHEAT || m == Material.CARROTS || m == Material.POTATOES || m == Material.BEETROOTS) && (blockData = b.getBlockData()) instanceof Ageable && (ag = (Ageable)blockData).getAge() == ag.getMaximumAge() && b.getRelative(BlockFace.DOWN).getType() == Material.FARMLAND;
+            return (m == Material.WHEAT || m == Material.CARROTS || m == Material.POTATOES || m == Material.BEETROOTS)
+                    && (blockData = b.getBlockData()) instanceof Ageable
+                    && (ag = (Ageable) blockData).getAge() == ag.getMaximumAge()
+                    && b.getRelative(BlockFace.DOWN).getType() == Material.FARMLAND;
         }
         if (m == Material.SWEET_BERRY_BUSH) {
             Ageable ag;
             BlockData blockData = b.getBlockData();
-            return blockData instanceof Ageable && (ag = (Ageable)blockData).getAge() >= 2;
+            return blockData instanceof Ageable && (ag = (Ageable) blockData).getAge() >= 2;
         }
         return (m == Material.MELON || m == Material.PUMPKIN) && this.temCaule(b);
     }
@@ -256,7 +283,8 @@ implements Listener {
     private Block colheitaMadura(Dados.Reino r, Location perto, boolean fruto) {
         HashSet<Location> jaTomadas = new HashSet<Location>();
         for (Tarefa t : this.tarefas.values()) {
-            if (t.tipo != Tipo.COLHEITA && t.tipo != Tipo.FRUTO) continue;
+            if (t.tipo != Tipo.COLHEITA && t.tipo != Tipo.FRUTO)
+                continue;
             jaTomadas.add(t.alvo.getBlock().getLocation());
         }
         Block melhor = null;
@@ -264,7 +292,9 @@ implements Listener {
         for (Location l : this.plantacoes(r)) {
             double d;
             Block b = l.getBlock();
-            if (!this.madura(b, fruto) || jaTomadas.contains(l) || this.inalcancavel(l) || !((d = l.distanceSquared(perto)) < md)) continue;
+            if (!this.madura(b, fruto) || jaTomadas.contains(l) || this.inalcancavel(l)
+                    || !((d = l.distanceSquared(perto)) < md))
+                continue;
             md = d;
             melhor = b;
         }
@@ -272,9 +302,10 @@ implements Listener {
     }
 
     private boolean temCaule(Block b) {
-        for (BlockFace f : new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST}) {
+        for (BlockFace f : new BlockFace[] { BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST }) {
             Material m = b.getRelative(f).getType();
-            if (m != Material.ATTACHED_MELON_STEM && m != Material.ATTACHED_PUMPKIN_STEM) continue;
+            if (m != Material.ATTACHED_MELON_STEM && m != Material.ATTACHED_PUMPKIN_STEM)
+                continue;
             return true;
         }
         return false;
@@ -285,11 +316,13 @@ implements Listener {
             return null;
         }
         String[] v = r.pedreira.split(",");
-        return new int[]{Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2])};
+        return new int[] { Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2]) };
     }
 
     private static boolean cavavel(Material m) {
-        return m == Material.STONE || m == Material.COBBLESTONE || m == Material.DEEPSLATE || m == Material.ANDESITE || m == Material.DIORITE || m == Material.GRANITE || m == Material.TUFF || m.name().endsWith("_ORE") || m == Material.GRAVEL || m == Material.DIRT;
+        return m == Material.STONE || m == Material.COBBLESTONE || m == Material.DEEPSLATE || m == Material.ANDESITE
+                || m == Material.DIORITE || m == Material.GRANITE || m == Material.TUFF || m.name().endsWith("_ORE")
+                || m == Material.GRAVEL || m == Material.DIRT;
     }
 
     private Block blocoPedreira(Dados.Reino r, Location perto) {
@@ -307,11 +340,14 @@ implements Listener {
                 for (int z = q[2]; z < q[2] + 7; ++z) {
                     double d;
                     Block b = w.getBlockAt(x, y, z);
-                    if (!Trabalho.cavavel(b.getType())) continue;
+                    if (!Trabalho.cavavel(b.getType()))
+                        continue;
                     camadaTem = true;
-                    if (this.inalcancavel(b.getLocation())) continue;
+                    if (this.inalcancavel(b.getLocation()))
+                        continue;
                     double d2 = d = perto == null ? 0.0 : b.getLocation().distanceSquared(perto);
-                    if (!(d < md)) continue;
+                    if (!(d < md))
+                        continue;
                     md = d;
                     melhor = b;
                 }
@@ -319,14 +355,16 @@ implements Listener {
             if (melhor != null) {
                 return melhor;
             }
-            if (!camadaTem) continue;
+            if (!camadaTem)
+                continue;
             return null;
         }
         if (r.npc) {
             for (y = r.pedreiraFundo; y < q[1]; ++y) {
                 for (int x = q[0]; x < q[0] + 7; ++x) {
                     for (int z = q[2]; z < q[2] + 7; ++z) {
-                        w.getBlockAt(x, y, z).setType((x + y + z) % 11 == 0 ? Material.IRON_ORE : Material.STONE, false);
+                        w.getBlockAt(x, y, z).setType((x + y + z) % 11 == 0 ? Material.IRON_ORE : Material.STONE,
+                                false);
                     }
                 }
             }
@@ -338,14 +376,20 @@ implements Listener {
         HashMap<EntityType, List> por = new HashMap<EntityType, List>();
         for (Entity e : c.getWorld().getNearbyEntities(c, this.raio(r), 24.0, this.raio(r))) {
             Tameable t;
-            if (!(e instanceof Animals)) continue;
-            Animals an = (Animals)e;
-            if (!(e instanceof Cow) && !(e instanceof Pig) && !(e instanceof Sheep) && !(e instanceof Chicken) && !(e instanceof Rabbit) || !this.noTerritorio(r, e.getLocation()) || !an.isAdult() || an.customName() != null || an.isLeashed() || an instanceof Tameable && (t = (Tameable)an).isTamed()) continue;
+            if (!(e instanceof Animals))
+                continue;
+            Animals an = (Animals) e;
+            if (!(e instanceof Cow) && !(e instanceof Pig) && !(e instanceof Sheep) && !(e instanceof Chicken)
+                    && !(e instanceof Rabbit) || !this.noTerritorio(r, e.getLocation()) || !an.isAdult()
+                    || an.customName() != null || an.isLeashed()
+                    || an instanceof Tameable && (t = (Tameable) an).isTamed())
+                continue;
             por.computeIfAbsent(e.getType(), k -> new ArrayList()).add(an);
         }
         for (List l : por.values()) {
-            if (l.size() <= 4) continue;
-            return (LivingEntity)l.get(this.rnd.nextInt(l.size()));
+            if (l.size() <= 4)
+                continue;
+            return (LivingEntity) l.get(this.rnd.nextInt(l.size()));
         }
         return null;
     }
@@ -359,9 +403,12 @@ implements Listener {
         for (int dx = -18; dx <= 18 && achou == null; ++dx) {
             block1: for (int dz = -18; dz <= 18 && achou == null; ++dz) {
                 for (int dy = -4; dy <= 6; ++dy) {
-                    Material m = c.getWorld().getBlockAt(c.getBlockX() + dx, c.getBlockY() + dy, c.getBlockZ() + dz).getType();
-                    if (m != Material.ANVIL && m != Material.SMITHING_TABLE && m != Material.BLAST_FURNACE) continue;
-                    achou = new Location(c.getWorld(), (double)(c.getBlockX() + dx) + 0.5, c.getBlockY() + dy, (double)(c.getBlockZ() + dz) + 0.5);
+                    Material m = c.getWorld().getBlockAt(c.getBlockX() + dx, c.getBlockY() + dy, c.getBlockZ() + dz)
+                            .getType();
+                    if (m != Material.ANVIL && m != Material.SMITHING_TABLE && m != Material.BLAST_FURNACE)
+                        continue;
+                    achou = new Location(c.getWorld(), (double) (c.getBlockX() + dx) + 0.5, c.getBlockY() + dy,
+                            (double) (c.getBlockZ() + dz) + 0.5);
                     continue block1;
                 }
             }
@@ -375,29 +422,35 @@ implements Listener {
         LivingEntity pr;
         Block b;
         String nome;
-        String string = nome = m.customName() == null ? "" : PlainTextComponentSerializer.plainText().serialize(m.customName());
+        String string = nome = m.customName() == null ? ""
+                : PlainTextComponentSerializer.plainText().serialize(m.customName());
         if (m instanceof IronGolem) {
             double ang = this.rnd.nextDouble() * Math.PI * 2.0;
             Location c = this.centro(r);
-            Location l = c.clone().add(Math.cos(ang) * (double)this.raio(r) * 0.8, 0.0, Math.sin(ang) * (double)this.raio(r) * 0.8);
+            Location l = c.clone().add(Math.cos(ang) * (double) this.raio(r) * 0.8, 0.0,
+                    Math.sin(ang) * (double) this.raio(r) * 0.8);
             l.setY(c.getWorld().getHighestBlockYAt(l) + 1);
             return new Tarefa(Tipo.PATRULHA, l);
         }
         if (this.p.vida.ehEspiao(m) && Racas.noite(m.getWorld())) {
             double ang = this.rnd.nextDouble() * Math.PI * 2.0;
             Location c = this.centro(r);
-            Location l = c.clone().add(Math.cos(ang) * (double)this.raio(r) * 0.95, 0.0, Math.sin(ang) * (double)this.raio(r) * 0.95);
+            Location l = c.clone().add(Math.cos(ang) * (double) this.raio(r) * 0.95, 0.0,
+                    Math.sin(ang) * (double) this.raio(r) * 0.95);
             l.setY(c.getWorld().getHighestBlockYAt(l) + 1);
             return new Tarefa(Tipo.ESPIAR, l);
         }
-        if (nome.contains("Lenhador") && (b = this.arvoreNatural(r, m.getLocation())) != null && !this.inalcancavel(b.getLocation())) {
+        if (nome.contains("Lenhador") && (b = this.arvoreNatural(r, m.getLocation())) != null
+                && !this.inalcancavel(b.getLocation())) {
             return new Tarefa(Tipo.ARVORE, b.getLocation());
         }
         if (nome.contains("Fazendeiro") && (b = this.colheitaMadura(r, m.getLocation(), false)) != null) {
             return new Tarefa(Tipo.COLHEITA, b.getLocation());
         }
-        if (nome.contains("Coletor") && ((b = this.colheitaMadura(r, m.getLocation(), true)) != null || (b = this.colheitaMadura(r, m.getLocation(), false)) != null)) {
-            return new Tarefa(b.getType() == Material.SWEET_BERRY_BUSH || b.getType() == Material.MELON || b.getType() == Material.PUMPKIN ? Tipo.FRUTO : Tipo.COLHEITA, b.getLocation());
+        if (nome.contains("Coletor") && ((b = this.colheitaMadura(r, m.getLocation(), true)) != null
+                || (b = this.colheitaMadura(r, m.getLocation(), false)) != null)) {
+            return new Tarefa(b.getType() == Material.SWEET_BERRY_BUSH || b.getType() == Material.MELON
+                    || b.getType() == Material.PUMPKIN ? Tipo.FRUTO : Tipo.COLHEITA, b.getLocation());
         }
         if (nome.contains("Minerador") && (b = this.blocoPedreira(r, m.getLocation())) != null) {
             return new Tarefa(Tipo.PEDREIRA, b.getLocation());
@@ -416,16 +469,21 @@ implements Listener {
     public void tique() {
         for (Dados.Reino r : this.p.armazem.reinos.values()) {
             Location c = this.centro(r);
-            if (c == null || !c.getWorld().isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4)) continue;
+            if (c == null || !c.getWorld().isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4))
+                continue;
             for (Entity e : this.p.vida.entidades(r, null)) {
                 Villager v;
                 String papel = this.p.vida.papel(e);
-                if (!(e instanceof Mob) || this.p.construtor.ocupadoEmObra(e.getUniqueId())) continue;
-                Mob m = (Mob)e;
-                if (!"cidadao".equals(papel) && !"guarda".equals(papel) || m instanceof Villager && (v = (Villager)m).isSleeping()) continue;
+                if (!(e instanceof Mob) || this.p.construtor.ocupadoEmObra(e.getUniqueId()))
+                    continue;
+                Mob m = (Mob) e;
+                if (!"cidadao".equals(papel) && !"guarda".equals(papel)
+                        || m instanceof Villager && (v = (Villager) m).isSleeping())
+                    continue;
                 if (this.p.rotina != null && !this.p.rotina.podeTrabalhar(m)) {
                     // fora do expediente: larga a tarefa e a ferramenta (a Rotina cuida do resto)
-                    if (this.tarefas.remove(e.getUniqueId()) != null) m.getEquipment().setItemInMainHand(null);
+                    if (this.tarefas.remove(e.getUniqueId()) != null)
+                        m.getEquipment().setItemInMainHand(null);
                     continue;
                 }
                 Tarefa t = this.tarefas.get(e.getUniqueId());
@@ -449,7 +507,7 @@ implements Listener {
             case COLHEITA -> Material.IRON_HOE;
             case FRUTO -> Material.SWEET_BERRIES;
             case PEDREIRA -> Material.IRON_PICKAXE;
-            case CACA -> Material.BOW;   // besta carregada derrubava clientes 26.3 (pacote set_equipment)
+            case CACA -> Material.BOW; // besta carregada derrubava clientes 26.3 (pacote set_equipment)
             case FORJA -> Material.IRON_INGOT;
             default -> Material.IRON_SWORD;
         };
@@ -488,20 +546,28 @@ implements Listener {
         double alcance;
         Location alvo = t.presa != null ? t.presa.getLocation() : t.alvo;
         double d = this.distancia(m, t, alvo);
-        alcance = t.tipo == Tipo.PEDREIRA ? 9.0 : (t.tipo == Tipo.PATRULHA || t.tipo == Tipo.ESPIAR ? 2.5 : (t.tipo == Tipo.ARVORE ? 4.5 : (t.tipo == Tipo.COLHEITA || t.tipo == Tipo.FRUTO ? 4.0 : 2.8)));
+        alcance = t.tipo == Tipo.PEDREIRA ? 9.0
+                : (t.tipo == Tipo.PATRULHA || t.tipo == Tipo.ESPIAR ? 2.5
+                        : (t.tipo == Tipo.ARVORE ? 4.5
+                                : (t.tipo == Tipo.COLHEITA || t.tipo == Tipo.FRUTO ? 4.0 : 2.8)));
         if (!(t.tipo != Tipo.CACA || t.presa != null && t.presa.isValid())) {
             this.tarefas.remove(m.getUniqueId());
             return;
         }
         if (d > alcance) {
             t.inicio = -1L;
-            Location destino = t.tipo == Tipo.ARVORE || t.tipo == Tipo.COLHEITA || t.tipo == Tipo.FRUTO ? this.ondeFicar(t.alvo.getBlock()) : (t.presa != null ? this.ondeFicar(t.presa.getLocation().getBlock()) : alvo.clone().add(0.5, t.tipo == Tipo.PEDREIRA ? 1.0 : 0.0, 0.5));
+            Location destino = t.tipo == Tipo.ARVORE || t.tipo == Tipo.COLHEITA || t.tipo == Tipo.FRUTO
+                    ? this.ondeFicar(t.alvo.getBlock())
+                    : (t.presa != null ? this.ondeFicar(t.presa.getLocation().getBlock())
+                            : alvo.clone().add(0.5, t.tipo == Tipo.PEDREIRA ? 1.0 : 0.0, 0.5));
             m.getPathfinder().moveTo(destino, t.tipo == Tipo.CACA ? 0.8 : 0.6);
             if (d < t.melhorDist - 0.5) {
                 t.melhorDist = d;
                 t.ultimoAvanco = System.currentTimeMillis();
             } else if (System.currentTimeMillis() - t.ultimoAvanco > 8000L) {
-                if (t.saltos >= 2 || destino.distance(m.getLocation()) > 40.0 || Math.hypot(destino.getX() - this.centro(r).getX(), destino.getZ() - this.centro(r).getZ()) > (double)this.raio(r)) {
+                if (t.saltos >= 2 || destino.distance(m.getLocation()) > 40.0
+                        || Math.hypot(destino.getX() - this.centro(r).getX(),
+                                destino.getZ() - this.centro(r).getZ()) > (double) this.raio(r)) {
                     if (t.presa == null) {
                         this.inalcancaveis.put(t.alvo.getBlock().getLocation(), System.currentTimeMillis() + 120000L);
                     }
@@ -537,9 +603,10 @@ implements Listener {
         this.p.corpos.balancar(m);
         Block b = t.alvo.getBlock();
         if (t.tipo != Tipo.CACA && t.tipo != Tipo.FORJA) {
-            float prog = Math.min(0.99f, (float)(System.currentTimeMillis() - t.inicio) / (float)dur);
+            float prog = Math.min(0.99f, (float) (System.currentTimeMillis() - t.inicio) / (float) dur);
             for (Player pl : m.getWorld().getPlayers()) {
-                if (!(pl.getLocation().distanceSquared(b.getLocation()) < 2304.0)) continue;
+                if (!(pl.getLocation().distanceSquared(b.getLocation()) < 2304.0))
+                    continue;
                 pl.sendBlockDamage(b.getLocation(), prog, m);
             }
             b.getWorld().playSound(b.getLocation(), b.getBlockSoundGroup().getHitSound(), 0.6f, 1.0f);
@@ -563,10 +630,12 @@ implements Listener {
     }
 
     private void quebrar(Block b) {
-        b.getWorld().spawnParticle(Particle.BLOCK, b.getLocation().add(0.5, 0.5, 0.5), 25, 0.3, 0.3, 0.3, b.getBlockData());
+        b.getWorld().spawnParticle(Particle.BLOCK, b.getLocation().add(0.5, 0.5, 0.5), 25, 0.3, 0.3, 0.3,
+                b.getBlockData());
         b.getWorld().playSound(b.getLocation(), b.getBlockSoundGroup().getBreakSound(), 1.0f, 1.0f);
         for (Player pl : b.getWorld().getPlayers()) {
-            if (!(pl.getLocation().distanceSquared(b.getLocation()) < 2304.0)) continue;
+            if (!(pl.getLocation().distanceSquared(b.getLocation()) < 2304.0))
+                continue;
             pl.sendBlockDamage(b.getLocation(), 0.0f);
         }
     }
@@ -583,8 +652,11 @@ implements Listener {
                 HashSet<Block> vistos = new HashSet<Block>();
                 int cortados = 0;
                 while (!fila.isEmpty() && cortados < 48) {
-                    Block x = (Block)fila.poll();
-                    if (!vistos.add(x) || !Tag.LOGS.isTagged(x.getType()) || this.arvoreProtegida(x) || Math.abs(x.getX() - b.getX()) > 2 || Math.abs(x.getZ() - b.getZ()) > 2 || x.getY() < b.getY()) continue;
+                    Block x = (Block) fila.poll();
+                    if (!vistos.add(x) || !Tag.LOGS.isTagged(x.getType()) || this.arvoreProtegida(x)
+                            || Math.abs(x.getX() - b.getX()) > 2 || Math.abs(x.getZ() - b.getZ()) > 2
+                            || x.getY() < b.getY())
+                        continue;
                     this.quebrar(x);
                     x.setType(Material.AIR);
                     ++cortados;
@@ -597,21 +669,23 @@ implements Listener {
                     }
                 }
                 this.ganhar(r, "madeira", cortados);
-                Material muda = Material.matchMaterial(tronco.name().replace("STRIPPED_", "").replace("_LOG", "_SAPLING").replace("_WOOD", "_SAPLING"));
+                Material muda = Material.matchMaterial(tronco.name().replace("STRIPPED_", "")
+                        .replace("_LOG", "_SAPLING").replace("_WOOD", "_SAPLING"));
                 if (tronco == Material.MANGROVE_LOG) {
                     muda = Material.MANGROVE_PROPAGULE;
                 }
                 if (tronco == Material.CRIMSON_STEM || tronco == Material.WARPED_STEM) {
                     muda = null;
                 }
-                if (muda == null || !muda.isBlock()) break;
+                if (muda == null || !muda.isBlock())
+                    break;
                 b.setType(muda);
                 break;
             }
             case 1: {
                 Ageable ag;
                 BlockData fila = b.getBlockData();
-                if (!(fila instanceof Ageable) || (ag = (Ageable)fila).getAge() < ag.getMaximumAge()) {
+                if (!(fila instanceof Ageable) || (ag = (Ageable) fila).getAge() < ag.getMaximumAge()) {
                     return;
                 }
                 this.quebrar(b);
@@ -623,14 +697,15 @@ implements Listener {
             case 2: {
                 BlockData fila;
                 if (b.getType() == Material.SWEET_BERRY_BUSH && (fila = b.getBlockData()) instanceof Ageable) {
-                    Ageable ag = (Ageable)fila;
+                    Ageable ag = (Ageable) fila;
                     ag.setAge(1);
                     b.setBlockData(ag);
                     this.ganhar(r, "comida", 2);
                     b.getWorld().playSound(b.getLocation(), Sound.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, 1.0f, 1.0f);
                     break;
                 }
-                if (b.getType() != Material.MELON && b.getType() != Material.PUMPKIN) break;
+                if (b.getType() != Material.MELON && b.getType() != Material.PUMPKIN)
+                    break;
                 this.quebrar(b);
                 b.setType(Material.AIR);
                 this.ganhar(r, "comida", 3);
@@ -659,7 +734,7 @@ implements Listener {
                 break;
             }
             case 4: {
-                LivingEntity pr = (LivingEntity)t.presa;
+                LivingEntity pr = (LivingEntity) t.presa;
                 if (pr == null || !pr.isValid()) {
                     return;
                 }
@@ -667,7 +742,8 @@ implements Listener {
                 boolean vaca = pr instanceof Cow;
                 pr.damage(1000.0, m);
                 this.ganhar(r, "comida", 2);
-                if (!vaca) break;
+                if (!vaca)
+                    break;
                 this.ganhar(r, "couro", 1);
                 break;
             }
@@ -690,7 +766,8 @@ implements Listener {
     public void morteCaca(EntityDeathEvent e) {
         EntityDamageByEntityEvent ed;
         EntityDamageEvent entityDamageEvent = e.getEntity().getLastDamageCause();
-        if (entityDamageEvent instanceof EntityDamageByEntityEvent && this.p.vida.papel((ed = (EntityDamageByEntityEvent)entityDamageEvent).getDamager()) != null) {
+        if (entityDamageEvent instanceof EntityDamageByEntityEvent
+                && this.p.vida.papel((ed = (EntityDamageByEntityEvent) entityDamageEvent).getDamager()) != null) {
             e.getDrops().clear();
             e.setDroppedExp(0);
         }
@@ -725,4 +802,3 @@ implements Listener {
 
     }
 }
-

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Armas raciais em pixel art 32x32 com peças em 3D (14 raças × 3 tiers; o arco do elfo continua vanilla).
 
-Cada arma é desenhada como as do próprio jogo: um sprite que o Minecraft engrossa e vira 3D na mão
-(item/handheld). O sprite tem o dobro da resolução do vanilla, sombreado com variação de cor (sombra puxa
-para o azul, luz para o amarelo), contorno escuro da cor da peça e brilho na lâmina.
-Por cima vai um segundo modelo com peças em 3D de verdade (gemas e pomos) que saltam dos dois lados da
-lâmina; no tier III a gema emite luz. Os dois modelos se juntam na definição do item (minecraft:composite).
+Cada arma é um sprite 32x32 (o dobro do vanilla) pintado com relevo: a altura de cada pixel vem da
+distância até a borda da peça e a luz vem de cima à esquerda, então lâmina tem quina, guarda tem borda e
+cabo fica roliço. Por cima entram textura de material (riscos de forja, veio de madeira, couro trançado,
+pedra rachada, faceta de gema), sombra puxando para o azul e luz para o amarelo, contorno da cor da peça.
+O modelo é o sprite em blocos: cada trecho de fileira vira um elemento com a espessura da peça (lâmina
+fina no fio, cabo médio, guarda/osso salientes, gema bem saltada); no tier III gemas e runas emitem luz.
 
 Tiers: o I é a arma simples, o II ganha guarda trabalhada, detalhes em acento e incrustações, o III a forma
 mais imponente, runas que brilham e gema.
@@ -63,6 +64,7 @@ def rampa(rgb):
             tom(1.22, -0.10, -frio * 0.6), tom(1.5, -0.35, -frio)]
 
 def mistura(a, b, t): return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+def mul(c, f): return tuple(max(0, min(255, round(v * f))) for v in c)
 
 # ------------------------------------------------------------------ desenhos
 
@@ -72,6 +74,7 @@ def desenho(raca, t):
     p = []
     add = lambda f, mat, tipo='solido': p.append((f, mat, tipo))
     gemas = []   # (u, v, raio) das peças 3D
+    carimbos = []   # (u, v, desenho) pixel a pixel por cima
     if raca == 'humano':
         add(E(1.6, 0, 1.7, 1.7), 'acento')
         add(R(3, 8.6, -1.15, 1.15), 'couro', 'faixa')
@@ -138,17 +141,23 @@ def desenho(raca, t):
             for (u, v) in ((24.5, -4.5), (33.5, 4.5), (25, 4.8)): add(E(u, v, .75, .75), 'brilho', 'luz')
             gemas += [(29, 0, 1.6)]
     elif raca == 'orc':
-        add(R(0, 31, -1.15, 1.15), 'cabo', 'faixa'); add(R(2, 8, -1.35, 1.35), 'couro', 'faixa')
-        k = 1.0 if t < 3 else 1.12
+        add(R(0, 31, -1.15, 1.15), 'cabo', 'madeira'); add(R(2, 9, -1.4, 1.4), 'couro', 'couro')
+        if t >= 2: add(R(10, 11.6, -1.35, 1.35), 'osso')
+        k = 1.0 if t < 3 else 1.1
         cab = lambda pts: P(*[(18 + (u - 18) * k, v * k) for u, v in pts])
-        add(cab([(18, 1.1), (27, 1.1), (29.5, 5), (31, 9), (27, 10), (23, 9.4), (19, 10), (16.5, 9), (18, 5)]), 'metal', 'lamina')
+        frente = cab([(18, 1.1), (27, 1.1), (29.5, 5), (31, 9), (27, 10), (23, 9.4), (19, 10), (16.5, 9), (18, 5)])
+        if t == 1: frente = M(frente, U(E(25.2, 10.2, .9, .9), E(30.2, 7.2, .8, .8), E(20.6, 10.4, .7, .7)))   # dentes de batalha
+        add(frente, 'metal', 'lamina')
         if t >= 2: add(cab([(19, -1.1), (26, -1.1), (28, -4.5), (28.5, -7.4), (25, -6.8), (21, -7.4), (18, -4.5)]), 'metal', 'lamina')
-        add(R(31, 34.5, -.75, .75), 'metal', 'lamina')
-        if t >= 2: add(R(21.5, 23, 1.1, 8), 'acento')
+        add(R(17.5, 27.5, -1.7, 1.7), 'ferro')                                       # alvado
+        add(U(E(19.5, 3.4, .6, .6), E(24.5, 3.4, .6, .6), E(22, 6.6, .6, .6)), 'acento' if t == 1 else 'ferro')   # rebites
+        add(T(31, 35.4, -1.3, 1.3, 0, 0), 'osso', 'lamina')                           # ponta de osso
+        if t >= 2: add(cab([(21.6, 1.2), (23, 1.2), (24.4, 9.6), (23, 9.6)]), 'acento', 'pintura')   # pintura de guerra
         if t == 3:
-            add(U(E(24.5, 5, 1.1, 1.1), E(24.5, -4, 1, 1)), 'gema', 'luz')
-            for u in (20.5, 24.5, 28.5): add(P((u, 10.6), (u + 1, 9.6), (u + 2, 10.6)), 'metal', 'lamina')
-            gemas += [(22.2, 0, 1.4)]
+            for u in (19.5, 23.5, 27.5): add(cab([(u, 9.8), (u + 1, 11), (u + 2, 9.8)]), 'metal', 'lamina')
+            add(cab([(20.5, -2.2), (22, -2.2), (23.5, -6.4), (22, -6.4)]), 'gema', 'luz')
+            carimbos.append((25.6 * 1.0, 5.6, 'caveira'))
+            gemas += [(22.5, 0, 1.4)]
     elif raca == 'meio_gigante':
         if t == 1:
             add(R(0, 10, -1.35, 1.35), 'cabo', 'faixa')
@@ -218,7 +227,18 @@ def desenho(raca, t):
         add(U(R(10.4, 20, -1.4, 1.4), P((20, -1.4), (24, -1.8), (28.5, -.5), (31, 2.5), (31.5, 6), (30, 8.6), (29, 7), (29.2, 4), (27.5, 1.8), (24, .6), (20, 1.4))), 'metal', 'lamina')
         if t >= 2: add(R(11, 19, -.25, .25), 'gema', 'luz')
         if t == 3: add(E(9.7, 0, 1.2, 1.2), 'gema', 'gema'); gemas += [(9.7, 0, 1.3)]
-    return p, gemas
+    if raca in ESPELHAR:   # fio e cabeça para o lado de cima do cabo, como nas ferramentas do jogo
+        p = [((lambda f: (lambda u, v: f(u, -v)))(f), mat, tipo) for f, mat, tipo in p]
+        gemas = [(u, -v, r) for u, v, r in gemas]
+        carimbos = [(u, -v, n) for u, v, n in carimbos]
+    return p, gemas, carimbos
+
+# armas com lado: no jogo a cabeça do machado e o fio ficam acima do cabo (v negativo) e apontam para a frente na mão
+ESPELHAR = {'orc', 'goblin', 'mumia', 'licantropo'}
+
+CARIMBOS = {
+    'caveira': ([" ### ", "#####", "#o#o#", "#####", " # # "], {'#': 'osso', 'o': 'luz'}),
+}
 
 # ------------------------------------------------------------------ pintura
 
@@ -228,64 +248,111 @@ def uv(x, y):
 
 def px_de(u, v): return 2.5 + (u + v) / R2, 29.5 - (u - v) / R2
 
+def ruido(x, y, sem=0):
+    h = (x * 374761393 + y * 668265263 + sem * 2246822519) & 0xffffffff
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
+    return ((h ^ (h >> 16)) & 0xffff) / 0xffff
+
+LUZ = (-0.62, -0.62, 0.48)   # de cima à esquerda, um pouco de frente
+
 def pintar(raca, t):
     metal, cabo, acento, gema = PALETA[raca][t - 1]
     gema = gema or acento
     brilho = mistura(gema, (255, 255, 230), .45)
     pedra = (150, 146, 156) if t == 2 else (168, 152, 176)
-    couro = tuple(max(0, c - 26) for c in cabo)
-    rampas = {k: rampa(c) for k, c in dict(metal=metal, cabo=cabo, acento=acento, gema=gema, brilho=brilho, couro=couro, pedra=pedra).items()}
-    partes, gemas = desenho(raca, t)
+    couro = tuple(max(0, c - 30) for c in cabo)
+    cores = dict(metal=metal, cabo=cabo, acento=acento, gema=gema, brilho=brilho, couro=couro, pedra=pedra,
+                 osso=(226, 214, 186), ferro=mul(metal, .62))
+    rampas = {k: rampa(c) for k, c in cores.items()}
+    partes, gemas, carimbos = desenho(raca, t)
     dono = {}
     for y in range(S):
         for x in range(S):
             u, v = uv(x, y)
             for i, (f, mat, tipo) in enumerate(partes):
                 if f(u, v): dono[x, y] = i
+    # relevo: distância até a borda da própria peça (lâmina: até a borda da silhueta da lâmina)
+    def dist(x, y, i):
+        for d in range(1, 5):
+            for dx in range(-d, d + 1):
+                for dy in range(-d, d + 1):
+                    if max(abs(dx), abs(dy)) == d and dono.get((x + dx, y + dy)) != i: return d
+        return 5
+    alt = {}
+    for (x, y), i in dono.items():
+        f, mat, tipo = partes[i]
+        teto = 2.2 if tipo in ('lamina', 'luz') else 3.0
+        alt[x, y] = min(dist(x, y, i), teto) / teto
     img = Image.new('RGBA', (S, S)); pxs = img.load()
-    vazio = lambda x, y: (x, y) not in dono
+    lx, ly, lz = LUZ; ln = math.sqrt(lx * lx + ly * ly + lz * lz); lx, ly, lz = lx / ln, ly / ln, lz / ln
     for (x, y), i in dono.items():
         f, mat, tipo = partes[i]; r = rampas[mat]; u, v = uv(x, y)
-        mesma = lambda dx, dy: dono.get((x + dx, y + dy)) == i
-        tl = not mesma(0, -1) or not mesma(-1, 0)
-        br = not mesma(0, 1) or not mesma(1, 0)
+        h = lambda a, b: alt.get((a, b), 0.0) if dono.get((a, b)) == i else 0.0
+        gx = (h(x + 1, y) - h(x - 1, y)) * 1.6; gy = (h(x, y + 1) - h(x, y - 1)) * 1.6
+        nx, ny, nz = -gx, -gy, 1.0; nn = math.sqrt(nx * nx + ny * ny + nz * nz)
+        luz = (nx * lx + ny * ly + nz * lz) / nn            # plano = lz
+        luz = .52 + (luz - lz) * .95                         # plano fica no tom médio
         if tipo == 'lamina':
-            if vazio(x, y - 1) or vazio(x - 1, y): c = r[4]            # fio iluminado
-            elif vazio(x, y + 1) or vazio(x + 1, y): c = r[1]
-            else:
-                # lado de cima/esquerda da lâmina mais claro: compara com os vizinhos da mesma peça na normal
-                acima = sum(1 for k in range(1, 4) if dono.get((x - k, y - k)) == i)
-                abaixo = sum(1 for k in range(1, 4) if dono.get((x + k, y + k)) == i)
-                c = r[3] if acima < abaixo else r[2]
-        elif tipo == 'luz':
-            c = r[4] if (x + y) % 3 == 0 else r[3]
+            luz += .05 * (ruido(int(v * 2), 0, 7) - .5)        # riscos de forja ao longo da lâmina
+            if ruido(x, y, 3) > .96: luz += .18
+        elif tipo == 'madeira' or mat == 'cabo':
+            luz += .11 * math.sin(v * 3.1 + .7 * math.sin(u * .55)) + .05 * (ruido(x, y, 5) - .5)
+        elif tipo in ('couro', 'faixa'):
+            if int(u * 1.25 + v * .7) % 3 == 0: luz -= .2
+        elif tipo == 'pedra':
+            luz += .16 * (ruido(x, y, 11) - .5)
+            if (x - y) % 9 == 0 and ruido(x, y, 2) < .5: luz -= .3
         elif tipo == 'gema':
-            c = r[1] if br else r[3]
-            if tl and not br: c = r[4]
-        elif tipo == 'sulco':
-            c = r[1]
+            luz += .14 if (u + v) % 2 < 1 else -.04
+        elif tipo == 'pintura':
+            luz += .1 * (ruido(x, y, 9) - .5)
+        elif tipo == 'veio':
+            luz += .12 * math.sin(v * 2.4 + u * .2) + .07 * (ruido(x, y, 4) - .5)
+        if mat == 'osso': luz += .05
+        if tipo == 'luz':
+            c = r[4] if ruido(x, y, 1) > .45 else r[3]
         else:
-            c = r[3] if tl and not br else r[1] if br else r[2]
-            if tipo == 'faixa' and int(u * 1.4) % 3 == 0: c = r[1]
-            if tipo == 'osso' and int(u) % 6 == 0: c = r[3]
-            if tipo == 'veio' and (int(v * 1.6) + int(u / 3.2)) % 5 == 0 and not tl: c = r[1]
-            if tipo == 'pedra' and not tl and not br:
-                h = ((x * 7 + y * 5) ^ (x * y * 3)) % 13
-                c = r[1] if h == 0 else r[3] if h in (5, 9) else c
-                if (x - y) % 9 == 0 and h < 6: c = r[1]   # rachaduras
+            k = 1 if luz < .42 else 2 if luz < .6 else 3 if luz < .78 else 4
+            if tipo == 'pintura': k = min(k, 3)
+            c = r[k]
         pxs[x, y] = c + (255,)
-    # contorno: pixel vazio colado numa peça leva o tom mais escuro dela
+    for (cu, cv, nome) in carimbos:
+        linhas, pal = CARIMBOS[nome]; cx, cy = px_de(cu, cv)
+        x0, y0 = round(cx) - len(linhas[0]) // 2, round(cy) - len(linhas) // 2
+        for j, ln_ in enumerate(linhas):
+            for k_, ch in enumerate(ln_):
+                if ch == ' ': continue
+                rr = rampas['osso'] if pal[ch] == 'osso' else rampas['brilho']
+                tom = rr[4] if pal[ch] == 'luz' else (rr[3] if j < 2 else rr[2] if j < 4 else rr[1])
+                pxs[x0 + k_, y0 + j] = tom + (255,)
+                dono[x0 + k_, y0 + j] = dono.get((x0 + k_, y0 + j), 0)
+    vazio = lambda x, y: (x, y) not in dono
     for y in range(S):
         for x in range(S):
             if not vazio(x, y): continue
             viz = [dono[q] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if q in dono]
             if viz:
-                mat = partes[max(viz)][1]
-                pxs[x, y] = rampas[mat][0] + (255,)
+                pxs[x, y] = rampas[partes[max(viz)][1]][0] + (255,)
     if t >= 2:   # reflexo na ponta
-        ponta = max(dono, key=lambda q: uv(*q)[0])
-        pxs[ponta] = rampas['metal'][4] + (255,)
-    return img, gemas, rampas
+        ponta = max((q for q in dono if partes[dono[q]][2] == 'lamina'), key=lambda q: uv(*q)[0], default=None)
+        if ponta: pxs[ponta] = (255, 252, 236, 255)
+    espessura = {}
+    for (x, y), i in dono.items():
+        f, mat, tipo = partes[i]
+        if mat == 'gema' and tipo == 'gema': e = 2.6
+        elif tipo == 'luz': e = 1.2
+        elif tipo == 'lamina': e = 0.6 if alt.get((x, y), 0) < .5 else 1.0
+        elif tipo == 'pedra' or tipo == 'veio': e = 2.4
+        elif mat in ('acento', 'ferro', 'osso'): e = 1.8
+        else: e = 1.4
+        espessura[x, y] = e
+    for y in range(S):        # o contorno acompanha a peça vizinha mais fina
+        for x in range(S):
+            if (x, y) in espessura or img.getpixel((x, y))[3] == 0: continue
+            viz = [espessura[q] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if q in espessura]
+            espessura[x, y] = min(viz) if viz else 0.6
+    emite = {q for q, i in dono.items() if t == 3 and (partes[i][2] == 'luz' or partes[i][1] == 'gema')}
+    return img, gemas, rampas, espessura, emite
 
 # ------------------------------------------------------------------ modelos
 
@@ -307,19 +374,27 @@ def display(raca):
         'gui': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
     }
 
-def modelo_3d(chave, gemas, tier):
-    """Gemas e pomos em cubo, saltando dos dois lados do sprite; textura = o próprio sprite naquele ponto."""
+def modelo_voxel(chave, img, espessura, emite):
+    """Sprite em blocos: cada trecho de uma fileira com a mesma espessura vira um elemento.
+    Lâmina fina no fio e mais grossa no meio, cabo médio, guarda e osso salientes, gema bem saltada.
+    1 px do sprite = 0,5 unidade do modelo; a frente e o verso usam o próprio sprite."""
     els = []
-    for (u, v, r) in gemas:
-        x, y = px_de(u, v)                     # em pixels do sprite (0..32)
-        mx, my, h = x / 2, 16 - y / 2, max(.55, r * .45)
-        uvq = [round(max(0, min(16, x / 2 - h / 2)), 3), round(max(0, min(16, y / 2 - h / 2)), 3),
-               round(max(0, min(16, x / 2 + h / 2)), 3), round(max(0, min(16, y / 2 + h / 2)), 3)]
-        el = {'from': [round(mx - h, 3), round(my - h, 3), 6.6], 'to': [round(mx + h, 3), round(my + h, 3), 9.4],
-              'rotation': {'angle': 45, 'axis': 'z', 'origin': [round(mx, 3), round(my, 3), 8]},
-              'faces': {f: {'uv': uvq, 'texture': '#0'} for f in ('north', 'south', 'east', 'west', 'up', 'down')}}
-        if tier == 3: el['light_emission'] = 12
-        els.append(el)
+    for y in range(S):
+        x = 0
+        while x < S:
+            if img.getpixel((x, y))[3] == 0: x += 1; continue
+            e, luz = espessura.get((x, y), .6), (x, y) in emite
+            x1 = x
+            while x1 + 1 < S and img.getpixel((x1 + 1, y))[3] and espessura.get((x1 + 1, y), .6) == e and ((x1 + 1, y) in emite) == luz:
+                x1 += 1
+            u0, u1, v0, v1 = x / 2, (x1 + 1) / 2, y / 2, (y + 1) / 2
+            el = {'from': [u0, 16 - v1, round(8 - e / 2, 3)], 'to': [u1, 16 - v0, round(8 + e / 2, 3)],
+                  'faces': {'north': {'uv': [u1, v0, u0, v1], 'texture': '#0'}, 'south': {'uv': [u0, v0, u1, v1], 'texture': '#0'},
+                            'up': {'uv': [u0, v0, u1, v0 + .5], 'texture': '#0'}, 'down': {'uv': [u0, v0, u1, v0 + .5], 'texture': '#0'},
+                            'west': {'uv': [u0, v0, u0 + .5, v1], 'texture': '#0'}, 'east': {'uv': [u1 - .5, v0, u1, v1], 'texture': '#0'}}}
+            if luz: el['light_emission'] = 12
+            els.append(el)
+            x = x1 + 1
     return {'textures': {'0': f'reinos:item/armas/{chave}', 'particle': f'reinos:item/armas/{chave}'},
             'gui_light': 'front', 'elements': els}
 
@@ -333,25 +408,19 @@ def main():
     for raca in RACAS:
         for t in (1, 2, 3):
             k = f'{raca}_{t}'
-            img, gemas, _ = pintar(raca, t); imgs.append(img)
+            img, gemas, _, esp, emite = pintar(raca, t); imgs.append(img)
             buf = io.BytesIO(); img.save(buf, 'PNG')
             data[f'assets/reinos/textures/item/armas/{k}.png'] = buf.getvalue()
-            data[f'assets/reinos/models/item/armas/{k}.json'] = json.dumps(
-                {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'reinos:item/armas/{k}'}, 'display': display(raca)}, indent=1).encode()
-            modelos = [{'type': 'minecraft:model', 'model': f'reinos:item/armas/{k}'}]
-            if gemas:
-                m3 = modelo_3d(k, gemas, t); m3['display'] = display(raca)
-                data[f'assets/reinos/models/item/armas/{k}_3d.json'] = json.dumps(m3, indent=1).encode()
-                modelos.append({'type': 'minecraft:model', 'model': f'reinos:item/armas/{k}_3d'})
-            else:
-                data.pop(f'assets/reinos/models/item/armas/{k}_3d.json', None)
+            m = modelo_voxel(k, img, esp, emite); m['display'] = display(raca)
+            data[f'assets/reinos/models/item/armas/{k}.json'] = json.dumps(m, separators=(',', ':')).encode()
+            data.pop(f'assets/reinos/models/item/armas/{k}_3d.json', None)
             data[f'assets/reinos/items/armas/{k}.json'] = json.dumps(
-                {'model': modelos[0] if len(modelos) == 1 else {'type': 'minecraft:composite', 'models': modelos}}, indent=1).encode()
+                {'model': {'type': 'minecraft:model', 'model': f'reinos:item/armas/{k}'}}, indent=1).encode()
     tmp = PACK.with_suffix('.tmp')
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for n, b in sorted(data.items()): z.writestr(n, b)
     tmp.replace(PACK)
-    print(f'Armas: {len(imgs)} sprites 32x32; pack com {PACK.stat().st_size // 1024} KB')
+    print(f'Armas: {len(imgs)} armas 32x32 em blocos; pack com {PACK.stat().st_size // 1024} KB')
     if '--previa' in sys.argv:
         dest = sys.argv[sys.argv.index('--previa') + 1]
         esc = 5; cel = S * esc + 12

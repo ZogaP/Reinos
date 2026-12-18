@@ -159,6 +159,9 @@ commands:
     description: Abre ou mostra o placar do Torneio de Pesca com peixes raros e pesos.
     usage: /pesca [abrir]
     aliases: [torneiopesca]
+  necessidades:
+    description: Mostra o painel completo das necessidades dos cidadãos da vila (comida, casas, felicidade, estoque e clima).
+    aliases: [povo]
   reinos:
     description: Administração do REINOS.
     permission: reinos.admin

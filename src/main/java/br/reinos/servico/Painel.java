@@ -117,6 +117,10 @@ public final class Painel implements Listener {
             l.add(par("Cidadãos ", r.cidadaos() + " · lealdade " + r.lealdade + "%"));
         }
         if (j != null) l.add(par("Suas coroas ", formatar(j.coroas)));
+        if (r != null && p.necessidades != null) {
+            Component nec = p.necessidades.linhaPainel(r);
+            if (nec != null) l.add(nec);
+        }
         if (p.estacoes != null) {
             var es = p.estacoes.atual();
             l.add(Component.text(es.icone + " " + es.nome + " (Dia " + p.estacoes.diaNaEstacao() + "/" + p.estacoes.diasPorEstacao() + ")", es.cor));

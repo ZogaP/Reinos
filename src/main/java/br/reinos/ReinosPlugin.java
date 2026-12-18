@@ -122,6 +122,7 @@ public final class ReinosPlugin
     public br.reinos.servico.TorneioPesca torneioPesca;
     public br.reinos.servico.Lockpick lockpick;
     public br.reinos.servico.MadeiraSubmersa madeiraSubmersa;
+    public br.reinos.servico.NecessidadesVila necessidades;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
     public br.reinos.servico.PixQr pixQr;
@@ -294,6 +295,8 @@ public final class ReinosPlugin
         this.lockpick.iniciar();
         this.madeiraSubmersa = new br.reinos.servico.MadeiraSubmersa(this);
         this.madeiraSubmersa.iniciar();
+        this.necessidades = new br.reinos.servico.NecessidadesVila(this);
+        this.necessidades.iniciar();
         if (this.getCommand("estacao") != null) { this.getCommand("estacao").setExecutor(this.estacoes); this.getCommand("estacao").setTabCompleter(this.estacoes); }
         if (this.getCommand("posto") != null) { this.getCommand("posto").setExecutor(this.postos); this.getCommand("posto").setTabCompleter(this.postos); }
         if (this.getCommand("monumentos") != null) { this.getCommand("monumentos").setExecutor(this.monumentos); }
@@ -314,6 +317,7 @@ public final class ReinosPlugin
         if (this.getCommand("senado") != null) { this.getCommand("senado").setExecutor(this.senado); this.getCommand("senado").setTabCompleter(this.senado); }
         if (this.getCommand("cerco") != null) { this.getCommand("cerco").setExecutor(this.cerco); this.getCommand("cerco").setTabCompleter(this.cerco); }
         if (this.getCommand("pesca") != null) { this.getCommand("pesca").setExecutor(this.torneioPesca); this.getCommand("pesca").setTabCompleter(this.torneioPesca); }
+        if (this.getCommand("necessidades") != null) { this.getCommand("necessidades").setExecutor(this.necessidades); }
         this.rotina = new br.reinos.servico.Rotina(this);
         this.rotina.iniciar();
         Bukkit.getPluginManager().registerEvents(this.salao, this);

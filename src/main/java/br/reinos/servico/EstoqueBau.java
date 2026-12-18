@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -28,6 +29,8 @@ import org.bukkit.inventory.ItemStack;
 public final class EstoqueBau implements Listener {
     private final ReinosPlugin p;
     private final Map<String, Long> ultimoAvisoSemBau = new HashMap<>();
+    /** Cache do conteúdo real do Baú de Estoque para nunca zerar quando o chunk descarrega. */
+    private final Map<String, Map<String, Integer>> cacheBau = new HashMap<>();
 
     public EstoqueBau(ReinosPlugin p) {
         this.p = p;
@@ -44,8 +47,8 @@ public final class EstoqueBau implements Listener {
         return nome == null ? null : Material.matchMaterial(nome);
     }
 
-    /** Retorna o bloco do Baú de Estoque se definido, carregado e ainda for um Container (Baú/Barril). */
-    public Block blocoBau(Dados.Reino r) {
+    /** Retorna o bloco do Baú de Estoque. Se forcarChunk=true e o chunk estiver descarregado, carrega para leitura real. */
+    public Block blocoBau(Dados.Reino r, boolean forcarChunk) {
         if (r == null || r.npc || r.bauEstoque == null || r.bauEstoque.isBlank() || r.mundo == null) return null;
         World w = Bukkit.getWorld(r.mundo);
         if (w == null) return null;
@@ -55,7 +58,10 @@ public final class EstoqueBau implements Listener {
             int x = Integer.parseInt(pts[0].trim());
             int y = Integer.parseInt(pts[1].trim());
             int z = Integer.parseInt(pts[2].trim());
-            if (!w.isChunkLoaded(x >> 4, z >> 4)) return null;
+            if (!w.isChunkLoaded(x >> 4, z >> 4)) {
+                if (!forcarChunk) return null;
+                w.getChunkAt(x >> 4, z >> 4);
+            }
             Block b = w.getBlockAt(x, y, z);
             return b.getState() instanceof Container ? b : null;
         } catch (NumberFormatException e) {
@@ -63,10 +69,19 @@ public final class EstoqueBau implements Listener {
         }
     }
 
-    public Inventory inventarioBau(Dados.Reino r) {
-        Block b = blocoBau(r);
+    /** Retorna o bloco do Baú de Estoque se definido, carregado e ainda for um Container (Baú/Barril). */
+    public Block blocoBau(Dados.Reino r) {
+        return blocoBau(r, false);
+    }
+
+    public Inventory inventarioBau(Dados.Reino r, boolean forcarChunk) {
+        Block b = blocoBau(r, forcarChunk);
         if (b == null || !(b.getState() instanceof Container c)) return null;
         return c.getInventory(); // suporta Baú Duplo automaticamente!
+    }
+
+    public Inventory inventarioBau(Dados.Reino r) {
+        return inventarioBau(r, false);
     }
 
     /** Deposita itens reais no Baú de Estoque; o que não couber fica salvo em r.estoque até abrir espaço. */
@@ -135,17 +150,38 @@ public final class EstoqueBau implements Listener {
         return totalEntrou;
     }
 
-    /** Conta todos os itens reais dentro do Baú de Estoque agrupados por categoria. */
+    /** Conta todos os itens reais dentro do Baú de Estoque agrupados por categoria (nunca retorna vazio por chunk descarregado!). */
     public Map<String, Integer> conteudoBau(Dados.Reino r) {
+        if (r == null || r.npc || r.bauEstoque == null || r.bauEstoque.isBlank()) return Map.of();
+        Inventory inv = inventarioBau(r, false);
+        if (inv == null) {
+            // Se já temos cache recente, usa; senão carrega o chunk do baú 1x para ler o estoque real!
+            Map<String, Integer> cached = cacheBau.get(r.id);
+            if (cached != null) return new LinkedHashMap<>(cached);
+            inv = inventarioBau(r, true);
+            if (inv == null) return Map.of();
+        }
         Map<String, Integer> map = new LinkedHashMap<>();
-        Inventory inv = inventarioBau(r);
-        if (inv == null) return map;
         for (ItemStack it : inv.getContents()) {
             if (it == null || it.getType().isAir()) continue;
             String cat = Regras.categoria(it.getType().name());
             if (cat != null) map.merge(cat, it.getAmount(), Integer::sum);
         }
+        cacheBau.put(r.id, new LinkedHashMap<>(map));
         return map;
+    }
+
+    @EventHandler
+    public void fechouBau(InventoryCloseEvent e) {
+        if (e.getInventory().getLocation() == null) return;
+        Location loc = e.getInventory().getLocation();
+        for (Dados.Reino r : p.armazem.reinos.values()) {
+            if (r.npc || r.bauEstoque == null) continue;
+            Block b = blocoBau(r, false);
+            if (b != null && b.getWorld().equals(loc.getWorld()) && b.getLocation().distanceSquared(loc) <= 4.0) {
+                conteudoBau(r); // atualiza cache imediatamente ao fechar o Baú de Estoque!
+            }
+        }
     }
 
     /** Quantidade total disponível de uma categoria (dentro do baú físico + pendente em r.estoque). */
@@ -158,21 +194,22 @@ public final class EstoqueBau implements Listener {
     /** Deposita um ItemStack específico (ex.: loot de Posto Avançado ou Pedra Rúnica) direto no Baú de Estoque. */
     public boolean depositarItem(Dados.Reino r, ItemStack it) {
         if (r == null || it == null || it.getType().isAir()) return false;
-        Inventory inv = inventarioBau(r);
+        Inventory inv = inventarioBau(r, true);
         if (inv == null) return false;
         Map<Integer, ItemStack> sobra = inv.addItem(it.clone());
+        conteudoBau(r);
         return sobra.isEmpty();
     }
 
     public boolean temBau(Dados.Reino r) {
-        return inventarioBau(r) != null;
+        return r != null && !r.npc && r.bauEstoque != null && !r.bauEstoque.isBlank();
     }
 
     /** Retira itens reais do Baú de Estoque primeiro e depois do saldo pendente em r.estoque. */
     public int retirar(Dados.Reino r, String categoria, int qtd) {
         if (r == null || qtd <= 0) return 0;
         int falta = qtd;
-        Inventory inv = inventarioBau(r);
+        Inventory inv = inventarioBau(r, true);
         if (inv != null) {
             for (int i = 0; i < inv.getSize() && falta > 0; i++) {
                 ItemStack it = inv.getItem(i);
@@ -183,6 +220,7 @@ public final class EstoqueBau implements Listener {
                 else it.setAmount(it.getAmount() - tirar);
                 falta -= tirar;
             }
+            conteudoBau(r);
         }
         if (falta > 0) {
             int pend = r.estoque.getOrDefault(categoria, 0);
@@ -230,6 +268,7 @@ public final class EstoqueBau implements Listener {
                 return;
             }
             r.bauEstoque = null;
+            cacheBau.remove(r.id);
             p.armazem.salvar();
             pl.sendMessage(Component.text("Baú de Estoque desvinculado. Mire em outro baú/barril e use /reino estoque para definir um novo.", NamedTextColor.YELLOW));
             return;
@@ -248,6 +287,7 @@ public final class EstoqueBau implements Listener {
             p.armazem.salvar();
             p.reinos.recolherParaEstoque(r);
             int entrou = despejarPendentes(r);
+            conteudoBau(r);
             mirado.getWorld().playSound(mirado.getLocation(), Sound.BLOCK_CHEST_CLOSE, 1.0f, 1.1f);
             mirado.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, mirado.getLocation().add(0.5, 1.1, 0.5), 14, 0.4, 0.3, 0.4);
             pl.sendMessage(Component.text("✔ Baú de Estoque de " + r.nome + " definido em " + r.bauEstoque + "!"
@@ -292,6 +332,7 @@ public final class EstoqueBau implements Listener {
             return;
         }
         r.bauEstoque = null;
+        cacheBau.remove(r.id);
         p.armazem.salvar();
         pl.sendMessage(Component.text("Baú de Estoque removido. Mire em outro baú e use /reino estoque para definir um novo.", NamedTextColor.YELLOW));
     }

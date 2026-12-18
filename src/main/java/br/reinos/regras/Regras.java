@@ -203,7 +203,7 @@ public final class Regras {
         if (m.equals("LEATHER")) {
             return "couro";
         }
-        if (m.equals("BREAD") || m.equals("WHEAT") || m.equals("APPLE") || m.equals("CARROT") || m.equals("POTATO") || m.equals("BAKED_POTATO") || m.startsWith("COOKED_") || m.equals("BEEF") || m.equals("PORKCHOP") || m.equals("CHICKEN") || m.equals("MUTTON") || m.equals("SWEET_BERRIES") || m.equals("BEETROOT") || m.equals("MELON_SLICE") || m.equals("COD") || m.equals("SALMON")) {
+        if (m.equals("BREAD") || m.equals("WHEAT") || m.equals("APPLE") || m.equals("GOLDEN_APPLE") || m.equals("CARROT") || m.equals("GOLDEN_CARROT") || m.equals("POTATO") || m.equals("BAKED_POTATO") || m.startsWith("COOKED_") || m.equals("BEEF") || m.equals("PORKCHOP") || m.equals("CHICKEN") || m.equals("MUTTON") || m.equals("RABBIT") || m.equals("SWEET_BERRIES") || m.equals("GLOW_BERRIES") || m.equals("BEETROOT") || m.equals("MELON_SLICE") || m.equals("COD") || m.equals("SALMON") || m.equals("TROPICAL_FISH") || m.equals("PUMPKIN_PIE") || m.equals("COOKIE") || m.equals("CAKE") || m.equals("DRIED_KELP") || m.equals("HONEY_BOTTLE") || m.endsWith("_STEW") || m.endsWith("_SOUP")) {
             return "comida";
         }
         return null;

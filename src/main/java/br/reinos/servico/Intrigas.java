@@ -64,8 +64,14 @@ public final class Intrigas {
             double daColheita = Math.min((double)come, r.producao.getOrDefault("comida", 0.0));
             r.producao.merge("comida", -daColheita, Double::sum);
             int resto = (int)Math.ceil((double)come - daColheita);
-            int tem = r.estoque.getOrDefault("comida", 0);
-            r.estoque.put("comida", Math.max(0, tem - resto));
+            if (resto > 0) {
+                if (this.estoqueBau != null) {
+                    this.estoqueBau.retirar(r, "comida", resto);
+                } else {
+                    int tem = r.estoque.getOrDefault("comida", 0);
+                    r.estoque.put("comida", Math.max(0, tem - resto));
+                }
+            }
             r.ultimoConsumo = t;
         }
         double comidaPorCidadao = this.comidaDisponivel(r) / (double)Math.max(1, r.cidadaos());

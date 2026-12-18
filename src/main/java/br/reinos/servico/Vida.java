@@ -261,14 +261,28 @@ implements Listener {
                 }
                 ++qtdCid;
             }
+            int minGuardas = Math.max(0, this.p.getConfig().getInt("cidadaos.guardas-minimo", 2));
+            int alvoGuardas = Math.max(qtdGuardas, Math.min(4, minGuardas + Math.max(0, (r.nivel - 1) / 2)));
+            // Substitui antigos guardas IronGolem pelos novos villagers guardas da raça
+            guardas.removeIf(e -> {
+                if (e instanceof IronGolem) {
+                    e.remove();
+                    return true;
+                }
+                return false;
+            });
             HashSet<Integer> existentes = new HashSet<Integer>();
             for (Entity e : cid) {
                 existentes.add(e.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1));
             }
+            HashSet<Integer> guardasExist = new HashSet<Integer>();
+            for (Entity e : guardas) {
+                guardasExist.add(e.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1));
+            }
             while (cid.size() > qtdCid) {
                 ((Entity)cid.remove(cid.size() - 1)).remove();
             }
-            while (guardas.size() > qtdGuardas) {
+            while (guardas.size() > alvoGuardas) {
                 ((Entity)guardas.remove(guardas.size() - 1)).remove();
             }
             int criados = cid.size();
@@ -278,8 +292,12 @@ implements Listener {
                 this.criarCidadao(r, i, pr, c);
                 ++criados;
             }
-            for (int g = guardas.size(); g < qtdGuardas; ++g) {
-                this.criarGuarda(r, c);
+            int gCriados = guardas.size();
+            for (int g = 0; g < alvoGuardas && gCriados < alvoGuardas; ++g) {
+                int idxG = 100 + g;
+                if (guardasExist.contains(idxG)) continue;
+                this.criarGuarda(r, idxG, c);
+                ++gCriados;
             }
             if (r.npc && rei.isEmpty()) {
                 this.criarRei(r, c);
@@ -297,7 +315,7 @@ implements Listener {
                 String pa = this.papel(e);
                 if (!(e instanceof Mob)) continue;
                 Mob mob = (Mob)e;
-                if (!"cidadao".equals(pa) && !"rei".equals(pa) && !"mercador".equals(pa)) continue;
+                if (!"cidadao".equals(pa) && !"rei".equals(pa) && !"mercador".equals(pa) && !"guarda".equals(pa)) continue;
                 this.p.corpos.vestir(mob, r, pa, e.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, 0));
             }
             double lim = r.raio();
@@ -347,18 +365,34 @@ implements Listener {
         });
     }
 
-    private void criarGuarda(Dados.Reino r, Location c) {
-        Location nascimento=this.chao(c, Math.max(4.0, (double)r.raio() * 0.5));
-        if(p.rotina!=null)nascimento=p.rotina.nascimento(r,nascimento);
-        if(nascimento==null)return;
-        c.getWorld().spawn(nascimento, IronGolem.class, g -> {
-            this.marcar((Entity)g, r, "guarda", -1);
-            g.setPlayerCreated(true);
+    private void criarGuarda(Dados.Reino r, int indice, Location c) {
+        Raca raca = this.racaDo(r);
+        Location nascimento = this.chao(c, Math.max(4.0, (double)r.raio() * 0.45));
+        if (raca == Raca.TRITAO && this.p.rotina != null) {
+            nascimento = this.p.rotina.localSubmerso(r, c);
+        }
+        if (nascimento == null) return;
+        c.getWorld().spawn(nascimento, Villager.class, g -> {
+            this.marcar((Entity)g, r, "guarda", indice);
+            if (this.p.rotina != null) this.p.rotina.preparar(g, raca);
+            AttributeInstance maxHp = g.getAttribute(Attribute.MAX_HEALTH);
+            if (maxHp != null) {
+                maxHp.setBaseValue(40.0 + Math.max(0.0, raca.vidaExtra));
+                g.setHealth(maxHp.getValue());
+            }
+            g.setProfession(Villager.Profession.WEAPONSMITH);
+            g.setVillagerType(Vida.tipo(raca));
+            g.setVillagerLevel(Math.min(5, Math.max(2, r.nivel)));
+            g.setRecipes(List.of());
             g.setPersistent(true);
             g.setRemoveWhenFarAway(false);
-            g.customName(Component.text("Guarda de " + r.nome, (TextColor)NamedTextColor.GRAY));
+            String nome = NOMES[(indice + r.id.hashCode() & Integer.MAX_VALUE) % NOMES.length];
+            g.customName(Component.text("\u26e8 Guarda \u00b7 " + nome, (TextColor)NamedTextColor.AQUA));
             g.setCustomNameVisible(true);
-            this.escalar((LivingEntity)g, 0.65);
+            if (g.getEquipment() != null) {
+                g.getEquipment().setItemInMainHand(new org.bukkit.inventory.ItemStack(r.nivel >= 4 ? Material.DIAMOND_SWORD : Material.IRON_SWORD));
+            }
+            this.escalar((LivingEntity)g, raca.escala);
         });
     }
 
@@ -736,6 +770,13 @@ implements Listener {
             if (this.p.mercadorVila != null) {
                 this.p.mercadorVila.abrirLoja(pl, r);
             }
+        } else if ("guarda".equals(pa)) {
+            String st = this.p.guardas != null ? this.p.guardas.status(en) : "Patrulhando a vila.";
+            double hp = en instanceof LivingEntity le ? le.getHealth() : 40.0;
+            Component nomeExibir = en.customName() != null ? en.customName() : Component.text("Guarda", NamedTextColor.AQUA);
+            pl.sendMessage(Component.text("\u00bb ", NamedTextColor.AQUA)
+                    .append(nomeExibir)
+                    .append(Component.text(" de " + r.nome + " (" + (int) Math.ceil(hp / 2.0) + " ❤) — " + st, NamedTextColor.GRAY)));
         } else if ("cidadao".equals(pa) && en.customName() != null) {
             if (this.p.eventos != null && this.p.eventos.clicouCidadao(pl, en, r)) {
                 return;

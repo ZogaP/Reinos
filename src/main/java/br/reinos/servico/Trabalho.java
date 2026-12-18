@@ -519,7 +519,7 @@ public final class Trabalho
                 if (!(e instanceof Mob) || this.p.construtor.ocupadoEmObra(e.getUniqueId()))
                     continue;
                 Mob m = (Mob) e;
-                if (!"cidadao".equals(papel) && !"guarda".equals(papel)
+                if (!"cidadao".equals(papel)
                         || m instanceof Villager && (v = (Villager) m).isSleeping())
                     continue;
                 if (this.p.rotina != null && !this.p.rotina.podeTrabalhar(m)) {

@@ -33,8 +33,8 @@ import org.bukkit.inventory.*;
 public final class Lockpick implements Listener {
 
     public static final int MAX_ERROS = 3;
-    private static final long JANELA_ARROMBADO_MS = 60_000L;
-    private static final long RECARGA_FALHA_MS = 30_000L;
+    private static final long JANELA_ARROMBADO_MS = 20_000L;
+    private static final long RECARGA_FALHA_MS = 20_000L;
 
     public static final class Sessao {
         public final UUID ladrao;

@@ -36,10 +36,10 @@ def faces_caixa(o, s, uv, infl=0.0):
         ([P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], (u + d + w, v, w, d), (0, -1, 0)),
     ]
 
-def faces_modelo(modelo, tex):
+def faces_modelo(modelo, tex, conv=None):
     """Elementos do modelo de item (0..16) -> espaço da cabeça (16 un. = 10 px, centrado na cabeça)."""
     k = 10 / 16
-    conv = lambda x, y, z: (-(x - 8) * k, 28 + (y - 8) * k, (z - 8) * k)
+    conv = conv or (lambda x, y, z: (-(x - 8) * k, 28 + (y - 8) * k, (z - 8) * k))
     out = []
     tw, th = tex.size
     for e in modelo['elements']:
@@ -132,7 +132,8 @@ def personagem(skin_path, modelo=None, tex=None):
         faces += [(c, r, n, sk) for c, r, n in faces_caixa(o, s, uv)]
         faces += [(c, r, n, sk) for c, r, n in faces_caixa(o, s, uv2, 0.5 if s[0] == 8 and s[1] == 8 else 0.25)]
     if modelo:
-        faces += faces_modelo(json.load(open(modelo)), Image.open(tex).convert('RGBA'))
+        t = Image.open(tex).convert('RGBA')
+        faces += faces_modelo(json.load(open(modelo)), t.crop((0, 0, t.width, t.width)))  # textura animada: primeiro quadro
     return faces
 
 if __name__ == '__main__':

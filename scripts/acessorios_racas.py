@@ -2,6 +2,7 @@
 """Acessórios 3D das raças que não tinham nenhum: anão, meio-gigante, morto-vivo, múmia e vampiro.
 
 Gera modelo, textura, definição do item e nomes dentro de src/main/resources/REINOS-pack.zip.
+Depois de rodar este, rode scripts/animar_acessorios.py para recolocar a animação da gola do vampiro.
 Pode rodar de novo: substitui só os arquivos destes acessórios.
 
 Medidas: o modelo usa 0..16 em cada eixo; na cabeça, 16 unidades = 10 pixels de skin, centrado nela.

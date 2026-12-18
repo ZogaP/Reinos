@@ -79,6 +79,7 @@ implements Listener {
     public br.reinos.servico.Aventura aventura;
     public br.reinos.servico.Poderes poderes;
     public br.reinos.servico.Combate combate;
+    public br.reinos.servico.Duelos duelos;
     public br.reinos.servico.MateriaisObras materiais;
     public br.reinos.servico.ArmasRaciais armas;
     public br.reinos.servico.PassivasArmas passivasArmas;
@@ -160,6 +161,9 @@ implements Listener {
         this.getCommand("perfil").setExecutor(this.perfil);
         this.getCommand("recompensa").setExecutor(this.perfil);
         Bukkit.getPluginManager().registerEvents(this.perfil, this);
+        this.duelos = new br.reinos.servico.Duelos(this);
+        this.getCommand("duelo").setExecutor(this.duelos);
+        Bukkit.getPluginManager().registerEvents(this.duelos, this);
         br.reinos.servico.Correio correio = new br.reinos.servico.Correio(this);
         this.getCommand("carta").setExecutor(correio);
         this.getCommand("cartas").setExecutor(correio);
@@ -457,6 +461,9 @@ implements Listener {
             : e.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player player ? player : null;
         if (atk == null || atk.equals(v)) {
             return;
+        }
+        if (this.duelos != null && this.duelos.duelando(atk, v)) {
+            return;   // duelo combinado: vale sem guerra e até entre aliados
         }
         Dados.Reino ra = this.armazem.reinoDe(atk.getUniqueId());
         Dados.Reino rv = this.armazem.reinoDe(v.getUniqueId());

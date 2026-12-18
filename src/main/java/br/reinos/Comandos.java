@@ -171,6 +171,15 @@ TabCompleter {
                     return;
                 }
                 Location l = pl.getLocation();
+                int raioSpawn = this.p.raioSpawnProtegido();
+                if (raioSpawn > 0 && !pl.hasPermission("reinos.admin.territorio") && l.getWorld().getEnvironment() == org.bukkit.World.Environment.NORMAL && !l.getWorld().getName().equals(br.reinos.servico.Salao.MUNDO)) {
+                    int distSpawn = this.p.distanciaDoSpawn(l);
+                    int minDist = raioSpawn + br.reinos.regras.Regras.raioTerritorio(1);
+                    if (distSpawn < minDist) {
+                        Comandos.msg(pl, new Reinos.R(false, "Muito perto do Spawn! Afaste-se pelo menos " + minDist + " blocos do Spawn para fundar um reino (você está a " + distSpawn + ")."));
+                        break;
+                    }
+                }
                 Reinos.R fundacao = this.p.reinos.fundar(pl.getUniqueId(), pl.getName(), String.join(" ", Arrays.copyOfRange(a, 1, a.length)), l.getWorld().getName(), l.getBlockX(), l.getBlockY(), l.getBlockZ());
                 Comandos.msg(pl, fundacao);
                 if (fundacao.ok()) {
@@ -427,6 +436,16 @@ TabCompleter {
                     return;
                 }
                 boolean gratis = a.length >= 3 && a[2].equalsIgnoreCase("gratis") && pl.hasPermission("reinos.admin");
+                int raioSpawn = this.p.raioSpawnProtegido();
+                org.bukkit.World wr = Bukkit.getWorld(r.mundo);
+                if (raioSpawn > 0 && !gratis && !pl.hasPermission("reinos.admin.territorio") && wr != null && wr.getEnvironment() == org.bukkit.World.Environment.NORMAL) {
+                    Location sp = wr.getSpawnLocation();
+                    double distCentro = Math.hypot(r.x - sp.getBlockX(), r.z - sp.getBlockZ());
+                    if (distCentro < (double)(r.raio() + blocos + raioSpawn)) {
+                        Comandos.msg(pl, new Reinos.R(false, "Essa expansão invadiria a área protegida do Spawn (" + raioSpawn + " blocos)."));
+                        break;
+                    }
+                }
                 Reinos.R res = this.p.reinos.expandir(pl.getUniqueId(), blocos, custoPorBloco, raioMax, gratis);
                 Comandos.msg(pl, res);
                 if (res.ok()) {

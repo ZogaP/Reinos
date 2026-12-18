@@ -201,6 +201,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                             continue;
                         if (p.trabalho != null && p.trabalho.colocadoPorJogador(viz))
                             continue;
+                        if (p.bloqueadoNoSpawn(pl, viz.getLocation()))
+                            continue;
                         Dados.Reino dono = p.reinos.reinoEm(viz.getWorld().getName(), viz.getX(), viz.getZ());
                         if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono)
                                 && !pl.hasPermission("reinos.admin.territorio"))
@@ -296,6 +298,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                         if (!ehMinerio(viz.getType()) || !mesmoMinerio(tipo, viz.getType()) || !vistos.add(viz))
                             continue;
                         if (p.trabalho != null && p.trabalho.colocadoPorJogador(viz))
+                            continue;
+                        if (p.bloqueadoNoSpawn(pl, viz.getLocation()))
                             continue;
                         Dados.Reino dono = p.reinos.reinoEm(viz.getWorld().getName(), viz.getX(), viz.getZ());
                         if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono)
@@ -728,6 +732,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                         continue;
                     if (b.getState() instanceof org.bukkit.block.Container)
                         continue;
+                    if (p.bloqueadoNoSpawn(pl, b.getLocation()))
+                        continue;
                     Dados.Reino dono = p.reinos.reinoEm(w.getName(), x, z);
                     if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono)
                             && !pl.hasPermission("reinos.admin.territorio"))
@@ -773,6 +779,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             while (!fila.isEmpty() && nesteTique < 20) {
                 Block b = fila.poll();
                 if (!ferramentaCompativel(tipoFerr, b.getType()) || b.getState() instanceof org.bukkit.block.Container)
+                    continue;
+                if (p.bloqueadoNoSpawn(pl, b.getLocation()))
                     continue;
                 Dados.Reino dono = p.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ());
                 if (dono != null && !p.reinos.temAcesso(pl.getUniqueId(), dono)

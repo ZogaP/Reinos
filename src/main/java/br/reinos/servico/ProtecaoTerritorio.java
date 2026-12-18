@@ -45,7 +45,12 @@ public final class ProtecaoTerritorio implements Listener {
 
     private boolean pode(Player pl, Location l) {
         if (pl.hasPermission("reinos.admin.territorio")) return true;
+        if (p.noSpawnProtegido(l)) return false;
         return p.reinos.temAcesso(pl.getUniqueId(), dono(l));
+    }
+
+    private boolean areaProtegida(Location l) {
+        return p.noSpawnProtegido(l) || dono(l) != null;
     }
 
     private boolean ligado(String chave) {
@@ -87,9 +92,9 @@ public final class ProtecaoTerritorio implements Listener {
     /** Tira da lista os blocos de território onde o responsável não pode mexer. Sem responsável (creeper, TNT por redstone), protege todo território. */
     private void filtrar(List<Block> blocos, Player quem) {
         blocos.removeIf(b -> {
-            Dados.Reino r = dono(b.getLocation());
-            if (r == null) return false;
-            return quem == null || !pode(quem, b.getLocation());
+            Location l = b.getLocation();
+            if (!areaProtegida(l)) return false;
+            return quem == null || !pode(quem, l);
         });
     }
 
@@ -98,7 +103,7 @@ public final class ProtecaoTerritorio implements Listener {
         if (!ligado("explosoes")) return;
         // enderman pegando bloco, zumbi quebrando porta, wither, ravager, traça
         if (!(e.getEntity() instanceof Monster) && !(e.getEntity() instanceof Wither) && !(e.getEntity() instanceof EnderDragon)) return;
-        if (dono(e.getBlock().getLocation()) != null) e.setCancelled(true);
+        if (areaProtegida(e.getBlock().getLocation())) e.setCancelled(true);
     }
 
     // ================================================================ baldes
@@ -132,14 +137,14 @@ public final class ProtecaoTerritorio implements Listener {
             return;
         }
         switch (e.getCause()) {
-            case SPREAD, LAVA, LIGHTNING, FIREBALL -> { if (dono(l) != null) e.setCancelled(true); }
+            case SPREAD, LAVA, LIGHTNING, FIREBALL -> { if (areaProtegida(l)) e.setCancelled(true); }
             default -> { }
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void queimar(BlockBurnEvent e) {
-        if (ligado("fogo") && dono(e.getBlock().getLocation()) != null) e.setCancelled(true);
+        if (ligado("fogo") && areaProtegida(e.getBlock().getLocation())) e.setCancelled(true);
     }
 
     // ================================================================ pistões
@@ -157,10 +162,12 @@ public final class ProtecaoTerritorio implements Listener {
     /** Pistão só move blocos dentro do mesmo território dele (ou entre terras sem dono). */
     private boolean cruzaFronteira(Block pistao, List<Block> movidos, BlockFace dir) {
         Dados.Reino aqui = dono(pistao.getLocation());
+        boolean spawnAqui = p.noSpawnProtegido(pistao.getLocation());
         Block cabeca = pistao.getRelative(dir);
-        if (dono(cabeca.getLocation()) != aqui) return true;
+        if (dono(cabeca.getLocation()) != aqui || p.noSpawnProtegido(cabeca.getLocation()) != spawnAqui) return true;
         for (Block b : movidos) {
-            if (dono(b.getLocation()) != aqui || dono(b.getRelative(dir).getLocation()) != aqui) return true;
+            if (dono(b.getLocation()) != aqui || dono(b.getRelative(dir).getLocation()) != aqui
+                    || p.noSpawnProtegido(b.getLocation()) != spawnAqui || p.noSpawnProtegido(b.getRelative(dir).getLocation()) != spawnAqui) return true;
         }
         return false;
     }
@@ -179,7 +186,7 @@ public final class ProtecaoTerritorio implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void arrancarExplosao(HangingBreakEvent e) {
-        if (ligado("explosoes") && e.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION && dono(e.getEntity().getLocation()) != null) {
+        if (ligado("explosoes") && e.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION && areaProtegida(e.getEntity().getLocation())) {
             e.setCancelled(true);
         }
     }

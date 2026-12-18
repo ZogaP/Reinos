@@ -442,9 +442,36 @@ implements Listener {
         e.renderer((fonte, nome, mensagem, viewer) -> Component.textOfChildren(prefixo, nome.colorIfAbsent(NamedTextColor.WHITE), Component.text(": ", (TextColor)NamedTextColor.GRAY), mensagem.colorIfAbsent(NamedTextColor.WHITE)));
     }
 
+    public int raioSpawnProtegido() {
+        return Math.max(0, this.getConfig().getInt("protecao.raio-spawn", 300));
+    }
+
+    public boolean noSpawnProtegido(Location l) {
+        int raio = this.raioSpawnProtegido();
+        if (raio <= 0 || l == null || l.getWorld() == null) return false;
+        World w = l.getWorld();
+        if (w.getEnvironment() != World.Environment.NORMAL || w.getName().equals(Salao.MUNDO)) return false;
+        Location sp = w.getSpawnLocation();
+        return Math.hypot(l.getBlockX() - sp.getBlockX(), l.getBlockZ() - sp.getBlockZ()) < raio;
+    }
+
+    public boolean bloqueadoNoSpawn(Player pl, Location l) {
+        if (pl != null && pl.hasPermission("reinos.admin.territorio")) return false;
+        return this.noSpawnProtegido(l);
+    }
+
+    public int distanciaDoSpawn(Location l) {
+        if (l == null || l.getWorld() == null) return 0;
+        Location sp = l.getWorld().getSpawnLocation();
+        return (int)Math.floor(Math.hypot(l.getBlockX() - sp.getBlockX(), l.getBlockZ() - sp.getBlockZ()));
+    }
+
     private boolean podeMexer(Player pl, Location l) {
         if (pl.hasPermission("reinos.admin.territorio")) {
             return true;
+        }
+        if (this.noSpawnProtegido(l)) {
+            return false;
         }
         Dados.Reino dono = this.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ());
         return this.reinos.temAcesso(pl.getUniqueId(), dono);
@@ -452,7 +479,13 @@ implements Listener {
 
     @EventHandler(ignoreCancelled=true)
     public void quebrar(BlockBreakEvent e) {
-        if (!this.podeMexer(e.getPlayer(), e.getBlock().getLocation())) {
+        Location l = e.getBlock().getLocation();
+        if (this.bloqueadoNoSpawn(e.getPlayer(), l)) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("Área do Spawn protegida! Afaste-se " + this.raioSpawnProtegido() + " blocos para construir (atual: " + this.distanciaDoSpawn(l) + ").", (TextColor)NamedTextColor.RED));
+            return;
+        }
+        if (!this.podeMexer(e.getPlayer(), l)) {
             e.setCancelled(true);
             e.getPlayer().sendActionBar(Component.text("Territ\u00f3rio de outro reino.", (TextColor)NamedTextColor.RED));
         }
@@ -460,7 +493,13 @@ implements Listener {
 
     @EventHandler(ignoreCancelled=true)
     public void colocar(BlockPlaceEvent e) {
-        if (!this.podeMexer(e.getPlayer(), e.getBlock().getLocation())) {
+        Location l = e.getBlock().getLocation();
+        if (this.bloqueadoNoSpawn(e.getPlayer(), l)) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Component.text("Área do Spawn protegida! Afaste-se " + this.raioSpawnProtegido() + " blocos para construir (atual: " + this.distanciaDoSpawn(l) + ").", (TextColor)NamedTextColor.RED));
+            return;
+        }
+        if (!this.podeMexer(e.getPlayer(), l)) {
             e.setCancelled(true);
             e.getPlayer().sendActionBar(Component.text("Territ\u00f3rio de outro reino.", (TextColor)NamedTextColor.RED));
         }

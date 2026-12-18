@@ -131,6 +131,8 @@ protecao:
   pistoes: true
   # molduras, suportes de armadura, animais de criação e domesticados
   entidades: true
+  # raio ao redor do Spawn do mundo principal onde jogadores comuns não podem construir/quebrar nem fundar reinos (0 = desligado)
+  raio-spawn: 300
 
 territorio:
   aviso-entrada: true

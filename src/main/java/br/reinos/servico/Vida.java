@@ -253,13 +253,11 @@ implements Listener {
                 rei.add(e);
             }
             int qtdGuardas = 0;
-            int qtdCid = 0;
+            int qtdCid = alvo;
             for (int i = 0; i < alvo; ++i) {
                 if (Regras.profissaoDoCidadao(i, r.nivel) == Regras.Profissao.GUARDA) {
                     ++qtdGuardas;
-                    continue;
                 }
-                ++qtdCid;
             }
             int minGuardas = Math.max(0, this.p.getConfig().getInt("cidadaos.guardas-minimo", 2));
             int extrasQuartel = this.p.monumentos != null ? this.p.monumentos.guardasExtras(r) : 0;
@@ -280,16 +278,22 @@ implements Listener {
             for (Entity e : guardas) {
                 guardasExist.add(e.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1));
             }
-            while (cid.size() > qtdCid) {
-                ((Entity)cid.remove(cid.size() - 1)).remove();
+            boolean escaneandoCasas = !r.npc && this.p.evolucao != null && this.p.evolucao.examinando(r);
+            if (!escaneandoCasas) {
+                while (cid.size() > qtdCid) {
+                    ((Entity)cid.remove(cid.size() - 1)).remove();
+                }
             }
             while (guardas.size() > alvoGuardas) {
                 ((Entity)guardas.remove(guardas.size() - 1)).remove();
             }
             int criados = cid.size();
             for (int i = 0; i < alvo && criados < qtdCid; ++i) {
+                if (existentes.contains(i)) continue;
                 Regras.Profissao pr = Regras.profissaoDoCidadao(i, r.nivel);
-                if (pr == Regras.Profissao.GUARDA || existentes.contains(i)) continue;
+                if (pr == Regras.Profissao.GUARDA) {
+                    pr = (i % 3 == 0) ? Regras.Profissao.FAZENDEIRO : ((i % 3 == 1) ? Regras.Profissao.LENHADOR : Regras.Profissao.COLETOR);
+                }
                 this.criarCidadao(r, i, pr, c);
                 ++criados;
             }
@@ -348,9 +352,15 @@ implements Listener {
 
     private void criarCidadao(Dados.Reino r, int i, Regras.Profissao pr, Location c) {
         Raca raca = this.racaDo(r);
-        Location l = this.chao(c, Math.max(4.0, (double)r.raio() * 0.5));
-        if (p.rotina != null) l = p.rotina.nascimento(r, l);
-        if (l == null) return; // falta habitat adequado; não nascer na superfície ou no sol
+        Location casa = (!r.npc && this.p.evolucao != null) ? this.p.evolucao.portaDeCasa(r, i) : null;
+        Location base = casa != null ? casa : this.chao(c, Math.max(4.0, (double)r.raio() * 0.5));
+        Location l = base;
+        if (p.rotina != null && (raca == Raca.TRITAO || casa == null)) {
+            Location rot = p.rotina.nascimento(r, base);
+            if (rot != null) l = rot;
+        }
+        if (l == null) l = this.chao(c, 4.0);
+        if (l == null) l = c.clone().add(0.5, 1.0, 0.5);
         c.getWorld().spawn(l, Villager.class, v -> {
             this.marcar((Entity)v, r, "cidadao", i);
             if(p.rotina!=null)p.rotina.preparar(v,raca);
@@ -370,9 +380,10 @@ implements Listener {
         Raca raca = this.racaDo(r);
         Location nascimento = this.chao(c, Math.max(4.0, (double)r.raio() * 0.45));
         if (raca == Raca.TRITAO && this.p.rotina != null) {
-            nascimento = this.p.rotina.localSubmerso(r, c);
+            Location sub = this.p.rotina.localSubmerso(r, c);
+            if (sub != null) nascimento = sub;
         }
-        if (nascimento == null) return;
+        if (nascimento == null) nascimento = c.clone().add(0.5, 1.0, 0.5);
         c.getWorld().spawn(nascimento, Villager.class, g -> {
             this.marcar((Entity)g, r, "guarda", indice);
             if (this.p.rotina != null) this.p.rotina.preparar(g, raca);

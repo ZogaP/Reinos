@@ -211,7 +211,29 @@ public final class Evolucao implements Listener {
         if (c == null || System.currentTimeMillis() - c.quando > 15000L) {
             examinar(r, e -> {});
         }
-        return c == null ? 0 : c.portasDeCasa.size();
+        if (c != null) return c.portasDeCasa.size();
+        // Enquanto o primeiro exame após reiniciar ainda não terminou, preserva o último número conhecido (nunca zera!)
+        return Math.max(0, r.casasConstruidas);
+    }
+
+    public boolean examinando(Dados.Reino r) {
+        return r != null && examinandosContem(r.id);
+    }
+
+    private boolean examinandosContem(String id) {
+        return examinando.contains(id);
+    }
+
+    /** Retorna a porta de uma das casas válidas do reino para o cidadão nascer abrigado. */
+    public Location portaDeCasa(Dados.Reino r, int indice) {
+        if (r == null || r.mundo == null) return null;
+        Exame c = exames.get(r.id);
+        if (c == null || c.portasDeCasa.isEmpty()) return null;
+        World w = Bukkit.getWorld(r.mundo);
+        if (w == null) return null;
+        int[] pos = c.portasDeCasa.get(Math.floorMod(indice, c.portasDeCasa.size()));
+        if (!w.isChunkLoaded(pos[0] >> 4, pos[2] >> 4)) return null;
+        return new Location(w, pos[0] + 0.5, pos[1] + 0.1, pos[2] + 0.5);
     }
 
     public void examinar(Dados.Reino r, Consumer<Exame> fim, boolean novo) {
@@ -239,7 +261,10 @@ public final class Evolucao implements Listener {
                 Exame res = e;
                 Bukkit.getScheduler().runTask(p, () -> { examinando.remove(r.id);
                     if(revisoes.getOrDefault(r.id,0)!=revisao){examinar(r,fim,true);return;}
-                    res.quando = System.currentTimeMillis(); exames.put(r.id, res); fim.accept(res); });
+                    res.quando = System.currentTimeMillis();
+                    exames.put(r.id, res);
+                    if (!fotos.isEmpty()) r.casasConstruidas = res.portasDeCasa.size();
+                    fim.accept(res); });
             });
         }));
     }
@@ -724,8 +749,13 @@ public final class Evolucao implements Listener {
     }
 
     private void invalidar(Location l) {
-        for(Dados.Reino reino:p.armazem.reinos.values())if(noTerritorio(reino,l)){
-            exames.remove(reino.id);revisoes.merge(reino.id,1,Integer::sum);
+        for (Dados.Reino reino : p.armazem.reinos.values()) {
+            if (noTerritorio(reino, l)) {
+                // Marca o cache como vencido sem apagá-lo: evita casasDetectadas() cair para 0 e deletar trabalhadores!
+                Exame atual = exames.get(reino.id);
+                if (atual != null) atual.quando = 0L;
+                revisoes.merge(reino.id, 1, Integer::sum);
+            }
         }
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)

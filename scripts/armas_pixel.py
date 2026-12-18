@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Armas raciais em pixel art 32x32 com peças em 3D (14 raças × 3 tiers; o arco do elfo continua vanilla).
+"""SUBSTITUÍDO por scripts/armas_3d.py (estilo Vanilla+ 3D, peças em bloco). Rodar este sobrescreve as armas
+novas; só roda com --forcar. As paletas (PALETA) daqui continuam sendo usadas pelo armas_3d.py.
+
+Armas raciais em pixel art 32x32 com peças em 3D (14 raças × 3 tiers; o arco do elfo continua vanilla).
 
 Cada arma é um sprite 32x32 (o dobro do vanilla) pintado com relevo: a altura de cada pixel vem da
 distância até a borda da peça e a luz vem de cima à esquerda, então lâmina tem quina, guarda tem borda e
@@ -21,7 +24,27 @@ import colorsys, io, json, math, sys, zipfile
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from armas_racas import PALETA  # noqa: E402  (metal, cabo, acento, gema por raça e tier)
+from armas_racas import PALETA as _PALETA  # noqa: E402  (metal, cabo, acento, gema por raça e tier)
+
+# as 5 raças do guia de 20 (metal, cabo, acento, gema) por tier
+PALETA = dict(_PALETA)
+PALETA.update({
+    'saci': [((200, 190, 120), (176, 168, 88), (186, 40, 40), None),
+             ((210, 205, 150), (170, 175, 90), (200, 45, 45), (240, 240, 245)),
+             ((225, 225, 215), (160, 180, 95), (215, 50, 50), (255, 80, 70))],
+    'anansi': [((156, 150, 168), (66, 52, 60), (222, 216, 230), None),
+               ((168, 150, 196), (58, 44, 66), (232, 228, 242), (176, 96, 226)),
+               ((118, 92, 160), (40, 30, 50), (238, 232, 252), (206, 116, 255))],
+    'kitsune': [((196, 52, 40), (110, 40, 30), (240, 150, 60), None),
+                ((206, 60, 44), (96, 32, 28), (250, 170, 70), (90, 180, 255)),
+                ((220, 70, 50), (60, 24, 30), (255, 200, 90), (120, 220, 255))],
+    'valhalla': [((170, 170, 176), (120, 84, 52), (196, 150, 60), None),
+                 ((200, 200, 210), (110, 74, 46), (214, 170, 70), (120, 170, 230)),
+                 ((236, 214, 150), (96, 62, 38), (240, 200, 90), (130, 200, 255))],
+    'arboreo': [((120, 90, 60), (118, 86, 54), (90, 150, 60), (220, 150, 40)),
+                ((120, 90, 60), (104, 76, 48), (100, 170, 70), (90, 210, 110)),
+                ((120, 90, 60), (92, 68, 44), (120, 200, 90), (110, 255, 160))],
+})
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / 'src/main/resources/REINOS-pack.zip'
@@ -219,6 +242,65 @@ def desenho(raca, t):
         add(U(R(10.6, 13, -1.1, 1.1), T(13, 37.3, -.9, .9, -.35, .35)), 'metal', 'lamina')
         if t >= 2: add(R(13, 30, -.18, .18), 'gema', 'luz')
         gemas += [(1.3, 0, 1.2)] if t >= 2 else []
+    elif raca == 'saci':   # Bastão de Taquara: bambu com nós, fita vermelha; no III um redemoinho no topo
+        add(R(0, 33, -1.05, 1.05), 'cabo', 'madeira')
+        add(U(*[R(u, u + 1, -1.35, 1.35) for u in (5, 11, 17, 23, 30)]), 'ferro')               # nós da taquara
+        add(U(R(26, 28, -1.3, 1.3), P((27, 1.2), (25, 4.2), (26.4, 4.6), (28, 1.2))), 'acento')   # fita amarrada
+        if t >= 2: add(U(*[P((u, -1.2), (u + 1.2, -1.2), (u + 2.6, 1.2), (u + 1.4, 1.2)) for u in (2, 7, 13, 19)]), 'gema', 'pintura')
+        if t == 3:
+            for k, (du, rv) in enumerate(((0, 1.2), (1.6, 2), (3.2, 2.8))):   # redemoinho: funil de vento abrindo para cima
+                add(M(E(33 + du, 0, .9, rv), E(33 + du, 0, .4, rv - .7)), 'brilho', 'luz')
+            add(E(32, 0, 1.1, 1.1), 'gema', 'gema'); gemas += [(32, 0, 1.2)]
+        else: add(T(33, 35.5, -1.05, 1.05, -.3, .3), 'cabo', 'madeira')
+    elif raca == 'anansi':   # Agulha do Tecelão: agulha com olho, guarda de patas, cabo enrolado em teia
+        add(R(0, 8.5, -.9, .9), 'cabo', 'madeira'); add(E(.8, 0, 1.2, 1.2), 'metal')
+        add(U(*[P((u, -1), (u + .6, -1), (u + 1.6, 1), (u + 1, 1)) for u in (1.6, 3.6, 5.6)]), 'acento')   # teia no cabo
+        for sg in (-1, 1):   # patas de aranha na guarda, dobradas para trás
+            add(U(P((9.6, 1.2 * sg), (8.2, 3.6 * sg), (6.8, 4.8 * sg), (7.4, 5.4 * sg), (9, 4 * sg), (10.6, 1.2 * sg)),
+                  P((10.4, 1.2 * sg), (10.6, 4.4 * sg), (9.8, 6.2 * sg), (10.6, 6.6 * sg), (11.6, 4.4 * sg), (11.4, 1.2 * sg))), 'metal')
+        add(R(8.5, 10.8, -1.4, 1.4), 'metal')
+        larg = 1.0 if t < 3 else 1.2
+        add(M(T(10.8, 37, -larg, larg, -.15, .15), E(14, 0, .9, .35)), 'metal', 'lamina')       # olho da agulha
+        if t >= 2: add(R(16, 33, -.15, .15), 'gema', 'luz')
+        if t == 3:
+            for u in (13, 18, 23, 28): add(P((u, -1.3), (u + .5, -3.2), (u + 1, -1.3)), 'acento', 'luz')
+            add(E(9.6, 0, 1.3, 1.3), 'gema', 'gema'); gemas += [(9.6, 0, 1.4)]
+    elif raca == 'kitsune':   # Leque das Chamas de Raposa: varetas laqueadas, papel com chamas
+        add(R(0, 7.5, -.9, .9), 'cabo', 'madeira')
+        abre = 40 if t == 1 else 46
+        raio = 18.5 if t < 3 else 20
+        def setor(r0, r1, a0, a1):
+            return lambda u, v: r0 <= math.hypot(u - 7, v) <= r1 and a0 <= math.degrees(math.atan2(v, u - 7)) <= a1
+        add(setor(6, raio, -abre, abre), 'metal', 'pintura')                                        # papel
+        for k in range(-abre, abre + 1, 10):
+            a = math.radians(k)
+            add(lambda u, v, a=a: 0 <= (u - 7) * math.cos(a) + v * math.sin(a) <= raio + .4 and abs(-(u - 7) * math.sin(a) + v * math.cos(a)) <= .38, 'cabo')
+        add(setor(raio - 2.2, raio + .4, -abre, abre), 'acento', 'pintura')                           # borda de chama
+        for k in range(-abre + 5, abre, 10):
+            a = math.radians(k); add(E(7 + (raio - 4.5) * math.cos(a), (raio - 4.5) * math.sin(a), 1.1, 1.1), 'acento', 'pintura')
+        if t >= 2:
+            for k in range(-abre + 5, abre, 20):
+                a = math.radians(k); add(E(7 + (raio + 1) * math.cos(a), (raio + 1) * math.sin(a), .8, .8), 'gema', 'luz')
+        add(E(7, 0, 1.4, 1.4), 'gema' if t == 3 else 'acento', 'gema' if t == 3 else 'solido')
+        gemas += [(7, 0, 1.4)] if t == 3 else []
+    elif raca == 'valhalla':   # Lança do Salão Dourado: haste com anéis de ouro, ponta em folha
+        add(R(0, 27.5, -.85, .85), 'cabo', 'madeira')
+        add(U(R(2, 3.2, -1.1, 1.1), R(12, 13.2, -1.1, 1.1), R(22, 23.2, -1.1, 1.1)), 'acento')
+        add(T(25.5, 28.5, -1.3, 1.3, -1, 1), 'acento')                                              # alvado de ouro
+        w = 2.4 if t < 3 else 2.8
+        add(U(T(28.5, 31.5, -.9, .9, -w, w), T(31.5, 37.8, -w, w, 0, 0)), 'metal', 'lamina')
+        if t >= 2: add(U(P((26, -1.2), (24.4, -4.2), (27.4, -1.2)), P((26, 1.2), (24.4, 4.2), (27.4, 1.2))), 'acento', 'lamina')   # asas
+        if t >= 2: add(R(30, 35.5, -.25, .25), 'gema', 'luz')
+        if t == 3: add(E(27, 0, 1.1, 1.1), 'gema', 'gema'); gemas += [(27, 0, 1.2)]
+    elif raca == 'arboreo':   # Bastão de Seiva Viva: galho retorcido, raízes segurando a seiva, folhas
+        onda = lambda u: .55 * math.sin(u * .42)
+        add(C(0, 28.5, onda, lambda u: 1.15 - .15 * (u > 20)), 'cabo', 'madeira')
+        add(M(E(32, 0, 3.6, 3.6), E(32, 0, 2.1, 2.1)), 'cabo', 'madeira')                             # raízes em anel
+        add(U(P((29.6, -2.6), (35.6, -4.6), (34.6, -2.4)), P((29.6, 2.6), (35.6, 4.6), (34.6, 2.4))), 'cabo', 'madeira')
+        add(E(32, 0, 1.9, 1.9), 'gema', 'gema'); gemas += [(32, 0, 1.6)]                               # seiva
+        folhas = [(21, -2.2), (14, 2.1)] + ([(26.5, 2.6), (8, -2)] if t >= 2 else [])
+        for (u, v) in folhas: add(E(u, v, 1.3, .8), 'acento', 'solido')
+        if t == 3: add(U(*[R(u, u + 2.4, onda(u) - .2, onda(u) + .2) for u in (4, 10, 16, 22)]), 'gema', 'luz')   # seiva acesa
     elif raca == 'mumia':
         add(R(0, 9, -1.05, 1.05), 'couro' if t == 1 else 'cabo', 'faixa'); add(E(.8, 0, 1.2, 1.2), 'acento')
         if t >= 2:
@@ -358,7 +440,7 @@ def pintar(raca, t):
 
 # tamanho na mão: todas 20% maiores que a espada do jogo; as armas pesadas ainda mais
 BASE = 1.2
-GRANDES = {'meio_gigante': 1.45, 'orc': 1.35, 'morto_vivo': 1.4, 'tritao': 1.35, 'anao': 1.3}
+GRANDES = {'meio_gigante': 1.45, 'orc': 1.35, 'morto_vivo': 1.4, 'tritao': 1.35, 'anao': 1.3, 'valhalla': 1.35, 'arboreo': 1.3, 'saci': 1.25}
 
 def display(raca):
     k = GRANDES.get(raca, BASE)
@@ -399,9 +481,11 @@ def modelo_voxel(chave, img, espessura, emite):
             'gui_light': 'front', 'elements': els}
 
 RACAS = ['humano', 'anao', 'gnomo', 'goblin', 'elfo_sombrio', 'fada', 'orc', 'meio_gigante', 'draconiano',
-         'morto_vivo', 'tritao', 'licantropo', 'vampiro', 'mumia']
+         'morto_vivo', 'tritao', 'licantropo', 'vampiro', 'mumia', 'saci', 'anansi', 'kitsune', 'valhalla', 'arboreo']
 
 def main():
+    if '--forcar' not in sys.argv:
+        print('Substituído por scripts/armas_3d.py; use --forcar para gerar os sprites antigos.'); return
     with zipfile.ZipFile(PACK) as z: data = {n: z.read(n) for n in z.namelist() if not n.endswith('/')}
     for n in [n for n in data if '/armas/' in n and '_icone' in n]: del data[n]      # ícones 16 px da versão anterior
     imgs = []

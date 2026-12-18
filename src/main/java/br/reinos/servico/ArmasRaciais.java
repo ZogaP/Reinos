@@ -111,9 +111,10 @@ public final class ArmasRaciais implements Listener,CommandExecutor {
             if(r==Raca.TRITAO&&t>=3)m.addEnchant(Enchantment.LOYALTY,3,true);
             if(r==Raca.ELFO&&t>=4)m.addEnchant(Enchantment.INFINITY,1,true);
         });
-        // O arco élfico preserva animações vanilla; estágios 1–4 mapeiam nos modelos 1–3 do pack.
+        // Estágios 1–4 mapeiam nos modelos 1–3 do pack. O arco élfico também tem modelo próprio: a definição do
+        // item no pack repete a lógica do arco vanilla (parado e três estágios de puxada), então a animação continua.
         int modeloTier=n<=2?1:n-1;
-        if(r!=Raca.ELFO)it.setData(DataComponentTypes.ITEM_MODEL,Key.key("reinos","armas/"+r.chave()+"_"+modeloTier));
+        it.setData(DataComponentTypes.ITEM_MODEL,Key.key("reinos","armas/"+r.chave()+"_"+modeloTier));
         return it;
     }
     private static String fmt(double v){return v==Math.floor(v)?String.valueOf((int)v):String.valueOf(v).replace('.',',');}

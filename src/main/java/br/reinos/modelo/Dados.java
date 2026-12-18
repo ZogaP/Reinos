@@ -160,8 +160,19 @@ public final class Dados {
             return Regras.cidadaosPorNivel(this.nivel);
         }
 
+        public int raioBase() {
+            if (this.npc) {
+                return Regras.raioTerritorio(this.nivel);
+            }
+            int[] t = new int[]{0, 70, 85, 100, 120, 140};
+            if (this.nivel < t.length) {
+                return t[Math.max(0, this.nivel)];
+            }
+            return 140 + (this.nivel - 5) * 16;
+        }
+
         public int raio() {
-            return Regras.raioTerritorio(this.nivel) + Math.max(0, this.raioExtra);
+            return this.raioBase() + Math.max(0, this.raioExtra);
         }
     }
 

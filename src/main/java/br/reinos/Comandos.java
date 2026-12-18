@@ -174,9 +174,8 @@ TabCompleter {
                 int raioSpawn = this.p.raioSpawnProtegido();
                 if (raioSpawn > 0 && !pl.hasPermission("reinos.admin.territorio") && l.getWorld().getEnvironment() == org.bukkit.World.Environment.NORMAL && !l.getWorld().getName().equals(br.reinos.servico.Salao.MUNDO)) {
                     int distSpawn = this.p.distanciaDoSpawn(l);
-                    int minDist = raioSpawn + br.reinos.regras.Regras.raioTerritorio(1);
-                    if (distSpawn < minDist) {
-                        Comandos.msg(pl, new Reinos.R(false, "Muito perto do Spawn! Afaste-se pelo menos " + minDist + " blocos do Spawn para fundar um reino (você está a " + distSpawn + ")."));
+                    if (distSpawn < raioSpawn) {
+                        Comandos.msg(pl, new Reinos.R(false, "Muito perto do Spawn! Afaste-se pelo menos " + raioSpawn + " blocos do Spawn para fundar um reino (você está a " + distSpawn + ")."));
                         break;
                     }
                 }
@@ -422,9 +421,9 @@ TabCompleter {
                     return;
                 }
                 double custoPorBloco = this.p.getConfig().getDouble("reinos.expansao-custo-por-bloco", 10.0);
-                int raioMax = this.p.getConfig().getInt("reinos.raio-maximo", 200);
+                int raioMax = this.p.getConfig().getInt("reinos.raio-maximo", 250);
                 if (a.length < 2) {
-                    Comandos.info(pl, "Raio atual de " + r.nome + ": " + r.raio() + " blocos (base " + Regras.raioTerritorio(r.nivel) + " + " + r.raioExtra + " manual · m\u00e1x. " + raioMax + ").");
+                    Comandos.info(pl, "Raio atual de " + r.nome + ": " + r.raio() + " blocos (base " + r.raioBase() + " + " + r.raioExtra + " manual · m\u00e1x. " + raioMax + ").");
                     pl.sendMessage(Component.text("Use /reino expandir <blocos> (" + Diplomacia.fmt(custoPorBloco) + " coroas por bloco de raio; ex.: /reino expandir 10).", NamedTextColor.YELLOW));
                     return;
                 }

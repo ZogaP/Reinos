@@ -320,6 +320,163 @@
     </article>
   `).join('');
 
+  // ---------------- 5.5. Aba Novos (Últimas Atualizações) ----------------
+  const NOVIDADES = [
+    {
+      icone: '🐾', titulo: '20 Mascotes Raciais Exclusivos + Mochila', cat: 'RPG', tag: 'NOVÍSSIMO', hot: true,
+      desc: 'Cada uma das 20 raças tem seu próprio mascote fiel (Morcego Carmesim do Vampiro reduz -15% gasto de sangue, Golem da Forja do Anão, Axolote do Tritão, Dragãozinho do Draconiano, Aranhinha de Anansi...). Nunca morrem de verdade, sobem do Nv. 1–10 e abrem Mochila Portátil de 9 a 18 slots!',
+      cmds: ['/pet', '/pet mochila', '/pet guardar']
+    },
+    {
+      icone: '🌳', titulo: 'Árvore de Habilidades Completa (212 Nós)', cat: 'RPG', tag: 'DESTAQUE', hot: true,
+      desc: 'Menu visual de 54 slots dividido em 4 ramos (Raça, Classe, Combate e Império), com 5 nós exclusivos por raça, 6 por classe, Keystones mutuamente exclusivas, atributos reais no jogo e redistribuição grátis fora de combate!',
+      cmds: ['/talentos', '/talentos raca', '/talentos classe']
+    },
+    {
+      icone: '👑', titulo: '4 Relíquias Únicas 1-de-1 do Servidor', cat: 'Mundo', tag: 'LENDÁRIO', hot: true,
+      desc: 'Só existe 1 exemplar de cada no servidor inteiro: Coroa do Eclipse, Cálice de Sangue Eterno, Orbe das Marés e Martelo Primordial! Conquiste derrotando Chefes Mundiais ou em PvP; veja quem está com cada uma em /reliquias.',
+      cmds: ['/reliquias']
+    },
+    {
+      icone: '🏰', titulo: 'Masmorras Co-op (Ondas + Chefe)', cat: 'RPG', tag: 'CO-OP', hot: false,
+      desc: '1 a 5 jogadores enfrentam 4 ondas + Chefe em 3 arenas isoladas (Catacumba Sombria, Ruína Atlante e Forja Infernal) em Normal ou Difícil (2× loot). Ninguém perde itens se cair e todos ganham coroas, diamantes e Runas!',
+      cmds: ['/masmorra', '/masmorra entrar']
+    },
+    {
+      icone: '☠️', titulo: 'Chefes Mundiais & Troféus 3D no Trono', cat: 'Mundo', tag: 'BOSS', hot: true,
+      desc: 'Lorde Vampiro Ancestral, Leviatã Atlante e Colosso da Forja surgem em eventos globais ou no Altar de Invocação (Obsidiana Chorona + 4 Blocos de Ouro + Estrela do Nether). Dropam Pedras Rúnicas e Troféus 3D giratórios para a Sala do Trono (e aceitos no Estágio 4 das armas)!',
+      cmds: ['/chefe']
+    },
+    {
+      icone: '✦', titulo: '6 Pedras Rúnicas Forjáveis na Bigorna', cat: 'RPG', tag: 'FORJA', hot: false,
+      desc: 'Combine na Bigorna (8 níveis XP, até 2 runas/item): Vampirismo (cura ao bater), Colheita 3×3 (enxada replanta!), Passos Silenciosos (-35% queda), Escudo Solar (elmo anti-sol), Ímã de Itens (6 blocos) e Trovão (raio extra).',
+      cmds: ['/runas']
+    },
+    {
+      icone: '🌸', titulo: 'Estações do Ano (4 Ciclos Automáticos)', cat: 'Mundo', tag: 'CLIMA', hot: false,
+      desc: 'Muda a cada 4 dias de jogo: Primavera (plantações 2× e sementes raras), Verão (sol forte e +20% nas vendas), Outono (colheita dobrada 2×!) e Inverno (noites longas para raças noturnas e consumo extra de comida na vila).',
+      cmds: ['/estacao']
+    },
+    {
+      icone: '⚑', titulo: 'Postos Avançados & Minas Ricas', cat: 'Reinos', tag: 'PVP/REINO', hot: false,
+      desc: '4 territórios neutros com Bandeira de Domínio (Mina de Oricalco, Ruína Estelar, Porto Antigo e Forja Ancestral). Fique perto por 60s para conquistar e receber coroas, minérios e chance de Runas direto no Baú de Estoque!',
+      cmds: ['/posto']
+    },
+    {
+      icone: '🏛️', titulo: 'Monumentos da Vila com Buffs Reais', cat: 'Reinos', tag: 'CONSTRUÇÃO', hot: false,
+      desc: 'Construa no seu território para ativar bônus permanentes: Quartel (+2 Guardas e espadas de diamante), Grande Biblioteca (+20% XP aventura / +25% XP vanilla), Grande Mercado (+15% vendas e 5 Ofertas do Dia) e Santuário (Regeneração I).',
+      cmds: ['/monumentos', '/reino monumentos']
+    },
+    {
+      icone: '⚔️', titulo: 'Cerco Oficial de Guerra (Sem Destruir Bases)', cat: 'Reinos', tag: 'GUERRA', hot: false,
+      desc: 'Reinos em guerra erguem um Estandarte de Cerco na fronteira por 15 min (meta: 100 pts). Vencedor leva indenização de guerra em coroas e fama sem quebrar nenhuma construção!',
+      cmds: ['/cerco iniciar <reino>', '/cerco status']
+    },
+    {
+      icone: '🏛️', titulo: 'Senado dos Reis & Leis Globais', cat: 'Reinos', tag: 'POLÍTICA', hot: false,
+      desc: 'Soberanos votam (1 voto por reino) na Lei Global ativa no servidor: Colheita +25%, Expansão -30% custo, Postos +50% coroas ou Era Arcana +25% XP!',
+      cmds: ['/senado']
+    },
+    {
+      icone: '🏪', titulo: 'Lojas Físicas com Vitrine 3D na Vila', cat: 'Economia', tag: 'COMÉRCIO', hot: false,
+      desc: 'Mire num Baú/Barril segurando o item e crie uma barraca física com o item girando em 3D e preço flutuante — visitantes compram clicando direto no baú mesmo com você offline!',
+      cmds: ['/lojabau 25 16', '/lojabau remover']
+    },
+    {
+      icone: '🗺️', titulo: 'Caça ao Tesouro & Mapas Lacrados', cat: 'Mundo', tag: 'EXPLORAÇÃO', hot: false,
+      desc: 'Compre por 120 coroas ou pesque Mapas Lacrados! Clique direito para rastrear um Baú Ancestral enterrado protegido por 3 Guardiões Esqueletos com coroas, diamantes e 40% de chance de Pedra Rúnica.',
+      cmds: ['/tesouro comprar', '/tesouro']
+    },
+    {
+      icone: '⚒️', titulo: 'Profissões Pessoais & Forja Lendária', cat: 'Economia', tag: 'CRAFT', hot: false,
+      desc: 'Independente da Classe, evolua Ferreiro (forja armas/armaduras Refinadas +5%, Obra-Prima +10% e Lendárias +15%!), Pescador (Baús Submersos), Alquimista (item extra) e Mestre Fazendeiro!',
+      cmds: ['/profissoes']
+    },
+    {
+      icone: '🐪', titulo: 'Rotas Comerciais com Emboscada', cat: 'Economia', tag: 'CARAVANA', hot: false,
+      desc: 'Reinos parceiros inauguram Rotas Comerciais com Caravanas físicas brilhantes gerando +120 coroas e ouro/esmeraldas a cada 15 min — mas inimigos em guerra recebem alerta para emboscar!',
+      cmds: ['/rotas propor <reino>', '/rotas aceitar']
+    },
+    {
+      icone: '📖', titulo: 'Bestiário (+5% Dano & +Pontos na Árvore)', cat: 'RPG', tag: 'COLEÇÃO', hot: false,
+      desc: '18 criaturas e Chefes Mundiais: cada maestria dá +5% de dano permanente + coroas, e a cada 5 maestrias você ganha +1 Ponto Bônus permanente em /talentos!',
+      cmds: ['/bestiario']
+    },
+    {
+      icone: '📜', titulo: 'Contratos Semanais & Torneio de Duelos', cat: 'Mundo', tag: 'COMPETIÇÃO', hot: false,
+      desc: 'Desafio semanal rotativo entre reinos valendo +1.500 coroas e estrela ★ Reino Campeão + chave mata-mata automática de duelos seguros no Spawn sem perder itens!',
+      cmds: ['/contrato', '/torneio abrir', '/torneio entrar']
+    },
+    {
+      icone: '🎉', titulo: 'Feira Itinerante, Horda & Festival da Vila', cat: 'Mundo', tag: 'EVENTOS', hot: false,
+      desc: 'Mercador Viajante aparece no Spawn por 20 min com Runas e itens raros; Invasão de Horda cooperativa; e o rei pode dar um Festival de 15 min (+25% felicidade e buffs para visitantes)!',
+      cmds: ['/feira', '/festival', '/eventos']
+    },
+    {
+      icone: '🎣', titulo: 'Torneio de Pesca por Peso', cat: 'Mundo', tag: 'CASUAL', hot: false,
+      desc: '10 minutos pescando espécies raras com peso rolado (até Lendário de 28 kg!), premiando o Top 3 em coroas e Pedra Rúnica para o 1º lugar!',
+      cmds: ['/pesca abrir', '/pesca']
+    },
+    {
+      icone: '💍', titulo: 'Casamento com Teleporte, Aliança & Buffs', cat: 'Economia', tag: 'SOCIAL', hot: false,
+      desc: 'Forje sua Aliança personalizada, use /casar tp para ir até seu cônjuge e receba +10% XP + Regeneração automática quando estiverem a até 24 blocos!',
+      cmds: ['/casar tp', '/casar alianca']
+    },
+    {
+      icone: '🛡️', titulo: 'Guardas da Vila, Baú de Estoque & Eclipse', cat: 'Reinos', tag: 'VILA VIVA', hot: false,
+      desc: 'Guardas raciais armados patrulham contra monstros e inimigos em guerra; /reino estoque vincula um Baú físico para os trabalhadores depositarem itens; e o Obelisco do Eclipse cria Noite/Chuva local contra o sol!',
+      cmds: ['/reino estoque', '/diplomacia', '/reino eclipse']
+    }
+  ];
+
+  const novosGrid = document.getElementById('novos-grid');
+  const novosFilters = document.getElementById('novos-filters');
+  const NOVOS_CATS = ['Todos', 'RPG', 'Mundo', 'Reinos', 'Economia'];
+  let activeNovoCat = 'Todos';
+
+  function renderNovosFilters() {
+    if (!novosFilters) return;
+    novosFilters.innerHTML = NOVOS_CATS.map(cat => {
+      const count = cat === 'Todos' ? NOVIDADES.length : NOVIDADES.filter(n => n.cat === cat).length;
+      return `<button class="chip ${cat === activeNovoCat ? 'active' : ''}" data-ncat="${cat}">${cat} (${count})</button>`;
+    }).join('');
+    novosFilters.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeNovoCat = btn.dataset.ncat;
+        renderNovosFilters();
+        renderNovos();
+      });
+    });
+  }
+
+  function renderNovos() {
+    if (!novosGrid) return;
+    const list = activeNovoCat === 'Todos' ? NOVIDADES : NOVIDADES.filter(n => n.cat === activeNovoCat);
+    novosGrid.innerHTML = list.map(n => `
+      <article class="glass tilt novo-card">
+        <div class="novo-top">
+          <div class="feature-icon">${n.icone}</div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span class="novo-badge ${n.hot ? 'hot' : ''}">${n.tag}</span>
+            <span class="novo-cat">${n.cat}</span>
+          </div>
+        </div>
+        <h3>${n.titulo}</h3>
+        <p>${n.desc}</p>
+        <div class="novo-cmds">
+          ${n.cmds.map(c => `<button type="button" class="novo-cmd-pill" data-cmd="${c}">📋 ${c}</button>`).join('')}
+        </div>
+      </article>
+    `).join('');
+    novosGrid.querySelectorAll('.novo-cmd-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(btn.dataset.cmd).catch(() => {});
+        showToast(`Copiado: ${btn.dataset.cmd}`);
+      });
+    });
+    attachGlassFX(novosGrid);
+  }
+
   // ---------------- 6. Renderização dos Comandos Copiáveis ----------------
   const cmdGrid = document.getElementById('cmd-grid');
   const toast = document.getElementById('toast');
@@ -386,6 +543,8 @@
 
   renderFilters();
   renderRaces();
+  renderNovosFilters();
+  renderNovos();
   renderCmds();
   attachGlassFX(document);
 })();

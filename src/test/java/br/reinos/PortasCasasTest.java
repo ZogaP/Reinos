@@ -94,4 +94,30 @@ final class PortasCasasTest {
         assertEquals(1, casas);
         assertTrue(portasDeCasa.isEmpty());
     }
+
+    @Test
+    void casasComPortasRaciaisContamParaMoradiaELimiteDeCidadaos() {
+        Dados.Reino r = new Dados.Reino("vila", "Vila Mista");
+        List<int[]> camas = List.of(
+            new int[]{10, 64, 10}, // Casa com Porta Feérica (1x1)
+            new int[]{30, 64, 10}, // Casa com Porta Compacta (1x1.5)
+            new int[]{50, 64, 10}  // Casa com Portão Gigante (2x3)
+        );
+        List<Evolucao.PortaCustomizada> portasRaciais = List.of(
+            new Evolucao.PortaCustomizada(12, 64, 10, 1, 1, 1, 0),
+            new Evolucao.PortaCustomizada(32, 64, 10, 1, 2, 0, 1),
+            new Evolucao.PortaCustomizada(53, 64, 10, 2, 3, 1, 0)
+        );
+
+        int casasCidadaos = Evolucao.contarCasasParaCidadaos(r, camas, portasRaciais);
+        assertEquals(3, casasCidadaos, "Todas as 3 casas com portas raciais devem contar para cidadãos");
+
+        // Com cidadaos.exigir-casa=true e 5 cidadãos base, deve liberar exatamente 3 cidadãos físicos
+        assertEquals(3, Evolucao.limiteCidadaosPorCasas(5, false, true, casasCidadaos));
+        // Sem nenhuma casa e exigir-casa=true, fica em 0
+        assertEquals(0, Evolucao.limiteCidadaosPorCasas(5, false, true, 0));
+        // Com exigir-casa=false ou reino NPC, mantém os 5 cidadãos base
+        assertEquals(5, Evolucao.limiteCidadaosPorCasas(5, false, false, 0));
+        assertEquals(5, Evolucao.limiteCidadaosPorCasas(5, true, true, 0));
+    }
 }

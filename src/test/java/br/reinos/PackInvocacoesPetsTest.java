@@ -125,4 +125,35 @@ class PackInvocacoesPetsTest {
         String sha1 = ServidorPack.sha1(bytes);
         assertTrue(sha1.matches("[0-9a-f]{40}"), "SHA-1 deve ter 40 dígitos hexadecimais minúsculos: " + sha1);
     }
+
+    @Test
+    void texturasDeInvocacoesSaoAtlas64x64ComUvsPorFace() throws Exception {
+        try (ZipFile zip = new ZipFile(PACK.toFile())) {
+            for (String mob : List.of("wolf", "bee", "horse", "skeleton", "zombie", "snow_golem")) {
+                ZipEntry pngEntry = zip.getEntry("assets/reinos/textures/item/invocados/" + mob + ".png");
+                assertNotNull(pngEntry, "Falta textura de invocação: " + mob);
+                var img = ImageIO.read(new ByteArrayInputStream(zip.getInputStream(pngEntry).readAllBytes()));
+                assertNotNull(img, "PNG inválido: " + mob);
+                assertEquals(64, img.getWidth(), mob + ": largura deve ser 64px (atlas de tiles)");
+                assertEquals(64, img.getHeight(), mob + ": altura deve ser 64px (atlas de tiles)");
+            }
+
+            // Verifica que cabeça do lobo e corpo da abelha usam UVs diferenciadas (frente != lado/topo)
+            JsonObject wolfHead = JsonParser.parseString(lerTexto(zip, "assets/reinos/models/item/invocados/wolf_cabeca.json")).getAsJsonObject();
+            JsonObject wolfFaces = wolfHead.getAsJsonArray("elements").get(0).getAsJsonObject().getAsJsonObject("faces");
+            assertNotEquals(
+                wolfFaces.getAsJsonObject("south").get("uv").toString(),
+                wolfFaces.getAsJsonObject("east").get("uv").toString(),
+                "Rosto do lobo (south) deve ter UV própria diferente da lateral (east)"
+            );
+
+            JsonObject beeBody = JsonParser.parseString(lerTexto(zip, "assets/reinos/models/item/invocados/bee_corpo.json")).getAsJsonObject();
+            JsonObject beeFaces = beeBody.getAsJsonArray("elements").get(0).getAsJsonObject().getAsJsonObject("faces");
+            assertNotEquals(
+                beeFaces.getAsJsonObject("south").get("uv").toString(),
+                beeFaces.getAsJsonObject("east").get("uv").toString(),
+                "Rosto da abelha (south) deve ter UV própria diferente das listras laterais (east)"
+            );
+        }
+    }
 }

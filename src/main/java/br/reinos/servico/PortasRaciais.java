@@ -317,7 +317,7 @@ public final class PortasRaciais implements Listener, CommandExecutor {
                         this.spawnarVisual(po);
                         this.salvar();
                         if (this.p.evolucao != null) {
-                           this.p.evolucao.invalidar(base.getLocation());
+                           this.p.evolucao.invalidarEReexaminar(base.getLocation());
                         }
                         if (pl.getGameMode() != GameMode.CREATIVE) {
                            mao.setAmount(mao.getAmount() - 1);
@@ -436,7 +436,7 @@ public final class PortasRaciais implements Listener, CommandExecutor {
 
       this.salvar();
       if (w != null && this.p.evolucao != null) {
-         this.p.evolucao.invalidar(new Location(w, po.x, po.y, po.z));
+         this.p.evolucao.invalidarEReexaminar(new Location(w, po.x, po.y, po.z));
       }
    }
 

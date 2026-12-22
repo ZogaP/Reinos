@@ -233,9 +233,9 @@ public final class Vida implements Listener {
 
    public int cidadaosFisicos(Dados.Reino r) {
       int base = Math.min(r.cidadaos(), this.p.getConfig().getInt("cidadaos.fisicos-maximo", 10));
-      return !r.npc && this.p.evolucao != null && this.p.getConfig().getBoolean("cidadaos.exigir-casa", true)
-         ? Math.min(base, this.p.evolucao.casasDetectadas(r))
-         : base;
+      boolean exigir = this.p.getConfig().getBoolean("cidadaos.exigir-casa", true);
+      int casas = this.p.evolucao != null ? this.p.evolucao.casasParaCidadaos(r) : Math.max(0, r.casasConstruidas);
+      return Evolucao.limiteCidadaosPorCasas(base, r.npc, exigir, casas);
    }
 
    public List<Entity> entidades(Dados.Reino r, String papel) {
@@ -243,7 +243,8 @@ public final class Vida implements Listener {
       if (c == null) {
          return List.of();
       } else {
-         double raio = r.raio() + 48;
+         int margem = this.p.trabalho != null ? this.p.trabalho.margemExterna() : Trabalho.MARGEM_EXTERNA_PADRAO;
+         double raio = Trabalho.raioBuscaEntidades(r.raio(), margem);
          ArrayList<Entity> l = new ArrayList<>();
 
          for (Entity e : c.getWorld().getNearbyEntities(c, raio, 128.0, raio)) {
@@ -448,9 +449,9 @@ public final class Vida implements Listener {
                }
             }
 
-            int alvo = Math.max(1, this.cidadaosFisicos(r));
-            if (!r.npc && r.casasConstruidas == 0 && this.p.getConfig().getBoolean("cidadaos.exigir-casa", true)) {
-               alvo = this.cidadaosFisicos(r);
+            int alvo = this.cidadaosFisicos(r);
+            if (r.npc || !this.p.getConfig().getBoolean("cidadaos.exigir-casa", true)) {
+               alvo = Math.max(1, alvo);
             }
 
             Location centroSeguro = this.pontoNoCentro(r, c);

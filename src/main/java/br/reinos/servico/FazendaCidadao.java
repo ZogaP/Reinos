@@ -75,6 +75,10 @@ public final class FazendaCidadao {
       return e != null && e.getPersistentDataContainer().has(this.kCurral, PersistentDataType.STRING);
    }
 
+   public static boolean hortaPermitida(Dados.Reino r, double distCentro) {
+      return r != null && (!Trabalho.apenasFora(r, "colheita") || distCentro > r.raio() + 1.0);
+   }
+
    private static String chaveCasa(Location porta) {
       return porta.getBlockX() + "_" + porta.getBlockY() + "_" + porta.getBlockZ();
    }
@@ -132,12 +136,14 @@ public final class FazendaCidadao {
                               String ck = chaveCasa(porta);
                               String secPath = "reinos." + r.id + "." + ck;
                               String idCasa = r.id + ":" + ck;
+                              boolean colheitaFora = Trabalho.apenasFora(r, "colheita");
                               boolean temHorta = this.y.contains(secPath + ".horta");
                               boolean temCurral = tritao || this.y.contains(secPath + ".curral");
-                              if ((!temHorta || !temCurral) && construidosNesteTique < 1 && agora >= this.proximaTentativaCasa.getOrDefault(idCasa, 0L)) {
+                              boolean podeMontarHorta = !temHorta && !colheitaFora;
+                              if ((podeMontarHorta || !temCurral) && construidosNesteTique < 1 && agora >= this.proximaTentativaCasa.getOrDefault(idCasa, 0L)) {
                                  this.proximaTentativaCasa.put(idCasa, agora + 45000L);
                                  String nomeCid = v.customName() == null ? "Um cidadão" : PLANO.serialize(v.customName()).replace("❗ ", "").split(" · ")[0];
-                                 if (!temHorta) {
+                                 if (podeMontarHorta) {
                                     Location loc = tritao ? this.acharEspacoSubmerso(r, porta, 3) : this.acharTerrenoPlano(r, porta, 3, null);
                                     if (loc != null) {
                                        if (tritao) {
@@ -190,7 +196,8 @@ public final class FazendaCidadao {
                                  }
                               }
 
-                              if (temHorta && agora - this.ultimaProducaoCasa.getOrDefault(idCasa, 0L) >= 150000L) {
+                              if ((temHorta || (!tritao && this.y.contains(secPath + ".curral")))
+                                 && agora - this.ultimaProducaoCasa.getOrDefault(idCasa, 0L) >= 150000L) {
                                  this.ultimaProducaoCasa.put(idCasa, agora);
                                  this.produzirDaCasa(r, porta.getWorld(), secPath, tritao);
                               }
@@ -209,7 +216,9 @@ public final class FazendaCidadao {
       int comidaGerada = 0;
       int couroGerado = 0;
       Location horta = this.lerLoc(w, this.y.getString(secPath + ".horta"));
-      if (horta != null && w.isChunkLoaded(horta.getBlockX() >> 4, horta.getBlockZ() >> 4)) {
+      if (horta != null
+         && hortaPermitida(r, Math.hypot(horta.getX() + 1.5 - r.x, horta.getZ() + 1.5 - r.z))
+         && w.isChunkLoaded(horta.getBlockX() >> 4, horta.getBlockZ() >> 4)) {
          if (tritao) {
             int algas = 0;
 

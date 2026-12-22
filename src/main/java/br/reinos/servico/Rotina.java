@@ -314,17 +314,11 @@ public final class Rotina {
          return this.p.vida.centro(r);
       } else {
          Location porta = portas.get(Math.floorMod(indice, portas.size()));
-
-         for (int[] delta : new int[][]{{0, 1}, {1, 0}, {0, -1}, {-1, 0}}) {
-            Location l = porta.clone().add(delta[0], 0.0, delta[1]);
-            if (l.getBlock().isPassable()
-               && l.clone().add(0.0, 1.0, 0.0).getBlock().isPassable()
-               && l.clone().subtract(0.0, 1.0, 0.0).getBlock().getType().isSolid()) {
-               return l;
-            }
-         }
-
-         return porta;
+         boolean pequena = Evolucao.racaPequena(this.p.vida.racaDo(r));
+         Location segura = Evolucao.pontoSeguroPertoDePorta(
+            porta.getWorld(), porta.getBlockX(), porta.getBlockY(), porta.getBlockZ(), pequena
+         );
+         return segura != null ? segura : porta;
       }
    }
 

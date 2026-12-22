@@ -346,6 +346,21 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             }
 
             info(pl, "Cidadãos de " + r.nome + ": " + cont);
+            if (!r.npc && this.p.evolucao != null && this.p.getConfig().getBoolean("cidadaos.exigir-casa", true)) {
+               int casasCid = this.p.evolucao.casasParaCidadaos(r);
+               int fisicos = this.p.vida.cidadaosFisicos(r);
+               pl.sendMessage(
+                  Component.text(
+                     "Moradias válidas para cidadãos (porta vanilla ou racial + cama + teto): "
+                        + casasCid
+                        + " · cidadãos ativos na vila: "
+                        + fisicos
+                        + "/"
+                        + r.cidadaos(),
+                     casasCid >= r.cidadaos() ? NamedTextColor.GREEN : NamedTextColor.YELLOW
+                  )
+               );
+            }
             break;
          case "estoque":
             if (this.p.estoqueBau != null) {

@@ -58,6 +58,9 @@ import org.bukkit.persistence.PersistentDataType;
 public final class Trabalho implements Listener {
    public static final List<String> ATIVIDADES = List.of("lenhador", "colheita", "frutos", "minerador", "cacador", "forja");
    public static final int MARGEM_EXTERNA_PADRAO = 28;
+   public static final long COOLDOWN_FORJA_VAZIA_MS = 45000L;
+   public static final int COLUNAS_PLANTACOES_POR_TIQUE = 512;
+   public static final int COLUNAS_FORJA_POR_TIQUE = 256;
    private final ReinosPlugin p;
    private final Random rnd = new Random();
    private final NamespacedKey kColocados;
@@ -66,8 +69,13 @@ public final class Trabalho implements Listener {
    public final Map<String, Map<String, Integer>> feito = new HashMap<>();
    private final Map<String, Map<String, Double>> restosCota = new HashMap<>();
    private final Map<String, Location> forjas = new HashMap<>();
+   private final Map<String, Long> forjaBuscadaEm = new HashMap<>();
+   private final Map<String, Trabalho.VarreduraForja> varredurasForja = new HashMap<>();
+   private final Map<String, Long> forjaAvancadaEm = new HashMap<>();
    private final Map<String, List<Location>> plantacoes = new HashMap<>();
    private final Map<String, Long> varridoEm = new HashMap<>();
+   private final Map<String, Trabalho.VarreduraPlantacoes> varredurasPlantacoes = new HashMap<>();
+   private final Map<String, Long> plantacoesAvancadasEm = new HashMap<>();
 
    public String estado(UUID u) {
       Trabalho.Tarefa t = this.tarefas.get(u);
@@ -119,11 +127,21 @@ public final class Trabalho implements Listener {
       ignoreCancelled = true
    )
    public void colocou(BlockPlaceEvent e) {
-      if (Tag.LOGS.isTagged(e.getBlock().getType())) {
+      Material tipo = e.getBlock().getType();
+      if (Tag.LOGS.isTagged(tipo)) {
          Chunk c = e.getBlock().getChunk();
          Set<Long> s = this.colocados(c);
          s.add(pack(e.getBlock()));
          this.salvarColocados(c, s);
+      } else if (ehBlocoForja(tipo)) {
+         Location loc = e.getBlock().getLocation();
+         for (Dados.Reino r : this.p.armazem.reinos.values()) {
+            Location c = this.centro(r);
+            if (c != null && c.getWorld().equals(loc.getWorld()) && Math.hypot(loc.getX() - c.getX(), loc.getZ() - c.getZ()) <= this.raio(r) + this.margemExterna() + 2) {
+               this.forjaBuscadaEm.remove(r.id);
+               this.varredurasForja.remove(r.id);
+            }
+         }
       }
    }
 
@@ -213,7 +231,12 @@ public final class Trabalho implements Listener {
       if (r != null) {
          this.varridoEm.remove(r.id);
          this.plantacoes.remove(r.id);
+         this.varredurasPlantacoes.remove(r.id);
+         this.plantacoesAvancadasEm.remove(r.id);
          this.forjas.remove(r.id);
+         this.forjaBuscadaEm.remove(r.id);
+         this.varredurasForja.remove(r.id);
+         this.forjaAvancadaEm.remove(r.id);
          for (Entity e : this.p.vida.entidades(r, "cidadao")) {
             Trabalho.Tarefa t = this.tarefas.get(e.getUniqueId());
             if (t != null && !this.alvoValidoParaAtividade(r, atividadeDe(t.tipo), t.alvo)) {
@@ -225,6 +248,61 @@ public final class Trabalho implements Listener {
             }
          }
       }
+   }
+
+   public static double raioBuscaEntidades(int raioReino, int margemTrabalhoFora) {
+      return Math.max(0, raioReino) + Math.max(48, Math.max(0, margemTrabalhoFora) + 16);
+   }
+
+   public static boolean devePularBuscaForja(boolean temForjaEmCache, long ultimaBuscaVazia, long agora) {
+      return !temForjaEmCache && ultimaBuscaVazia > 0L && agora - ultimaBuscaVazia < COOLDOWN_FORJA_VAZIA_MS;
+   }
+
+   public static int limparTarefasOrfas(Map<UUID, ?> tarefas, Set<UUID> cidadaosAtivos) {
+      if (tarefas == null || tarefas.isEmpty()) {
+         return 0;
+      }
+      int antes = tarefas.size();
+      if (cidadaosAtivos == null || cidadaosAtivos.isEmpty()) {
+         tarefas.clear();
+      } else {
+         tarefas.keySet().retainAll(cidadaosAtivos);
+      }
+      return antes - tarefas.size();
+   }
+
+   public static long timeoutTarefaMs(double distanciaInicial, boolean externa) {
+      long base = externa ? 60000L : 45000L;
+      long deslocamento = Math.round(Math.max(0.0, distanciaInicial) * 800.0);
+      return Math.max(base, Math.min(180000L, 45000L + deslocamento));
+   }
+
+   public static boolean tarefaTravada(long agora, long ultimoAvanco, long ultimoMovimento, boolean externa) {
+      if (agora - ultimoMovimento > 10000L) {
+         return true;
+      }
+      long limiteDesvio = externa ? 20000L : 15000L;
+      return agora - ultimoAvanco > limiteDesvio;
+   }
+
+   private static boolean ehBlocoForja(Material m) {
+      return m == Material.ANVIL
+         || m == Material.CHIPPED_ANVIL
+         || m == Material.DAMAGED_ANVIL
+         || m == Material.SMITHING_TABLE
+         || m == Material.BLAST_FURNACE;
+   }
+
+   private static boolean ehRochaExterna(Material m) {
+      return m == Material.STONE
+         || m == Material.COBBLESTONE
+         || m == Material.DEEPSLATE
+         || m == Material.ANDESITE
+         || m == Material.DIORITE
+         || m == Material.GRANITE
+         || m == Material.TUFF
+         || m.name().endsWith("_ORE")
+         || m == Material.GRAVEL;
    }
 
    private static String atividadeDe(Trabalho.Tipo tipo) {
@@ -395,49 +473,81 @@ public final class Trabalho implements Listener {
 
    private List<Location> plantacoes(Dados.Reino r) {
       long agora = System.currentTimeMillis();
-      if (agora - this.varridoEm.getOrDefault(r.id, 0L) < 20000L && this.plantacoes.containsKey(r.id)) {
-         return this.plantacoes.get(r.id);
-      } else {
+      Trabalho.VarreduraPlantacoes scan = this.varredurasPlantacoes.get(r.id);
+      if (scan == null && (!this.plantacoes.containsKey(r.id) || agora - this.varridoEm.getOrDefault(r.id, 0L) >= 20000L)) {
          Location c = this.centro(r);
-         World w = c.getWorld();
-         boolean precisaFora = apenasFora(r, "colheita") || apenasFora(r, "frutos");
-         int rr = this.raio(r) + (precisaFora ? this.margemExterna() : 0);
-         ArrayList<Location> l = new ArrayList<>();
+         if (c != null) {
+            boolean precisaFora = apenasFora(r, "colheita") || apenasFora(r, "frutos");
+            int rr = this.raio(r) + (precisaFora ? this.margemExterna() : 0);
+            scan = new Trabalho.VarreduraPlantacoes(c.clone(), rr);
+            this.varredurasPlantacoes.put(r.id, scan);
+         }
+      }
 
-         for (int x = c.getBlockX() - rr; x <= c.getBlockX() + rr; x++) {
-            for (int z = c.getBlockZ() - rr; z <= c.getBlockZ() + rr; z++) {
-               if (w.isChunkLoaded(x >> 4, z >> 4)) {
-                  double dist = Math.hypot(x - c.getX(), z - c.getZ());
-                  if (dist > rr) {
-                     continue;
+      if (scan != null && agora - this.plantacoesAvancadasEm.getOrDefault(r.id, 0L) >= 900L) {
+         this.plantacoesAvancadasEm.put(r.id, agora);
+         this.avancarVarreduraPlantacoes(r, scan, agora);
+      }
+
+      List<Location> prontas = this.plantacoes.get(r.id);
+      if (prontas != null && !prontas.isEmpty()) {
+         return prontas;
+      }
+      Trabalho.VarreduraPlantacoes emCurso = this.varredurasPlantacoes.get(r.id);
+      return emCurso != null ? emCurso.encontradas : (prontas != null ? prontas : List.of());
+   }
+
+   private void avancarVarreduraPlantacoes(Dados.Reino r, Trabalho.VarreduraPlantacoes scan, long agora) {
+      World w = scan.centro.getWorld();
+      if (w == null) {
+         this.varredurasPlantacoes.remove(r.id);
+         return;
+      }
+
+      int cx = scan.centro.getBlockX();
+      int cz = scan.centro.getBlockZ();
+      int processadas = 0;
+
+      while (scan.dx <= scan.rr && processadas < COLUNAS_PLANTACOES_POR_TIQUE) {
+         int x = cx + scan.dx;
+         int z = cz + scan.dz;
+         if (Math.hypot(scan.dx, scan.dz) <= scan.rr && w.isChunkLoaded(x >> 4, z >> 4)) {
+            processadas++;
+            int y0 = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+
+            for (int y = y0 + 1; y >= y0 - 2; y--) {
+               if (y < w.getMinHeight() || y >= w.getMaxHeight()) {
+                  continue;
+               }
+               Block b = w.getBlockAt(x, y, z);
+               Material m = b.getType();
+               if (m == Material.WHEAT
+                  || m == Material.CARROTS
+                  || m == Material.POTATOES
+                  || m == Material.BEETROOTS
+                  || m == Material.SWEET_BERRY_BUSH
+                  || m == Material.MELON
+                  || m == Material.PUMPKIN) {
+                  boolean ehFruto = m == Material.SWEET_BERRY_BUSH || m == Material.MELON || m == Material.PUMPKIN;
+                  if (this.alvoValidoParaAtividade(r, ehFruto ? "frutos" : "colheita", b.getLocation())) {
+                     scan.encontradas.add(b.getLocation());
                   }
-
-                  int y0 = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
-
-                  for (int y = y0 + 1; y >= y0 - 2; y--) {
-                     Block b = w.getBlockAt(x, y, z);
-                     Material m = b.getType();
-                     if (m == Material.WHEAT
-                        || m == Material.CARROTS
-                        || m == Material.POTATOES
-                        || m == Material.BEETROOTS
-                        || m == Material.SWEET_BERRY_BUSH
-                        || m == Material.MELON
-                        || m == Material.PUMPKIN) {
-                        boolean ehFruto = m == Material.SWEET_BERRY_BUSH || m == Material.MELON || m == Material.PUMPKIN;
-                        if (this.alvoValidoParaAtividade(r, ehFruto ? "frutos" : "colheita", b.getLocation())) {
-                           l.add(b.getLocation());
-                        }
-                        break;
-                     }
-                  }
+                  break;
                }
             }
          }
 
-         this.plantacoes.put(r.id, l);
+         scan.dz++;
+         if (scan.dz > scan.rr) {
+            scan.dz = -scan.rr;
+            scan.dx++;
+         }
+      }
+
+      if (scan.dx > scan.rr) {
+         this.plantacoes.put(r.id, scan.encontradas);
          this.varridoEm.put(r.id, agora);
-         return l;
+         this.varredurasPlantacoes.remove(r.id);
       }
    }
 
@@ -522,9 +632,7 @@ public final class Trabalho implements Listener {
 
    private Block blocoPedreira(Dados.Reino r, Location perto) {
       int[] q = this.pedreira(r);
-      if (q == null) {
-         return null;
-      } else {
+      if (q != null) {
          World w = this.centro(r).getWorld();
 
          for (int y = q[1]; y >= r.pedreiraFundo; y--) {
@@ -557,7 +665,7 @@ public final class Trabalho implements Listener {
             }
          }
 
-         if (r.npc) {
+         if (r.npc && !apenasFora(r, "minerador")) {
             for (int var17 = r.pedreiraFundo; var17 < q[1]; var17++) {
                for (int x = q[0]; x < q[0] + 7; x++) {
                   for (int zx = q[2]; zx < q[2] + 7; zx++) {
@@ -566,9 +674,51 @@ public final class Trabalho implements Listener {
                }
             }
          }
+      }
 
+      return apenasFora(r, "minerador") ? this.blocoMineracaoExterna(r, perto) : null;
+   }
+
+   private Block blocoMineracaoExterna(Dados.Reino r, Location perto) {
+      Location c = this.centro(r);
+      if (c == null || c.getWorld() == null) {
          return null;
       }
+
+      World w = c.getWorld();
+      int raioReino = this.raio(r);
+      int margem = this.margemExterna();
+      Block melhor = null;
+      double md = Double.MAX_VALUE;
+
+      for (int tent = 0; tent < 36; tent++) {
+         double ang = this.rnd.nextDouble() * Math.PI * 2.0;
+         double dist = raioReino + 1.5 + this.rnd.nextDouble() * Math.max(4.0, margem - 2.0);
+         int x = (int)Math.floor(c.getX() + Math.cos(ang) * dist);
+         int z = (int)Math.floor(c.getZ() + Math.sin(ang) * dist);
+         if (!w.isChunkLoaded(x >> 4, z >> 4)) {
+            continue;
+         }
+
+         int y0 = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+         for (int y = y0; y >= Math.max(w.getMinHeight() + 1, y0 - 4); y--) {
+            Block b = w.getBlockAt(x, y, z);
+            if (ehRochaExterna(b.getType())
+               && this.alvoValidoParaAtividade(r, "minerador", b.getLocation())
+               && !this.arvoreProtegida(b)
+               && !this.inalcancavel(b.getLocation())
+               && this.tarefas.values().stream().noneMatch(t -> t.alvo.getBlock().equals(b))) {
+               double d = perto == null ? 0.0 : b.getLocation().distanceSquared(perto);
+               if (d < md) {
+                  md = d;
+                  melhor = b;
+               }
+               break;
+            }
+         }
+      }
+
+      return melhor;
    }
 
    private LivingEntity presa(Dados.Reino r, Location c) {
@@ -603,56 +753,81 @@ public final class Trabalho implements Listener {
       Location existente = this.forjas.get(r.id);
       if (existente != null
          && existente.getWorld().isChunkLoaded(existente.getBlockX() >> 4, existente.getBlockZ() >> 4)
-         && this.alvoValidoParaAtividade(r, "forja", existente)) {
-         Material material = existente.getBlock().getType();
-         if (material == Material.ANVIL || material == Material.SMITHING_TABLE || material == Material.BLAST_FURNACE) {
-            return existente;
-         }
+         && this.alvoValidoParaAtividade(r, "forja", existente)
+         && ehBlocoForja(existente.getBlock().getType())) {
+         return existente;
       }
 
       this.forjas.remove(r.id);
-      Location c = this.centro(r);
-      Location achou = null;
-      boolean fora = apenasFora(r, "forja");
-      int alcance = fora ? this.raio(r) + Math.min(20, this.margemExterna()) : 18;
-      int passo = fora ? 2 : 1;
+      long agora = System.currentTimeMillis();
+      if (devePularBuscaForja(false, this.forjaBuscadaEm.getOrDefault(r.id, 0L), agora)) {
+         return null;
+      }
 
-      for (int dx = -alcance; dx <= alcance && achou == null; dx += passo) {
-         for (int dz = -alcance; dz <= alcance && achou == null; dz += passo) {
-            if (fora) {
-               double dist = Math.hypot(dx, dz);
-               if (dist <= this.raio(r) + 1.0 || dist > alcance) {
-                  continue;
-               }
-            }
+      Trabalho.VarreduraForja scan = this.varredurasForja.get(r.id);
+      if (scan == null) {
+         Location c = this.centro(r);
+         if (c == null || c.getWorld() == null) {
+            return null;
+         }
+         boolean fora = apenasFora(r, "forja");
+         int alcance = fora ? this.raio(r) + this.margemExterna() : this.raio(r);
+         scan = new Trabalho.VarreduraForja(c.clone(), alcance, fora);
+         this.varredurasForja.put(r.id, scan);
+      }
 
-            int bx = c.getBlockX() + dx;
-            int bz = c.getBlockZ() + dz;
-            if (!c.getWorld().isChunkLoaded(bx >> 4, bz >> 4)) {
-               continue;
-            }
+      if (agora - this.forjaAvancadaEm.getOrDefault(r.id, 0L) < 900L) {
+         return null;
+      }
 
-            for (int dy = -4; dy <= 6; dy++) {
-               Material m = c.getWorld().getBlockAt(bx, c.getBlockY() + dy, bz).getType();
-               if (m == Material.ANVIL || m == Material.SMITHING_TABLE || m == Material.BLAST_FURNACE) {
-                  Location cand = new Location(c.getWorld(), bx + 0.5, c.getBlockY() + dy, bz + 0.5);
+      this.forjaAvancadaEm.put(r.id, agora);
+      World w = scan.centro.getWorld();
+      int cx = scan.centro.getBlockX();
+      int cy = scan.centro.getBlockY();
+      int cz = scan.centro.getBlockZ();
+      int yMin = Math.max(w.getMinHeight(), cy - 8);
+      int yMax = Math.min(w.getMaxHeight() - 1, cy + 16);
+      int raioReino = this.raio(r);
+      int processadas = 0;
+
+      while (scan.dx <= scan.alcance && processadas < COLUNAS_FORJA_POR_TIQUE) {
+         double dist = Math.hypot(scan.dx, scan.dz);
+         boolean naFaixa = scan.fora ? (dist > raioReino + 1.0 && dist <= scan.alcance) : (dist <= scan.alcance);
+         int bx = cx + scan.dx;
+         int bz = cz + scan.dz;
+         if (naFaixa && w.isChunkLoaded(bx >> 4, bz >> 4)) {
+            processadas++;
+            for (int y = yMin; y <= yMax; y++) {
+               Material m = w.getBlockAt(bx, y, bz).getType();
+               if (ehBlocoForja(m)) {
+                  Location cand = new Location(w, bx + 0.5, y, bz + 0.5);
                   if (this.alvoValidoParaAtividade(r, "forja", cand)) {
-                     achou = cand;
-                     break;
+                     this.forjas.put(r.id, cand);
+                     this.forjaBuscadaEm.remove(r.id);
+                     this.varredurasForja.remove(r.id);
+                     return cand;
                   }
                }
             }
          }
+
+         scan.dz++;
+         if (scan.dz > scan.alcance) {
+            scan.dz = -scan.alcance;
+            scan.dx++;
+         }
       }
 
-      this.forjas.put(r.id, achou);
-      return achou;
+      if (scan.dx > scan.alcance) {
+         this.varredurasForja.remove(r.id);
+         this.forjaBuscadaEm.put(r.id, agora);
+      }
+
+      return null;
    }
 
    private Block algaCultivada(Dados.Reino r, Mob m) {
-      if (r.cultivoMarinho == null) {
-         return null;
-      } else {
+      if (r.cultivoMarinho != null) {
          String[] xyz = r.cultivoMarinho.split(",");
 
          try {
@@ -678,12 +853,47 @@ public final class Trabalho implements Listener {
                   }
                }
             }
-
-            return null;
          } catch (RuntimeException var11) {
-            return null;
          }
       }
+
+      return apenasFora(r, "colheita") ? this.algaExterna(r, m) : null;
+   }
+
+   private Block algaExterna(Dados.Reino r, Mob m) {
+      Location c = this.centro(r);
+      if (c == null || c.getWorld() == null) {
+         return null;
+      }
+
+      World w = c.getWorld();
+      int raioReino = this.raio(r);
+      int margem = this.margemExterna();
+
+      for (int tent = 0; tent < 28; tent++) {
+         double ang = this.rnd.nextDouble() * Math.PI * 2.0;
+         double dist = raioReino + 1.5 + this.rnd.nextDouble() * Math.max(4.0, margem - 2.0);
+         int x = (int)Math.floor(c.getX() + Math.cos(ang) * dist);
+         int z = (int)Math.floor(c.getZ() + Math.sin(ang) * dist);
+         if (!w.isChunkLoaded(x >> 4, z >> 4)) {
+            continue;
+         }
+
+         int yTopo = Math.min(w.getMaxHeight() - 2, w.getSeaLevel() + 2);
+         int yFundo = Math.max(w.getMinHeight() + 2, c.getBlockY() - 16);
+         for (int y = yTopo; y >= yFundo; y--) {
+            Block b = w.getBlockAt(x, y, z);
+            if (b.getType() == Material.KELP
+               && b.getRelative(BlockFace.DOWN).getType() == Material.KELP_PLANT
+               && this.alvoValidoParaAtividade(r, "colheita", b.getLocation())
+               && !this.inalcancavel(b.getLocation())
+               && this.tarefas.values().stream().noneMatch(t -> t.alvo.getBlock().equals(b))) {
+               return b;
+            }
+         }
+      }
+
+      return null;
    }
 
    private boolean tritao(Dados.Reino r) {
@@ -773,13 +983,15 @@ public final class Trabalho implements Listener {
    }
 
    public void tique() {
+      long agora = System.currentTimeMillis();
+      Set<UUID> ativos = new HashSet<>();
+
       for (Dados.Reino r : this.p.armazem.reinos.values()) {
          Location c = this.centro(r);
          if (c != null && c.getWorld().isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4)) {
             for (Entity e : this.p.vida.entidades(r, null)) {
                String papel = this.p.vida.papel(e);
-               if (e instanceof Mob && !this.p.construtor.ocupadoEmObra(e.getUniqueId())) {
-                  Mob m = (Mob)e;
+               if (e instanceof Mob m && m.isValid() && !m.isDead() && !this.p.construtor.ocupadoEmObra(e.getUniqueId())) {
                   Villager v;
                   if ("cidadao".equals(papel) && (!(m instanceof Villager) || !(v = (Villager)m).isSleeping())) {
                      if (this.p.rotina != null && !this.p.rotina.podeTrabalhar(m)) {
@@ -787,8 +999,9 @@ public final class Trabalho implements Listener {
                            m.getEquipment().setItemInMainHand(null);
                         }
                      } else {
+                        ativos.add(e.getUniqueId());
                         Trabalho.Tarefa t = this.tarefas.get(e.getUniqueId());
-                        if (t == null || System.currentTimeMillis() - t.criada > 45000L) {
+                        if (t == null || (t.inicio < 0L && agora - t.criada > t.timeoutMs)) {
                            t = this.novaTarefa(r, m);
                            if (t == null) {
                               this.tarefas.remove(e.getUniqueId());
@@ -796,6 +1009,12 @@ public final class Trabalho implements Listener {
                            }
 
                            t.externa = !this.dentroDoReino(r, t.alvo);
+                           double distIni = t.alvo.getWorld() != null && t.alvo.getWorld().equals(m.getWorld())
+                              ? m.getLocation().distance(t.alvo)
+                              : 0.0;
+                           t.timeoutMs = timeoutTarefaMs(distIni, t.externa);
+                           t.ultimaPos = m.getLocation().clone();
+                           t.ultimoMovimento = agora;
                            this.tarefas.put(e.getUniqueId(), t);
                            this.ferramenta(m, t.tipo);
                         }
@@ -807,6 +1026,9 @@ public final class Trabalho implements Listener {
             }
          }
       }
+
+      limparTarefasOrfas(this.tarefas, ativos);
+      this.inalcancaveis.entrySet().removeIf(en -> en.getValue() < agora);
    }
 
    private void ferramenta(Mob m, Trabalho.Tipo t) {
@@ -879,12 +1101,18 @@ public final class Trabalho implements Listener {
                m.getPathfinder().moveTo(destino, t.tipo == Trabalho.Tipo.CACA ? 0.8 : 0.6);
             }
 
+            long agoraExec = System.currentTimeMillis();
+            if (t.ultimaPos == null || !t.ultimaPos.getWorld().equals(m.getWorld()) || m.getLocation().distanceSquared(t.ultimaPos) >= 0.36) {
+               t.ultimaPos = m.getLocation().clone();
+               t.ultimoMovimento = agoraExec;
+            }
+
             if (d < t.melhorDist - 0.5) {
                t.melhorDist = d;
-               t.ultimoAvanco = System.currentTimeMillis();
-            } else if (System.currentTimeMillis() - t.ultimoAvanco > 8000L) {
+               t.ultimoAvanco = agoraExec;
+            } else if (tarefaTravada(agoraExec, t.ultimoAvanco, t.ultimoMovimento, t.externa)) {
                if (t.presa == null) {
-                  this.inalcancaveis.put(t.alvo.getBlock().getLocation(), System.currentTimeMillis() + 60000L);
+                  this.inalcancaveis.put(t.alvo.getBlock().getLocation(), agoraExec + 60000L);
                }
 
                m.getPathfinder().stopPathfinding();
@@ -1121,6 +1349,7 @@ public final class Trabalho implements Listener {
 
    @EventHandler
    public void morteCaca(EntityDeathEvent e) {
+      this.tarefas.remove(e.getEntity().getUniqueId());
       EntityDamageEvent entityDamageEvent = e.getEntity().getLastDamageCause();
       EntityDamageByEntityEvent ed;
       if (entityDamageEvent instanceof EntityDamageByEntityEvent && this.p.vida.papel((ed = (EntityDamageByEntityEvent)entityDamageEvent).getDamager()) != null
@@ -1131,16 +1360,50 @@ public final class Trabalho implements Listener {
       }
    }
 
+   static final class VarreduraPlantacoes {
+      final Location centro;
+      final int rr;
+      int dx;
+      int dz;
+      final List<Location> encontradas = new ArrayList<>();
+
+      VarreduraPlantacoes(Location centro, int rr) {
+         this.centro = centro;
+         this.rr = rr;
+         this.dx = -rr;
+         this.dz = -rr;
+      }
+   }
+
+   static final class VarreduraForja {
+      final Location centro;
+      final int alcance;
+      final boolean fora;
+      int dx;
+      int dz;
+
+      VarreduraForja(Location centro, int alcance, boolean fora) {
+         this.centro = centro;
+         this.alcance = alcance;
+         this.fora = fora;
+         this.dx = -alcance;
+         this.dz = -alcance;
+      }
+   }
+
    static final class Tarefa {
       final Trabalho.Tipo tipo;
       final Location alvo;
       Entity presa;
       long inicio = -1L;
       final long criada = System.currentTimeMillis();
+      long timeoutMs = 45000L;
       boolean externa;
       int golpes;
       double melhorDist = Double.MAX_VALUE;
       long ultimoAvanco = System.currentTimeMillis();
+      Location ultimaPos;
+      long ultimoMovimento = System.currentTimeMillis();
       int saltos;
 
       Tarefa(Trabalho.Tipo t, Location l) {

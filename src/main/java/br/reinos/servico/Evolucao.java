@@ -23,6 +23,7 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.ToIntBiFunction;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -60,6 +61,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
 public final class Evolucao implements Listener {
+   public static final long OBRA_PAUSA_LIBERAR_MS = 60000L;
+   public static final long OBRA_PAUSA_ENCERRAR_MS = 300000L;
    private final ReinosPlugin p;
    private final File arquivo;
    private final YamlConfiguration y;
@@ -358,6 +361,68 @@ public final class Evolucao implements Listener {
       return c != null ? c.portasDeCasa.size() : Math.max(0, r.casasConstruidas);
    }
 
+   /** Fonte única de verdade para moradias válidas dos cidadãos (portas vanilla + todas as portas raciais). */
+   public int casasParaCidadaos(Dados.Reino r) {
+      if (r == null) {
+         return 0;
+      }
+      return this.casasDetectadas(r);
+   }
+
+   public static boolean racaPequena(Raca r) {
+      return r == Raca.FADA || r == Raca.GNOMO || r == Raca.ANAO || r == Raca.GOBLIN;
+   }
+
+   public static boolean ehTetoValido(Material t) {
+      if (t == null || t.isAir()) {
+         return false;
+      }
+      String n = t.name();
+      return t.isOccluding()
+         || n.endsWith("_SLAB")
+         || n.endsWith("_STAIRS")
+         || n.contains("LEAVES")
+         || n.contains("GLASS")
+         || n.endsWith("_TRAPDOOR");
+   }
+
+   public static int contarCasasParaCidadaos(Dados.Reino r, List<int[]> camas, List<Evolucao.PortaCustomizada> portas) {
+      List<int[]> portasCidadaos = new ArrayList<>();
+      contarCasas(r, camas, portas, portasCidadaos);
+      return portasCidadaos.size();
+   }
+
+   public static int limiteCidadaosPorCasas(int baseCidadaos, boolean npc, boolean exigirCasa, int casasCidadaos) {
+      int base = Math.max(0, baseCidadaos);
+      return !npc && exigirCasa ? Math.min(base, Math.max(0, casasCidadaos)) : base;
+   }
+
+   public static Location pontoSeguroPertoDePorta(World w, int px, int py, int pz, boolean pequena) {
+      if (w == null || !w.isChunkLoaded(px >> 4, pz >> 4)) {
+         return null;
+      }
+      int[][] deltas = new int[][]{{0, 1}, {1, 0}, {0, -1}, {-1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+      for (int[] d : deltas) {
+         int nx = px + d[0];
+         int nz = pz + d[1];
+         if (!w.isChunkLoaded(nx >> 4, nz >> 4)) {
+            continue;
+         }
+         Block pes = w.getBlockAt(nx, py, nz);
+         Block cabeca = w.getBlockAt(nx, py + 1, nz);
+         Block chao = w.getBlockAt(nx, py - 1, nz);
+         boolean alturaOk = pequena ? pes.isPassable() : (pes.isPassable() && cabeca.isPassable());
+         if (alturaOk && chao.getType().isSolid()) {
+            return new Location(w, nx + 0.5, py + 0.1, nz + 0.5);
+         }
+      }
+      Block naPorta = w.getBlockAt(px, py, pz);
+      if (naPorta.isPassable()) {
+         return new Location(w, px + 0.5, py + 0.1, pz + 0.5);
+      }
+      return new Location(w, px + 0.5, py + 1.1, pz + 0.5);
+   }
+
    public boolean examinando(Dados.Reino r) {
       return r != null && this.examinandosContem(r.id);
    }
@@ -375,7 +440,8 @@ public final class Evolucao implements Listener {
                return null;
             } else {
                int[] pos = c.portasDeCasa.get(Math.floorMod(indice, c.portasDeCasa.size()));
-               return !w.isChunkLoaded(pos[0] >> 4, pos[2] >> 4) ? null : new Location(w, pos[0] + 0.5, pos[1] + 0.1, pos[2] + 0.5);
+               Raca racaReino = this.p.vida != null ? this.p.vida.racaDo(r) : null;
+               return pontoSeguroPertoDePorta(w, pos[0], pos[1], pos[2], racaPequena(racaReino));
             }
          } else {
             return null;
@@ -532,7 +598,7 @@ public final class Evolucao implements Listener {
       Evolucao.Exame ex = new Evolucao.Exame();
       ex.raio = R - 4;
       int Rt = R - 4;
-      boolean racaPequena = racaReino == Raca.FADA || racaReino == Raca.GNOMO || racaReino == Raca.ANAO;
+      boolean racaPequena = racaPequena(racaReino);
       int casas = 0;
       int oficinas = 0;
       int plantas = 0;
@@ -587,7 +653,7 @@ public final class Evolucao implements Listener {
 
                            for (int k = 1; k <= 8 && yy + k <= ymax && !teto; k++) {
                               Material t = s.getBlockType(lx, yy + k, lz);
-                              teto = t.isOccluding() || t.name().endsWith("_SLAB") || t.name().endsWith("_STAIRS") || t.name().contains("LEAVES");
+                              teto = ehTetoValido(t);
                            }
 
                            if (teto) {
@@ -917,6 +983,93 @@ public final class Evolucao implements Listener {
       }
    }
 
+   /** Consome recursos priorizando o Baú de Estoque físico e caindo no estoque virtual. */
+   public static int consumirEstoqueCombinado(
+      Map<String, Integer> estoqueVirtual,
+      ToIntBiFunction<String, Integer> retiradorBau,
+      String categoria,
+      int qtd
+   ) {
+      if (categoria == null || qtd <= 0) {
+         return 0;
+      }
+
+      int retirado = 0;
+      if (retiradorBau != null) {
+         retirado = Math.max(0, Math.min(qtd, retiradorBau.applyAsInt(categoria, qtd)));
+      }
+
+      int falta = qtd - retirado;
+      if (falta > 0 && estoqueVirtual != null) {
+         int tem = estoqueVirtual.getOrDefault(categoria, 0);
+         int tirar = Math.min(falta, Math.max(0, tem));
+         if (tirar > 0) {
+            int resto = tem - tirar;
+            if (resto <= 0) {
+               estoqueVirtual.remove(categoria);
+            } else {
+               estoqueVirtual.put(categoria, resto);
+            }
+
+            retirado += tirar;
+         }
+      }
+
+      return retirado;
+   }
+
+   public static boolean deveLiberarEquipePorFalta(long semMaterialDesde, long agora) {
+      return semMaterialDesde > 0L && agora - semMaterialDesde >= OBRA_PAUSA_LIBERAR_MS;
+   }
+
+   public static boolean deveCancelarObraPorFalta(long semMaterialDesde, long agora) {
+      return semMaterialDesde > 0L && agora - semMaterialDesde >= OBRA_PAUSA_ENCERRAR_MS;
+   }
+
+   private int disponivelRecurso(Dados.Reino r, String categoria) {
+      if (r == null || categoria == null) {
+         return 0;
+      }
+      if (!r.npc && this.p.estoqueBau != null) {
+         return this.p.estoqueBau.totalDisponivel(r, categoria);
+      }
+      return r.estoque.getOrDefault(categoria, 0);
+   }
+
+   private int consumirRecurso(Dados.Reino r, String categoria, int qtd) {
+      if (r == null || categoria == null || qtd <= 0) {
+         return 0;
+      }
+      if (!r.npc && this.p.estoqueBau != null) {
+         // EstoqueBau.retirar já consulta o baú físico primeiro e depois cai no r.estoque
+         return this.p.estoqueBau.retirar(r, categoria, qtd);
+      }
+      return consumirEstoqueCombinado(r.estoque, null, categoria, qtd);
+   }
+
+   private void reservarEquipeObra(Evolucao.Obra ob) {
+      if (this.p.getConfig().getBoolean("construcoes.moradores-constroem", true)) {
+         for (Entity e : this.p.vida.entidades(ob.r, "cidadao")) {
+            if (e instanceof Mob && ob.equipe.size() < 2 && !this.p.construtor.ocupadoEmObra(e.getUniqueId())) {
+               ob.equipe.add(e.getUniqueId());
+               this.p.construtor.reservar(e.getUniqueId());
+            }
+         }
+      }
+      ob.equipeLiberada = false;
+   }
+
+   private void liberarEquipeObra(Evolucao.Obra ob) {
+      for (UUID id : ob.equipe) {
+         this.p.construtor.liberar(id);
+         if (Bukkit.getEntity(id) instanceof Mob m) {
+            m.getEquipment().setItemInMainHand(null);
+         }
+      }
+      ob.equipe.clear();
+      ob.equipeLiberada = true;
+   }
+
    private void passo(Evolucao.Obra ob) {
       try {
          int base = Math.max(1, this.p.getConfig().getInt("construcoes.blocos-por-etapa", 12));
@@ -925,6 +1078,7 @@ public final class Evolucao implements Listener {
          int maxVisitas = Math.max(400, limite * 6);
          int feitos = 0;
          int visitas = 0;
+         long agora = System.currentTimeMillis();
 
          while (ob.i < ob.fila.size() && feitos < limite && visitas++ < maxVisitas) {
             Evolucao.Op o = ob.fila.get(ob.i);
@@ -935,18 +1089,35 @@ public final class Evolucao implements Listener {
                ob.i++;
             } else {
                if (o.custo() != null) {
-                  int tem = ob.r.estoque.getOrDefault(o.custo(), 0);
-                  if (tem <= 0) {
+                  int consumido = this.consumirRecurso(ob.r, o.custo(), 1);
+                  if (consumido <= 0) {
+                     if (ob.semMaterialDesde == 0L) {
+                        ob.semMaterialDesde = agora;
+                     }
+
                      if (!ob.avisouFalta) {
-                        this.avisar(ob.r, "Obra \"" + ob.nome + "\" parada: falta " + o.custo() + " no estoque do reino (/reino depositar).");
+                        this.avisar(ob.r, "Obra \"" + ob.nome + "\" parada: falta " + o.custo() + " no estoque ou Baú de Estoque do reino (/reino estoque ou /reino depositar).");
                         ob.avisouFalta = true;
+                     }
+
+                     if (!ob.equipeLiberada && deveLiberarEquipePorFalta(ob.semMaterialDesde, agora)) {
+                        this.liberarEquipeObra(ob);
+                        this.avisar(ob.r, "Os trabalhadores voltaram às tarefas enquanto a obra \"" + ob.nome + "\" aguarda " + o.custo() + ".");
+                     }
+
+                     if (deveCancelarObraPorFalta(ob.semMaterialDesde, agora)) {
+                        this.avisar(ob.r, "Obra \"" + ob.nome + "\" encerrada após 5 min sem " + o.custo() + " no estoque.");
+                        this.terminar(ob, false);
                      }
 
                      return;
                   }
 
-                  ob.r.estoque.put(o.custo(), tem - 1);
                   ob.avisouFalta = false;
+                  ob.semMaterialDesde = 0L;
+                  if (ob.equipeLiberada) {
+                     this.reservarEquipeObra(ob);
+                  }
                }
 
                b.setBlockData(o.d(), false);
@@ -1458,9 +1629,13 @@ public final class Evolucao implements Listener {
                World w = Bukkit.getWorld(a[0]);
                if (w != null && w.isChunkLoaded(Integer.parseInt(a[1]) >> 4, Integer.parseInt(a[3]) >> 4)) {
                   Block b = w.getBlockAt(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
-                  if (b.getState() instanceof Chest bau) {
+                  String coordsBau = b.getX() + "," + b.getY() + "," + b.getZ();
+                  if (b.getState() instanceof Chest bau && !coordsBau.equals(r.bauEstoque)) {
                      int lote = this.p.getConfig().getInt("evolucao.ajudantes-por-minuto", 32);
-                     int[] levar = new int[]{Math.min(lote, r.estoque.getOrDefault("madeira", 0)), Math.min(lote, r.estoque.getOrDefault("pedra", 0))};
+                     int[] levar = new int[]{
+                        Math.min(lote, this.disponivelRecurso(r, "madeira")),
+                        Math.min(lote, this.disponivelRecurso(r, "pedra"))
+                     };
                      Material[] itens = new Material[]{Material.OAK_PLANKS, Material.COBBLESTONE};
                      String[] cat = new String[]{"madeira", "pedra"};
                      boolean entregou = false;
@@ -1470,7 +1645,7 @@ public final class Evolucao implements Listener {
                            HashMap<Integer, ItemStack> sobra = bau.getInventory().addItem(new ItemStack(itens[i], levar[i]));
                            int entregue = levar[i] - sobra.values().stream().mapToInt(ItemStack::getAmount).sum();
                            if (entregue > 0) {
-                              r.estoque.merge(cat[i], -entregue, Integer::sum);
+                              this.consumirRecurso(r, cat[i], entregue);
                               entregou = true;
                            }
                         }
@@ -1505,6 +1680,19 @@ public final class Evolucao implements Listener {
             }
 
             this.revisoes.merge(reino.id, 1, Integer::sum);
+         }
+      }
+   }
+
+   /** Invalida o cache e dispara reexame imediato (usado ao colocar/remover portas raciais). */
+   public void invalidarEReexaminar(Location l) {
+      if (l == null || l.getWorld() == null) {
+         return;
+      }
+      String mundo = l.getWorld().getName();
+      for (Dados.Reino reino : this.p.armazem.reinos.values()) {
+         if (mundo.equals(reino.mundo) && Math.hypot(l.getX() - reino.x, l.getZ() - reino.z) <= Math.min(reino.raio() + 4, 128)) {
+            this.invalidarExame(reino);
          }
       }
    }
@@ -1765,6 +1953,8 @@ public final class Evolucao implements Listener {
       int multiplicador = 1;
       boolean instantaneo;
       boolean avisouFalta;
+      long semMaterialDesde;
+      boolean equipeLiberada;
       BukkitTask tarefa;
 
       Obra(Dados.Reino r, String nome, List<Evolucao.Op> fila) {

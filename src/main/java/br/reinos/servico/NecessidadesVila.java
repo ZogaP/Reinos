@@ -49,7 +49,10 @@ public final class NecessidadesVila implements Listener, CommandExecutor {
       int comidaAtual = (int)Math.floor(this.p.intrigas.comidaDisponivel(r));
       int comidaIdeal = cid * 3;
       int consumoInverno = Math.max(2, cid * 2);
-      int casasAtuais = r.casasConstruidas >= 0 ? r.casasConstruidas : cid;
+      boolean exigirCasas = !r.npc && this.p.getConfig().getBoolean("cidadaos.exigir-casa", true);
+      int casasAtuais = this.p.evolucao != null
+         ? this.p.evolucao.casasParaCidadaos(r)
+         : (r.casasConstruidas >= 0 ? r.casasConstruidas : cid);
       int felAtual = r.lealdade;
       int felAlvo = this.p.intrigas.alvoLealdade(r);
       boolean temBau = this.p.estoqueBau != null && this.p.estoqueBau.temBau(r);
@@ -57,7 +60,7 @@ public final class NecessidadesVila implements Listener, CommandExecutor {
       NecessidadesVila.Severidade sevComida = comidaAtual < cid
          ? NecessidadesVila.Severidade.CRITICO
          : (comidaAtual < comidaIdeal ? NecessidadesVila.Severidade.ATENCAO : NecessidadesVila.Severidade.OK);
-      NecessidadesVila.Severidade sevCasas = r.casasConstruidas >= 0 && casasAtuais < cid
+      NecessidadesVila.Severidade sevCasas = (exigirCasas || r.casasConstruidas >= 0) && casasAtuais < cid
          ? (casasAtuais == 0 ? NecessidadesVila.Severidade.CRITICO : NecessidadesVila.Severidade.ATENCAO)
          : NecessidadesVila.Severidade.OK;
       NecessidadesVila.Severidade sevFel = felAtual >= 40 && felAlvo >= 40

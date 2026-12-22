@@ -1,0 +1,188 @@
+name: Reinos
+version: '${project.version}'
+main: br.reinos.ReinosPlugin
+api-version: '26.3'
+description: Reinos, raças, classes, cidadãos e dinastias para o servidor REINOS.
+authors: [Miguel]
+commands:
+  arma:
+    description: Arma tradicional da raça, melhorias e recuperação.
+  acessorio:
+    description: Consulta e recupera o acessório inicial herdado da sua raça.
+    usage: /acessorio [info|recuperar]
+    aliases: [acessorios]
+  missoes:
+    description: Livro pessoal de missões de REINOS.
+    aliases: [quests,livro]
+  nivel:
+    description: Nível pessoal, experiência descansada e pontos.
+  talentos:
+    description: Melhorias e especializações da classe.
+  poder:
+    description: Usar o poder da raça ou consultar /poder info.
+  reino:
+    description: Fundar e administrar o seu reino.
+    usage: /reino <fundar|info|painel|ranking|casa|pedidos|cronica|cidadaos|trabalho|acelerar|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>
+  acelerar:
+    description: Acelera a obra em andamento do seu reino pagando em coroas.
+    usage: /acelerar [instantaneo]
+  casar:
+    description: Casamento, herdeiros e casamentos arranjados.
+    usage: /casar <pedir|aceitar|recusar|nobre|divorciar|herdeiro|intrigas|info>
+  origem:
+    description: Abre o Salão das Origens (raça, aparência e classe).
+  habilidades:
+    description: Mostra as habilidades da sua classe.
+  coroas:
+    description: Suas coroas e pagamentos a outros jogadores.
+    usage: /coroas [pagar <jogador> <valor>]
+  diplomacia:
+    description: Relações entre reinos (aliança, guerra, paz, presentes, missões).
+    usage: /diplomacia <lista|aliar|guerra|paz|aceitar|romper|presente|missao> [reino]
+  espiao:
+    description: Mandar espiões e ver os seus.
+    usage: /espiao <enviar <reino>|lista>
+  titulo:
+    description: Ver e escolher seus títulos (aparecem no chat).
+    usage: /titulo [nome|nenhum]
+  perfil:
+    description: Estatísticas de um jogador e ranking de jogadores.
+    usage: /perfil [jogador|top <pvp|monstros|tempo|vendas>]
+  recompensa:
+    description: Coroas pela cabeça de um jogador, pagas a quem o matar.
+    usage: /recompensa <jogador> <valor> | /recompensa lista
+    aliases: [cabeca]
+  carta:
+    description: Deixa uma carta para um jogador, mesmo offline.
+    usage: /carta <jogador> <mensagem>
+  cartas:
+    description: Lê as cartas recebidas.
+    usage: /cartas [limpar]
+  duelo:
+    description: Duelo combinado entre dois jogadores; ninguém morre nem perde itens.
+    usage: /duelo <jogador> | aceitar | recusar | desistir
+    aliases: [x1]
+  mercado:
+    description: Mercado entre jogadores, pago em coroas.
+    usage: /mercado [vender <preço>|minhas]
+    aliases: [loja]
+  rc:
+    description: Chat só do seu reino. Com mensagem manda uma vez; sem mensagem liga e desliga.
+    usage: /rc [mensagem]
+    aliases: [chatreino]
+  ac:
+    description: Chat do seu reino com os aliados. Com mensagem manda uma vez; sem mensagem liga e desliga.
+    usage: /ac [mensagem]
+    aliases: [chataliados]
+  pix:
+    description: Contribuição voluntária via Pix para apoiar o servidor.
+    aliases: [apoiar, doar]
+  tpa:
+    description: Pede para se teleportar até outro jogador.
+    usage: /tpa <jogador>
+  tpaccept:
+    description: Aceita um pedido de teleporte (/tpa).
+    aliases: [tpaceitar]
+  tpdeny:
+    description: Recusa um pedido de teleporte (/tpa).
+    aliases: [tprecusar]
+  echest:
+    description: Abre o seu Baú do Fim portátil (fora de combate).
+    aliases: [ec, baufim]
+  veinminer:
+    description: Liga ou desliga sua mineração automática de veios de minério.
+    usage: /veinminer [ativar|desativar|status]
+    aliases: [veinmining, vein, vm]
+  escavar:
+    description: Seleciona uma área para minerar ou planar no Survival gastando sua ferramenta.
+    usage: /escavar <ativar|desativar|status|pos1|pos2|raio|minerar|planar|cancelar>
+    aliases: [planar, area]
+  estacao:
+    description: Mostra a Estação do Ano atual e seus efeitos (Primavera, Verão, Outono, Inverno).
+    usage: /estacao [definir <estacao|auto>]
+    aliases: [estacoes]
+  posto:
+    description: Lista os Postos Avançados neutros disputáveis (Minas Ricas e Bandeiras de Domínio).
+    usage: /posto [criar|gerar|remover]
+    aliases: [postos]
+  monumentos:
+    description: Abre o painel de Monumentos da Vila (Quartel, Biblioteca, Grande Mercado e Santuário).
+    aliases: [monumento]
+  chefe:
+    description: Mostra os Chefes Mundiais ativos e como montar o Altar de Invocação.
+    usage: /chefe [gerar <tipo>]
+    aliases: [chefes, boss]
+  runas:
+    description: Abre o guia das Runas próprias do REINOS forjáveis na Bigorna.
+    usage: /runas [dar <jogador> <runa>]
+    aliases: [runa]
+  contrato:
+    description: Mostra o Contrato Semanal entre Reinos, ranking e o Reino Campeão atual.
+    usage: /contrato [girar]
+    aliases: [contratos]
+  torneio:
+    description: Abre ou participa de um Torneio de Duelos mata-mata seguro no Spawn.
+    usage: /torneio <abrir|entrar|sair>
+    aliases: [torneioduelos]
+  masmorra:
+    description: Abre ou entra em Masmorras Co-op instanciadas (1-5 jogadores, ondas + chefe).
+    usage: /masmorra [entrar|sair]
+    aliases: [masmorras, dungeon]
+  reliquias:
+    description: Mostra as 4 Relíquias Únicas 1-de-1 do servidor e quem as detém.
+    usage: /reliquias [dar|resetar]
+    aliases: [reliquia]
+  profissoes:
+    description: Mostra suas profissões pessoais (Ferreiro, Pescador, Alquimista e Fazendeiro) e qualidade de forja.
+    aliases: [forja, profissao]
+  bestiario:
+    description: Abre o Bestiário do Aventureiro (maestrias, +5% dano e pontos bônus em /talentos).
+    aliases: [codex]
+  feira:
+    description: Abre a loja da Feira Itinerante do Spawn quando ativa.
+    usage: /feira [abrir]
+  festival:
+    description: (Rei) Organiza um Festival de 15 minutos na vila (+25% felicidade e buffs para visitantes).
+    aliases: [banquete]
+  eventos:
+    description: Mostra os eventos dinâmicos de mundo (Feira Itinerante, Invasão de Horda e Festival).
+    usage: /eventos [feira|horda]
+  pet:
+    description: Adota, chama e abre a mochila do seu Mascote Companheiro de Aventura.
+    usage: /pet [mochila|guardar]
+    aliases: [pets, mascote]
+  tesouro:
+    description: Caça ao Tesouro com Mapas Lacrados e Baús Ancestrais enterrados.
+    usage: /tesouro [comprar|dar]
+    aliases: [mapa]
+  lojabau:
+    description: Cria uma Loja Física com vitrine 3D girando em cima de um Baú ou Barril.
+    usage: /lojabau <preco> [qtd] | remover
+    aliases: [barraca]
+  senado:
+    description: Abre o Senado dos Reis para votar na Lei Global do servidor.
+    usage: /senado [apurar]
+    aliases: [leis]
+  cerco:
+    description: Inicia ou acompanha um Cerco Oficial de Guerra (15 min na fronteira, sem destruir bases).
+    usage: /cerco [iniciar <reino>|status]
+  pesca:
+    description: Abre ou mostra o placar do Torneio de Pesca com peixes raros e pesos.
+    usage: /pesca [abrir]
+    aliases: [torneiopesca]
+  necessidades:
+    description: Mostra o painel completo das necessidades dos cidadãos da vila (comida, casas, felicidade, estoque e clima).
+    aliases: [povo]
+  portas:
+    description: Guia e receitas das Portas de Tamanhos Raciais (Feérica 1 bloco, Compacta 1,5 bloco e Portão Gigante 2×3).
+    aliases: [porta]
+  reinos:
+    description: Administração do REINOS.
+    permission: reinos.admin
+permissions:
+  reinos.admin:
+    default: op
+  reinos.admin.territorio:
+    default: op
+  reinos.admin.habilidades:
+    default: false

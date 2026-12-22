@@ -1,0 +1,288 @@
+versao-config: "0.5.0"
+# REINOS — configuração
+origem:
+  salao-fisico: true
+  # fases de raças liberadas no menu (1 = Humano, Anão, Elfo, Goblin, Orc; 2 = as outras 8)
+  fases-liberadas: [1, 2]
+  # mundo onde fica o Salão das Origens (vazio = onde o jogador já está)
+  mundo-do-salao: ""
+  # para onde o jogador vai depois de escolher (vazio = fica onde está)
+  mundo-apos-escolha: ""
+  dias-para-trocar-classe: 3
+
+pack:
+  # Por padrão o próprio plugin entrega o pack (vem dentro do .jar). Nada para configurar:
+  # o link usa o mesmo endereço que cada jogador digitou para entrar (abra também esta porta no roteador).
+  servidor-embutido:
+    ativo: true
+    porta: 8164
+    # deixe vazio para usar o endereço digitado pelo jogador; ou fixe um (ex.: meuserver.ddns.net)
+    endereco: ""
+  # Para hospedar fora (ex.: GitHub Releases), preencha url e sha1; o servidor embutido não sobe.
+  url: ""
+  sha1: ""
+  obrigatorio: true
+
+skins:
+  # As skins das raças já vêm assinadas dentro do plugin: não precisa de SkinsRestorer.
+  # Cada jogador pode voltar para a própria skin com /origem skin propria (e /origem skin raca).
+  ativo: true
+  usar-skin-da-raca: true
+
+guerra:
+  # reino 2 níveis acima não pode atacar jogadores de um reino menor
+  proteger-pequenos: true
+  # jogadores de reinos diferentes só lutam se os reinos estiverem em guerra
+  pvp-so-em-guerra: true
+  # quanto tempo os saqueadores ficam antes de fugir com parte do estoque
+  duracao-raid-segundos: 600
+
+cidadaos:
+  # quantos cidadãos aparecem andando de verdade por reino (o resto existe só como produção)
+  fisicos-maximo: 10
+  # em reinos de jogadores, cada cidadão só nasce quando há uma casa construída (cama + teto + porta)
+  exigir-casa: true
+  # cidadãos trabalham de verdade (cortam árvores naturais, colhem, cavam a pedreira marcada, caçam excedente)
+  trabalho-real: true
+  # distância máxima além da borda do reino onde cidadãos buscam alvos quando uma atividade está em /reino trabalho <atividade> fora
+  margem-trabalho-fora: 28
+  # cada cidadão com casa construída monta uma pequena horta e curral perto de sua casa (parte para ele, parte para a vila)
+  fazendas-proprias: true
+  # quantos guardas ("policiais" villagers armados da raça) patrulham a vila no nível 1 (sobe até 4 conforme o nível)
+  guardas-minimo: 2
+  # cidadãos e reis aparecem com o corpo e a skin da raça (manequins), em vez de cara de aldeão
+  corpo-da-raca: true
+  # rotina dos moradores:
+  #   horario   = expediente 7h-12h e 13h-17h, almoço na praça, folga no fim da tarde, casa à noite
+  #               (elfos sombrios, mortos-vivos e licantropos vivem o horário invertido)
+  #   livre     = trabalham quando der: ~6 min de trabalho e ~2 min de pausa, sem horário
+  #   desligada = comportamento antigo (só trabalho)
+  rotina: horario
+
+npc:
+  gerar-automatico: true
+  # reinos NPC, cada um numa aldeia real perto desse raio a partir do spawn
+  quantidade: 4
+  distancia: 700
+
+# painel na lateral da tela; cada jogador liga/desliga o seu com /reino painel
+painel:
+  ligado-por-padrao: true
+
+# anúncios do servidor (a crônica) também num canal do Discord.
+# No Discord: Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL, e cole aqui.
+discord:
+  webhook: ""
+  nome: "Crônica de REINOS"
+
+# /reino casa: volta ao centro do próprio reino; mexer-se, levar dano ou estar em combate cancela
+casa:
+  ativo: true
+  espera-segundos: 5
+  recarga-minutos: 5
+
+# mercado entre jogadores (/mercado); a taxa vai para o tesouro do reino do vendedor
+mercado:
+  ativo: true
+  taxa-percentual: 5
+  max-ofertas: 10
+  dias-validade: 7
+
+# /recompensa: coroas pela cabeça de um jogador; não paga a quem é do mesmo reino do alvo
+recompensa:
+  ativo: true
+  minimo: 50
+
+# correio entre jogadores (/carta, /cartas)
+correio:
+  max-por-jogador: 20
+
+# dicas no chat a cada intervalo, uma linha por vez
+dicas:
+  ativo: true
+  intervalo-minutos: 10
+  lista:
+    - "/rc fala só com o seu reino; /ac fala com os aliados."
+    - "/reino casa leva você de volta ao centro do reino."
+    - "/mercado vende e compra itens de outros jogadores em coroas."
+    - "/reino ranking mostra os reinos mais fortes, populosos e ricos."
+    - "/perfil mostra suas estatísticas; /perfil top compara com os outros."
+    - "/carta deixa recado para quem está offline."
+    - "/duelo <jogador> chama alguém para um x1 sem guerra: ninguém morre nem perde itens."
+    - "/reino painel liga ou desliga o painel na lateral da tela."
+    - "Território de reino protege contra TNT, lava, fogo e pistão de quem não é aliado."
+
+# /duelo: PvP combinado, vale sem guerra; quem perderia a vida termina com meio coração e perde
+duelo:
+  ativo: true
+  distancia-convite: 30
+  distancia-max: 40
+  duracao-max-segundos: 300
+
+# quem sai do servidor até estes segundos depois de trocar dano com outro jogador morre ao sair
+pvp:
+  punir-fuga: true
+  segundos-em-combate: 15
+
+# o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
+# Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
+protecao:
+  # TNT, creeper, cama no Nether: não destroem blocos de território (TNT do próprio reino, dentro dele, destrói)
+  explosoes: true
+  # balde de lava/água no território alheio
+  baldes: true
+  # isqueiro no território alheio; fogo espalhando, lava e raio não queimam blocos de território
+  fogo: true
+  # pistão não empurra nem puxa blocos através da fronteira
+  pistoes: true
+  # molduras, suportes de armadura, animais de criação e domesticados
+  entidades: true
+  # raio ao redor do Spawn do mundo principal onde jogadores comuns não podem construir/quebrar nem fundar reinos (0 = desligado)
+  raio-spawn: 300
+
+territorio:
+  aviso-entrada: true
+  intervalo-aviso-segundos: 12
+  mostrar-nivel: true
+  mostrar-combate: true
+  som-entrada: true    # buzina de ataque ao entrar em reino inimigo, sininho nos outros
+  # /reino borda: parede de partículas na borda dos territórios (só quem ligou vê)
+  borda:
+    alcance: 32       # mostra os trechos de borda a até N blocos do jogador
+    altura: 4         # blocos de altura da parede
+    espacamento: 1.0  # distância entre colunas
+  mapa:
+    blocos-por-quadrado: 8   # /reino mapa
+
+reinos:
+  # cada raça tem um só reino de jogadores; quem entra num reino passa a ser da raça dele
+  uma-raca-por-reino: true
+  # expansão manual com /reino expandir <blocos> (custo em coroas por bloco de raio adicionado; 0 = grátis)
+  expansao-custo-por-bloco: 10
+  raio-maximo: 250
+
+construcoes:
+  # false = os jogadores constroem o próprio reino (os reinos NPC continuam com aldeia automática)
+  aldeia-automatica: false
+  # velocidade padrão: 12 blocos a cada 4 ticks (~60 blocos por segundo). Ajuste conforme a capacidade do servidor.
+  blocos-por-etapa: 12
+  intervalo-ticks: 4
+  moradores-constroem: true
+  # aceleração de obra em andamento (/acelerar ou /reino acelerar)
+  aceleracao:
+    # custo em coroas (descontado do saldo pessoal do jogador) por ativação
+    custo-coroas: 10
+    # multiplicador de blocos por etapa quando acelerada (ex.: 5 = 5x mais rápido)
+    multiplicador: 5
+    # teto de segurança de blocos colocados por tick na main thread (evita travamentos de TPS)
+    teto-blocos-por-tick: 60
+
+racas:
+  gnomo:
+    # Olho de Joalheiro: chance de achar pepita/gema ao cavar pedra, terra, cascalho, argila ou areia (dobra com a arma racial)
+    olho-de-joalheiro: 0.02
+    # Corpo Compacto: chance de esquivar de um golpe ou flecha
+    esquiva: 0.12
+  tritao:
+    # embaixo d'água quebra e coloca blocos normalmente; fora d'água fica desajeitado
+    blocos-invertidos: true
+    # velocidade de quebrar blocos fora d'água (0.2 = 5x mais devagar, como um humano submerso)
+    mineracao-fora-dagua: 0.2
+    # tempo mínimo entre dois blocos colocados fora d'água
+    intervalo-colocar-fora-dagua-ms: 500
+evolucao:
+  # cada nível exige construções de verdade no território e uma missão do reino (/reino requisitos)
+  exigir-construcoes: true
+  # tábuas e pedregulhos que os ajudantes levam ao baú da obra por minuto (saem do estoque do reino)
+  ajudantes-por-minuto: 32
+  # largura/profundidade máxima de um molde
+  molde-tamanho-maximo: 21
+
+poderes:
+  ativos: true
+  tenacidade-humana: true
+  # agachar + clique esquerdo no ar usa o poder racial (além de /poder)
+  atalho-agachar-clique-esquerdo: true
+  # Valores por raça em segundos, limitados a 5..600.
+  recarga-segundos:
+    anao: 60
+    gnomo: 35
+    elfo: 45
+    elfo_sombrio: 50
+    goblin: 45
+    orc: 60
+    meio_gigante: 45
+    draconiano: 50
+    morto_vivo: 55
+    tritao: 45
+    licantropo: 65
+    fada: 50
+
+# 0.4.2 — conteúdo do mundo (tudo por dia real, nada acumula por jogar mais)
+eventos:
+  # cidadãos pedem itens; entregar dá coroas e lealdade
+  pedidos: true
+  pedidos-por-dia: 3
+  # um reino NPC manda uma caravana por dia real, quando alguém do reino está perto do centro
+  caravanas: false
+  chance-caravana: 0.025
+  chance-emboscada: 0.45
+
+diplomacia:
+  # reinos recém-fundados ficam este número de dias reais sem guerra/raid de NPC
+  protecao-novato-dias: 3
+
+# Contribuição voluntária via Pix: QR Code 128x128 em moldura protegida no Spawn + comando /pix
+# Coloque a imagem PNG do seu QR Code em plugins/Reinos/pix-qr.png e use /reinos pix spawn (ou /reinos pix colocar)
+pix:
+  ativo: true
+  arquivo: "pix-qr.png"
+  titulo: "Apoie o REINOS (Pix)"
+  mensagem: "Gostou do servidor? Contribua voluntariamente escaneando o QR Code no Spawn ou copiando o código abaixo!"
+  # opcional: cole aqui o seu código Pix Copia e Cola para aparecer o botão clicável no chat
+  codigo: ""
+  aviso-ao-entrar: true
+  intervalo-aviso-horas: 24
+
+# Utilidades: TPA, TreeCapitator seguro, /echest portátil e Anti-Combat Log em PvP
+utilidades:
+  tpa: true
+  tpa-espera-segundos: 3
+  treecapitator: true
+  treecapitator-limite: 64
+  veinminer: true
+  veinminer-limite: 32
+  escavar: true
+  escavar-limite: 1500
+  echest: true
+  anti-combat-log: true
+  combate-segundos: 15
+
+# Economia inicial: coroas entregues automaticamente a todos os jogadores novos (e uma vez aos existentes)
+economia:
+  coroas-iniciais: 300
+
+# Reserva cai somente durante jogo ativo, não offline. Voo acrescenta 0,20/s à noite e 0,35/s de dia.
+sangue:
+  reserva-minutos: 20
+  rio-maximo-por-dono: 256
+  rio-maximo-global: 2048
+# Armadilhas e camuflagens por reino; não atingem neutros/aliados fora das regras de guerra.
+defesas:
+  maximo-por-reino: 64
+  contra-monstros: true
+# Obelisco do Eclipse: dispositivo de noite/chuva local que protege criaturas e raças do sol na área.
+eclipse:
+  raio-padrao: 36
+  maximo-por-jogador: 4
+
+# mascotes raciais (/pet): modelo 3D do pack (reinos:pets/<raça>) no lugar do bicho do jogo
+pets:
+  modelo-3d: true
+  # o item_display vem girado 180°; se o pet andar de costas no jogo, troque para 0
+  modelo-giro: 180
+  animacao: true      # flutuar/balançar quem voa, pulinhos ao andar e respiração parado
+
+# criaturas invocadas por habilidades (lobo, abelha, cavalo, esqueleto, zumbi, golem de neve)
+invocacoes:
+  modelo-3d: true

@@ -686,37 +686,119 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             }
             break;
          case "bairro":
-            if (r == null || !pl.getUniqueId().equals(r.dono)) {
-               info(pl, "Só o soberano delimita o bairro dos cidadãos (/reino bairro [raio|limpar]).");
+            if (r == null) {
+               info(pl, "Você precisa fazer parte de um reino.");
                return;
             }
 
-            if (a.length > 1 && a[1].equalsIgnoreCase("limpar")) {
+            r.migrarBairroLegado();
+            String subBairro = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "listar";
+            if (subBairro.equals("listar") || subBairro.equals("lista")) {
+               Map<String, String> bairros = r.todosBairrosCidadaos();
+               if (bairros.isEmpty()) {
+                  info(pl, "Nenhum bairro delimitado em " + r.nome + ": os cidadãos podem morar em qualquer casa do território (exceto casas privadas).");
+               } else {
+                  info(pl, "— Bairros de " + r.nome + " (" + bairros.size() + ") —");
+                  bairros.forEach((nomeB, zona) -> {
+                     String[] pts = zona.split(",");
+                     String desc = pts.length >= 4 ? pts[0] + "," + pts[1] + "," + pts[2] + " (raio " + pts[3] + ")" : zona;
+                     pl.sendMessage(Component.text(" • " + nomeB + ": ", NamedTextColor.GOLD).append(Component.text(desc, NamedTextColor.GRAY)));
+                  });
+               }
+               info(pl, "Uso: /reino bairro criar <nome> [raio] · /reino bairro remover <nome> · /reino bairro limpar");
+               return;
+            }
+
+            if (!pl.getUniqueId().equals(r.dono)) {
+               info(pl, "Só o soberano cria ou remove bairros dos cidadãos (/reino bairro listar para ver).");
+               return;
+            }
+
+            if (subBairro.equals("limpar")) {
                r.bairroCidadaos = null;
+               r.bairrosCidadaos.clear();
                this.p.armazem.salvar();
                if (this.p.evolucao != null) {
                   this.p.evolucao.invalidarExame(r);
                }
 
-               info(pl, "Restrição de bairro removida: os cidadãos podem morar em qualquer casa do território (exceto casas privadas).");
+               info(pl, "Todos os bairros foram removidos: os cidadãos podem morar em qualquer casa do território (exceto casas privadas).");
+            } else if (subBairro.equals("remover") || subBairro.equals("apagar")) {
+               if (a.length < 3) {
+                  info(pl, "Use /reino bairro remover <nome>.");
+                  return;
+               }
+               String nomeRem = Dados.Reino.normalizarNomeBairro(a[2]);
+               if (r.bairrosCidadaos.remove(nomeRem) == null) {
+                  info(pl, "Bairro \"" + a[2] + "\" não encontrado. Use /reino bairro listar.");
+                  return;
+               }
+               this.p.armazem.salvar();
+               if (this.p.evolucao != null) {
+                  this.p.evolucao.invalidarExame(r);
+               }
+               info(
+                  pl,
+                  "Bairro \""
+                     + nomeRem
+                     + "\" removido."
+                     + (r.bairrosCidadaos.isEmpty() ? " Sem bairros ativos, os cidadãos podem morar em todo o território." : " Restam " + r.bairrosCidadaos.size() + " bairro(s).")
+               );
             } else {
                Location lxx = pl.getLocation();
                if (this.p.reinos.reinoEm(lxx.getWorld().getName(), lxx.getBlockX(), lxx.getBlockZ()) != r) {
-                  info(pl, "Fique dentro do território de " + r.nome + " para marcar o bairro dos cidadãos.");
+                  info(pl, "Fique dentro do território de " + r.nome + " para marcar um bairro dos cidadãos.");
+                  return;
+               }
+
+               String nomeBairro;
+               String argRaio = null;
+               if (subBairro.equals("criar") || subBairro.equals("adicionar")) {
+                  if (a.length < 3) {
+                     info(pl, "Use /reino bairro criar <nome> [6 a 80].");
+                     return;
+                  }
+                  nomeBairro = Dados.Reino.normalizarNomeBairro(a[2]);
+                  if (a.length > 3) {
+                     argRaio = a[3];
+                  }
+               } else {
+                  // Compatibilidade com atalho antigo: /reino bairro <raio> ou /reino bairro <nome> [raio]
+                  boolean ehNumero = true;
+                  try {
+                     Integer.parseInt(a[1]);
+                  } catch (NumberFormatException ignored) {
+                     ehNumero = false;
+                  }
+                  if (ehNumero) {
+                     nomeBairro = "principal";
+                     argRaio = a[1];
+                  } else {
+                     nomeBairro = Dados.Reino.normalizarNomeBairro(a[1]);
+                     if (a.length > 2) {
+                        argRaio = a[2];
+                     }
+                  }
+               }
+
+               if (nomeBairro.isEmpty()) {
+                  info(pl, "Nome de bairro inválido. Use letras/números (ex.: /reino bairro criar centro 25).");
                   return;
                }
 
                int raioBairro = 20;
-               if (a.length > 1) {
+               if (argRaio != null) {
                   try {
-                     raioBairro = Math.max(6, Math.min(80, Integer.parseInt(a[1])));
+                     raioBairro = Math.max(6, Math.min(80, Integer.parseInt(argRaio)));
                   } catch (NumberFormatException var28) {
-                     info(pl, "Use /reino bairro <6 a 80> ou /reino bairro limpar.");
+                     info(pl, "Raio inválido. Use um número de 6 a 80 (ex.: /reino bairro criar " + nomeBairro + " 20).");
                      return;
                   }
                }
 
-               r.bairroCidadaos = lxx.getBlockX() + "," + lxx.getBlockY() + "," + lxx.getBlockZ() + "," + raioBairro;
+               boolean atualizado = r.bairrosCidadaos.containsKey(nomeBairro);
+               r.bairrosCidadaos.put(nomeBairro, lxx.getBlockX() + "," + lxx.getBlockY() + "," + lxx.getBlockZ() + "," + raioBairro);
+               r.bairroCidadaos = null;
                this.p.armazem.salvar();
                if (this.p.evolucao != null) {
                   this.p.evolucao.invalidarExame(r);
@@ -730,9 +812,15 @@ public final class Comandos implements CommandExecutor, TabCompleter {
 
                info(
                   pl,
-                  "Bairro dos cidadãos marcado aqui com raio de "
+                  "Bairro \""
+                     + nomeBairro
+                     + "\" "
+                     + (atualizado ? "atualizado" : "criado")
+                     + " aqui com raio de "
                      + raioBairro
-                     + " blocos! Os villagers só vão morar em casas dentro desta área. (/reino bairro limpar para desfazer)"
+                     + " blocos! Total de bairros ativos: "
+                     + r.bairrosCidadaos.size()
+                     + ". Os cidadãos moram em casas dentro de qualquer bairro definido."
                );
             }
             break;
@@ -1838,7 +1926,11 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             return List.of("listar", "modo", "raio").stream().filter(xx -> xx.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
          }
 
-         if (a[0].equalsIgnoreCase("bairro") || a[0].equalsIgnoreCase("casaprivada") || a[0].equalsIgnoreCase("minhacasa")) {
+         if (a[0].equalsIgnoreCase("bairro")) {
+            return List.of("listar", "criar", "remover", "limpar").stream().filter(xx -> xx.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+         }
+
+         if (a[0].equalsIgnoreCase("casaprivada") || a[0].equalsIgnoreCase("minhacasa")) {
             return List.of("10", "20", "30", "limpar").stream().filter(xx -> xx.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
          }
 
@@ -1847,6 +1939,27 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          if (!l.isEmpty()) {
             return l.stream().filter(xx -> xx.startsWith(ult)).toList();
          }
+      }
+
+      if (a.length == 3 && cmd.getName().equalsIgnoreCase("reino") && a[0].equalsIgnoreCase("bairro")) {
+         String subB = a[1].toLowerCase(Locale.ROOT);
+         String pref = a[2].toLowerCase(Locale.ROOT);
+         if (subB.equals("remover") || subB.equals("apagar")) {
+            Dados.Reino rTab = s instanceof Player plTab ? this.p.armazem.reinoDe(plTab.getUniqueId()) : null;
+            if (rTab != null) {
+               return rTab.todosBairrosCidadaos().keySet().stream().filter(xx -> xx.startsWith(pref)).toList();
+            }
+            return List.of();
+         }
+         if (subB.equals("criar") || subB.equals("adicionar")) {
+            return List.of("centro", "norte", "sul", "porto", "vila").stream().filter(xx -> xx.startsWith(pref)).toList();
+         }
+         return List.of("10", "20", "30", "40").stream().filter(xx -> xx.startsWith(pref)).toList();
+      }
+
+      if (a.length == 4 && cmd.getName().equalsIgnoreCase("reino") && a[0].equalsIgnoreCase("bairro")
+         && (a[1].equalsIgnoreCase("criar") || a[1].equalsIgnoreCase("adicionar"))) {
+         return List.of("10", "20", "30", "40").stream().filter(xx -> xx.startsWith(a[3].toLowerCase(Locale.ROOT))).toList();
       }
 
       if (a.length == 3 && cmd.getName().equalsIgnoreCase("reino") && a[0].equalsIgnoreCase("trabalho")) {

@@ -167,6 +167,7 @@ public final class Dados {
       public String mercadorPos;
       public String bauEstoque;
       public String bairroCidadaos;
+      public final Map<String, String> bairrosCidadaos = new LinkedHashMap<>();
       public String rocaComunitaria;
       public final List<String> casasPrivadas = new ArrayList<>();
       public long ultimaLealdade;
@@ -182,6 +183,35 @@ public final class Dados {
       public String pedreira;
       public int pedreiraFundo;
       public final Set<String> trabalhoFora = new LinkedHashSet<>();
+
+      public static String normalizarNomeBairro(String nome) {
+         if (nome == null) {
+            return "";
+         }
+         String limpo = nome.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", "_").replaceAll("[^a-z0-9_-]", "");
+         return limpo.length() > 24 ? limpo.substring(0, 24) : limpo;
+      }
+
+      public void migrarBairroLegado() {
+         if (this.bairroCidadaos != null && !this.bairroCidadaos.isBlank()) {
+            if (this.bairrosCidadaos.isEmpty()) {
+               this.bairrosCidadaos.put("principal", this.bairroCidadaos.trim());
+            }
+            this.bairroCidadaos = null;
+         }
+      }
+
+      public Map<String, String> todosBairrosCidadaos() {
+         if (!this.bairrosCidadaos.isEmpty()) {
+            return this.bairrosCidadaos;
+         }
+         if (this.bairroCidadaos != null && !this.bairroCidadaos.isBlank()) {
+            Map<String, String> legado = new LinkedHashMap<>();
+            legado.put("principal", this.bairroCidadaos.trim());
+            return legado;
+         }
+         return Map.of();
+      }
 
       public void rumor(long t, String texto) {
          this.rumores.add(new Dados.Rumor(t, texto));

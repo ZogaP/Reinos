@@ -225,7 +225,21 @@ public final class Armazem {
 
             r.mercadorPos = configurationSection2.getString("mercadorPos");
             r.bauEstoque = configurationSection2.getString("bauEstoque");
-            r.bairroCidadaos = configurationSection2.getString("bairroCidadaos");
+            ConfigurationSection secBairros = configurationSection2.getConfigurationSection("bairrosCidadaos");
+            if (secBairros != null) {
+               for (String nomeBairro : secBairros.getKeys(false)) {
+                  String zona = secBairros.getString(nomeBairro);
+                  String norm = Dados.Reino.normalizarNomeBairro(nomeBairro);
+                  if (!norm.isEmpty() && zona != null && !zona.isBlank()) {
+                     r.bairrosCidadaos.put(norm, zona.trim());
+                  }
+               }
+            }
+            String bairroLegado = configurationSection2.getString("bairroCidadaos");
+            if (bairroLegado != null && !bairroLegado.isBlank() && r.bairrosCidadaos.isEmpty()) {
+               r.bairrosCidadaos.put("principal", bairroLegado.trim());
+            }
+            r.bairroCidadaos = null;
             r.rocaComunitaria = configurationSection2.getString("rocaComunitaria");
             r.casasPrivadas.addAll(configurationSection2.getStringList("casasPrivadas"));
             r.ultimaLealdade = configurationSection2.getLong("ultimaLealdade");
@@ -398,8 +412,9 @@ public final class Armazem {
             y.set(string + "bauEstoque", reino.bauEstoque);
          }
 
-         if (reino.bairroCidadaos != null) {
-            y.set(string + "bairroCidadaos", reino.bairroCidadaos);
+         reino.migrarBairroLegado();
+         if (!reino.bairrosCidadaos.isEmpty()) {
+            reino.bairrosCidadaos.forEach((nomeBairro, zona) -> y.set(string + "bairrosCidadaos." + nomeBairro, zona));
          }
 
          if (reino.rocaComunitaria != null) {

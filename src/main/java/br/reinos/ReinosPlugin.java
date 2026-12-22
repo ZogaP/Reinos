@@ -617,6 +617,10 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
          this.rotina.desligar();
       }
 
+      if (this.portasRaciais != null) {
+         this.portasRaciais.desligar();
+      }
+
       if (this.previaBase != null) {
          this.previaBase.fecharTodos();
       }

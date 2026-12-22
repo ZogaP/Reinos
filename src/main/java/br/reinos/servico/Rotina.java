@@ -13,6 +13,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Bukkit;
+import org.bukkit.GameRule;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -126,20 +127,58 @@ public final class Rotina {
       }
    }
 
+   @SuppressWarnings("unchecked")
+   private static boolean cicloDiaAtivo(World w) {
+      if (w == null) {
+         return true;
+      }
+      for (String nome : new String[]{"advance_time", "doDaylightCycle"}) {
+         GameRule<?> regra = GameRule.getByName(nome);
+         if (regra != null && regra.getType() == Boolean.class) {
+            Boolean valor = w.getGameRuleValue((GameRule<Boolean>)regra);
+            if (valor != null) {
+               return valor;
+            }
+         }
+      }
+      return true;
+   }
+
+   public static Rotina.Fase resolverFase(
+      boolean modoLivre,
+      boolean cicloDiaAtivo,
+      double horaMundo,
+      boolean noturno,
+      long agoraMs,
+      int jeito,
+      boolean tarefaEmAndamento
+   ) {
+      if (modoLivre || !cicloDiaAtivo) {
+         long ciclo = (agoraMs / 1000L + jeito * 7L) % 480L;
+         Rotina.Fase f = ciclo < 360L ? Rotina.Fase.TRABALHO : Rotina.Fase.LAZER;
+         return f == Rotina.Fase.LAZER && tarefaEmAndamento ? Rotina.Fase.TRABALHO : f;
+      } else {
+         double h = noturno ? (horaMundo + 12.0) % 24.0 : horaMundo;
+         Rotina.Fase f = faseNaHora(h);
+         if (f == Rotina.Fase.TRABALHO && !tarefaEmAndamento && (agoraMs / 60000L + jeito) % 8L == 0L) {
+            return Rotina.Fase.LAZER;
+         }
+         return f;
+      }
+   }
+
    public Rotina.Fase fase(Entity e, Raca raca) {
       UUID u = e.getUniqueId();
-      if (this.livre()) {
-         long ciclo = (System.currentTimeMillis() / 1000L + jeito(u) * 7L) % 480L;
-         return ciclo < 360L ? Rotina.Fase.TRABALHO : Rotina.Fase.LAZER;
-      } else {
-         double h = hora(e.getWorld(), u);
-         if (noturno(raca)) {
-            h = (h + 12.0) % 24.0;
-         }
-
-         Rotina.Fase f = faseNaHora(h);
-         return f == Rotina.Fase.TRABALHO && (System.currentTimeMillis() / 60000L + jeito(u)) % 8L == 0L ? Rotina.Fase.LAZER : f;
-      }
+      boolean tarefaAtiva = this.p.trabalho != null && this.p.trabalho.ocupado(u);
+      return resolverFase(
+         this.livre(),
+         cicloDiaAtivo(e.getWorld()),
+         hora(e.getWorld(), u),
+         noturno(raca),
+         System.currentTimeMillis(),
+         jeito(u),
+         tarefaAtiva
+      );
    }
 
    private Dados.Reino reinoDe(Entity e) {
@@ -542,6 +581,11 @@ public final class Rotina {
          s.ate = 0L;
          s.chegou = true;
       }
+   }
+
+   public boolean emDeslocamento(UUID id) {
+      Rotina.Estado s = this.estados.get(id);
+      return s != null && !s.chegou;
    }
 
    public boolean nadando(Entity e) {

@@ -5,6 +5,7 @@ import br.reinos.modelo.Dados;
 import br.reinos.servico.Construtor;
 import br.reinos.servico.Evolucao;
 import br.reinos.servico.FazendaCidadao;
+import br.reinos.servico.Rotina;
 import br.reinos.servico.Trabalho;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -13,6 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
+import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
@@ -32,21 +34,29 @@ final class TrabalhoAceleracaoTest {
     }
 
     @Test
-    void regraEspacialRespeitaModoLivreEModoFora() {
+    void regraEspacialRespeitaModoLivreEModoForaSemFaixaMorta() {
         int raio = 35;
         int margem = 28;
-        // Livre: dentro do território (<= raio - 2), fora não
+        // Livre: dentro do território até a borda exata (<= raio), fora não
         assertTrue(Trabalho.alvoPermitidoNaZona(10.0, raio, false, margem));
         assertTrue(Trabalho.alvoPermitidoNaZona(33.0, raio, false, margem));
-        assertFalse(Trabalho.alvoPermitidoNaZona(36.0, raio, false, margem));
+        assertTrue(Trabalho.alvoPermitidoNaZona(35.0, raio, false, margem));
+        assertFalse(Trabalho.alvoPermitidoNaZona(35.01, raio, false, margem));
 
-        // Apenas fora: ignora dentro do território e na própria borda; aceita na faixa externa até raio + margem
+        // Apenas fora: imediatamente além da borda (> raio) até raio + margem, sem faixa morta
         assertFalse(Trabalho.alvoPermitidoNaZona(10.0, raio, true, margem));
         assertFalse(Trabalho.alvoPermitidoNaZona(35.0, raio, true, margem));
-        assertFalse(Trabalho.alvoPermitidoNaZona(36.0, raio, true, margem));
-        assertTrue(Trabalho.alvoPermitidoNaZona(37.0, raio, true, margem));
+        assertTrue(Trabalho.alvoPermitidoNaZona(35.01, raio, true, margem));
+        assertTrue(Trabalho.alvoPermitidoNaZona(36.0, raio, true, margem));
         assertTrue(Trabalho.alvoPermitidoNaZona(63.0, raio, true, margem));
         assertFalse(Trabalho.alvoPermitidoNaZona(64.0, raio, true, margem));
+
+        // Garante ausência total de faixa morta em toda a transição da fronteira
+        for (double d = 0.0; d <= raio + margem; d += 0.5) {
+            boolean livre = Trabalho.alvoPermitidoNaZona(d, raio, false, margem);
+            boolean fora = Trabalho.alvoPermitidoNaZona(d, raio, true, margem);
+            assertTrue(livre ^ fora, "Faixa morta ou sobreposição na distância " + d);
+        }
     }
 
     @Test
@@ -185,5 +195,70 @@ final class TrabalhoAceleracaoTest {
         r.trabalhoFora.add("colheita");
         assertFalse(FazendaCidadao.hortaPermitida(r, 30.0));
         assertTrue(FazendaCidadao.hortaPermitida(r, r.raio() + 5.0));
+    }
+
+    @Test
+    void rotinaFallbackSemCicloDiaEPreservaTarefaNaPausaDe8Min() {
+        // Com doDaylightCycle=false e relógio travado no almoço (12.5h) ou noite (22h), cai para ciclo contínuo real
+        long agoraTrabalho = 100_000L; // ciclo = 100 % 480 < 360 -> TRABALHO
+        assertEquals(Rotina.Fase.TRABALHO, Rotina.resolverFase(false, false, 12.5, false, agoraTrabalho, 0, false));
+        assertEquals(Rotina.Fase.TRABALHO, Rotina.resolverFase(false, false, 22.0, false, agoraTrabalho, 0, false));
+
+        // Em modo horario normal no minuto de pausa (% 8 == 0):
+        long minutoPausa = 8L * 60_000L; // (8 + 0) % 8 == 0
+        // Sem tarefa ativa -> entra em LAZER normalmente
+        assertEquals(Rotina.Fase.LAZER, Rotina.resolverFase(false, true, 9.0, false, minutoPausa, 0, false));
+        // Com tarefa em andamento -> NÃO cancela a tarefa; permanece em TRABALHO até concluir
+        assertEquals(Rotina.Fase.TRABALHO, Rotina.resolverFase(false, true, 9.0, false, minutoPausa, 0, true));
+    }
+
+    @Test
+    void profissaoLidaViaPdcComFallbackLegadoParaCustomName() {
+        // PDC tem prioridade absoluta sobre o nome exibido
+        assertEquals("MINERADOR", Trabalho.resolverProfissao("MINERADOR", "Aldeão · Lenhador"));
+        assertEquals("CACADOR", Trabalho.resolverProfissao("cacador", null));
+
+        // Cidadãos legados sem PDC usam fallback do customName
+        assertEquals("LENHADOR", Trabalho.resolverProfissao(null, "Bram · Lenhador"));
+        assertEquals("CACADOR", Trabalho.resolverProfissao("", "Hilde · Caçador"));
+        assertEquals("FAZENDEIRO", Trabalho.resolverProfissao(null, "Tomas · Fazendeiro"));
+        assertEquals("COLETOR", Trabalho.resolverProfissao(null, "Maren · Coletor"));
+        assertEquals("FERREIRO", Trabalho.resolverProfissao(null, "Gunnar · Ferreiro"));
+        assertNull(Trabalho.resolverProfissao(null, "Sem profissão"));
+    }
+
+    @Test
+    void pedreiraAvancaCamadaQuandoAtualEstaBloqueadaEAvisaNoFundo() {
+        // Camadas 64 e 63 bloqueadas/inalcançáveis -> avança para camada 62 em vez de retornar null
+        Integer camada = Trabalho.proximaCamadaDisponivel(64, 58, y -> y == 62 || y == 60);
+        assertEquals(62, camada);
+        assertNull(Trabalho.proximaCamadaDisponivel(64, 58, y -> false));
+
+        long t0 = 1_000_000L;
+        assertTrue(Trabalho.deveAvisarPedreiraEsgotada(false, false, false, 0L, t0));
+        assertFalse(Trabalho.deveAvisarPedreiraEsgotada(false, false, false, t0, t0 + 60_000L));
+        assertTrue(Trabalho.deveAvisarPedreiraEsgotada(false, false, false, t0, t0 + Trabalho.COOLDOWN_AVISO_PEDREIRA_MS));
+        assertFalse(Trabalho.deveAvisarPedreiraEsgotada(true, false, false, 0L, t0));
+        assertFalse(Trabalho.deveAvisarPedreiraEsgotada(false, true, false, 0L, t0));
+        assertFalse(Trabalho.deveAvisarPedreiraEsgotada(false, false, true, 0L, t0));
+    }
+
+    @Test
+    void solosDeArvoreAlcanceDeExameEProtecaoSpawnSaoConsistentes() {
+        assertTrue(Trabalho.ehSoloArvoreValido(Material.MUD));
+        assertTrue(Trabalho.ehSoloArvoreValido(Material.MOSS_BLOCK));
+        assertTrue(Trabalho.ehSoloArvoreValido(Material.ROOTED_DIRT));
+        assertTrue(Trabalho.ehSoloArvoreValido(Material.SNOW_BLOCK));
+        assertFalse(Trabalho.ehSoloArvoreValido(Material.STONE));
+
+        // Exame acompanha reinos expandidos além de 128 e faixa vertical ampliada (-64..+96)
+        assertEquals(204, Evolucao.raioExame(200, 250));
+        assertEquals(254, Evolucao.raioExame(250, 250));
+        int[] faixaY = Evolucao.faixaVerticalExame(70, -64, 320);
+        assertEquals(6, faixaY[0]);
+        assertEquals(166, faixaY[1]);
+
+        assertTrue(Trabalho.emRaioSpawn(40.0, 40.0, 0.5, 0.5, 80));
+        assertFalse(Trabalho.emRaioSpawn(120.0, 0.0, 0.5, 0.5, 80));
     }
 }

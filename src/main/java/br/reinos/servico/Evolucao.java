@@ -341,7 +341,16 @@ public final class Evolucao implements Listener {
       } else if (dentroDeCasaPrivada(r, x, z)) {
          return false;
       } else {
-         return r.bairroCidadaos != null && !r.bairroCidadaos.isBlank() ? dentroDeZona(r.bairroCidadaos, x, z) : true;
+         Map<String, String> bairros = r.todosBairrosCidadaos();
+         if (bairros.isEmpty()) {
+            return true;
+         }
+         for (String zona : bairros.values()) {
+            if (dentroDeZona(zona, x, z)) {
+               return true;
+            }
+         }
+         return false;
       }
    }
 
@@ -451,6 +460,17 @@ public final class Evolucao implements Listener {
       }
    }
 
+   public static int raioExame(int raioReino, int raioMaximoConfig) {
+      int teto = Math.max(128, Math.max(raioReino, raioMaximoConfig) + 4);
+      return Math.min(Math.max(16, raioReino + 4), teto);
+   }
+
+   public static int[] faixaVerticalExame(int centroY, int worldMinY, int worldMaxY) {
+      int ymin = Math.max(worldMinY, centroY - 64);
+      int ymax = Math.min(worldMaxY - 1, centroY + 96);
+      return new int[]{ymin, Math.max(ymin, ymax)};
+   }
+
    public void examinar(Dados.Reino r, Consumer<Evolucao.Exame> fim, boolean novo) {
       World w = r.mundo == null ? null : Bukkit.getWorld(r.mundo);
       if (w != null) {
@@ -459,56 +479,77 @@ public final class Evolucao implements Listener {
             fim.accept(c);
          } else if (this.examinando.add(r.id)) {
             int revisao = this.revisoes.getOrDefault(r.id, 0);
-            int R = Math.min(r.raio() + 4, 128);
-            int ymin = Math.max(w.getMinHeight(), r.y - 24);
-            int ymax = Math.min(w.getMaxHeight() - 1, r.y + 56);
+            int raioMaxCfg = this.p.getConfig().getInt("reinos.raio-maximo", 250);
+            int R = raioExame(r.raio(), raioMaxCfg);
+            int[] faixaY = faixaVerticalExame(r.y, w.getMinHeight(), w.getMaxHeight());
+            int ymin = faixaY[0];
+            int ymax = faixaY[1];
             Map<Long, ChunkSnapshot> fotos = new HashMap<>();
             List<CompletableFuture<Chunk>> fut = new ArrayList<>();
 
             for (int cx = r.x - R >> 4; cx <= r.x + R >> 4; cx++) {
                for (int cz = r.z - R >> 4; cz <= r.z + R >> 4; cz++) {
-                  fut.add(w.getChunkAtAsync(cx, cz, false));
+                  double centroChunkX = (cx << 4) + 8.0;
+                  double centroChunkZ = (cz << 4) + 8.0;
+                  if (Math.hypot(centroChunkX - r.x, centroChunkZ - r.z) <= R + 12.0) {
+                     fut.add(w.getChunkAtAsync(cx, cz, false));
+                  }
                }
             }
 
-            CompletableFuture.allOf(fut.toArray(new CompletableFuture[0])).whenComplete((v, err) -> Bukkit.getScheduler().runTask(this.p, () -> {
-               for (CompletableFuture<Chunk> f : fut) {
-                  Chunk ch = f.getNow(null);
-                  if (ch != null) {
-                     fotos.put((long)ch.getX() << 32 ^ ch.getZ() & 4294967295L, ch.getChunkSnapshot(false, false, false));
-                  }
-               }
-
-               Dados.Jogador donoJ = r.dono == null ? null : this.p.armazem.jogadores.get(r.dono);
-               Raca racaReino = r.npc ? r.racaNpc : (donoJ == null ? null : donoJ.raca);
-               List<Evolucao.PortaCustomizada> portasRaciais = this.coletarPortasRaciais(r, fotos, R, ymin, ymax);
-
-               Bukkit.getScheduler().runTaskAsynchronously(this.p, () -> {
-                  Evolucao.Exame e;
-                  try {
-                     e = this.analisar(r, racaReino, fotos, portasRaciais, R, ymin, ymax);
-                  } catch (RuntimeException var10x) {
-                     this.p.getLogger().log(Level.WARNING, "Exame do território falhou", (Throwable)var10x);
-                     e = new Evolucao.Exame();
-                  }
-
-                  Evolucao.Exame res = e;
-                  Bukkit.getScheduler().runTask(this.p, () -> {
-                     this.examinando.remove(r.id);
-                     if (this.revisoes.getOrDefault(r.id, 0) != revisao) {
-                        this.examinar(r, fim, true);
-                     } else {
-                        res.quando = System.currentTimeMillis();
-                        this.exames.put(r.id, res);
-                        if (!fotos.isEmpty()) {
-                           r.casasConstruidas = res.portasDeCasa.size();
-                        }
-
-                        fim.accept(res);
+            CompletableFuture.allOf(fut.toArray(new CompletableFuture[0])).whenComplete((v, err) -> {
+               int[] idx = new int[]{0};
+               final int snapsPorTique = 64;
+               BukkitTask[] taskRef = new BukkitTask[1];
+               taskRef[0] = Bukkit.getScheduler().runTaskTimer(this.p, () -> {
+                  int feitos = 0;
+                  while (idx[0] < fut.size() && feitos < snapsPorTique) {
+                     Chunk ch = fut.get(idx[0]++).getNow(null);
+                     if (ch != null) {
+                        fotos.put((long)ch.getX() << 32 ^ ch.getZ() & 4294967295L, ch.getChunkSnapshot(false, false, false));
+                        feitos++;
                      }
+                  }
+
+                  if (idx[0] < fut.size()) {
+                     return;
+                  }
+
+                  if (taskRef[0] != null) {
+                     taskRef[0].cancel();
+                  }
+
+                  Dados.Jogador donoJ = r.dono == null ? null : this.p.armazem.jogadores.get(r.dono);
+                  Raca racaReino = r.npc ? r.racaNpc : (donoJ == null ? null : donoJ.raca);
+                  List<Evolucao.PortaCustomizada> portasRaciais = this.coletarPortasRaciais(r, fotos, R, ymin, ymax);
+
+                  Bukkit.getScheduler().runTaskAsynchronously(this.p, () -> {
+                     Evolucao.Exame e;
+                     try {
+                        e = this.analisar(r, racaReino, fotos, portasRaciais, R, ymin, ymax);
+                     } catch (RuntimeException var10x) {
+                        this.p.getLogger().log(Level.WARNING, "Exame do território falhou", (Throwable)var10x);
+                        e = new Evolucao.Exame();
+                     }
+
+                     Evolucao.Exame res = e;
+                     Bukkit.getScheduler().runTask(this.p, () -> {
+                        this.examinando.remove(r.id);
+                        if (this.revisoes.getOrDefault(r.id, 0) != revisao) {
+                           this.examinar(r, fim, true);
+                        } else {
+                           res.quando = System.currentTimeMillis();
+                           this.exames.put(r.id, res);
+                           if (!fotos.isEmpty()) {
+                              r.casasConstruidas = res.portasDeCasa.size();
+                           }
+
+                           fim.accept(res);
+                        }
+                     });
                   });
-               });
-            }));
+               }, 0L, 1L);
+            });
          }
       }
    }
@@ -1690,8 +1731,9 @@ public final class Evolucao implements Listener {
          return;
       }
       String mundo = l.getWorld().getName();
+      int raioMaxCfg = this.p.getConfig().getInt("reinos.raio-maximo", 250);
       for (Dados.Reino reino : this.p.armazem.reinos.values()) {
-         if (mundo.equals(reino.mundo) && Math.hypot(l.getX() - reino.x, l.getZ() - reino.z) <= Math.min(reino.raio() + 4, 128)) {
+         if (mundo.equals(reino.mundo) && Math.hypot(l.getX() - reino.x, l.getZ() - reino.z) <= raioExame(reino.raio(), raioMaxCfg)) {
             this.invalidarExame(reino);
          }
       }

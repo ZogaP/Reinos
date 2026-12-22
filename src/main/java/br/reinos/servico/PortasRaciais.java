@@ -7,10 +7,15 @@ import io.papermc.paper.datacomponent.item.ItemLore;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.Map.Entry;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -24,6 +29,8 @@ import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Openable;
 import org.bukkit.block.data.Bisected.Half;
 import org.bukkit.block.data.type.Door;
 import org.bukkit.block.data.type.Slab;
@@ -37,7 +44,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -60,11 +69,16 @@ import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
 public final class PortasRaciais implements Listener, CommandExecutor {
+   public static final double ALCANCE_ABERTURA_AUTO = 2.0;
+   public static final long FECHAMENTO_AUTO_MS = 2800L;
+   public static final long ADIAR_FECHAMENTO_MS = 1000L;
    private final ReinosPlugin p;
    public final NamespacedKey kItemPorta;
    public final NamespacedKey kEntidadePorta;
    private final File arquivo;
    public final Map<String, PortasRaciais.PortaInstancia> portas = new LinkedHashMap<>();
+   private final Map<String, Long> abertasAutoRaciais = new HashMap<>();
+   private final Map<String, PortasRaciais.AberturaBloco> abertasAutoBlocos = new HashMap<>();
 
    public PortasRaciais(ReinosPlugin p) {
       this.p = p;
@@ -78,6 +92,324 @@ public final class PortasRaciais implements Listener, CommandExecutor {
       this.carregar();
       Bukkit.getPluginManager().registerEvents(this, this.p);
       Bukkit.getScheduler().runTaskTimer(this.p, this::garantirEntidades, 40L, 100L);
+      Bukkit.getScheduler().runTaskTimer(this.p, this::tiquePassagemCidadaos, 20L, 10L);
+   }
+
+   public void desligar() {
+      for (String id : new ArrayList<>(this.abertasAutoRaciais.keySet())) {
+         PortasRaciais.PortaInstancia po = this.portas.get(id);
+         if (po != null && po.aberta) {
+            this.definirEstadoAutomatico(po, false);
+         }
+      }
+      this.abertasAutoRaciais.clear();
+
+      for (PortasRaciais.AberturaBloco ab : new ArrayList<>(this.abertasAutoBlocos.values())) {
+         this.fecharBlocoAutomatico(ab.local);
+      }
+      this.abertasAutoBlocos.clear();
+   }
+
+   public static boolean ehBlocoPassagemAutomatica(Material m, boolean abaixoSolido) {
+      if (m == null || m == Material.IRON_TRAPDOOR) {
+         return false;
+      }
+      String n = m.name();
+      if (n.endsWith("_FENCE_GATE")) {
+         return true;
+      }
+      return n.endsWith("_TRAPDOOR") && abaixoSolido;
+   }
+
+   public static boolean portaRacialNoAlcance(double mx, double my, double mz, PortasRaciais.PortaInstancia po, double alcanceMax) {
+      if (po == null || po.tipo == null) {
+         return false;
+      }
+      int altVao = po.tipo == PortasRaciais.TipoPorta.COMPACTA ? 2 : po.tipo.alturaBlocos;
+      if (my < po.y - 1.2 || my > po.y + altVao + 0.5) {
+         return false;
+      }
+      BlockFace lat = direcaoLateral(po.face);
+      double lim = Math.max(0.5, alcanceMax);
+      for (int dx = 0; dx < po.tipo.largura; dx++) {
+         double px = po.x + lat.getModX() * dx + 0.5;
+         double pz = po.z + lat.getModZ() * dx + 0.5;
+         if (Math.hypot(mx - px, mz - pz) <= lim) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   public static boolean deveAbrirAutomaticamente(boolean jaAberta, boolean emCasaPrivada, boolean jaTocadaNoTique) {
+      return !jaAberta && !emCasaPrivada && !jaTocadaNoTique;
+   }
+
+   public static PortasRaciais.AcaoFechamento decidirFechamentoAutomatico(long agora, long fecharApos, boolean alguemNoVao) {
+      if (agora < fecharApos) {
+         return PortasRaciais.AcaoFechamento.AGUARDAR;
+      }
+      return alguemNoVao ? PortasRaciais.AcaoFechamento.ADIAR : PortasRaciais.AcaoFechamento.FECHAR;
+   }
+
+   private boolean podeAbrirPassagem(Dados.Reino r, Mob m, String papel) {
+      if (m == null || !m.isValid() || m.isDead()) {
+         return false;
+      }
+      if (m instanceof Villager v && v.isSleeping()) {
+         return false;
+      }
+      if (m.getPathfinder().hasPath() || m.getVelocity().lengthSquared() > 4.0E-4) {
+         return true;
+      }
+      if ("guarda".equals(papel)) {
+         return true;
+      }
+      UUID id = m.getUniqueId();
+      if (this.p.trabalho != null && this.p.trabalho.ocupado(id)) {
+         return true;
+      }
+      if (this.p.construtor != null && this.p.construtor.ocupadoEmObra(id)) {
+         return true;
+      }
+      return this.p.rotina != null && (this.p.rotina.emDeslocamento(id) || this.p.rotina.nadando(m));
+   }
+
+   private void atualizarVisualOuSpawnar(PortasRaciais.PortaInstancia po) {
+      if (po.entidades.isEmpty()) {
+         this.spawnarVisual(po);
+         return;
+      }
+      boolean todosValidos = true;
+      for (UUID u : po.entidades) {
+         Entity en = Bukkit.getEntity(u);
+         if (en == null || !en.isValid()) {
+            todosValidos = false;
+            break;
+         }
+         if (en instanceof BlockDisplay bd && bd.getBlock() instanceof Door dr) {
+            dr.setOpen(po.aberta);
+            bd.setBlock(dr);
+         }
+      }
+      if (!todosValidos) {
+         this.spawnarVisual(po);
+      }
+   }
+
+   private void definirEstadoAutomatico(PortasRaciais.PortaInstancia po, boolean aberta) {
+      if (po.aberta == aberta) {
+         return;
+      }
+      po.aberta = aberta;
+      this.aplicarBlocosFisicos(po);
+      this.atualizarVisualOuSpawnar(po);
+      World w = Bukkit.getWorld(po.mundo);
+      if (w != null) {
+         Sound som = po.aberta
+            ? (po.tipo == PortasRaciais.TipoPorta.GIGANTE ? Sound.BLOCK_IRON_DOOR_OPEN : Sound.BLOCK_WOODEN_DOOR_OPEN)
+            : (po.tipo == PortasRaciais.TipoPorta.GIGANTE ? Sound.BLOCK_IRON_DOOR_CLOSE : Sound.BLOCK_WOODEN_DOOR_CLOSE);
+         float pitch = po.tipo == PortasRaciais.TipoPorta.GIGANTE ? 0.65F : (po.tipo == PortasRaciais.TipoPorta.FEERICA ? 1.45F : 1.1F);
+         w.playSound(new Location(w, po.x + 0.5, po.y + 0.5, po.z + 0.5), som, 0.7F, pitch);
+      }
+   }
+
+   private void fecharBlocoAutomatico(Location loc) {
+      if (loc == null || loc.getWorld() == null) {
+         return;
+      }
+      World w = loc.getWorld();
+      if (!w.isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)) {
+         return;
+      }
+      Block b = loc.getBlock();
+      BlockData bd = b.getBlockData();
+      if (bd instanceof Openable op && op.isOpen()) {
+         op.setOpen(false);
+         b.setBlockData(op, true);
+         Sound som = b.getType().name().endsWith("_FENCE_GATE") ? Sound.BLOCK_FENCE_GATE_CLOSE : Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE;
+         w.playSound(loc.clone().add(0.5, 0.5, 0.5), som, 0.65F, 1.0F);
+      }
+   }
+
+   private boolean alguemNoVaoRacial(PortasRaciais.PortaInstancia po) {
+      World w = Bukkit.getWorld(po.mundo);
+      if (w == null || !w.isChunkLoaded(po.x >> 4, po.z >> 4)) {
+         return false;
+      }
+      BlockFace lat = direcaoLateral(po.face);
+      for (int dx = 0; dx < po.tipo.largura; dx++) {
+         Location centro = new Location(w, po.x + lat.getModX() * dx + 0.5, po.y + 0.5, po.z + lat.getModZ() * dx + 0.5);
+         for (Entity en : w.getNearbyEntities(centro, 1.25, 1.5, 1.25)) {
+            if (en instanceof Player) {
+               return true;
+            }
+            if (this.p.vida != null) {
+               String pa = this.p.vida.papel(en);
+               if ("cidadao".equals(pa) || "guarda".equals(pa)) {
+                  return true;
+               }
+            }
+         }
+      }
+      return false;
+   }
+
+   private boolean alguemNoBloco(Location loc) {
+      World w = loc.getWorld();
+      if (w == null || !w.isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)) {
+         return false;
+      }
+      Location centro = loc.clone().add(0.5, 0.5, 0.5);
+      for (Entity en : w.getNearbyEntities(centro, 1.1, 1.2, 1.1)) {
+         if (en instanceof Player) {
+            return true;
+         }
+         if (this.p.vida != null) {
+            String pa = this.p.vida.papel(en);
+            if ("cidadao".equals(pa) || "guarda".equals(pa)) {
+               return true;
+            }
+         }
+      }
+      return false;
+   }
+
+   public void tiquePassagemCidadaos() {
+      if (this.p.armazem == null || this.p.vida == null) {
+         return;
+      }
+      long agora = System.currentTimeMillis();
+      Set<String> tocadasNesteTique = new HashSet<>();
+
+      for (Dados.Reino r : this.p.armazem.reinos.values()) {
+         Location centro = this.p.vida.centro(r);
+         if (centro == null || !centro.getWorld().isChunkLoaded(centro.getBlockX() >> 4, centro.getBlockZ() >> 4)) {
+            continue;
+         }
+
+         String mundoReino = centro.getWorld().getName();
+         List<PortasRaciais.PortaInstancia> portasMundo = new ArrayList<>();
+         for (PortasRaciais.PortaInstancia po : this.portas.values()) {
+            if (mundoReino.equals(po.mundo)) {
+               portasMundo.add(po);
+            }
+         }
+
+         for (Entity en : this.p.vida.entidades(r, null)) {
+            String papel = this.p.vida.papel(en);
+            if (!"cidadao".equals(papel) && !"guarda".equals(papel)) {
+               continue;
+            }
+            if (!(en instanceof Mob m) || !this.podeAbrirPassagem(r, m, papel)) {
+               continue;
+            }
+
+            Location ml = m.getLocation();
+            // 1. Portas raciais próximas
+            for (PortasRaciais.PortaInstancia po : portasMundo) {
+               if (!portaRacialNoAlcance(ml.getX(), ml.getY(), ml.getZ(), po, ALCANCE_ABERTURA_AUTO)) {
+                  continue;
+               }
+               boolean privada = Evolucao.dentroDeCasaPrivada(r, po.x, po.z);
+               if (privada) {
+                  continue;
+               }
+               if (this.abertasAutoRaciais.containsKey(po.id)) {
+                  this.abertasAutoRaciais.put(po.id, agora + FECHAMENTO_AUTO_MS);
+               } else if (deveAbrirAutomaticamente(po.aberta, false, tocadasNesteTique.contains("R:" + po.id))) {
+                  tocadasNesteTique.add("R:" + po.id);
+                  this.definirEstadoAutomatico(po, true);
+                  this.abertasAutoRaciais.put(po.id, agora + FECHAMENTO_AUTO_MS);
+               }
+            }
+
+            // 2. Portões de cerca (*_FENCE_GATE) e alçapões de passagem (*_TRAPDOOR) próximos
+            Block base = ml.getBlock();
+            World w = ml.getWorld();
+            for (int dx = -1; dx <= 1; dx++) {
+               for (int dz = -1; dz <= 1; dz++) {
+                  for (int dy = 0; dy <= 1; dy++) {
+                     int bx = base.getX() + dx;
+                     int by = base.getY() + dy;
+                     int bz = base.getZ() + dz;
+                     if (by <= w.getMinHeight() || by >= w.getMaxHeight() - 1 || !w.isChunkLoaded(bx >> 4, bz >> 4)) {
+                        continue;
+                     }
+                     if (Math.hypot(ml.getX() - (bx + 0.5), ml.getZ() - (bz + 0.5)) > 1.85) {
+                        continue;
+                     }
+                     Block b = w.getBlockAt(bx, by, bz);
+                     boolean abaixoSolido = dy == 0
+                        ? b.getRelative(BlockFace.DOWN).getType().isSolid()
+                        : b.getRelative(BlockFace.DOWN).isPassable() && b.getRelative(BlockFace.DOWN, 2).getType().isSolid();
+                     if (!ehBlocoPassagemAutomatica(b.getType(), abaixoSolido)) {
+                        continue;
+                     }
+                     if (Evolucao.dentroDeCasaPrivada(r, bx, bz)) {
+                        continue;
+                     }
+                     if (!(b.getBlockData() instanceof Openable op)) {
+                        continue;
+                     }
+                     String chave = mundoReino + ":" + bx + "," + by + "," + bz;
+                     PortasRaciais.AberturaBloco existente = this.abertasAutoBlocos.get(chave);
+                     if (existente != null) {
+                        existente.fecharApos = agora + FECHAMENTO_AUTO_MS;
+                     } else if (deveAbrirAutomaticamente(op.isOpen(), false, tocadasNesteTique.contains("B:" + chave))) {
+                        tocadasNesteTique.add("B:" + chave);
+                        op.setOpen(true);
+                        b.setBlockData(op, true);
+                        Sound som = b.getType().name().endsWith("_FENCE_GATE") ? Sound.BLOCK_FENCE_GATE_OPEN : Sound.BLOCK_WOODEN_TRAPDOOR_OPEN;
+                        w.playSound(b.getLocation().add(0.5, 0.5, 0.5), som, 0.65F, 1.0F);
+                        this.abertasAutoBlocos.put(chave, new PortasRaciais.AberturaBloco(b.getLocation(), agora + FECHAMENTO_AUTO_MS));
+                     }
+                  }
+               }
+            }
+         }
+      }
+
+      // 3. Fechamento automático de portas raciais
+      Iterator<Entry<String, Long>> itR = this.abertasAutoRaciais.entrySet().iterator();
+      while (itR.hasNext()) {
+         Entry<String, Long> en = itR.next();
+         PortasRaciais.PortaInstancia po = this.portas.get(en.getKey());
+         if (po == null || !po.aberta) {
+            itR.remove();
+            continue;
+         }
+         PortasRaciais.AcaoFechamento acao = decidirFechamentoAutomatico(agora, en.getValue(), this.alguemNoVaoRacial(po));
+         if (acao == PortasRaciais.AcaoFechamento.ADIAR) {
+            en.setValue(agora + ADIAR_FECHAMENTO_MS);
+         } else if (acao == PortasRaciais.AcaoFechamento.FECHAR) {
+            this.definirEstadoAutomatico(po, false);
+            itR.remove();
+         }
+      }
+
+      // 4. Fechamento automático de portões de cerca e alçapões
+      Iterator<Entry<String, PortasRaciais.AberturaBloco>> itB = this.abertasAutoBlocos.entrySet().iterator();
+      while (itB.hasNext()) {
+         Entry<String, PortasRaciais.AberturaBloco> en = itB.next();
+         PortasRaciais.AberturaBloco ab = en.getValue();
+         if (ab.local.getWorld() == null || !ab.local.getWorld().isChunkLoaded(ab.local.getBlockX() >> 4, ab.local.getBlockZ() >> 4)) {
+            itB.remove();
+            continue;
+         }
+         BlockData bd = ab.local.getBlock().getBlockData();
+         if (!(bd instanceof Openable op) || !op.isOpen()) {
+            itB.remove();
+            continue;
+         }
+         PortasRaciais.AcaoFechamento acao = decidirFechamentoAutomatico(agora, ab.fecharApos, this.alguemNoBloco(ab.local));
+         if (acao == PortasRaciais.AcaoFechamento.ADIAR) {
+            ab.fecharApos = agora + ADIAR_FECHAMENTO_MS;
+         } else if (acao == PortasRaciais.AcaoFechamento.FECHAR) {
+            this.fecharBlocoAutomatico(ab.local);
+            itB.remove();
+         }
+      }
    }
 
    public ItemStack criarItem(PortasRaciais.TipoPorta tipo, int qtd) {
@@ -401,6 +733,7 @@ public final class PortasRaciais implements Listener, CommandExecutor {
    }
 
    private void alternar(Player pl, PortasRaciais.PortaInstancia po) {
+      this.abertasAutoRaciais.remove(po.id);
       po.aberta = !po.aberta;
       this.aplicarBlocosFisicos(po);
       this.spawnarVisual(po);
@@ -416,6 +749,7 @@ public final class PortasRaciais implements Listener, CommandExecutor {
    }
 
    private void removerPorta(PortasRaciais.PortaInstancia po) {
+      this.abertasAutoRaciais.remove(po.id);
       this.portas.remove(po.id);
       this.limparEntidades(po);
       World w = Bukkit.getWorld(po.mundo);
@@ -565,6 +899,22 @@ public final class PortasRaciais implements Listener, CommandExecutor {
       }
 
       return true;
+   }
+
+   public static enum AcaoFechamento {
+      AGUARDAR,
+      ADIAR,
+      FECHAR;
+   }
+
+   private static final class AberturaBloco {
+      final Location local;
+      long fecharApos;
+
+      AberturaBloco(Location local, long fecharApos) {
+         this.local = local;
+         this.fecharApos = fecharApos;
+      }
    }
 
    private static final class HolderGuia implements InventoryHolder {

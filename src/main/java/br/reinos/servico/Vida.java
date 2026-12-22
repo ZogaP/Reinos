@@ -62,6 +62,7 @@ public final class Vida implements Listener {
    public final NamespacedKey kReino;
    public final NamespacedKey kPapel;
    public final NamespacedKey kIndice;
+   public final NamespacedKey kProfissao;
    public final NamespacedKey kRaid;
    public final NamespacedKey kEspiao;
    private final Random rnd = new Random();
@@ -97,6 +98,7 @@ public final class Vida implements Listener {
       this.kReino = new NamespacedKey(p, "reino");
       this.kPapel = new NamespacedKey(p, "papel");
       this.kIndice = new NamespacedKey(p, "indice");
+      this.kProfissao = new NamespacedKey(p, "profissao");
       this.kRaid = new NamespacedKey(p, "raid");
       this.kEspiao = new NamespacedKey(p, "espiao");
    }
@@ -111,6 +113,10 @@ public final class Vida implements Listener {
 
    public String papel(Entity e) {
       return s(e.getPersistentDataContainer(), this.kPapel);
+   }
+
+   public String profissao(Entity e) {
+      return s(e.getPersistentDataContainer(), this.kProfissao);
    }
 
    public boolean ehEspiao(Entity e) {
@@ -303,7 +309,22 @@ public final class Vida implements Listener {
             HashSet<Integer> existentes = new HashSet<>();
 
             for (Entity ex : cid) {
-               existentes.add(ex.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1));
+               int idx = ex.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1);
+               existentes.add(idx);
+               if (this.profissao(ex) == null) {
+                  String nome = ex.customName() == null ? "" : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(ex.customName());
+                  String inferida = Trabalho.resolverProfissao(null, nome);
+                  if (inferida == null && idx >= 0) {
+                     Regras.Profissao pr = Regras.profissaoDoCidadao(idx, r.nivel);
+                     if (pr == Regras.Profissao.GUARDA) {
+                        pr = idx % 3 == 0 ? Regras.Profissao.FAZENDEIRO : (idx % 3 == 1 ? Regras.Profissao.LENHADOR : Regras.Profissao.COLETOR);
+                     }
+                     inferida = pr.name();
+                  }
+                  if (inferida != null) {
+                     ex.getPersistentDataContainer().set(this.kProfissao, PersistentDataType.STRING, inferida);
+                  }
+               }
             }
 
             HashSet<Integer> guardasExist = new HashSet<>();
@@ -515,6 +536,7 @@ public final class Vida implements Listener {
       Raca raca = this.racaDo(r);
       l.getWorld().spawn(l, Villager.class, v -> {
          this.marcar(v, r, "cidadao", i);
+         v.getPersistentDataContainer().set(this.kProfissao, PersistentDataType.STRING, pr.name());
          if (this.p.rotina != null) {
             this.p.rotina.preparar(v, raca);
          }

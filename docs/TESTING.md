@@ -30,3 +30,14 @@ Confirme se o workflow está presente na árvore do PR, se houve execução e o 
 6. Registre esperado e observado, console, falhas, tempo de tick e evidência no cliente. Para mundos existentes, valide em uma cópia e confirme restauração do backup.
 
 [Roteiro de jogabilidade](VALIDACAO-JOGABILIDADE.md) · [Roteiro de integração](VALIDACAO-INTEGRACAO.md) · [Testes com bots](../testes/robos/README.md) · [Roteiro visual de Felipe](TESTE-FELIPE.md)
+
+## Cenário de regressão do nado
+
+No [PR #10](https://github.com/ZogaP/Reinos/pull/10), foi executado um cenário local em Paper 26.3, build 273, com um villager associado a um reino tritão. A área tinha dois blocos livres de altura, piso e teto de vidro, um corredor aquático em L e dois postos elegíveis no raio do alvo. Apenas um posto era conectado ao corredor.
+
+1. Peça uma rota submersa enquanto ambos os postos existem e inicie o deslocamento.
+2. Bloqueie o corredor à frente do villager com vidro nos dois blocos de altura. Confira que o cidadão não atravessa.
+3. Recoloque a água e repita o pedido de rota ao mesmo alvo. Confira que o cidadão chega ao posto conectado, mantendo o isolado intocado.
+4. Para estender a validação ao ciclo completo, atribua uma profissão real, confirme a colheita do bloco maduro e compare o inventário de estoque antes e depois.
+
+A execução verificou a escolha entre postos, o bloqueio durante a rota e a chegada depois de reabrir. O resultado local consta no [handoff](handoff/MIGUEL.md).

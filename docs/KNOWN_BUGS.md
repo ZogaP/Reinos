@@ -2,7 +2,7 @@
 
 | Problema | Evidência e escopo | Próxima validação | Responsável |
 | --- | --- | --- | --- |
-| Deslocamento de tritões | `HabitatCidadao` exige espaço submerso em cada ponto da busca e reaproveita a rota para o mesmo alvo. A escolha de posto submerso em `Trabalho` aceita o primeiro candidato geométrico. Travamentos e caminhos por portas/entradas exigem verificação em Paper. | Reproduzir em corredor, com desvio, obstáculo colocado durante o nado, porta e transição para cúpula. | Miguel |
+| Deslocamento de tritões | A base exige espaço submerso em cada ponto da busca, reutiliza rotas e escolhe o primeiro posto geométrico. O [PR #10](https://github.com/ZogaP/Reinos/pull/10) corrige seleção do posto e recuperação de rota aquática. | Validar portas e transição para cúpula. Consulte o [handoff](handoff/MIGUEL.md) para os casos já testados. | Miguel |
 | Agricultura seca | `HabitatCidadao.podeTrabalhar` exige olhos na água para tritões. `Trabalho.novaTarefa` procura algas para agricultor/coletor tritão. `FazendaCidadao` escolhe local e produção tritã submersos. | Reproduzir numa cúpula com acesso fisicamente transitável e inspecionar cada uma das quatro culturas terrestres. | Miguel |
 | Trabalhador preso | Rotina e trabalho já têm detecção parcial de falta de progresso, com critérios diferentes. Confirmar em qual etapa o cidadão fica retido e qual ação reinicia a tarefa. | Testar rota obstruída, chunk descarregado e remoção de bloqueio com o mesmo cidadão. | Miguel |
 | Contador de serviços | Relato de prioridade. Tela, fluxo, valor esperado e causa ainda precisam de identificação. | Registrar comando/tela, configuração e diferença antes/depois de uma única ação. | Miguel |

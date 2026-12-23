@@ -1,12 +1,15 @@
 # Handoff de Miguel
 
-- **Data e horário** — 23/12/2026, 14h58 BRT (UTC−03).
+- **Data e horário** — 23/12/2026, 15h11 BRT (UTC−03).
 - **Responsável** — Miguel.
-- **Branch / commit-base** — `docs/miguel-protocolo-v1` a partir de `f31c25fb63cf223db2973913d12b35c47bc25dea`.
-- **Último commit / Issue / PR** — Consulte o histórico desta branch para o SHA da documentação. Nenhuma Issue localizada. PR a registrar na publicação.
-- **Objetivo** — Inspecionar a árvore oficial, consolidar a documentação compartilhada e preparar a frente Tritão.
-- **Arquivos** — `AGENTS.md`, `README.md`, seis documentos de referência em `docs/` e os três handoffs.
-- **Implementações** — Protocolo de concorrência, inventário do GitHub, arquitetura, roadmap, design, bugs e roteiro de testes. Base de código preservada nesta branch de documentação.
-- **Testes e CI** — A primeira tentativa local de Maven na base parou na resolução de dependências. O levantamento de Actions da base não encontrou execução de push. Resultados de Felipe registrados em [FELIPE.md](FELIPE.md).
-- **Problemas e decisões** — Trilhas separadas para documentação e alteração de código. O nado atual depende de pontos totalmente submersos. Agricultura seca, contador de serviços e validação no Paper estão no [roadmap](../ROADMAP.md).
-- **Continuação** — Em branch própria com base atualizada, trace `Rotina → HabitatCidadao → CaminhoAquatico` e a escolha de destino em `Trabalho`. Confirme ausência de sobreposição com Felipe. Use os casos de [TESTING.md](../TESTING.md) ao validar.
+- **Branch e base** — `docs/miguel-protocolo-v1` e `fix/miguel-navegacao-tritoes`, ambas a partir de `f31c25fb63cf223db2973913d12b35c47bc25dea`.
+- **Últimos commits de trabalho** — Código [baf7bd0](https://github.com/ZogaP/Reinos/commit/baf7bd0a7fe85f34c13fc0b839b147cda6ecd542). Consolidação inicial dos documentos [7395a3e](https://github.com/ZogaP/Reinos/commit/7395a3eeee005b5042b83d0bf06bb65f23d982dd). Consulte o histórico deste arquivo para o SHA do fechamento.
+- **Issue e PRs** — Nenhuma Issue associada localizada. Documentação no [PR #9](https://github.com/ZogaP/Reinos/pull/9), navegação submersa no [PR #10](https://github.com/ZogaP/Reinos/pull/10), em rascunho. A Colônia segue no [PR #8](https://github.com/ZogaP/Reinos/pull/8), com Felipe.
+- **Objetivo** — Inspecionar a árvore oficial, registrar o protocolo e corrigir a escolha de posto submerso e a retomada do nado.
+- **Arquivos** — `AGENTS.md`, `README.md`, seis documentos em `docs/` e três handoffs. Na branch de código, `CaminhoAquatico.java`, `HabitatCidadao.java`, `Rotina.java`, `Trabalho.java` e `CaminhoAquaticoTest.java`.
+- **Implementações** — O nado procura posto alcançável, interrompe caminhos obstruídos ou sem avanço e permite nova busca com intervalo limitado. O trabalho submerso em algas, pedreira e forja verifica acesso direto ao alvo, inclusive quando está dentro da distância de interação.
+- **Testes executados** — Compilação com Java 25, alvo Java 21 e Paper API `26.3.build.273-stable`. JUnit completo na base 78/82 e no código 82/86. As três falhas de `RegrasTest` e uma de `PackTest` ocorreram nas duas revisões. Os quatro testes novos de navegação passaram. O Maven direto esbarrou na resolução de dependências, então compilação e testes rodaram pelo `javac` e JUnit Console.
+- **Validação em servidor de teste** — Paper `26.3-273-main@f9a9898` local e descartável. Um villager tritão ignorou um posto isolado, respeitou o bloqueio e chegou ao posto alcançável quando a passagem reabriu. Log às 15h11 BRT, tique 383, `REINOS_SMOKE PASS`. O ensaio exercitou o movimento submerso sem cliente, escavação ou inventário.
+- **Resultado real do CI** — Nenhuma execução de GitHub Actions retornada para o SHA de código ou para o primeiro SHA de documentação. A base compartilhada ainda não contém o workflow do PR #8.
+- **Problemas conhecidos e decisões** — A travessia água–ar, as portas de cúpulas e a agricultura seca continuam pendentes. Priorizar também observação do ciclo completo de trabalho e do rendimento ao estoque num reino existente de teste. Nenhum deploy em produção foi executado.
+- **Continuação** — Confira o [PR #10](https://github.com/ZogaP/Reinos/pull/10), atualize a base e valide portas operáveis, teto baixo, mudanças de chunk e uma colheita integral conforme [TESTING](../TESTING.md). Depois, modele a transição água–ar em acesso válido e reutilize a colheita existente em `Trabalho`. Antes de tocar estoque ou postos, compare o PR #8 e combine a divisão com Felipe.

@@ -19,6 +19,7 @@ O commit `3947238` antecede a base e trata estoque de obras, carga de forja/plan
 
 ## PRs, Issues e workflows
 
+- [#9](https://github.com/ZogaP/Reinos/pull/9) documenta o protocolo e os handoffs. [#10](https://github.com/ZogaP/Reinos/pull/10) corrige a navegação submersa em branch própria do Miguel. Consulte o [handoff](handoff/MIGUEL.md) para evidência de validação e pendências.
 - [#8](https://github.com/ZogaP/Reinos/pull/8) aberto em rascunho, `dev/felipe → main`. Regras de Colônia, testes e workflow `Verificar Reinos`. Navegação de cidadãos fora dos arquivos desse PR.
 - [#7](https://github.com/ZogaP/Reinos/pull/7) aberto, `lipefp:felipe/pets-3d → integracao/racas-plantas-site`. Toca `Pets.java`, config, pack e gerador. A `main` já contém pets 3D. Compare a implementação e o pack antes de integrar.
 - [PRs #1–#6](https://github.com/ZogaP/Reinos/pulls?q=is%3Apr+is%3Aclosed) fechados no levantamento. Cobrem visuais, profundidade racial, duelos e armas. A busca de Issues não retornou registros.
@@ -31,7 +32,7 @@ O commit `3947238` antecede a base e trata estoque de obras, carga de forja/plan
 | --- | --- |
 | `main` como referência 0.4.1 | Versão 0.5.0 no POM. Frente histórica preservada nas branches antigas. |
 | Verificar portas raciais na contagem de moradias | `Evolucao` já reúne portas raciais e vanilla, com `PortasCasasTest`. Falta observação atual em mundo real de teste. |
-| 48 testes / 44 passaram na compilação histórica | A base tem 13 classes JUnit em `src/test`. O PR #8 revisa expectativas antigas de progressão e de textura. Compare resultados pelo SHA. |
+| 48 testes / 44 passaram na compilação histórica | A validação local da base executou 82 testes, com 78 aprovados. O PR #10 executou 86 testes, com 82 aprovados e as mesmas quatro falhas. O PR #8 revisa expectativas antigas de progressão e textura. |
 | JAR de produção sincronizado | Declaração histórica. O PR #8 relata divergência com o JAR então inspecionado. Esta auditoria cobre o Git. |
 | Colheitas e cidadãos físicos disponíveis | Nado, algas e lógica de cultivo existem. Cidadão tritão com olhos fora da água tem trabalho bloqueado e a seleção tritã de tarefas agrícolas procura algas. |
 

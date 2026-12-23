@@ -64,6 +64,21 @@ public final class Rotina {
       return this.habitat.localSubmerso(r, perto);
    }
 
+   boolean recuperarProfundidade(Dados.Reino r, Mob morador) {
+      return this.habitat.recuperarProfundidade(r, morador);
+   }
+
+   void recuperarMercador(Dados.Reino r, Mob mercador, Location centro) {
+      if (!HabitatCidadao.agua(mercador.getLocation().getBlock())) {
+         mercador.setGravity(true);
+      } else if (mercador.getLocation().getBlockY() < r.y - 12) {
+         Location posto = this.habitat.postoNoNivelDaVila(r, mercador, centro, false);
+         if (posto != null && mercador.teleport(posto)) {
+            mercador.setGravity(!HabitatCidadao.submerso(posto));
+         }
+      }
+   }
+
    public Location nascimento(Dados.Reino r, Location normal) {
       Raca raça = this.p.vida.racaDo(r);
       if (raça == Raca.TRITAO) {
@@ -241,6 +256,10 @@ public final class Rotina {
                   vistos.add(v.getUniqueId());
                   if (this.habitat.priorizar(r, v, raca)) {
                      this.estados.remove(v.getUniqueId());
+                  } else if (raca == Raca.TRITAO && !this.p.construtor.ocupadoEmObra(v.getUniqueId())
+                     && !this.p.trabalho.ocupado(v.getUniqueId()) && !this.p.trabalho.temCargaColheita(v)
+                     && this.recuperarProfundidade(r, v)) {
+                     this.estados.remove(v.getUniqueId());
                   } else if (this.ativa()) {
                      if (this.p.construtor.ocupadoEmObra(v.getUniqueId())) {
                         this.devolverIA(v);
@@ -293,7 +312,8 @@ public final class Rotina {
       int indice = v.getPersistentDataContainer().getOrDefault(this.p.vida.kIndice, PersistentDataType.INTEGER, 0);
       if (raca == Raca.TRITAO) {
          s.atividade = Rotina.Atividade.NADAR;
-         s.alvo = this.habitat.localSubmerso(r, v.getLocation().clone().add(this.rnd.nextInt(13) - 6, -2.0, this.rnd.nextInt(13) - 6));
+         Location perto = v.getLocation().clone().add(this.rnd.nextInt(13) - 6, 0.0, this.rnd.nextInt(13) - 6);
+         s.alvo = this.habitat.postoNoNivelDaVila(r, v, perto, true);
          s.permanencia = 15000L;
          return s;
       } else {

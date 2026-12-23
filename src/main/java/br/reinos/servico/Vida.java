@@ -43,6 +43,7 @@ import org.bukkit.entity.Vindicator;
 import org.bukkit.entity.Villager.Profession;
 import org.bukkit.entity.Villager.Type;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -1023,6 +1024,21 @@ public final class Vida implements Listener {
       }
 
       return s;
+   }
+
+   // Guardas nao participam da rotina de respiracao dos trabalhadores.
+   @EventHandler(ignoreCancelled = true)
+   public void protegerGuardaTritao(EntityDamageEvent evento) {
+      if (evento.getCause() != EntityDamageEvent.DamageCause.DROWNING
+         || !(evento.getEntity() instanceof Mob guarda) || !"guarda".equals(this.papel(guarda))) {
+         return;
+      }
+      String id = this.reinoDe(guarda);
+      Dados.Reino reino = id == null ? null : this.p.armazem.reinos.get(id);
+      if (reino != null && this.racaDo(reino) == Raca.TRITAO) {
+         evento.setCancelled(true);
+         guarda.setRemainingAir(guarda.getMaximumAir());
+      }
    }
 
    @EventHandler

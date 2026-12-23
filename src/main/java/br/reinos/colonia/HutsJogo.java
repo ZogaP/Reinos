@@ -30,6 +30,25 @@ public final class HutsJogo implements Listener {
   if(h==null)return registro.doReino(r.id).stream().noneMatch(x->x.tipo()==Hut.Tipo.LENHADOR);
   return h.area().contem(alvo.getX(),alvo.getY(),alvo.getZ());
  }
+ public int depositarArmazens(Dados.Reino r, Material material, int quantidade){
+  int falta=quantidade;Set<Inventory> vistos=Collections.newSetFromMap(new IdentityHashMap<>());
+  for(Hut h:registro.doReino(r.id)){
+   if(h.tipo()!=Hut.Tipo.ARMAZEM)continue;
+   World mundo=Bukkit.getWorld(h.mundo());if(mundo==null)continue;
+   for(String chave:h.inventarios()){
+    String[] partes=chave.split(":");if(partes.length!=3)continue;
+    try{
+     int x=Integer.parseInt(partes[0]),y=Integer.parseInt(partes[1]),z=Integer.parseInt(partes[2]);
+     if(!mundo.isChunkLoaded(x>>4,z>>4))continue;
+     Block b=mundo.getBlockAt(x,y,z);
+     if(!(b.getState() instanceof org.bukkit.block.Container container))continue;
+     Inventory inventario=container.getInventory();if(!vistos.add(inventario))continue;
+     falta=br.reinos.servico.EstoqueBau.adicionarAoInventario(inventario,material,falta);
+     if(falta==0)return 0;
+    }catch(NumberFormatException ignored){}
+   }
+  }return falta;
+ }
  private void salvar(){try{ArquivoHuts.salvar(plugin.getDataFolder().toPath().resolve("huts.yml"),registro);}catch(Exception e){plugin.getLogger().severe("Falha ao salvar huts: "+e);}}
  private Dados.Reino reino(Player p){Dados.Jogador j=plugin.armazem.jogadores.get(p.getUniqueId());return j==null?null:plugin.armazem.reinos.get(j.reino);}
  private Hut achar(Block b){return registro.todas().stream().filter(h->h.mundo().equals(b.getWorld().getName())&&h.x()==b.getX()&&h.y()==b.getY()&&h.z()==b.getZ()).findFirst().orElse(null);}

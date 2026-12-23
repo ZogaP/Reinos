@@ -1,5 +1,14 @@
 # Handoff de Miguel
 
+## Renaissance — orçamento de rota em 23/12/2026, 18h26 BRT
+
+- **Responsável e base** — Miguel, `fix/miguel-orcamento-rota`, partindo de `c721d1adfb154aed65e5d0f30afb4a8cb68da196` do [PR #13](https://github.com/ZogaP/Reinos/pull/13). Código em `e1e53e860782995e2f8a6208ddbb732b497efdcc`, [PR #15](https://github.com/ZogaP/Reinos/pull/15) em rascunho, sem Issue associada. O #13 já muda recuperação e habitat. Este incremento usa a sua ponta como base e altera o buscador e seu teste. O [PR #12](https://github.com/ZogaP/Reinos/pull/12) muda `Trabalho` e `EstoqueBau`, fora deste diff.
+- **Trabalhadores e locais** — `Vida` identifica NPCs e suas profissões em dados persistentes da entidade. `Rotina` define o expediente. `Trabalho` procura alvos de coleta por profissão e aplica limites e áreas autorizadas. O agricultor tritão carrega a colheita na entidade até chegar ao estoque. `MateriaisObras` registra as vistorias de ampliação.
+- **Estoque e Renaissance** — Na base, `EstoqueBau` usa o baú vinculado e envia o excedente ao estoque virtual. A cota dos cidadãos vai para `reservaCidadaos`. Em `958e936`, o #12 registra huts e vínculos por índice de cidadão, limita a coleta do lenhador à sua área e usa baús carregados do armazém antes do baú legado. A homologação do percurso físico completo do lenhador continua pendente.
+- **Incremento** — `CaminhoAquatico.java` contabiliza no limite apenas entradas vigentes da fila. `CaminhoAquaticoTest.java` reproduz o desvio com 15 passos que precisa de 25 visitas válidas. Com 24, a busca continua limitada.
+- **Validação** — O teste reproduziu a falha antes da correção. Os dois plugins compilaram localmente com Java 25 e os 109 testes JUnit passaram. O [CI do incremento](https://github.com/ZogaP/Reinos/actions/runs/51441938249) passou no commit `e1e53e8`.
+- **Próximo passo** — Em Paper descartável, repetir uma rota de cultivo e uma vistoria numa cúpula com passagem bloqueada e outra alcançável. Conferir entrega ao baú cheio, preservação da carga e avanço sem duplicação. Combinar a integração ao armazém Renaissance com Felipe antes de editar os serviços compartilhados. Servidor oficial preservado.
+
 ## Incidente dos NPCs do Aquário em 23/12/2026
 
 - **Fechamento** — 23/12/2026, 18h07 BRT (UTC−03).

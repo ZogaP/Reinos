@@ -63,9 +63,14 @@ public final class MateriaisObras {
    private void concluirAmpliacao(Dados.Reino r) {
       int falta = Math.max(1, Ampliacao.trabalhoNecessario(r.ampliacaoAlvo) - r.ampliacaoProgresso);
       Ampliacao.trabalhar(r, falta);
+      this.finalizarAmpliacaoSePronta(r);
+      this.p.armazem.salvar();
+   }
+
+   private void finalizarAmpliacaoSePronta(Dados.Reino r) {
       if (Ampliacao.pronta(r)) {
          this.aceleracao.remove(r.id);
-         this.p.evolucao.registrarNovaEtapa(r);
+         if (this.p.evolucao != null) this.p.evolucao.registrarNovaEtapa(r);
          Reinos.R res = this.p.reinos.evoluir(r);
          if (res.ok()) {
             this.avisar(r, res.msg() + " Próxima etapa exige novas construções, objetivos e obra.");
@@ -73,8 +78,41 @@ public final class MateriaisObras {
                this.p.construtor.construir(r, null);
             }
          }
+      }
+   }
+
+   public record ResultadoServicosObra(int somados, int progressoAtual, int meta, boolean concluiuAmpliacao) {}
+
+   public static ResultadoServicosObra aplicarServicosDeObra(Dados.Reino r, int blocos, int divisor,
+                                                            int minimo, int maximo, long agora) {
+      if (r == null || r.npc || r.ampliacaoAlvo <= 0 || r.ampliacaoAlvo != r.nivel + 1 || blocos <= 0) {
+         return new ResultadoServicosObra(0, r == null ? 0 : r.ampliacaoProgresso, 0, false);
+      }
+      int antes = r.ampliacaoProgresso;
+      int meta = Ampliacao.trabalhoNecessario(r.ampliacaoAlvo);
+      Ampliacao.trabalhar(r, Evolucao.calcularServicosPorObra(blocos, divisor, minimo, maximo));
+      int atual = r.ampliacaoProgresso;
+      boolean pronta = Ampliacao.pronta(r);
+      // Em jogo a finalizacao passa por Reinos.evoluir, com os efeitos da nova etapa.
+      if (pronta && agora > 0) Ampliacao.concluir(r, agora);
+      return new ResultadoServicosObra(atual - antes, atual, meta, pronta);
+   }
+
+   public ResultadoServicosObra registrarServicosDeObra(Dados.Reino r, String nome, int blocos) {
+      if (!this.emAmpliacao(r) || r.npc || blocos <= 0) {
+         return new ResultadoServicosObra(0, r == null ? 0 : r.ampliacaoProgresso, 0, false);
+      }
+      var config = this.p.getConfig();
+      String chave = "evolucao.servicos-por-obra.";
+      var resultado = aplicarServicosDeObra(r, blocos, config.getInt(chave + "blocos-por-servico", 8),
+         config.getInt(chave + "minimo", 15), config.getInt(chave + "maximo", 30), 0L);
+      if (resultado.somados() > 0) {
+         this.avisar(r, nome + " somou " + resultado.somados() + " serviços à ampliação ("
+            + resultado.progressoAtual() + "/" + resultado.meta() + ").");
+         this.finalizarAmpliacaoSePronta(r);
          this.p.armazem.salvar();
       }
+      return resultado;
    }
 
    public static Map<String, Integer> receita(int alvo) {
@@ -316,18 +354,7 @@ public final class MateriaisObras {
                      }
 
                      Ampliacao.trabalhar(r, unidades);
-                     if (Ampliacao.pronta(r)) {
-                        this.aceleracao.remove(r.id);
-                        this.p.evolucao.registrarNovaEtapa(r);
-                        Reinos.R res = this.p.reinos.evoluir(r);
-                        if (res.ok()) {
-                           this.avisar(r, res.msg() + " Próxima etapa exige novas construções, objetivos e obra.");
-                           if (this.automatica(r) && !r.aldeiaReal) {
-                              this.p.construtor.construir(r, null);
-                           }
-                        }
-                     }
-
+                     this.finalizarAmpliacaoSePronta(r);
                      this.p.armazem.salvar();
                   }
                }

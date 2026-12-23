@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.HeightMap;
@@ -74,6 +75,14 @@ public final class Rotina {
 
    public boolean moverNaAgua(Mob m, Location alvo) {
       return this.habitat.irNaAgua(m, alvo);
+   }
+
+   public boolean moverParaPostoSubmerso(Mob m, Location alvo, Predicate<Location> posto) {
+      return this.habitat.irParaPosto(m, alvo, posto);
+   }
+
+   boolean moverTritao(Dados.Reino reino, Mob m, Location alvo, int margem, Predicate<Location> posto) {
+      return this.habitat.irParaTritao(m, reino, alvo, margem, posto);
    }
 
    public boolean moverEmObra(Dados.Reino r, Mob m, Location alvo) {
@@ -566,8 +575,8 @@ public final class Rotina {
                s.ultimoProgresso = agora;
             }
 
-            if (s.atividade == Rotina.Atividade.NADAR && v.isInWater()) {
-               this.habitat.irNaAgua(v, s.alvo);
+            if (s.atividade == Rotina.Atividade.NADAR && raca == Raca.TRITAO) {
+               this.moverTritao(r, v, s.alvo, 0, HabitatCidadao::submerso);
             } else {
                v.getPathfinder().moveTo(s.alvo, s.atividade == Rotina.Atividade.CONVERSAR ? 0.55 : 0.5);
             }

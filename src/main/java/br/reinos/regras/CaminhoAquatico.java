@@ -7,51 +7,63 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.function.Predicate;
+import java.util.function.BiPredicate;
+import java.util.function.ToIntFunction;
 
 public final class CaminhoAquatico {
    private CaminhoAquatico() {
    }
 
-   public static List<CaminhoAquatico.Ponto> buscar(CaminhoAquatico.Ponto inicio, CaminhoAquatico.Ponto fim, Predicate<CaminhoAquatico.Ponto> livre, int limite) {
-      if (inicio.equals(fim)) {
-         return List.of();
-      } else if (!livre.test(fim)) {
-         return List.of();
-      } else {
-         PriorityQueue<CaminhoAquatico.Passo> fila = new PriorityQueue<>(Comparator.comparingInt(CaminhoAquatico.Passo::estimativa));
-         Map<CaminhoAquatico.Ponto, Integer> custo = new HashMap<>();
-         Map<CaminhoAquatico.Ponto, CaminhoAquatico.Ponto> anterior = new HashMap<>();
-         custo.put(inicio, 0);
-         fila.add(new CaminhoAquatico.Passo(inicio, 0, inicio.distancia(fim)));
-         int[][] direcoes = new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-
-         for (int visitados = 0; !fila.isEmpty() && visitados < limite; visitados++) {
-            CaminhoAquatico.Passo p = fila.poll();
-            if (p.custo() == custo.getOrDefault(p.ponto(), Integer.MAX_VALUE)) {
-               if (p.ponto().equals(fim)) {
-                  LinkedList<CaminhoAquatico.Ponto> caminho = new LinkedList<>();
-
-                  for (CaminhoAquatico.Ponto atual = fim; !atual.equals(inicio); atual = anterior.get(atual)) {
-                     caminho.addFirst(atual);
-                  }
-
-                  return List.copyOf(caminho);
-               }
-
-               for (int[] d : direcoes) {
-                  CaminhoAquatico.Ponto q = new CaminhoAquatico.Ponto(p.ponto().x() + d[0], p.ponto().y() + d[1], p.ponto().z() + d[2]);
-                  int novo = p.custo() + 1;
-                  if (novo < custo.getOrDefault(q, Integer.MAX_VALUE) && livre.test(q)) {
-                     custo.put(q, novo);
-                     anterior.put(q, p.ponto());
-                     fila.add(new CaminhoAquatico.Passo(q, novo, novo + q.distancia(fim)));
-                  }
-               }
-            }
-         }
-
+   public static List<Ponto> buscar(Ponto inicio, Ponto fim, Predicate<Ponto> livre, int limite) {
+      if (inicio.equals(fim) || !livre.test(fim)) {
          return List.of();
       }
+      return buscarAte(inicio, fim::equals, q -> q.distancia(fim), livre, limite);
+   }
+
+   /** A estimativa deve ser um limite inferior até qualquer ponto aceito como destino. */
+   public static List<Ponto> buscarAte(
+      Ponto inicio, Predicate<Ponto> destino, ToIntFunction<Ponto> estimativa, Predicate<Ponto> livre, int limite
+   ) {
+      return buscarAte(inicio, destino, estimativa, livre, (a, b) -> true, limite);
+   }
+
+   public static List<Ponto> buscarAte(
+      Ponto inicio, Predicate<Ponto> destino, ToIntFunction<Ponto> estimativa, Predicate<Ponto> livre,
+      BiPredicate<Ponto, Ponto> atravessavel, int limite
+   ) {
+      PriorityQueue<Passo> fila = new PriorityQueue<>(Comparator.comparingInt(Passo::estimativa));
+      Map<Ponto, Integer> custo = new HashMap<>();
+      Map<Ponto, Ponto> anterior = new HashMap<>();
+      custo.put(inicio, 0);
+      fila.add(new Passo(inicio, 0, estimativa.applyAsInt(inicio)));
+      int[][] direcoes = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+
+      for (int visitados = 0; !fila.isEmpty() && visitados < limite; visitados++) {
+         Passo passo = fila.poll();
+         Ponto ponto = passo.ponto();
+         if (passo.custo() != custo.getOrDefault(ponto, Integer.MAX_VALUE)) {
+            continue;
+         }
+         if (destino.test(ponto) && livre.test(ponto)) {
+            LinkedList<Ponto> caminho = new LinkedList<>();
+            for (Ponto atual = ponto; !atual.equals(inicio); atual = anterior.get(atual)) {
+               caminho.addFirst(atual);
+            }
+            return caminho.isEmpty() ? List.of(inicio) : List.copyOf(caminho);
+         }
+
+         for (int[] d : direcoes) {
+            Ponto vizinho = new Ponto(ponto.x() + d[0], ponto.y() + d[1], ponto.z() + d[2]);
+            int novo = passo.custo() + 1;
+            if (novo < custo.getOrDefault(vizinho, Integer.MAX_VALUE) && livre.test(vizinho) && atravessavel.test(ponto, vizinho)) {
+               custo.put(vizinho, novo);
+               anterior.put(vizinho, ponto);
+               fila.add(new Passo(vizinho, novo, novo + estimativa.applyAsInt(vizinho)));
+            }
+         }
+      }
+      return List.of();
    }
 
    private record Passo(CaminhoAquatico.Ponto ponto, int custo, int estimativa) {

@@ -24,11 +24,25 @@ public final class HutsJogo implements Listener {
   int indice=m.getPersistentDataContainer().getOrDefault(plugin.vida.kIndice,org.bukkit.persistence.PersistentDataType.INTEGER,-1);
   return registro.doReino(r.id).stream().filter(h->h.tipo()==tipo&&h.mundo().equals(m.getWorld().getName())&&h.trabalhadores().contains(indice)).findFirst().orElse(null);
  }
+ public boolean areaDeOutraHut(Dados.Reino r,Block b){
+  return registro.doReino(r.id).stream().anyMatch(h->h.tipo()!=Hut.Tipo.LENHADOR&&h.mundo().equals(b.getWorld().getName())&&h.area().contem(b.getX(),b.getY(),b.getZ()));
+ }
  public Area areaLenhador(Dados.Reino r, org.bukkit.entity.Mob m){Hut h=posto(r,m,Hut.Tipo.LENHADOR);return h==null?null:h.area();}
  public boolean permiteTrabalho(Dados.Reino r, org.bukkit.entity.Mob m, Block alvo){
   Hut h=posto(r,m,Hut.Tipo.LENHADOR);
   if(h==null)return registro.doReino(r.id).stream().noneMatch(x->x.tipo()==Hut.Tipo.LENHADOR);
   return h.area().contem(alvo.getX(),alvo.getY(),alvo.getZ());
+ }
+ public Block destinoArmazem(Dados.Reino r){
+  for(Hut h:registro.doReino(r.id))if(h.tipo()==Hut.Tipo.ARMAZEM){
+   World w=Bukkit.getWorld(h.mundo());if(w==null)continue;
+   for(String chave:h.inventarios()){
+    String[] v=chave.split(":");if(v.length!=3)continue;
+    try{int x=Integer.parseInt(v[0]),y=Integer.parseInt(v[1]),z=Integer.parseInt(v[2]);
+     if(w.isChunkLoaded(x>>4,z>>4)){Block b=w.getBlockAt(x,y,z);if(b.getState() instanceof org.bukkit.block.Container)return b;}
+    }catch(NumberFormatException ignored){}
+   }
+  }return plugin.estoqueBau.blocoBau(r);
  }
  public int depositarArmazens(Dados.Reino r, Material material, int quantidade){
   int falta=quantidade;Set<Inventory> vistos=Collections.newSetFromMap(new IdentityHashMap<>());
@@ -56,6 +70,7 @@ public final class HutsJogo implements Listener {
   Dados.Reino r=reino(p);if(r==null){p.sendMessage("Entre em um reino primeiro.");return;}
   if(a.length<2){p.sendMessage("/reino hut marcar | registrar <tipo> | listar | atribuir <id> <indice> | remover <id> <indice> | bau <id> | melhorar <id>");return;}
   String op=a[1].toLowerCase(Locale.ROOT);
+  if(op.equals("cronicas")){cronicas(p);return;}
   if(op.equals("listar")){for(Hut h:registro.doReino(r.id))p.sendMessage(h.id()+" "+h.tipo()+" nível "+h.nivel()+" trabalhadores "+h.trabalhadores());return;}
   if(!p.getUniqueId().equals(r.dono)){p.sendMessage("Apenas o soberano administra huts.");return;}
   if(op.equals("marcar")){primeira.put(p.getUniqueId(),p.getLocation().toBlockLocation());p.sendMessage("Primeiro canto marcado. Vá ao canto oposto e use /reino hut registrar <tipo> olhando para o bloco identificador.");return;}
@@ -78,5 +93,13 @@ public final class HutsJogo implements Listener {
  @EventHandler public void interagir(PlayerInteractEvent e){if(e.getAction()!=Action.RIGHT_CLICK_BLOCK||e.getClickedBlock()==null)return;Hut h=achar(e.getClickedBlock());if(h==null)return;Dados.Reino r=reino(e.getPlayer());if(r==null||!r.id.equals(h.reinoId()))return;e.setCancelled(true);Inventory inv=Bukkit.createInventory(null,27,Component.text("Hut "+h.id()));inv.setItem(10,item(Material.NAME_TAG,"Nível "+h.nivel()+" / 5"));inv.setItem(12,item(Material.VILLAGER_SPAWN_EGG,"Trabalhadores: "+h.trabalhadores()));inv.setItem(14,item(Material.CHEST,"Inventários: "+h.inventarios().size()));inv.setItem(16,item(Material.OAK_LOG,"Produção: consulte /reino estoque"));e.getPlayer().openInventory(inv);}
   @EventHandler public void bloquearClique(InventoryClickEvent e){if(e.getView().title().toString().contains("Hut hut-"))e.setCancelled(true);}
  @EventHandler public void bloquearArrasto(InventoryDragEvent e){if(e.getView().title().toString().contains("Hut hut-"))e.setCancelled(true);}
+ private void cronicas(Player p){
+  ItemStack livro=new ItemStack(Material.WRITTEN_BOOK);
+  livro.editMeta(org.bukkit.inventory.meta.BookMeta.class,meta->{
+   meta.title(Component.text("Cr?nicas do Reino"));meta.author(Component.text("REINOS"));
+   meta.addPages(Component.text("Renaissance R0.3\n\nAs huts registram constru??es reais e trabalhadores. O lenhador segue at? ?rvores seguras, replanta e entrega madeira ao armaz?m. Consulte /reino hut listar."));
+  });
+  p.openBook(livro);
+ }
  private ItemStack item(Material m,String nome){ItemStack item=new ItemStack(m);item.editMeta(meta->meta.displayName(Component.text(nome)));return item;}
 }

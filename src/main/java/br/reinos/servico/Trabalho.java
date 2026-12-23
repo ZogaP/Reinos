@@ -77,6 +77,7 @@ public final class Trabalho implements Listener {
    private final Random rnd = new Random();
    private final NamespacedKey kColocados;
    private final NamespacedKey kCargaColheita;
+   private final NamespacedKey kCargaMadeira;
    private final Map<UUID, Trabalho.Tarefa> tarefas = new HashMap<>();
    private final Map<Location, Long> inalcancaveis = new HashMap<>();
    public final Map<String, Map<String, Integer>> feito = new HashMap<>();
@@ -111,6 +112,7 @@ public final class Trabalho implements Listener {
       this.p = p;
       this.kColocados = new NamespacedKey(p, "troncos_colocados");
       this.kCargaColheita = new NamespacedKey(p, "carga_colheita");
+      this.kCargaMadeira = new NamespacedKey(p, "carga_madeira");
    }
 
    private static long pack(Block b) {
@@ -1178,6 +1180,7 @@ public final class Trabalho implements Listener {
                         }
                      } else {
                         ativos.add(e.getUniqueId());
+                        if (this.temCargaMadeira(m)) { this.entregarMadeira(r,m); continue; }
                         if (this.temCargaColheita(m)) {
                            this.entregarColheita(r, m);
                            continue;
@@ -1378,6 +1381,18 @@ public final class Trabalho implements Listener {
       }
    }
 
+   private boolean temCargaMadeira(Mob m){return m.getPersistentDataContainer().getOrDefault(kCargaMadeira,PersistentDataType.INTEGER,0)>0;}
+   private void entregarMadeira(Dados.Reino r,Mob m){
+      Block b=this.p.huts==null?this.p.estoqueBau.blocoBau(r):this.p.huts.destinoArmazem(r);
+      if(b==null)return;
+      Location alvo=b.getLocation().add(0.5,0,0.5);
+      if(m.getLocation().distanceSquared(alvo)>6){this.p.rotina.moverEmObra(r,m,alvo);return;}
+      int qtd=m.getPersistentDataContainer().getOrDefault(kCargaMadeira,PersistentDataType.INTEGER,0);
+      this.entregarComCota(r,"madeira",qtd);
+      m.getPersistentDataContainer().remove(kCargaMadeira);
+      m.getEquipment().setItemInMainHand(null);
+   }
+
    boolean temCargaColheita(Mob m) {
       return m.getPersistentDataContainer().getOrDefault(this.kCargaColheita, PersistentDataType.INTEGER, 0) > 0;
    }
@@ -1472,7 +1487,7 @@ public final class Trabalho implements Listener {
       } else {
          switch (t.tipo) {
             case ARVORE:
-               if (!Tag.LOGS.isTagged(b.getType()) || this.arvoreProtegida(b) || this.p.huts != null && !this.p.huts.permiteTrabalho(r,m,b) || !this.alvoValidoParaAtividade(r, "lenhador", b.getLocation())) {
+               if (!Tag.LOGS.isTagged(b.getType()) || this.arvoreProtegida(b) || this.p.huts != null && this.p.huts.areaDeOutraHut(r,b) || this.p.huts != null && !this.p.huts.permiteTrabalho(r,m,b) || !this.alvoValidoParaAtividade(r, "lenhador", b.getLocation())) {
                   return;
                }
 
@@ -1487,6 +1502,7 @@ public final class Trabalho implements Listener {
                   if (vistos.add(x)
                      && Tag.LOGS.isTagged(x.getType())
                      && !this.arvoreProtegida(x)
+                     && (this.p.huts == null || !this.p.huts.areaDeOutraHut(r,x))
                      && (this.p.huts == null || this.p.huts.permiteTrabalho(r,m,x))
                      && (!lenhadorFora || !this.dentroDoReino(r, x.getLocation()) && !this.emAreaBloqueadaExterna(r, x.getLocation()))
                      && Math.abs(x.getX() - b.getX()) <= 2
@@ -1506,7 +1522,9 @@ public final class Trabalho implements Listener {
                   }
                }
 
-               this.ganhar(r, "madeira", cortados);
+               if(this.p.huts!=null && this.p.huts.posto(r,m,br.reinos.colonia.Hut.Tipo.LENHADOR)!=null){
+                  m.getPersistentDataContainer().set(kCargaMadeira,PersistentDataType.INTEGER,cortados);
+                  }else this.ganhar(r,"madeira",cortados);
                Material muda = Material.matchMaterial(tronco.name().replace("STRIPPED_", "").replace("_LOG", "_SAPLING").replace("_WOOD", "_SAPLING"));
                if (tronco == Material.MANGROVE_LOG) {
                   muda = Material.MANGROVE_PROPAGULE;

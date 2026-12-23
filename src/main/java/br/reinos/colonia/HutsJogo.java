@@ -20,6 +20,16 @@ public final class HutsJogo implements Listener {
  private final RegistroHuts registro;
  private final Map<UUID,Location> primeira=new HashMap<>();
  public HutsJogo(ReinosPlugin plugin){this.plugin=plugin;this.registro=ArquivoHuts.carregar(plugin.getDataFolder().toPath().resolve("huts.yml"));}
+ public Hut posto(Dados.Reino r, org.bukkit.entity.Mob m, Hut.Tipo tipo){
+  int indice=m.getPersistentDataContainer().getOrDefault(plugin.vida.kIndice,org.bukkit.persistence.PersistentDataType.INTEGER,-1);
+  return registro.doReino(r.id).stream().filter(h->h.tipo()==tipo&&h.mundo().equals(m.getWorld().getName())&&h.trabalhadores().contains(indice)).findFirst().orElse(null);
+ }
+ public Area areaLenhador(Dados.Reino r, org.bukkit.entity.Mob m){Hut h=posto(r,m,Hut.Tipo.LENHADOR);return h==null?null:h.area();}
+ public boolean permiteTrabalho(Dados.Reino r, org.bukkit.entity.Mob m, Block alvo){
+  Hut h=posto(r,m,Hut.Tipo.LENHADOR);
+  if(h==null)return registro.doReino(r.id).stream().noneMatch(x->x.tipo()==Hut.Tipo.LENHADOR);
+  return h.area().contem(alvo.getX(),alvo.getY(),alvo.getZ());
+ }
  private void salvar(){try{ArquivoHuts.salvar(plugin.getDataFolder().toPath().resolve("huts.yml"),registro);}catch(Exception e){plugin.getLogger().severe("Falha ao salvar huts: "+e);}}
  private Dados.Reino reino(Player p){Dados.Jogador j=plugin.armazem.jogadores.get(p.getUniqueId());return j==null?null:plugin.armazem.reinos.get(j.reino);}
  private Hut achar(Block b){return registro.todas().stream().filter(h->h.mundo().equals(b.getWorld().getName())&&h.x()==b.getX()&&h.y()==b.getY()&&h.z()==b.getZ()).findFirst().orElse(null);}

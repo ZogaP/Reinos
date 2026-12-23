@@ -509,18 +509,23 @@ public final class Trabalho implements Listener {
       return alvo.isPassable() ? alvo.getLocation().add(0.5, 0.0, 0.5) : null;
    }
 
-   public Block arvoreNatural(Dados.Reino r, Location perto) {
+   public Block arvoreNatural(Dados.Reino r, Location perto) { return arvoreNatural(r,perto,null); }
+
+   public Block arvoreNatural(Dados.Reino r, Location perto, br.reinos.colonia.Area area) {
       World w = perto.getWorld();
       Location c = this.centro(r);
       int rr = Math.max(8, this.raio(r));
       boolean fora = apenasFora(r, "lenhador");
       int margem = this.margemExterna();
-      int tentativas = fora ? 56 : 32;
+      int tentativas = area == null ? (fora ? 56 : 32) : 96;
 
       for (int tent = 0; tent < tentativas; tent++) {
          int x;
          int z;
-         if (fora && c != null) {
+         if (area != null) {
+            x = area.minX() + this.rnd.nextInt(area.maxX() - area.minX() + 1);
+            z = area.minZ() + this.rnd.nextInt(area.maxZ() - area.minZ() + 1);
+         } else if (fora && c != null) {
             double ang = this.rnd.nextDouble() * Math.PI * 2.0;
             double dist = rr + 0.8 + this.rnd.nextDouble() * Math.max(4.0, margem - 1.0);
             x = c.getBlockX() + (int)Math.round(Math.cos(ang) * dist);
@@ -574,7 +579,8 @@ public final class Trabalho implements Listener {
                b = b.getRelative(BlockFace.DOWN);
             }
 
-            if (this.alvoValidoParaAtividade(r, "lenhador", b.getLocation())
+            if ((area == null || area.contem(b.getX(),b.getY(),b.getZ()))
+               && this.alvoValidoParaAtividade(r, "lenhador", b.getLocation())
                && !this.arvoreProtegida(b)
                && ehSoloArvoreValido(b.getRelative(BlockFace.DOWN).getType())) {
                return b;
@@ -1126,8 +1132,8 @@ public final class Trabalho implements Listener {
          }
       } else {
          Block b;
-         if ("LENHADOR".equals(prof) && (b = this.arvoreNatural(r, m.getLocation())) != null && !this.inalcancavel(b.getLocation())) {
-            return new Trabalho.Tarefa(Trabalho.Tipo.ARVORE, b.getLocation());
+         if ("LENHADOR".equals(prof) && (b = this.arvoreNatural(r, m.getLocation(), this.p.huts == null ? null : this.p.huts.areaLenhador(r,m))) != null && !this.inalcancavel(b.getLocation())) {
+            return this.p.huts == null || this.p.huts.permiteTrabalho(r,m,b) ? new Trabalho.Tarefa(Trabalho.Tipo.ARVORE, b.getLocation()) : null;
          } else if ("FAZENDEIRO".equals(prof) && (b = this.colheitaMadura(r, m.getLocation(), false)) != null) {
             return new Trabalho.Tarefa(Trabalho.Tipo.COLHEITA, b.getLocation());
          } else if ("COLETOR".equals(prof)
@@ -1466,7 +1472,7 @@ public final class Trabalho implements Listener {
       } else {
          switch (t.tipo) {
             case ARVORE:
-               if (!Tag.LOGS.isTagged(b.getType()) || this.arvoreProtegida(b) || !this.alvoValidoParaAtividade(r, "lenhador", b.getLocation())) {
+               if (!Tag.LOGS.isTagged(b.getType()) || this.arvoreProtegida(b) || this.p.huts != null && !this.p.huts.permiteTrabalho(r,m,b) || !this.alvoValidoParaAtividade(r, "lenhador", b.getLocation())) {
                   return;
                }
 
@@ -1481,6 +1487,7 @@ public final class Trabalho implements Listener {
                   if (vistos.add(x)
                      && Tag.LOGS.isTagged(x.getType())
                      && !this.arvoreProtegida(x)
+                     && (this.p.huts == null || this.p.huts.permiteTrabalho(r,m,x))
                      && (!lenhadorFora || !this.dentroDoReino(r, x.getLocation()) && !this.emAreaBloqueadaExterna(r, x.getLocation()))
                      && Math.abs(x.getX() - b.getX()) <= 2
                      && Math.abs(x.getZ() - b.getZ()) <= 2

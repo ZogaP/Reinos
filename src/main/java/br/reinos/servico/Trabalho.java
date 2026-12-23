@@ -21,6 +21,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -59,6 +60,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 
 public final class Trabalho implements Listener {
    public static final List<String> ATIVIDADES = List.of("lenhador", "colheita", "frutos", "minerador", "cacador", "forja");
@@ -1032,23 +1035,41 @@ public final class Trabalho implements Listener {
       return this.p.vida.racaDo(r) == Raca.TRITAO;
    }
 
-   private Location postoSubmerso(Dados.Reino r, Location alvo) {
-      Location c = this.centro(r);
+   private boolean postoSubmersoValido(Dados.Reino r, Location posto, Location blocoAlvo, double alcance, double alturaOlhos) {
+      Location centroAlvo = blocoAlvo.clone().add(0.5, 0.0, 0.5);
+      if (posto.distanceSquared(centroAlvo) > alcance * alcance || Evolucao.dentroDeCasaPrivada(r, posto.getBlockX(), posto.getBlockZ())) {
+         return false;
+      }
+
+      Location centro = this.centro(r);
       double maxDist = this.raio(r) + this.margemExterna() + 2.0;
-      for (int dy = -1; dy <= 1; dy++) {
-         for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-               Location l = alvo.clone().add(dx + 0.5, dy + 0.05, dz + 0.5);
-               if (l.getWorld().isChunkLoaded(l.getBlockX() >> 4, l.getBlockZ() >> 4)
-                  && HabitatCidadao.submerso(l)
-                  && (this.noTerritorio(r, l) || c != null && Math.hypot(l.getX() - c.getX(), l.getZ() - c.getZ()) <= maxDist && !this.emAreaBloqueadaExterna(r, l))) {
-                  return l;
-               }
+      return (this.noTerritorio(r, posto) || centro != null && Math.hypot(posto.getX() - centro.getX(), posto.getZ() - centro.getZ()) <= maxDist
+         && !this.emAreaBloqueadaExterna(r, posto))
+         && acessoAoAlvo(posto.clone().add(0.0, alturaOlhos, 0.0), blocoAlvo);
+   }
+
+   private static boolean acessoAoAlvo(Location olhos, Location blocoAlvo) {
+      World mundo = olhos.getWorld();
+      if (!mundo.equals(blocoAlvo.getWorld())) {
+         return false;
+      }
+      for (int x = Math.min(olhos.getBlockX(), blocoAlvo.getBlockX()) >> 4; x <= Math.max(olhos.getBlockX(), blocoAlvo.getBlockX()) >> 4; x++) {
+         for (int z = Math.min(olhos.getBlockZ(), blocoAlvo.getBlockZ()) >> 4; z <= Math.max(olhos.getBlockZ(), blocoAlvo.getBlockZ()) >> 4; z++) {
+            if (!mundo.isChunkLoaded(x, z)) {
+               return false;
             }
          }
       }
 
-      return null;
+      Location centro = blocoAlvo.clone().add(0.5, 0.5, 0.5);
+      Vector direcao = centro.toVector().subtract(olhos.toVector());
+      double distancia = direcao.length();
+      if (distancia < 0.001) {
+         return true;
+      }
+
+      RayTraceResult colisao = mundo.rayTraceBlocks(olhos, direcao, distancia, FluidCollisionMode.NEVER, true);
+      return colisao == null || blocoAlvo.getBlock().equals(colisao.getHitBlock());
    }
 
    private Trabalho.Tarefa novaTarefa(Dados.Reino r, Mob m) {
@@ -1070,11 +1091,11 @@ public final class Trabalho implements Listener {
          Block b;
          if (("FAZENDEIRO".equals(prof) || "COLETOR".equals(prof)) && (b = this.algaCultivada(r, m)) != null) {
             return new Trabalho.Tarefa(Trabalho.Tipo.ALGA, b.getLocation());
-         } else if ("MINERADOR".equals(prof) && (b = this.blocoPedreira(r, m.getLocation())) != null && this.postoSubmerso(r, b.getLocation()) != null) {
+         } else if ("MINERADOR".equals(prof) && (b = this.blocoPedreira(r, m.getLocation())) != null) {
             return new Trabalho.Tarefa(Trabalho.Tipo.PEDREIRA, b.getLocation());
          } else {
             Location f;
-            return "FERREIRO".equals(prof) && (f = this.forja(r)) != null && this.postoSubmerso(r, f) != null
+            return "FERREIRO".equals(prof) && (f = this.forja(r)) != null && !this.inalcancavel(f.getBlock().getLocation())
                ? new Trabalho.Tarefa(Trabalho.Tipo.FORJA, f)
                : null;
          }
@@ -1202,37 +1223,42 @@ public final class Trabalho implements Listener {
 
    private void executar(Dados.Reino r, Mob m, Trabalho.Tarefa t) {
       Location alvo = t.presa != null ? t.presa.getLocation() : t.alvo;
-      double d = this.distancia(m, t, alvo);
+      boolean tritao = this.tritao(r);
+      boolean postoAquatico = tritao && (t.tipo == Trabalho.Tipo.ALGA || t.tipo == Trabalho.Tipo.PEDREIRA || t.tipo == Trabalho.Tipo.FORJA);
+      Location blocoAlvo = postoAquatico
+         ? new Location(alvo.getWorld(), alvo.getBlockX(), alvo.getBlockY(), alvo.getBlockZ())
+         : alvo;
+      double d = this.distancia(m, t, blocoAlvo);
       double alcance = t.tipo == Trabalho.Tipo.PEDREIRA
-         ? (this.tritao(r) ? 3.0 : 9.0)
+         ? (tritao ? 3.0 : 9.0)
          : (
             t.tipo == Trabalho.Tipo.ESPIAR
                ? 2.5
                : (t.tipo == Trabalho.Tipo.ARVORE ? 4.5 : (t.tipo != Trabalho.Tipo.COLHEITA && t.tipo != Trabalho.Tipo.FRUTO ? 2.8 : 4.0))
          );
       if (t.tipo != Trabalho.Tipo.CACA || t.presa != null && t.presa.isValid()) {
-         if (d > alcance) {
+         if (d > alcance || postoAquatico && !acessoAoAlvo(m.getEyeLocation(), blocoAlvo)) {
             t.inicio = -1L;
-            boolean pequena = Evolucao.racaPequena(this.p.vida.racaDo(r));
-            Location destino = t.tipo == Trabalho.Tipo.ARVORE || t.tipo == Trabalho.Tipo.COLHEITA || t.tipo == Trabalho.Tipo.FRUTO
-               ? this.ondeFicar(t.alvo.getBlock(), pequena)
-               : (t.presa != null ? this.ondeFicar(t.presa.getLocation().getBlock(), pequena) : alvo.clone().add(0.5, t.tipo == Trabalho.Tipo.PEDREIRA ? 1.0 : 0.0, 0.5));
-            if (this.tritao(r)) {
-               destino = this.postoSubmerso(r, alvo);
-               if (destino == null || !this.p.rotina.moverNaAgua(m, destino)) {
-                  this.inalcancaveis.put(t.alvo.getBlock().getLocation(), System.currentTimeMillis() + 30000L);
+            boolean rotaAquatica = false;
+            if (tritao) {
+               double alturaOlhos = m.getEyeHeight();
+               rotaAquatica = this.p.rotina.moverParaPostoSubmerso(
+                  m, blocoAlvo, posto -> this.postoSubmersoValido(r, posto, blocoAlvo, alcance, alturaOlhos)
+               );
+            } else {
+               boolean pequena = Evolucao.racaPequena(this.p.vida.racaDo(r));
+               Location destino = t.tipo == Trabalho.Tipo.ARVORE || t.tipo == Trabalho.Tipo.COLHEITA || t.tipo == Trabalho.Tipo.FRUTO
+                  ? this.ondeFicar(t.alvo.getBlock(), pequena)
+                  : (t.presa != null ? this.ondeFicar(t.presa.getLocation().getBlock(), pequena) : alvo.clone().add(0.5, t.tipo == Trabalho.Tipo.PEDREIRA ? 1.0 : 0.0, 0.5));
+               if (destino == null) {
+                  if (t.presa == null) {
+                     this.inalcancaveis.put(t.alvo.getBlock().getLocation(), System.currentTimeMillis() + 60000L);
+                  }
+                  m.getPathfinder().stopPathfinding();
                   this.tarefas.remove(m.getUniqueId());
+                  m.getEquipment().setItemInMainHand(null);
                   return;
                }
-            } else if (destino == null) {
-               if (t.presa == null) {
-                  this.inalcancaveis.put(t.alvo.getBlock().getLocation(), System.currentTimeMillis() + 60000L);
-               }
-               m.getPathfinder().stopPathfinding();
-               this.tarefas.remove(m.getUniqueId());
-               m.getEquipment().setItemInMainHand(null);
-               return;
-            } else {
                m.getPathfinder().moveTo(destino, t.tipo == Trabalho.Tipo.CACA ? 0.8 : 0.6);
             }
 
@@ -1245,18 +1271,21 @@ public final class Trabalho implements Listener {
             if (d < t.melhorDist - 0.5) {
                t.melhorDist = d;
                t.ultimoAvanco = agoraExec;
-            } else if (tarefaTravada(agoraExec, t.ultimoAvanco, t.ultimoMovimento, t.externa)) {
+            } else if (tarefaTravada(agoraExec, rotaAquatica ? agoraExec : t.ultimoAvanco, t.ultimoMovimento, t.externa)) {
                if (t.presa == null) {
                   this.inalcancaveis.put(t.alvo.getBlock().getLocation(), agoraExec + 60000L);
                }
 
                m.getPathfinder().stopPathfinding();
+               if (tritao) {
+                  this.p.rotina.pararNaAgua(m);
+               }
                this.tarefas.remove(m.getUniqueId());
                m.getEquipment().setItemInMainHand(null);
             }
          } else if (t.tipo != Trabalho.Tipo.ESPIAR) {
             m.getPathfinder().stopPathfinding();
-            if (this.tritao(r)) {
+            if (tritao) {
                this.p.rotina.pararNaAgua(m);
             }
 

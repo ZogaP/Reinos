@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.HeightMap;
@@ -74,6 +75,10 @@ public final class Rotina {
 
    public boolean moverNaAgua(Mob m, Location alvo) {
       return this.habitat.irNaAgua(m, alvo);
+   }
+
+   public boolean moverParaPostoSubmerso(Mob m, Location alvo, Predicate<Location> posto) {
+      return this.habitat.irParaPosto(m, alvo, posto);
    }
 
    public boolean moverEmObra(Dados.Reino r, Mob m, Location alvo) {

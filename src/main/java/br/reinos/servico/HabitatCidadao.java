@@ -280,8 +280,22 @@ public final class HabitatCidadao implements Listener {
       UUID id = morador.getUniqueId();
       int altura = atual.getBlockY();
       Subida subida = this.subidas.get(id);
-      int limite = subida == null ? r.y - 12 : r.y - 4;
-      if (!morador.isInWater() || altura >= limite) {
+      if (subida == null && (!morador.isInWater() || altura >= r.y - 12)) {
+         return false;
+      }
+      NavegacaoTritao navegacao = new NavegacaoTritao(this.p, r, morador, 0);
+      Location casa = null;
+      if (this.p.evolucao != null && "cidadao".equals(this.p.vida.papel(morador))) {
+         int indice = morador.getPersistentDataContainer().getOrDefault(this.p.vida.kIndice, PersistentDataType.INTEGER, -1);
+         if (indice >= 0) {
+            Location porta = this.p.evolucao.portaDeCasa(r, indice);
+            if (porta != null && navegacao.postoSeguro(porta)) {
+               casa = porta;
+            }
+         }
+      }
+      boolean pertoDaCasa = casa == null || atual.distanceSquared(casa) <= 4.0;
+      if ((!morador.isInWater() || altura >= r.y - 4) && pertoDaCasa) {
          this.subidas.remove(id);
          return false;
       }
@@ -290,9 +304,12 @@ public final class HabitatCidadao implements Listener {
          this.subidas.put(id, new Subida(altura, tique));
       } else if (tique - subida.tique() >= TIQUES_ANTES_DO_RESGATE) {
          this.subidas.put(id, new Subida(altura, tique));
-         Location posto = this.postoNoNivelDaVila(r, morador, atual, true);
+         Location posto = casa;
          if (posto == null) {
             posto = this.postoNoNivelDaVila(r, morador, this.p.vida.centro(r), false);
+         }
+         if (posto == null) {
+            posto = this.postoNoNivelDaVila(r, morador, atual, true);
          }
          // Em bolsões isolados, resgata a entidade existente para um posto livre do mesmo reino.
          if (posto != null && morador.teleport(posto)) {
@@ -305,7 +322,10 @@ public final class HabitatCidadao implements Listener {
       if (percurso != null && percurso.passos.getLast().getBlockY() > altura + 1) {
          return true;
       }
-      NavegacaoTritao navegacao = new NavegacaoTritao(this.p, r, morador, 0);
+      if (casa != null && altura >= r.y - 4) {
+         CaminhoAquatico.Ponto chegada = ponto(casa);
+         return this.irParaTritao(morador, r, casa, 0, posto -> ponto(posto).equals(chegada));
+      }
       int acima = Math.min(r.y - 4, altura + 8);
       Location referencia = atual.clone();
       referencia.setY(acima);

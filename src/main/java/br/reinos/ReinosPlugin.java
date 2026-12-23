@@ -118,6 +118,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ReinosPlugin extends JavaPlugin implements Listener {
+   public br.reinos.colonia.HutsJogo huts;
    public Armazem armazem;
    public Reinos reinos;
    public Painel painel;
@@ -506,6 +507,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
          }
       }
 
+      this.huts = new br.reinos.colonia.HutsJogo(this);
+      Bukkit.getPluginManager().registerEvents(this.huts, this);
       Comandos var18 = new Comandos(this);
 
       for (String var22 : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo", "pix", "acelerar"}) {

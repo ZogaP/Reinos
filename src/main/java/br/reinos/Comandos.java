@@ -173,6 +173,9 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          case "mapa":
             this.p.borda.mapa(pl);
             break;
+         case "hut":
+            this.p.huts.comando(pl, a);
+            break;
          case "projeto":
          case "obras":
             info(pl, r == null ? "Você não tem reino." : "Obras de " + r.nome + ": " + this.p.materiais.estado(r));

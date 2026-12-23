@@ -34,3 +34,7 @@
 - Núcleo de níveis 1–5, registro e persistência YAML implementados em feat/renaissance-huts.
 - Próximo passo: ligar registro de estruturas existentes, trabalhadores e inventários físicos aos serviços do servidor e testar em Paper descartável.
 
+## Renaissance R0.3
+
+- Em andamento na branch `feat/renaissance-huts`: registro em jogo por atril, seleÃ§Ã£o de Ã¡rea, menu de consulta, vÃ­nculos, baÃº e custo de melhoria.
+- Pendente antes de homologaÃ§Ã£o: vÃ­nculo com rotinas de trabalho, distribuiÃ§Ã£o em baÃºs, seguranÃ§a da coleta, requisiÃ§Ãµes e livro CrÃ´nicas do Reino.

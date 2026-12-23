@@ -81,6 +81,10 @@ public final class Rotina {
       return this.habitat.irParaPosto(m, alvo, posto);
    }
 
+   boolean moverTritao(Dados.Reino reino, Mob m, Location alvo, int margem, Predicate<Location> posto) {
+      return this.habitat.irParaTritao(m, reino, alvo, margem, posto);
+   }
+
    public boolean moverEmObra(Dados.Reino r, Mob m, Location alvo) {
       if (!this.podeTrabalhar(m)) {
          return false;
@@ -571,8 +575,8 @@ public final class Rotina {
                s.ultimoProgresso = agora;
             }
 
-            if (s.atividade == Rotina.Atividade.NADAR && v.isInWater()) {
-               this.habitat.irNaAgua(v, s.alvo);
+            if (s.atividade == Rotina.Atividade.NADAR && raca == Raca.TRITAO) {
+               this.moverTritao(r, v, s.alvo, 0, HabitatCidadao::submerso);
             } else {
                v.getPathfinder().moveTo(s.alvo, s.atividade == Rotina.Atividade.CONVERSAR ? 0.55 : 0.5);
             }

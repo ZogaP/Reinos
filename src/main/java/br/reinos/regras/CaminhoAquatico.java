@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.function.Predicate;
+import java.util.function.BiPredicate;
 import java.util.function.ToIntFunction;
 
 public final class CaminhoAquatico {
@@ -23,6 +24,13 @@ public final class CaminhoAquatico {
    /** A estimativa deve ser um limite inferior até qualquer ponto aceito como destino. */
    public static List<Ponto> buscarAte(
       Ponto inicio, Predicate<Ponto> destino, ToIntFunction<Ponto> estimativa, Predicate<Ponto> livre, int limite
+   ) {
+      return buscarAte(inicio, destino, estimativa, livre, (a, b) -> true, limite);
+   }
+
+   public static List<Ponto> buscarAte(
+      Ponto inicio, Predicate<Ponto> destino, ToIntFunction<Ponto> estimativa, Predicate<Ponto> livre,
+      BiPredicate<Ponto, Ponto> atravessavel, int limite
    ) {
       PriorityQueue<Passo> fila = new PriorityQueue<>(Comparator.comparingInt(Passo::estimativa));
       Map<Ponto, Integer> custo = new HashMap<>();
@@ -48,7 +56,7 @@ public final class CaminhoAquatico {
          for (int[] d : direcoes) {
             Ponto vizinho = new Ponto(ponto.x() + d[0], ponto.y() + d[1], ponto.z() + d[2]);
             int novo = passo.custo() + 1;
-            if (novo < custo.getOrDefault(vizinho, Integer.MAX_VALUE) && livre.test(vizinho)) {
+            if (novo < custo.getOrDefault(vizinho, Integer.MAX_VALUE) && livre.test(vizinho) && atravessavel.test(ponto, vizinho)) {
                custo.put(vizinho, novo);
                anterior.put(vizinho, ponto);
                fila.add(new Passo(vizinho, novo, novo + estimativa.applyAsInt(vizinho)));

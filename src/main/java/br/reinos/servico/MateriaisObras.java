@@ -21,6 +21,8 @@ import org.bukkit.entity.Player;
 public final class MateriaisObras {
    private final ReinosPlugin p;
    private final Map<String, Integer> aceleracao = new HashMap<>();
+   private final Map<UUID, Integer> proximaVistoria = new HashMap<>();
+   private final Map<String, String> situacaoServicos = new HashMap<>();
 
    public MateriaisObras(ReinosPlugin p) {
       this.p = p;
@@ -135,7 +137,8 @@ public final class MateriaisObras {
             + "/"
             + Ampliacao.trabalhoNecessario(r.ampliacaoAlvo)
             + " serviços dos cidadãos; materiais já pagos. "
-            + this.condicaoSocial(r);
+            + this.condicaoSocial(r) + ". "
+            + this.situacaoServicos.getOrDefault(r.id, "Aguardando vistoria.");
       } else if (!this.automatica(r)) {
          return "Construções + objetivo do estágio + materiais + obra dos cidadãos. " + this.condicaoSocial(r) + ". /reino requisitos";
       } else if (this.p.construtor.emObra(r)) {
@@ -151,8 +154,10 @@ public final class MateriaisObras {
    }
 
    public void tique() {
+      this.proximaVistoria.keySet().removeIf(id -> Bukkit.getEntity(id) == null);
+      this.situacaoServicos.keySet().removeIf(id -> !this.emAmpliacao(this.p.armazem.reinos.get(id)));
       for (Dados.Reino r : new ArrayList<>(this.p.armazem.reinos.values())) {
-         if (!r.npc && r.obraAutomatica) {
+         if (!r.npc && (r.obraAutomatica || this.emAmpliacao(r))) {
             this.processar(r);
          }
       }
@@ -190,7 +195,15 @@ public final class MateriaisObras {
             }
          }
 
-         if (r.pedidoObra > r.nivel && this.p.evolucao != null && this.p.evolucao.liberado(r) && this.povoPronto(r)) {
+         if (r.pedidoObra > r.nivel || this.emAmpliacao(r)) {
+            if (this.p.evolucao == null || !this.p.evolucao.liberado(r)) {
+               this.situacaoServicos.put(r.id, "Aguardando a verificação das construções e da missão da etapa.");
+               return;
+            }
+            if (!this.povoPronto(r)) {
+               this.situacaoServicos.put(r.id, "Aguardando a população e a lealdade mínimas.");
+               return;
+            }
             if (r.ampliacaoAlvo == 0) {
                this.p.reinos.recolherParaEstoque(r);
                int alvo = r.nivel + 1;
@@ -217,52 +230,79 @@ public final class MateriaisObras {
             if (r.ampliacaoAlvo == r.nivel + 1) {
                List<Location> locais = this.p.evolucao.locaisDeObra(r);
                if (locais.isEmpty()) {
+                  this.situacaoServicos.put(r.id, "Nenhuma porta de moradia em vistoria. Aguardando exame do reino.");
                   this.p.evolucao.examinar(r, ex -> {});
                } else {
+                  boolean tritao = this.p.vida.racaDo(r) == Raca.TRITAO;
                   int unidades = 0;
                   int indice = 0;
+                  int aCaminho = 0;
 
                   for (Entity e : this.p.vida.entidades(r, "cidadao")) {
-                     if (e instanceof Mob m && !this.p.construtor.ocupadoEmObra(e.getUniqueId()) && this.p.rotina.podeTrabalhar(e)) {
-                        if (indice >= 2) {
-                           break;
-                        }
-
-                        Location alvox = locais.get(Math.floorMod(r.ampliacaoProgresso / 4 + indice++, locais.size()));
-                        if (alvox.getWorld().isChunkLoaded(alvox.getBlockX() >> 4, alvox.getBlockZ() >> 4)) {
-                           boolean aquatico = this.p.vida.racaDo(r) == Raca.TRITAO;
-                           if (aquatico) {
-                              alvox = this.p.rotina.localSubmerso(r, alvox);
-                              if (alvox == null) {
-                                 continue;
-                              }
-                           }
-
-                           this.p.trabalho.esquecer(m.getUniqueId());
-                           this.p.construtor.reservar(m.getUniqueId());
-                           UUID id = m.getUniqueId();
-                           Bukkit.getScheduler().runTaskLater(this.p, () -> this.p.construtor.liberar(id), 99L);
-                           if (m.getLocation().distanceSquared(alvox) > 9.0) {
-                              if (aquatico) {
-                                 this.p.rotina.moverNaAgua(m, alvox);
-                              } else {
-                                 m.getPathfinder().moveTo(alvox, 0.65);
-                              }
-                           } else {
-                              m.getPathfinder().stopPathfinding();
-                              if (aquatico) {
-                                 this.p.rotina.pararNaAgua(m);
-                              }
-
-                              m.lookAt(alvox);
-                              m.swingMainHand();
-                              this.p.corpos.balancar(m);
-                              m.getWorld().playSound(alvox, Sound.BLOCK_WOOD_HIT, 0.3F, 1.1F);
-                              unidades++;
-                           }
-                        }
+                     if (!(e instanceof Mob m) || !m.isValid() || m.isDead()
+                        || this.p.construtor.ocupadoEmObra(m.getUniqueId()) || !this.p.rotina.podeTrabalhar(m)
+                        || tritao && this.p.trabalho.temCargaColheita(m)) {
+                        continue;
                      }
+                     if (indice >= 2) {
+                        break;
+                     }
+                     UUID id = m.getUniqueId();
+                     int inicial = r.ampliacaoProgresso / 4 + indice++;
+                     int escolha = tritao ? this.proximaVistoria.getOrDefault(id, inicial) : inicial;
+                     Location alvo = locais.get(Math.floorMod(escolha, locais.size()));
+                     if (!alvo.getWorld().isChunkLoaded(alvo.getBlockX() >> 4, alvo.getBlockZ() >> 4)) {
+                        if (tritao) {
+                           this.proximaVistoria.put(id, escolha + 1);
+                        }
+                        continue;
+                     }
+
+                     boolean chegou;
+                     if (tritao) {
+                        Location bloco = alvo.toBlockLocation();
+                        NavegacaoTritao navegacao = new NavegacaoTritao(this.p, r, m, 0);
+                        chegou = navegacao.dentro(m.getLocation()) && podeVistoriar(m.getLocation(), m.getEyeHeight(), alvo, bloco);
+                        if (!chegou) {
+                           double altura = m.getEyeHeight();
+                           if (!this.p.rotina.moverTritao(r, m, bloco, 0, posto -> podeVistoriar(posto, altura, alvo, bloco))) {
+                              this.proximaVistoria.put(id, escolha + 1);
+                              continue;
+                           }
+                        } else {
+                           this.proximaVistoria.put(id, escolha + 1);
+                        }
+                     } else {
+                        chegou = m.getLocation().distanceSquared(alvo) <= 9.0;
+                     }
+
+                     this.p.trabalho.esquecer(id);
+                     this.p.construtor.reservar(id);
+                     Bukkit.getScheduler().runTaskLater(this.p, () -> this.p.construtor.liberar(id), 99L);
+                     if (!chegou) {
+                        aCaminho++;
+                        if (!tritao) {
+                           m.getPathfinder().moveTo(alvo, 0.65);
+                        }
+                        continue;
+                     }
+
+                     m.getPathfinder().stopPathfinding();
+                     if (tritao) {
+                        this.p.rotina.pararNaAgua(m);
+                     }
+                     m.lookAt(alvo);
+                     m.swingMainHand();
+                     this.p.corpos.balancar(m);
+                     m.getWorld().playSound(alvo, Sound.BLOCK_WOOD_HIT, 0.3F, 1.1F);
+                     unidades++;
                   }
+
+                  String situacao = unidades > 0 ? "Vistorias realizadas no último ciclo: " + unidades + "."
+                     : aCaminho > 0 ? "Cidadãos a caminho das construções."
+                     : indice > 0 ? "Nenhum posto de vistoria alcançável neste ciclo."
+                     : "Sem cidadãos disponíveis para vistoria neste horário.";
+                  this.situacaoServicos.put(r.id, situacao);
 
                   if (unidades != 0) {
                      int acel = this.aceleracao.getOrDefault(r.id, 1);
@@ -294,6 +334,10 @@ public final class MateriaisObras {
             }
          }
       }
+   }
+
+   private static boolean podeVistoriar(Location posto, double altura, Location alvo, Location bloco) {
+      return posto.distanceSquared(alvo) <= 4.0 && Trabalho.acessoAoAlvo(posto.clone().add(0, altura, 0), bloco);
    }
 
    private void avisar(Dados.Reino r, String msg) {

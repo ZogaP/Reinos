@@ -98,7 +98,19 @@ public final class HabitatCidadao implements Listener {
    public boolean podeTrabalhar(Entity e) {
       Raca r = this.raca(e);
       return (!temeSol(r) || !diaSolar(e.getWorld()) || this.sobEclipse(e.getLocation()))
-         && (r != Raca.TRITAO || e instanceof LivingEntity le && agua(le.getEyeLocation().getBlock()));
+         && (r != Raca.TRITAO || e instanceof Mob m && this.habitatDeTrabalho(m));
+   }
+
+   private boolean habitatDeTrabalho(Mob m) {
+      if (m.isInWater()) {
+         return true;
+      }
+      Dados.Reino reino = this.p.armazem.reinos.get(this.p.vida.reinoDe(m));
+      if (reino == null) {
+         return false;
+      }
+      NavegacaoTritao navegacao = new NavegacaoTritao(this.p, reino, m, 0);
+      return navegacao.pontoValido(local(m.getWorld(), ponto(m.getLocation())));
    }
 
    private void atributo(LivingEntity e, Attribute atributo, double valor, Operation operacao) {
@@ -160,25 +172,16 @@ public final class HabitatCidadao implements Listener {
       }
 
       if (r == Raca.TRITAO) {
-         if (!agua(v.getEyeLocation().getBlock())) {
-            Location destino = this.localSubmerso(reino, v.getLocation());
-            if (destino != null) {
-               if (v.isInWater()) {
-                  this.irNaAgua(v, destino);
-               } else {
-                  if (this.gravidade.containsKey(v.getUniqueId())) {
-                  this.devolver(v.getUniqueId(), v);
-               }
-               v.getPathfinder().moveTo(destino, 0.65);
-               }
-            }
-
-            return true;
-         }
-
-         this.assumirNado(v);
          if (v.isSleeping()) {
             v.wakeup();
+         }
+         if (this.nadadores.containsKey(v.getUniqueId())) {
+            return false;
+         }
+         if (v.isInWater()) {
+            this.assumirNado(v);
+         } else if (!this.habitatDeTrabalho(v)) {
+            return true;
          }
       }
 
@@ -308,7 +311,7 @@ public final class HabitatCidadao implements Listener {
       if (!submersoCarregado(destino)) {
          return false;
       }
-      return this.nadar(m, destino, false, fim::equals, q -> q.distancia(fim));
+      return this.nadar(m, destino, false, fim::equals, q -> q.distancia(fim), null);
    }
 
    public boolean irParaPosto(Mob m, Location alvo, Predicate<Location> posto) {
@@ -325,42 +328,61 @@ public final class HabitatCidadao implements Listener {
          },
          q -> Math.max(0, Math.abs(q.x() - centro.x()) - 2)
             + Math.max(0, Math.abs(q.y() - centro.y()) - 1)
-            + Math.max(0, Math.abs(q.z() - centro.z()) - 2)
+            + Math.max(0, Math.abs(q.z() - centro.z()) - 2), null
+      );
+   }
+
+   boolean irParaTritao(Mob m, Dados.Reino reino, Location alvo, int margem, Predicate<Location> posto) {
+      World mundo = m.getWorld();
+      NavegacaoTritao navegacao = new NavegacaoTritao(this.p, reino, m, margem);
+      CaminhoAquatico.Ponto centro = ponto(alvo);
+      return this.nadar(
+         m, alvo, true,
+         q -> Math.abs(q.x() - centro.x()) <= 2 && Math.abs(q.y() - centro.y()) <= 1 && Math.abs(q.z() - centro.z()) <= 2
+            && posto.test(local(mundo, q)),
+         q -> Math.max(0, Math.abs(q.x() - centro.x()) - 2) + Math.max(0, Math.abs(q.y() - centro.y()) - 1)
+            + Math.max(0, Math.abs(q.z() - centro.z()) - 2),
+         navegacao
       );
    }
 
    private boolean nadar(
-      Mob m, Location referencia, boolean posto, Predicate<CaminhoAquatico.Ponto> destino, ToIntFunction<CaminhoAquatico.Ponto> estimativa
+      Mob m, Location referencia, boolean posto, Predicate<CaminhoAquatico.Ponto> destino,
+      ToIntFunction<CaminhoAquatico.Ponto> estimativa, NavegacaoTritao navegacao
    ) {
       World mundo = m.getWorld();
-      if (!mundo.equals(referencia.getWorld()) || !m.isInWater()) {
+      if (!mundo.equals(referencia.getWorld()) || navegacao == null && !m.isInWater()) {
          return false;
       }
 
       UUID id = m.getUniqueId();
       CaminhoAquatico.Ponto inicio = ponto(m.getLocation());
       CaminhoAquatico.Ponto alvo = ponto(referencia);
+      Predicate<Location> navegavel = navegacao == null ? HabitatCidadao::submersoCarregado : navegacao::pontoValido;
       Nado atual = this.nadadores.get(id);
       if (atual != null && atual.mundo.equals(mundo) && atual.referencia.equals(alvo) && atual.posto == posto
-         && submersoCarregado(atual.passos.getLast()) && destino.test(ponto(atual.passos.getLast()))) {
+         && (atual.navegacao == null) == (navegacao == null)
+         && navegavel.test(atual.passos.getLast()) && destino.test(ponto(atual.passos.getLast()))) {
          return true;
       }
 
       BuscaSemRota anterior = this.buscasSemRota.get(id);
       long agora = System.currentTimeMillis();
       if (anterior != null && anterior.ate() > agora && anterior.mundo().equals(mundo)
-         && anterior.origem().equals(inicio) && anterior.referencia().equals(alvo) && anterior.posto() == posto) {
+         && anterior.origem().equals(inicio) && anterior.referencia().equals(alvo) && anterior.posto() == posto
+         && anterior.misto() == (navegacao != null)) {
          return false;
       }
 
       List<CaminhoAquatico.Ponto> caminho = CaminhoAquatico.buscarAte(
          inicio, destino, estimativa,
-         q -> q.distancia(inicio) <= 48 && submersoCarregado(local(mundo, q)),
+         q -> q.distancia(inicio) <= 64 && navegavel.test(local(mundo, q)),
+         (a, b) -> navegacao == null || navegacao.trechoValido(local(mundo, a), local(mundo, b)),
          2048
       );
       if (caminho.isEmpty()) {
          this.pararNado(m);
-         this.buscasSemRota.put(id, new BuscaSemRota(mundo, inicio, alvo, posto, agora + 2000L));
+         this.buscasSemRota.put(id, new BuscaSemRota(mundo, inicio, alvo, posto, navegacao != null, agora + 2000L));
          return false;
       }
 
@@ -372,7 +394,7 @@ public final class HabitatCidadao implements Listener {
 
       this.assumirNado(m);
       m.getPathfinder().stopPathfinding();
-      this.nadadores.put(id, new Nado(mundo, alvo, posto, passos));
+      this.nadadores.put(id, new Nado(mundo, alvo, posto, passos, navegacao));
       return true;
    }
 
@@ -381,7 +403,7 @@ public final class HabitatCidadao implements Listener {
    }
 
    private static Location local(World w, CaminhoAquatico.Ponto q) {
-      return new Location(w, q.x() + 0.5, q.y() + 0.05, q.z() + 0.5);
+      return new Location(w, q.x() + 0.5, q.y() + 0.015625, q.z() + 0.5);
    }
 
    private static boolean submersoCarregado(Location l) {
@@ -401,6 +423,9 @@ public final class HabitatCidadao implements Listener {
          } else {
             this.repousos.remove(id);
          }
+         m.setVelocity(new Vector());
+      } else if (this.gravidade.containsKey(id)) {
+         this.devolver(id, m);
          m.setVelocity(new Vector());
       }
    }
@@ -438,14 +463,15 @@ public final class HabitatCidadao implements Listener {
    public void tiqueNado() {
       for (UUID id : new ArrayList<>(this.gravidade.keySet())) {
          Entity e = Bukkit.getEntity(id);
-         if (!(e instanceof Mob m) || !m.isValid() || !m.isInWater() || this.raca(m) != Raca.TRITAO) {
+         Nado n = this.nadadores.get(id);
+         if (!(e instanceof Mob m) || !m.isValid() || this.raca(m) != Raca.TRITAO
+            || !m.isInWater() && (n == null || n.navegacao == null)) {
             this.devolver(id, e);
             continue;
          }
 
          m.setJumping(false);
          Location posicao = m.getLocation();
-         Nado n = this.nadadores.get(id);
          if (n == null) {
             Location ancora = this.repousos.get(id);
             if (ancora != null && ancora.getWorld().equals(m.getWorld()) && ancora.distanceSquared(posicao) <= 4.0
@@ -461,7 +487,8 @@ public final class HabitatCidadao implements Listener {
          }
 
          Location passo = n.passos.peek();
-         if (!n.mundo.equals(m.getWorld()) || !submersoCarregado(passo) || passo.distanceSquared(posicao) > 9.0) {
+         if (!n.mundo.equals(m.getWorld()) || passo.distanceSquared(posicao) > 9.0
+            || (n.navegacao == null ? !submersoCarregado(passo) : !n.navegacao.avancar(posicao, passo))) {
             this.pararNado(m);
             continue;
          }
@@ -486,7 +513,7 @@ public final class HabitatCidadao implements Listener {
          } else if (++n.tiquesSemAvanco >= 50) {
             this.pararNado(m);
             this.buscasSemRota.put(id, new BuscaSemRota(
-               n.mundo, ponto(posicao), n.referencia, n.posto, System.currentTimeMillis() + 2000L
+               n.mundo, ponto(posicao), n.referencia, n.posto, n.navegacao != null, System.currentTimeMillis() + 2000L
             ));
             continue;
          }
@@ -507,7 +534,7 @@ public final class HabitatCidadao implements Listener {
    }
 
    private record BuscaSemRota(
-      World mundo, CaminhoAquatico.Ponto origem, CaminhoAquatico.Ponto referencia, boolean posto, long ate
+      World mundo, CaminhoAquatico.Ponto origem, CaminhoAquatico.Ponto referencia, boolean posto, boolean misto, long ate
    ) {
    }
 
@@ -516,14 +543,16 @@ public final class HabitatCidadao implements Listener {
       private final CaminhoAquatico.Ponto referencia;
       private final boolean posto;
       private final Deque<Location> passos;
+      private final NavegacaoTritao navegacao;
       private double melhorDistancia = Double.POSITIVE_INFINITY;
       private int tiquesSemAvanco;
 
-      private Nado(World mundo, CaminhoAquatico.Ponto referencia, boolean posto, Deque<Location> passos) {
+      private Nado(World mundo, CaminhoAquatico.Ponto referencia, boolean posto, Deque<Location> passos, NavegacaoTritao navegacao) {
          this.mundo = mundo;
          this.referencia = referencia;
          this.posto = posto;
          this.passos = passos;
+         this.navegacao = navegacao;
       }
    }
 }

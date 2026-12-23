@@ -38,6 +38,20 @@ class CaminhoAquaticoTest {
    }
 
    @Test
+   void procuraOutraPassagemQuandoAConexaoDiretaEstaBloqueada() {
+      Ponto origem = new Ponto(0, 0, 0);
+      Ponto passagem = new Ponto(0, 0, 1);
+      Ponto curva = new Ponto(1, 0, 1);
+      Ponto alvo = new Ponto(1, 0, 0);
+      Set<Ponto> livres = Set.of(origem, passagem, curva, alvo);
+
+      assertEquals(List.of(passagem, curva, alvo), CaminhoAquatico.buscarAte(
+         origem, alvo::equals, q -> q.distancia(alvo), livres::contains,
+         (anterior, proximo) -> !anterior.equals(origem) || !proximo.equals(alvo), 16
+      ));
+   }
+
+   @Test
    void distinguePostoNaOrigemDeBuscaSemRota() {
       Ponto origem = new Ponto(0, 0, 0);
       assertEquals(List.of(origem), CaminhoAquatico.buscarAte(origem, origem::equals, q -> 0, origem::equals, 1));

@@ -76,6 +76,7 @@ public final class Trabalho implements Listener {
    private final ReinosPlugin p;
    private final Random rnd = new Random();
    private final NamespacedKey kColocados;
+   private final NamespacedKey kCargaColheita;
    private final Map<UUID, Trabalho.Tarefa> tarefas = new HashMap<>();
    private final Map<Location, Long> inalcancaveis = new HashMap<>();
    public final Map<String, Map<String, Integer>> feito = new HashMap<>();
@@ -109,6 +110,7 @@ public final class Trabalho implements Listener {
    public Trabalho(ReinosPlugin p) {
       this.p = p;
       this.kColocados = new NamespacedKey(p, "troncos_colocados");
+      this.kCargaColheita = new NamespacedKey(p, "carga_colheita");
    }
 
    private static long pack(Block b) {
@@ -617,17 +619,22 @@ public final class Trabalho implements Listener {
       }
 
       int cx = scan.centro.getBlockX();
+      int cy = scan.centro.getBlockY();
       int cz = scan.centro.getBlockZ();
       int processadas = 0;
+      boolean tritao = this.tritao(r);
+      int limiteColunas = tritao ? 96 : COLUNAS_PLANTACOES_POR_TIQUE;
 
-      while (scan.dx <= scan.rr && processadas < COLUNAS_PLANTACOES_POR_TIQUE) {
+      while (scan.dx <= scan.rr && processadas < limiteColunas) {
          int x = cx + scan.dx;
          int z = cz + scan.dz;
          if (Math.hypot(scan.dx, scan.dz) <= scan.rr && w.isChunkLoaded(x >> 4, z >> 4)) {
             processadas++;
             int y0 = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
 
-            for (int y = y0 + 1; y >= y0 - 2; y--) {
+            int inicioY = tritao ? Math.min(y0 + 1, cy + 18) : y0 + 1;
+            int fimY = tritao ? Math.min(y0 - 2, cy - 18) : y0 - 2;
+            for (int y = inicioY; y >= fimY; y--) {
                if (y < w.getMinHeight() || y >= w.getMaxHeight()) {
                   continue;
                }
@@ -641,10 +648,13 @@ public final class Trabalho implements Listener {
                   || m == Material.MELON
                   || m == Material.PUMPKIN) {
                   boolean ehFruto = m == Material.SWEET_BERRY_BUSH || m == Material.MELON || m == Material.PUMPKIN;
-                  if (this.alvoValidoParaAtividade(r, ehFruto ? "frutos" : "colheita", b.getLocation())) {
+                  if ((!tritao || !ehFruto && HabitatCidadao.coberto(b.getLocation()))
+                     && this.alvoValidoParaAtividade(r, ehFruto ? "frutos" : "colheita", b.getLocation())) {
                      scan.encontradas.add(b.getLocation());
                   }
-                  break;
+                  if (!tritao) {
+                     break;
+                  }
                }
             }
          }
@@ -694,9 +704,13 @@ public final class Trabalho implements Listener {
       double md = Double.MAX_VALUE;
 
       for (Location l : this.plantacoes(r)) {
+         if (!l.getWorld().isChunkLoaded(l.getBlockX() >> 4, l.getBlockZ() >> 4)) {
+            continue;
+         }
          Block b = l.getBlock();
          double d;
          if (this.alvoValidoParaAtividade(r, fruto ? "frutos" : "colheita", l)
+            && (!this.tritao(r) || this.canteiroTritao(r, b))
             && this.madura(b, fruto)
             && !jaTomadas.contains(l)
             && !this.inalcancavel(l)
@@ -707,6 +721,12 @@ public final class Trabalho implements Listener {
       }
 
       return melhor;
+   }
+
+   private boolean canteiroTritao(Dados.Reino r, Block b) {
+      Location local = b.getLocation();
+      return this.dentroDoReino(r, local) && !Evolucao.dentroDeCasaPrivada(r, b.getX(), b.getZ())
+         && !HabitatCidadao.agua(b) && HabitatCidadao.coberto(local);
    }
 
    private boolean temCaule(Block b) {
@@ -1048,7 +1068,7 @@ public final class Trabalho implements Listener {
          && acessoAoAlvo(posto.clone().add(0.0, alturaOlhos, 0.0), blocoAlvo);
    }
 
-   private static boolean acessoAoAlvo(Location olhos, Location blocoAlvo) {
+   static boolean acessoAoAlvo(Location olhos, Location blocoAlvo) {
       World mundo = olhos.getWorld();
       if (!mundo.equals(blocoAlvo.getWorld())) {
          return false;
@@ -1089,8 +1109,13 @@ public final class Trabalho implements Listener {
 
       if (this.tritao(r)) {
          Block b;
-         if (("FAZENDEIRO".equals(prof) || "COLETOR".equals(prof)) && (b = this.algaCultivada(r, m)) != null) {
-            return new Trabalho.Tarefa(Trabalho.Tipo.ALGA, b.getLocation());
+         if ("FAZENDEIRO".equals(prof) || "COLETOR".equals(prof)) {
+            Block terra = this.colheitaMadura(r, m.getLocation(), false);
+            Block mar = this.algaCultivada(r, m);
+            if (terra != null && (mar == null || terra.getLocation().distanceSquared(m.getLocation()) <= mar.getLocation().distanceSquared(m.getLocation()))) {
+               return new Trabalho.Tarefa(Trabalho.Tipo.COLHEITA, terra.getLocation());
+            }
+            return mar == null ? null : new Trabalho.Tarefa(Trabalho.Tipo.ALGA, mar.getLocation());
          } else if ("MINERADOR".equals(prof) && (b = this.blocoPedreira(r, m.getLocation())) != null) {
             return new Trabalho.Tarefa(Trabalho.Tipo.PEDREIRA, b.getLocation());
          } else {
@@ -1147,6 +1172,10 @@ public final class Trabalho implements Listener {
                         }
                      } else {
                         ativos.add(e.getUniqueId());
+                        if (this.temCargaColheita(m)) {
+                           this.entregarColheita(r, m);
+                           continue;
+                        }
                         Trabalho.Tarefa t = this.tarefas.get(e.getUniqueId());
                         if (t == null || (t.inicio < 0L && agora - t.criada > t.timeoutMs)) {
                            t = this.novaTarefa(r, m);
@@ -1224,8 +1253,9 @@ public final class Trabalho implements Listener {
    private void executar(Dados.Reino r, Mob m, Trabalho.Tarefa t) {
       Location alvo = t.presa != null ? t.presa.getLocation() : t.alvo;
       boolean tritao = this.tritao(r);
-      boolean postoAquatico = tritao && (t.tipo == Trabalho.Tipo.ALGA || t.tipo == Trabalho.Tipo.PEDREIRA || t.tipo == Trabalho.Tipo.FORJA);
-      Location blocoAlvo = postoAquatico
+      boolean colheitaTritao = tritao && (t.tipo == Trabalho.Tipo.COLHEITA || t.tipo == Trabalho.Tipo.ALGA);
+      boolean postoTritao = colheitaTritao || tritao && (t.tipo == Trabalho.Tipo.PEDREIRA || t.tipo == Trabalho.Tipo.FORJA);
+      Location blocoAlvo = postoTritao
          ? new Location(alvo.getWorld(), alvo.getBlockX(), alvo.getBlockY(), alvo.getBlockZ())
          : alvo;
       double d = this.distancia(m, t, blocoAlvo);
@@ -1236,14 +1266,25 @@ public final class Trabalho implements Listener {
                ? 2.5
                : (t.tipo == Trabalho.Tipo.ARVORE ? 4.5 : (t.tipo != Trabalho.Tipo.COLHEITA && t.tipo != Trabalho.Tipo.FRUTO ? 2.8 : 4.0))
          );
+      if (!blocoAlvo.getWorld().isChunkLoaded(blocoAlvo.getBlockX() >> 4, blocoAlvo.getBlockZ() >> 4)) {
+         this.tarefas.remove(m.getUniqueId());
+         if (tritao) {
+            this.p.rotina.pararNaAgua(m);
+         }
+         return;
+      }
+      boolean habitatCerto = !postoTritao || (t.tipo == Trabalho.Tipo.COLHEITA
+         ? !HabitatCidadao.agua(m.getLocation().getBlock()) : m.isInWater());
       if (t.tipo != Trabalho.Tipo.CACA || t.presa != null && t.presa.isValid()) {
-         if (d > alcance || postoAquatico && !acessoAoAlvo(m.getEyeLocation(), blocoAlvo)) {
+         if (d > alcance || !habitatCerto || postoTritao && !acessoAoAlvo(m.getEyeLocation(), blocoAlvo)) {
             t.inicio = -1L;
             boolean rotaAquatica = false;
             if (tritao) {
                double alturaOlhos = m.getEyeHeight();
-               rotaAquatica = this.p.rotina.moverParaPostoSubmerso(
-                  m, blocoAlvo, posto -> this.postoSubmersoValido(r, posto, blocoAlvo, alcance, alturaOlhos)
+               int margem = t.externa ? this.margemExterna() + 2 : 0;
+               rotaAquatica = this.p.rotina.moverTritao(r, m, blocoAlvo, margem, posto ->
+                  (t.tipo == Trabalho.Tipo.COLHEITA ? !HabitatCidadao.agua(posto.getBlock()) : HabitatCidadao.submerso(posto))
+                     && this.postoSubmersoValido(r, posto, blocoAlvo, alcance, alturaOlhos)
                );
             } else {
                boolean pequena = Evolucao.racaPequena(this.p.vida.racaDo(r));
@@ -1273,7 +1314,7 @@ public final class Trabalho implements Listener {
                t.ultimoAvanco = agoraExec;
             } else if (tarefaTravada(agoraExec, rotaAquatica ? agoraExec : t.ultimoAvanco, t.ultimoMovimento, t.externa)) {
                if (t.presa == null) {
-                  this.inalcancaveis.put(t.alvo.getBlock().getLocation(), agoraExec + 60000L);
+                  this.inalcancaveis.put(t.alvo.getBlock().getLocation(), agoraExec + (tritao ? 8000L : 60000L));
                }
 
                m.getPathfinder().stopPathfinding();
@@ -1331,6 +1372,43 @@ public final class Trabalho implements Listener {
       }
    }
 
+   boolean temCargaColheita(Mob m) {
+      return m.getPersistentDataContainer().getOrDefault(this.kCargaColheita, PersistentDataType.INTEGER, 0) > 0;
+   }
+
+   private void carregarColheita(Mob m, int unidades) {
+      m.getPersistentDataContainer().set(this.kCargaColheita, PersistentDataType.INTEGER, unidades);
+      m.getEquipment().setItemInMainHand(null);
+   }
+
+   private void entregarColheita(Dados.Reino r, Mob m) {
+      Block bau = this.p.estoqueBau.blocoBau(r);
+      if (bau == null && this.p.estoqueBau.temBau(r)) {
+         return;
+      }
+      Location destino = bau == null ? this.centro(r).toBlockLocation() : bau.getLocation();
+      if (!this.dentroDoReino(r, destino) || this.emAreaBloqueadaExterna(r, destino)
+         || Evolucao.dentroDeCasaPrivada(r, destino.getBlockX(), destino.getBlockZ())) {
+         return;
+      }
+
+      Location centro = destino.clone().add(0.5, 0, 0.5);
+      if (m.getLocation().distanceSquared(centro) > 4.0 || !acessoAoAlvo(m.getEyeLocation(), destino)) {
+         double altura = m.getEyeHeight();
+         int margem = this.dentroDoReino(r, m.getLocation()) ? 0 : this.margemExterna() + 2;
+         this.p.rotina.moverTritao(r, m, destino, margem, posto ->
+            this.dentroDoReino(r, posto) && posto.distanceSquared(centro) <= 4.0
+               && acessoAoAlvo(posto.clone().add(0, altura, 0), destino)
+         );
+         return;
+      }
+      this.p.rotina.pararNaAgua(m);
+      PersistentDataContainer dados = m.getPersistentDataContainer();
+      int unidades = dados.getOrDefault(this.kCargaColheita, PersistentDataType.INTEGER, 0);
+      this.entregarComCota(r, "comida", unidades);
+      dados.remove(this.kCargaColheita);
+   }
+
    private void ganhar(Dados.Reino r, String cat, int q) {
       this.entregarComCota(r, cat, q);
    }
@@ -1378,11 +1456,12 @@ public final class Trabalho implements Listener {
    private void concluir(Dados.Reino r, Mob m, Trabalho.Tarefa t) {
       Block b = t.alvo.getBlock();
       if (t.tipo == Trabalho.Tipo.ALGA) {
-         if (b.getType() == Material.KELP && b.getRelative(BlockFace.DOWN).getType() == Material.KELP_PLANT) {
+         if (b.getType() == Material.KELP && b.getRelative(BlockFace.DOWN).getType() == Material.KELP_PLANT
+            && !Evolucao.dentroDeCasaPrivada(r, b.getX(), b.getZ()) && this.alvoValidoParaAtividade(r, "colheita", b.getLocation())) {
             this.quebrar(b);
             b.setType(Material.WATER, false);
             b.getRelative(BlockFace.DOWN).setType(Material.KELP, false);
-            this.ganhar(r, "comida", 1);
+            this.carregarColheita(m, 1);
          }
       } else {
          switch (t.tipo) {
@@ -1435,16 +1514,22 @@ public final class Trabalho implements Listener {
                }
                break;
             case COLHEITA:
-               BlockData bdColheita = b.getBlockData();
-               Ageable ag;
-               if (!(bdColheita instanceof Ageable) || (ag = (Ageable)bdColheita).getAge() < ag.getMaximumAge()) {
+               boolean tritao = this.tritao(r);
+               if (!this.madura(b, false) || tritao && (!this.canteiroTritao(r, b)
+                  || !this.alvoValidoParaAtividade(r, "colheita", b.getLocation()))) {
                   return;
                }
 
                this.quebrar(b);
+               Ageable ag = (Ageable)b.getBlockData();
                ag.setAge(0);
                b.setBlockData(ag);
-               this.ganhar(r, "comida", b.getType() == Material.WHEAT ? 1 : 2);
+               int unidades = b.getType() == Material.WHEAT ? 1 : 2;
+               if (tritao) {
+                  this.carregarColheita(m, unidades);
+               } else {
+                  this.ganhar(r, "comida", unidades);
+               }
                break;
             case FRUTO:
                BlockData fila;

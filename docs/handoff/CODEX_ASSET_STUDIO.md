@@ -2,7 +2,7 @@
 
 - Horário: 23/12/2026, 18h11 BRT (UTC−03). Responsável: Codex, arte e pipeline 3D.
 - Branch: `feat/renaissance-assets`. Base: `ea9ceef2a569670768e919d5cb28bea1fce7d811` (`origin/main`). Último SHA de trabalho verificável: `027087e72687ec5a326e5303a5518a191070c2d3`.
-- Issue: nenhuma Issue aberta encontrada. PR: a registrar após push. Branch de huts: `feat/renaissance-huts`, PR #12; sem arquivos alterados em `arte/renaissance`.
+- Issue: nenhuma Issue aberta encontrada. PR: [#14](https://github.com/ZogaP/Reinos/pull/14), em rascunho, base `main`. Branch de huts: `feat/renaissance-huts`, PR #12; sem arquivos alterados em `arte/renaissance`.
 - Objetivo: coleção piloto A01 com 5 marcadores de huts, 3 armas, 2 ferramentas, 2 cidadãos, 1 criatura, 1 conjunto de armadura e 4 objetos/acessórios de oficina (18 assets).
 - Arquivos: `arte/renaissance/README.md`, `manifest.json`, `tools/build.py`, 18 fontes `.bbmodel`, 18 modelos JSON, 18 texturas PNG, 18 previews PNG e prancha PNG. Nenhum código de huts ou ZIP de resource pack alterado.
 - Entrega: produção original a partir da direção visual fornecida. Referências de terceiros não foram importadas porque a autoria/licença não está estabelecida. Manifesto registra a origem de cada asset.

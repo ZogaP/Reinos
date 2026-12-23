@@ -4,7 +4,11 @@
 
 Plugin de fantasia medieval para Minecraft Java 26.3, Paper e Java 25. O mundo de produção fica fora deste repositório. Classes mudam habilidades; raças definem aparência, poderes e cultura. Atualizações devem preservar mundos e dados.
 
-## Estado das frentes
+## Estado atual
+
+A branch compartilhada é `main`. Para começar, leia [AGENTS.md](AGENTS.md), [estado consolidado](docs/STATUS.md), [contexto do projeto](docs/PROJECT_CONTEXT.md) e [roadmap](docs/ROADMAP.md).
+
+## Histórico da integração 0.4.1–0.5.0
 
 | Branch | Base e situação |
 | --- | --- |
@@ -51,8 +55,6 @@ Arte: `scripts/skins_racas.py` gera todas as skins, `scripts/acessorios_racas.py
 
 ## Trabalho conjunto
 
-Use a pasta de trabalho correspondente à sua branch. Leia `AGENTS.md`, `CLAUDE.md` e `docs/INTEGRACAO.md`. O Git compartilha código e histórico; não compartilha automaticamente as conversas dos assistentes.
-
-As alterações vão para a branch da frente e depois são integradas. Se dois assistentes modificarem o mesmo arquivo, a integração compara as mudanças e resolve o conflito. Não compilar enquanto outra frente escreve nos mesmos arquivos.
+Siga [AGENTS.md](AGENTS.md) e use uma árvore de trabalho própria para cada tarefa. A coordenação acontece no GitHub e nos [handoffs](docs/handoff/). Os documentos [CLAUDE.md](CLAUDE.md) e [INTEGRAÇÃO](docs/INTEGRACAO.md) guardam instruções da integração histórica.
 
 Não guardar aqui mundos, dados dos jogadores, tokens, Java instalado ou bibliotecas de servidor. O resource pack e as skins públicas assinadas em `src/main/resources` fazem parte do código e são versionados.

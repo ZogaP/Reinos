@@ -1,12 +1,28 @@
 # Trabalho no REINOS
 
-- Leia `README.md` e `docs/INTEGRACAO.md` antes de alterar o projeto.
-- Preserve as alterações do usuário e da outra frente. Use a branch/pasta de trabalho designada; mantenha mudanças pequenas e commits descritivos.
-- `main` é a referência 0.4.1. `codex/aventura-0.5.0` e `claude/rotina-0.4.2` são frentes separadas. A integração final ocorre em `integracao/0.5.0`.
-- Arquivos compartilhados, especialmente ReinosPlugin, Comandos, Construtor, Vida, Trabalho, Corpos, config.yml e plugin.yml, devem ser comparados durante a integração. Nunca substituir uma frente inteira pela outra.
-- Atualizações são aditivas: preservar dados, reinos e mundos. Fazer backup antes de migrações. Não copiar arquivos de um servidor real para o Git.
-- Classes não impõem aparência nem arma. Armas raciais são tradicionais e opcionais. Progressão respeita tempo real e recuperação de quem joga pouco.
-- Aldeias e materiais dependem da raça. Tritões: assentamentos totalmente submersos, inspiração atlante. Não cortar árvores decorativas nem troncos de construções; cultivo/coleta em áreas próprias.
-- Compilar e executar verificações pertinentes antes de integrar. Diferenciar compilação, teste automático e observação no cliente real.
-- `autoteste`, `testevida` e `testerotina` alteram o mundo: executar somente em servidor de teste descartável. Não instalar artefatos de desenvolvimento no kit principal.
-- Não gerar ou instalar um JAR final enquanto a integração 0.4.2/0.5.0 estiver pendente. O usuário pode mudar essa instrução explicitamente.
+Este arquivo se aplica em todo o repositório. O [GitHub](https://github.com/ZogaP/Reinos) é a referência compartilhada. Comece pelo [contexto](docs/PROJECT_CONTEXT.md), pelo [estado atual](docs/STATUS.md) e pelo [roadmap](docs/ROADMAP.md). [README.md](README.md) descreve a entrada do projeto. [INTEGRAÇÃO](docs/INTEGRACAO.md) registra a integração histórica 0.4.2/0.5.0.
+
+## Antes de criar uma branch
+
+1. Leia este arquivo, o roadmap e os handoffs de [Felipe](docs/handoff/FELIPE.md), [Miguel](docs/handoff/MIGUEL.md) e [Caio](docs/handoff/CAIO.md).
+2. Atualize as referências do remoto e consulte [Issues](https://github.com/ZogaP/Reinos/issues) e [PRs abertos](https://github.com/ZogaP/Reinos/pulls). Confira os arquivos em alteração e as diferenças nas branches das frentes que possam trabalhar nos mesmos serviços.
+3. Confirme responsável, escopo, branch de destino e SHA inteiro do commit-base. Se houver sobreposição, combine a divisão antes de editar. O GitHub mostra o trabalho publicado. Mudanças ainda locais precisam ser comunicadas pelo responsável.
+4. Trabalhe em branch própria, como `fix/miguel-navegacao-cupulas`, `feat/miguel-tritao-agricultura` ou `docs/miguel-protocolo-v1`. Use uma árvore de trabalho isolada quando preciso. Preserve alterações locais alheias e commits existentes.
+5. Abra PR para a base definida e inclua o teste executado e as pendências. Preserve o trabalho dos demais durante conflitos. Use commits descritivos e pushes de avanço normal.
+
+`main` é a linha compartilhada. `dev/felipe`, `dev/miguel`, `dev/caio`, `dev/codex` e `dev/claude` pertencem às respectivas frentes. `codex/aventura-0.5.0`, `claude/rotina-0.4.2` e `integracao/0.5.0` guardam etapas históricas. Confira a base de cada PR antes de integrar.
+
+## Transferência de Felipe para Miguel
+
+Obtenha autorização explícita do usuário. Leia o [handoff de Felipe](docs/handoff/FELIPE.md), consulte commits recentes de `dev/felipe`, compare o trabalho ainda fora da base e identifique a próxima tarefa disponível. Registre a transferência, o escopo e o SHA-base no handoff de Miguel e no PR. Use uma branch própria. Preserve o PR e os commits do Felipe. Force push é proibido.
+
+## Código e testes
+
+- Compare com atenção `ReinosPlugin`, `Comandos`, `Construtor`, `Vida`, `Trabalho`, `Corpos`, `config.yml` e `plugin.yml` ao integrar frentes. Preserve comportamento, dados e mundos. Faça backup verificável antes de migrações.
+- Classes mudam habilidades. Armas raciais são tradicionais e opcionais. Progressão preserva recuperação de quem joga pouco. Use o [design de jogo](docs/GAME_DESIGN.md) ao alterar rotinas e habitats.
+- Use os fluxos de [validação](docs/TESTING.md). Diferencie compilação, testes automáticos, CI e observação no cliente. Registre o resultado real do SHA testado. Comandos administrativos que alteram o mundo só podem rodar em servidor descartável.
+- Backups, mundos, dados de jogadores, configuração privada, credenciais e JARs do servidor ficam fora do Git. Builds locais servem para validação. Empacotamento para distribuição e instalação em produção exigem autorização distinta. O PR não implanta nada.
+
+## Fechamento da sessão
+
+Atualize o handoff da sua frente e inclua horário com fuso, responsável, branch, SHA-base, último SHA de trabalho, Issue e PR, objetivo, arquivos, entregas, testes, CI do SHA consultado, problemas conhecidos, decisões e próximo passo reproduzível. Se faltar Issue, PR ou CI, registre a situação real. O SHA de um commit que edita o próprio handoff pode ser consultado no histórico do arquivo. Use o último SHA de trabalho verificável dentro do documento.

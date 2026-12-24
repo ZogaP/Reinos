@@ -1,0 +1,9 @@
+name: RenaissanceHomologacao
+main: RenaissanceHomologacao
+version: 1.0
+api-version: '26.3'
+depend: [Reinos, ReinosMundo]
+commands:
+  sonda:
+    description: Prepara o cliente de teste.
+    permission: op

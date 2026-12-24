@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arsenal REINOS Renaissance A02</title>
+<style>
+:root{--palco:#4d6480;--chapa:#c4c8cd;--fundo-slot:#8b9199;--claro:#eef1f4;--sombra:#5b626b;--tinta:#20262e;--tinta2:#474f5a;--ouro:#f0b83c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--chapa);color:var(--tinta);font:16px/1.45 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 416px;min-height:100vh}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1c4fa3;outline-offset:1px}
+.palco{position:relative;height:min(74vh,820px);background:var(--palco);transition:background-color .35s;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.nome{position:absolute;left:32px;top:24px;color:#fff;pointer-events:none;max-width:min(560px,80%);text-shadow:0 2px 0 rgba(20,26,34,.45)}
+.nome h1{font-size:clamp(30px,4vw,52px);line-height:1.02;font-weight:600;font-stretch:78%;margin:0 0 8px;text-wrap:balance}
+.nome p{margin:0;font-size:17px}
+.barra{position:absolute;left:24px;right:24px;bottom:20px;display:flex;flex-wrap:wrap;gap:6px;align-items:end}
+.barra .vaos{flex:1}
+.bt{background:var(--chapa);border:2px solid;border-color:var(--claro) var(--sombra) var(--sombra) var(--claro);padding:7px 13px;cursor:pointer;min-height:40px}
+.bt[aria-pressed=true]{background:#31506f;color:#fff;border-color:#1b2f44 #7fa0c2 #7fa0c2 #1b2f44}
+.bt:hover:not([aria-pressed=true]){background:#d9dde1}
+.mira{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;pointer-events:none;background:linear-gradient(#fff,#fff) 50% 0/2px 100% no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 2px no-repeat;opacity:.8}
+.rotulos{position:absolute;left:0;right:0;bottom:84px;display:flex;color:#fff;text-align:center;pointer-events:none}.rotulos span{flex:1;text-shadow:0 1px 0 #222}
+.ficha{padding:28px 32px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px 36px}
+.ficha h2{font-size:20px;font-weight:600;margin:0 0 10px}
+.ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}.ficha dt{color:var(--tinta2)}.ficha dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.ficha ul{margin:0;padding:0;list-style:none}.ficha li{margin:0 0 8px}
+.ficha a{color:#173f82}.ficha a:hover{text-decoration-thickness:2px}
+.prova{display:grid;grid-template-columns:18px 1fr;gap:9px}.prova i{width:14px;height:14px;margin-top:4px;background:#2f7d3a;border:2px solid;border-color:#7bc684 #1c4f24 #1c4f24 #7bc684}.prova i.nao{background:#8b9199;border-color:#5b626b #eef1f4 #eef1f4 #5b626b}
+.medida{height:8px;background:var(--fundo-slot);border:1px solid var(--sombra)}.medida b{display:block;height:100%;background:#31506f}
+.nota{font-size:14px;color:var(--tinta2)}
+.inv{border-left:3px solid var(--claro);box-shadow:-3px 0 0 var(--sombra);padding:22px 20px 40px;height:100vh;position:sticky;top:0;overflow-y:auto;scrollbar-gutter:stable}
+.inv h2{margin:0 0 14px;font-size:22px;font-weight:600;font-stretch:85%}
+.inv h3{margin:18px 0 7px;font-size:16px;font-weight:600}
+.filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filtros input{grid-column:1/-1}
+.filtros select,.filtros input{width:100%;min-height:40px;padding:6px 9px;background:#e6e9ec;border:2px solid;border-color:var(--sombra) var(--claro) var(--claro) var(--sombra);border-radius:0}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,68px);gap:2px}
+.slot{position:relative;width:68px;height:68px;padding:0;background:var(--fundo-slot);border:2px solid;border-color:#4b525b var(--claro) var(--claro) #4b525b;cursor:pointer}
+.slot img{width:64px;height:64px;display:block;image-rendering:pixelated}
+.slot:hover{background:#a9b0b8}.slot[aria-pressed=true]{background:#dfe5ea;outline:3px solid #fff;outline-offset:-1px;z-index:1;box-shadow:0 0 0 5px #20262e}
+.slot::after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;background:var(--r,transparent);clip-path:polygon(0 0,100% 0,100% 100%)}
+.incomum{--r:#3f9b46}.raro{--r:#2f6fd0}.epico{--r:#8d3fc4}.lendario{--r:#f0b83c}.comum{--r:#dfe3e7}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:20px;font-size:14px}.leg span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--r);border:1px solid #20262e}
+.pecas{display:flex;gap:4px;margin-top:10px}.pecas img{width:64px;height:64px;image-rendering:pixelated;background:var(--fundo-slot)}
+@media(max-width:960px){body{grid-template-columns:minmax(0,1fr)}.palco{height:64vh}.inv{height:auto;position:static;border:0;box-shadow:none;order:-1;padding-bottom:20px;max-height:46vh}.ficha{padding:24px 20px 48px}.nome{left:18px;top:16px}.barra{left:12px;right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main><section class="palco" aria-label="Modelo em 3D"><canvas id="c" tabindex="0" aria-label="Arraste para girar, use a roda para aproximar. No teclado: setas giram, mais e menos aproximam."></canvas><div class="mira" id="mira" hidden></div>
+<div class="nome"><h1 id="nome"></h1><p id="sub"></p></div><div class="rotulos" id="rot" hidden></div>
+<div class="barra"><div id="cenas" style="display:contents"></div><span class="vaos"></span><div id="vistas" style="display:contents"></div></div></section>
+<section class="ficha" id="ficha"></section></main>
+<aside class="inv" aria-label="Inventário"><h2>Arsenal Renaissance A02</h2><div class="filtros"><input id="busca" type="search" placeholder="Buscar por nome" aria-label="Buscar por nome"><select id="fr" aria-label="Raça"></select><select id="fc" aria-label="Categoria"></select><select id="fx" aria-label="Raridade"></select><select id="fv" aria-label="Validação"><option value="">Validação</option><option value="m">Vistos em primeira pessoa</option><option value="b">Revisados no Blockbench</option><option value="a">Com versão antiga</option></select></div><div id="lista"></div>
+<div class="leg"><span class="comum">Comum</span><span class="incomum">Incomum</span><span class="raro">Raro</span><span class="epico">Épico</span><span class="lendario">Lendário</span></div></aside>
+<script src="dados.js"></script><script src="visor.js"></script></body></html>

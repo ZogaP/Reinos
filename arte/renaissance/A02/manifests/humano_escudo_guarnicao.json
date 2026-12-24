@@ -1,0 +1,167 @@
+{
+ "id": "reinos_a02:humano_escudo_guarnicao",
+ "nome": "Escudo da Guarnição",
+ "raca": "humano",
+ "familia": "escudo",
+ "raridade": "raro",
+ "item_base": "minecraft:shield",
+ "arma_racial_do_plugin": null,
+ "versao": "A02",
+ "estados": [
+  "humano_escudo_guarnicao_bloqueando"
+ ],
+ "dimensoes": [
+  14.0,
+  25.0,
+  7.7
+ ],
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [
+   "densidade de texel 0.98..1.00"
+  ],
+  "elementos": 16,
+  "faces": 77,
+  "rotacionados": 6,
+  "textura": 64,
+  "coplanares": 0,
+  "cores": 25
+ },
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "translation": [
+    2.0,
+    -2.0,
+    4.0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "translation": [
+    2.0,
+    -2.0,
+    4.0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    180,
+    5
+   ],
+   "translation": [
+    -1.437,
+    -5.157,
+    -3.44
+   ],
+   "scale": [
+    0.82,
+    0.82,
+    0.82
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    180,
+    5
+   ],
+   "translation": [
+    0.293,
+    -5.763,
+    -3.44
+   ],
+   "scale": [
+    0.82,
+    0.82,
+    0.82
+   ]
+  },
+  "gui": {
+   "rotation": [
+    12,
+    -20,
+    0
+   ],
+   "translation": [
+    -0.22,
+    0.065,
+    0.632
+   ],
+   "scale": [
+    0.559,
+    0.559,
+    0.559
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.195,
+    -0.643
+   ],
+   "scale": [
+    0.559,
+    0.559,
+    0.559
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.1189999999999998,
+    0.391
+   ],
+   "scale": [
+    0.34,
+    0.34,
+    0.34
+   ]
+  }
+ },
+ "arquivos": {
+  "sources/humano_escudo_guarnicao.bbmodel": "c0fa19e5c145465fae2a91efc5ec7da3a8d32e552ef11561ac967729bf1452b2",
+  "models/humano_escudo_guarnicao.json": "fa4a4d0bcf3abe3f0d136ac5d92644a64db6e2d1b6c8aa7fce531c34e6c35c55",
+  "textures/humano_escudo_guarnicao.png": "42662658c2b9b1b67c297998b66c86d864952aa87f11d4b5c1c58c05388c851c",
+  "icons/humano_escudo_guarnicao.png": "4d40ea9653031023d47322a1223c11c1c5244cc6e6050b42e4aa23b1046bd35a",
+  "models/humano_escudo_guarnicao_bloqueando.json": "f59eb42063b8a88d6f8b60c03ea706712eeafe4738c35f57cf4e83281ffee02b"
+ },
+ "previas": [
+  "previews/humano_escudo_guarnicao_frente.png",
+  "previews/humano_escudo_guarnicao_lado.png",
+  "previews/humano_escudo_guarnicao_perspectiva.png",
+  "previews/humano_escudo_guarnicao_mao.png"
+ ],
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

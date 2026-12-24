@@ -1,0 +1,170 @@
+{
+ "credit": "REINOS Renaissance A02",
+ "texture_size": [
+  32,
+  32
+ ],
+ "gui_light": "front",
+ "textures": {
+  "0": "reinos_a02:componente/joia",
+  "particle": "reinos_a02:componente/joia"
+ },
+ "elements": [
+  {
+   "name": "joia_aro",
+   "from": [
+    5.5,
+    5.5,
+    6.0
+   ],
+   "to": [
+    10.5,
+    10.5,
+    10.0
+   ],
+   "rotation": {
+    "angle": 45.0,
+    "axis": "z",
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      2.5,
+      2.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      2.5,
+      0.0,
+      5.0,
+      2.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      5.0,
+      0.0,
+      7.0,
+      2.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      7.0,
+      0.0,
+      9.0,
+      2.5
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      13.0,
+      0.0,
+      15.5,
+      2.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      2.5,
+      2.5,
+      4.5
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "joia_gema",
+   "from": [
+    6.2,
+    6.2,
+    5.6
+   ],
+   "to": [
+    9.8,
+    9.8,
+    10.4
+   ],
+   "rotation": {
+    "angle": 45.0,
+    "axis": "z",
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      2.5,
+      9.3,
+      4.3
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      2.5,
+      9.3,
+      4.3
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      2.5,
+      2.5,
+      4.9,
+      4.3
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      5.0,
+      2.5,
+      7.4,
+      4.3
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      9.0,
+      0.0,
+      10.8,
+      2.4
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      11.0,
+      0.0,
+      12.8,
+      2.4
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

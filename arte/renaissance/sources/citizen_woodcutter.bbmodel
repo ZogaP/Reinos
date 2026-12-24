@@ -1,0 +1,819 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "free",
+    "box_uv": false
+  },
+  "name": "citizen_woodcutter",
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "citizen_woodcutter_0",
+      "type": "cube",
+      "uuid": "02dbffcf-92b4-5eff-a3a8-355e0f5b6929",
+      "from": [
+        4,
+        12,
+        4
+      ],
+      "to": [
+        12,
+        24,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_1",
+      "type": "cube",
+      "uuid": "dced9f60-c4b6-55c5-a950-c0eaff3f585c",
+      "from": [
+        5,
+        24,
+        5
+      ],
+      "to": [
+        11,
+        32,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_2",
+      "type": "cube",
+      "uuid": "171c47d9-4f77-5ffc-9799-0529999ad6dd",
+      "from": [
+        4,
+        0,
+        5
+      ],
+      "to": [
+        7,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_3",
+      "type": "cube",
+      "uuid": "b5c7fc62-aaa9-5e81-a307-8db5fb8bf4d3",
+      "from": [
+        9,
+        0,
+        5
+      ],
+      "to": [
+        12,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_4",
+      "type": "cube",
+      "uuid": "7d1536cf-9aee-5d6f-a346-d60cb2a968fa",
+      "from": [
+        1,
+        12,
+        5
+      ],
+      "to": [
+        4,
+        23,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_5",
+      "type": "cube",
+      "uuid": "613ef10b-acdb-5782-893d-030a88ed9832",
+      "from": [
+        12,
+        12,
+        5
+      ],
+      "to": [
+        15,
+        23,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_6",
+      "type": "cube",
+      "uuid": "a5459fee-980d-5a05-8ece-6967eada4917",
+      "from": [
+        6,
+        27,
+        4
+      ],
+      "to": [
+        7,
+        29,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_7",
+      "type": "cube",
+      "uuid": "906a79f4-def1-5bef-88f3-d3d99e8e6065",
+      "from": [
+        9,
+        27,
+        4
+      ],
+      "to": [
+        10,
+        29,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_8",
+      "type": "cube",
+      "uuid": "a940db2d-77b8-5014-8be3-9737c8c97945",
+      "from": [
+        3,
+        18,
+        3
+      ],
+      "to": [
+        13,
+        22,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            32,
+            32,
+            48
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            16,
+            32,
+            32,
+            48
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            16,
+            32,
+            32,
+            48
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            16,
+            32,
+            32,
+            48
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            16,
+            32,
+            32,
+            48
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            16,
+            32,
+            32,
+            48
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_9",
+      "type": "cube",
+      "uuid": "fe25cf56-bb97-55a2-af98-ba0042c3469f",
+      "from": [
+        6,
+        29,
+        4
+      ],
+      "to": [
+        10,
+        31,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            32,
+            16,
+            48
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            32,
+            16,
+            48
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            32,
+            16,
+            48
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            32,
+            16,
+            48
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            32,
+            16,
+            48
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            32,
+            16,
+            48
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_woodcutter_10",
+      "type": "cube",
+      "uuid": "70703a72-5930-5203-9d2e-e5c417bf2bdf",
+      "from": [
+        12,
+        17,
+        11
+      ],
+      "to": [
+        15,
+        25,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    }
+  ],
+  "outliner": [
+    "02dbffcf-92b4-5eff-a3a8-355e0f5b6929",
+    "dced9f60-c4b6-55c5-a950-c0eaff3f585c",
+    "171c47d9-4f77-5ffc-9799-0529999ad6dd",
+    "b5c7fc62-aaa9-5e81-a307-8db5fb8bf4d3",
+    "7d1536cf-9aee-5d6f-a346-d60cb2a968fa",
+    "613ef10b-acdb-5782-893d-030a88ed9832",
+    "a5459fee-980d-5a05-8ece-6967eada4917",
+    "906a79f4-def1-5bef-88f3-d3d99e8e6065",
+    "a940db2d-77b8-5014-8be3-9737c8c97945",
+    "fe25cf56-bb97-55a2-af98-ba0042c3469f",
+    "70703a72-5930-5203-9d2e-e5c417bf2bdf"
+  ],
+  "textures": [
+    {
+      "name": "citizen_woodcutter.png",
+      "folder": "",
+      "namespace": "",
+      "id": "0",
+      "relative_path": "../textures/citizen_woodcutter.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB3klEQVR42u2WvSsEcBzG/R+KEsprXiOvEbrr1B3iKC8DBlFeBtwgNn8A090N7k6400kSg267RRKDCCkmNpv1rPc823f+PcNn+yzPZ3oKemuKc/l4m8qBQHsNwP56oAXYCnYBy946gP3k9ggQWe0H4puDAPu3RwvAY3oFeLncANgvUAAFcDyAdTD71sHsWwezbx3MvgIogOsBrIPZtw5m3zqYfetg9hVAAVwPoCeoAArgdoCSsqpcPhXVDUBhUSnA/sTsEuAbnQaGJ+cB9qOHSSBxeg6kLq4B9r+eLoGf9xvg7T4NsK8ACuB6AOtg9q2D2bcOZt86mH0FUADXA1gHs28dzL51MPvWwewrgAK4HkBPUAEUwO0ArUF/Lp9Kbw9QH/AA7HtCi4B/Zw0Y2w0B7CcyESCVjQPRq32A/cWeDmCqsRaYa2sG2FcABXA9gHUw+9bB7FsHs28dzL4CKIDrAayD2bcOZt86mH3rYPYVQAFcD6AnqAAK4HaAg2BrLp/j6W7gbH4AYP85PA58xGaAh70hgP27Ex+QCXcC2VgfwP7PawT4/YwDf99JgH0FUADXA1gHs28dzL51MPvWwewrgAK4HsA6mH3rYPatg9m3DmZfARTA9QB6ggqgAE4H+AfyKc3rxTwZtgAAAABJRU5ErkJggg==",
+      "uuid": "af2f1c9e-30c5-529b-9093-3f528957fc6e"
+    }
+  ]
+}

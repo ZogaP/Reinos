@@ -1,0 +1,48 @@
+{
+ "id": "reinos_a02:humano_guarda_real",
+ "nome": "Guarda Real",
+ "raca": "humano",
+ "familia": "armadura",
+ "raridade": "raro",
+ "versao": "A02",
+ "tecnica": "Textura de equipamento vanilla 64x32 (EQUIPPABLE asset_id) + elmo 3D como item de cabeça",
+ "limite": "Peitoral, calças e botas usam a geometria vanilla; volume 3D nessas peças não é suportado só por resource pack",
+ "elmo": "reinos_a02:humano_elmo_guarda_real",
+ "pecas": {
+  "peitoral": {
+   "id": "reinos_a02:humano_guarda_real_peitoral",
+   "nome": "Peitoral · Guarda Real",
+   "slot": "chest",
+   "item_base": "minecraft:iron_chestplate",
+   "icone": "icons/humano_guarda_real_peitoral.png"
+  },
+  "calcas": {
+   "id": "reinos_a02:humano_guarda_real_calcas",
+   "nome": "Calças · Guarda Real",
+   "slot": "legs",
+   "item_base": "minecraft:iron_leggings",
+   "icone": "icons/humano_guarda_real_calcas.png"
+  },
+  "botas": {
+   "id": "reinos_a02:humano_guarda_real_botas",
+   "nome": "Botas · Guarda Real",
+   "slot": "feet",
+   "item_base": "minecraft:iron_boots",
+   "icone": "icons/humano_guarda_real_botas.png"
+  }
+ },
+ "arquivos": {
+  "textures/equipment/humanoid/humano_guarda_real.png": "f2ba6ececd00f5c11a6f9cd91c72b7500a1f539adc5cfda2b48dc5fd5ae7ebca",
+  "textures/equipment/humanoid_leggings/humano_guarda_real.png": "0df918c2891a5d5601970d5eab0681dbe35669745b55ddc56c4351a0c2b98275",
+  "sources/humano_guarda_real.bbmodel": "b4b80d3c48a57ef5db267abe7676574f2dcf166a5d652dc120dcda41e89e3db5",
+  "icons/humano_guarda_real_peitoral.png": "6bc2b62cdf3c447f5da348a74a5ac1cd2d7433c766622c439c739ab93eea23dd",
+  "icons/humano_guarda_real_calcas.png": "938815f9db957cb53d369b78e05f10032167ad021b15146b63c2a97b31c1c164",
+  "icons/humano_guarda_real_botas.png": "4753f5019bced2e2850900695ee5f04a88de73f180e32d83b9d18ad1522627a5"
+ },
+ "previas": [
+  "previews/humano_guarda_real_frente.png",
+  "previews/humano_guarda_real_costas.png"
+ ],
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

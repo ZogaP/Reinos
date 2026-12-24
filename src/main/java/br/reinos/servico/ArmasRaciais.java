@@ -423,7 +423,7 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       return nivel >= 3 ? 3 : 1;
    }
 
-   private boolean tridenteRacial(ItemStack it) {
+   public boolean tridenteRacial(ItemStack it) {
       return it != null && it.getType() == Material.TRIDENT && this.raca(it) == Raca.TRITAO;
    }
 

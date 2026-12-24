@@ -33,3 +33,7 @@ A sonda executou os handlers de pacotes do Paper 26.3 build 273 com um jogador d
 - Testar encerramento abrupto entre gravações do jogador e da entidade. O retorno atual usa a persistência vanilla do Paper e a proteção do comando só cobre projéteis carregados. A eventual recuperação de um tridente em chunk descarregado ou de armas já perdidas exige tratamento separado.
 - `PassivasArmas.varinha` ainda ativa Fada, Gnomo e Kitsune em `RIGHT_CLICK_BLOCK` e cancela o evento inteiro no modo Aventura. A revisão desse conflito é separada. O arco élfico trata flechas em `EntityShootBowEvent`. Nas demais armas raciais, a inspeção do catálogo e dos listeners encontrou o tridente como único caminho de arremesso de equipamento.
 - Reproduzir o Paper com `testes/paper/rodar-tridente-racial.sh <runtime Paper 26.3 inicializado> <JAR Reinos> <diretório novo>`, Java 25 e runtime descartável. A branch foi publicada para homologação.
+
+## Complemento para interface aberta
+
+Em 24/12/2026, 17h43 BRT, a validação foi repetida com a janela de missões aberta, o jogador agachado e a mira afastada do NPC. O pacote de uso deixou o tridente desarmado. A autorização e o lançamento consultam também a interface atualmente aberta. Java 25 aprovou 108/108 testes e as duas instâncias Paper repetiram todos os cenários da tabela, inclusive o retorno após reinício limpo. [Complemento do hotfix](https://github.com/ZogaP/Reinos/commit/95086a5a4f2385480bb9d061a8164b31f93b7c0e) · [Checks do PR #21](https://github.com/ZogaP/Reinos/pull/21/checks)

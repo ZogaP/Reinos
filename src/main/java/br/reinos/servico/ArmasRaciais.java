@@ -4,6 +4,7 @@ import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
 import br.reinos.regras.Regras;
+import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
 import com.google.common.collect.HashMultimap;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -27,23 +29,35 @@ import org.bukkit.attribute.AttributeModifier.Operation;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.AbstractVillager;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Trident;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.inventory.PrepareSmithingEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerPickupArrowEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -58,6 +72,7 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
    private final NamespacedKey tier;
    private final NamespacedKey versao;
    private final Map<UUID, List<ItemStack>> guardadasMorte = new HashMap<>();
+   private final Map<UUID, EquipmentSlot> arremessosPreparados = new HashMap<>();
    public static final Set<String> TROFEUS_MUNDO = Set.of("coroa_lich", "coracao_bronze");
    private final NamespacedKey itemMundo = new NamespacedKey("reinosmundo", "item");
 
@@ -173,8 +188,8 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
             d(1.45, 1.5, 1.55, 1.6),
             0.5,
             s(
-               "Tridente leve de combate aquático",
-               "Bônus de dano em combate na água",
+               "Combate aquático e retorno com Lealdade I",
+               "Bônus de dano na água e retorno com Lealdade I",
                "Retorno imediato (Lealdade III)",
                "Raios na água/chuva e domínio das marés"
             )
@@ -337,6 +352,9 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
 
             lore.add(Component.text("◆ " + a.efeito(n), NamedTextColor.YELLOW));
             lore.add(Component.text("Inquebrável · Soulbound · arma de " + r.masculino, NamedTextColor.DARK_GRAY));
+            if (r == Raca.TRITAO) {
+               lore.add(Component.text("Agache e segure o botão de usar para preparar o arremesso.", NamedTextColor.GRAY));
+            }
             if (n < 4) {
                lore.add(Component.text("/arma melhorar → estágio " + (n + 1), NamedTextColor.DARK_GRAY));
             }
@@ -375,8 +393,8 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
                m.addEnchant(Enchantment.LOOTING, 1, true);
             }
 
-            if (r == Raca.TRITAO && n >= 3) {
-               m.addEnchant(Enchantment.LOYALTY, 3, true);
+            if (r == Raca.TRITAO) {
+               m.addEnchant(Enchantment.LOYALTY, lealdade(n), true);
             }
 
             if (r == Raca.ELFO && n >= 4) {
@@ -400,7 +418,28 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       return v == Math.floor(v) ? String.valueOf((int)v) : String.valueOf(v).replace('.', ',');
    }
 
+   private static int lealdade(int nivel) {
+      return nivel >= 3 ? 3 : 1;
+   }
+
+   private boolean tridenteRacial(ItemStack it) {
+      return it != null && it.getType() == Material.TRIDENT && this.raca(it) == Raca.TRITAO;
+   }
+
+   private boolean precisaLealdade(ItemStack it) {
+      return !it.containsEnchantment(Enchantment.RIPTIDE) && it.getEnchantmentLevel(Enchantment.LOYALTY) < lealdade(this.nivel(it));
+   }
+
    public ItemStack atualizar(ItemStack it) {
+      if (this.tridenteRacial(it)) {
+         if (!this.precisaLealdade(it)) {
+            return it;
+         }
+         // O item já emitido pode ter desgaste, atributos e dados de outros plugins.
+         ItemStack corrigido = it.clone();
+         corrigido.addUnsafeEnchantment(Enchantment.LOYALTY, lealdade(this.nivel(it)));
+         return corrigido;
+      }
       if (!this.ehArma(it)) {
          return it;
       } else {
@@ -463,6 +502,9 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       ignoreCancelled = true
    )
    public void abriu(InventoryOpenEvent e) {
+      if (e.getPlayer() instanceof Player pl) {
+         this.interromperArremesso(pl);
+      }
       for (int i = 0; i < e.getInventory().getSize(); i++) {
          ItemStack it = e.getInventory().getItem(i);
          if (this.ehArma(it)) {
@@ -472,6 +514,108 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
             }
          }
       }
+   }
+
+   private void interromperArremesso(Player pl) {
+      this.arremessosPreparados.remove(pl.getUniqueId());
+      if (pl.hasActiveItem() && this.tridenteRacial(pl.getActiveItem())) {
+         pl.clearActiveItem();
+      }
+   }
+
+   private boolean npc(Entity entidade) {
+      return entidade != null && (entidade instanceof AbstractVillager
+         || this.p.vida.papel(entidade) != null || this.p.corpos != null && this.p.corpos.donoDe(entidade) != null);
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR)
+   public void cliqueEmEntidade(PlayerInteractEntityEvent e) {
+      // No Paper 26.3, PlayerInteractAtEntityEvent usa a mesma lista de handlers.
+      if (e.isCancelled() || this.npc(e.getRightClicked())) {
+         this.interromperArremesso(e.getPlayer());
+      }
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST)
+   public void prepararArremesso(PlayerInteractEvent e) {
+      Action acao = e.getAction();
+      if (acao != Action.RIGHT_CLICK_AIR && acao != Action.RIGHT_CLICK_BLOCK) {
+         return;
+      }
+      Player pl = e.getPlayer();
+      Block bloco = e.getClickedBlock();
+      if (bloco != null && bloco.getType().isInteractable()) {
+         this.interromperArremesso(pl);
+         if (this.tridenteRacial(e.getItem())) {
+            e.setUseItemInHand(Event.Result.DENY);
+         }
+         return;
+      }
+      ItemStack item = e.getItem();
+      if (!this.tridenteRacial(item)) {
+         return;
+      }
+      if (e.useItemInHand() == Event.Result.DENY || !pl.isSneaking() || this.emInterface(pl)
+         || acao == Action.RIGHT_CLICK_AIR && (this.npc(pl.getTargetEntity(6, false)) || this.miraBlocoInterativo(pl))) {
+         this.interromperArremesso(pl);
+         e.setUseItemInHand(Event.Result.DENY);
+         return;
+      }
+      if (pl.hasActiveItem() && e.getHand() != pl.getActiveItemHand()) {
+         e.setUseItemInHand(Event.Result.DENY);
+         return;
+      }
+      if (this.precisaLealdade(item)) {
+         item.addUnsafeEnchantment(Enchantment.LOYALTY, lealdade(this.nivel(item)));
+      }
+      this.arremessosPreparados.put(pl.getUniqueId(), e.getHand());
+   }
+
+   private boolean miraBlocoInterativo(Player pl) {
+      Block alvo = pl.getTargetBlockExact(6);
+      return alvo != null && alvo.getType().isInteractable();
+   }
+
+   private boolean emInterface(Player pl) {
+      InventoryType tipo = pl.getOpenInventory().getTopInventory().getType();
+      return tipo != InventoryType.CRAFTING && tipo != InventoryType.CREATIVE;
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST)
+   public void lancarTridente(PlayerLaunchProjectileEvent e) {
+      if (!(e.getProjectile() instanceof Trident) || !this.tridenteRacial(e.getItemStack())) {
+         return;
+      }
+      Player pl = e.getPlayer();
+      EquipmentSlot mao = this.arremessosPreparados.remove(pl.getUniqueId());
+      // O Paper ainda não inseriu o projétil nem consumiu o item.
+      if (mao == null || this.emInterface(pl) || !pl.hasActiveItem() || mao != pl.getActiveItemHand()
+         || !this.tridenteRacial(pl.getActiveItem()) || !e.shouldConsume() && pl.getGameMode() != GameMode.CREATIVE) {
+         e.setCancelled(true);
+      }
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   public void recolherTridente(PlayerPickupArrowEvent e) {
+      if (e.getArrow() instanceof Trident tr && this.tridenteRacial(tr.getItemStack())
+         && !e.getPlayer().getUniqueId().equals(tr.getOwnerUniqueId())) {
+         e.setCancelled(true);
+      }
+   }
+
+   @EventHandler
+   public void saiu(PlayerQuitEvent e) {
+      this.arremessosPreparados.remove(e.getPlayer().getUniqueId());
+   }
+
+   private boolean tridenteEmVoo(Player pl) {
+      for (var mundo : Bukkit.getWorlds()) {
+         if (mundo.getEntitiesByClass(Trident.class).stream().anyMatch(tr ->
+            pl.getUniqueId().equals(tr.getOwnerUniqueId()) && this.tridenteRacial(tr.getItemStack()))) {
+            return true;
+         }
+      }
+      return false;
    }
 
    public boolean entregar(Player pl) {
@@ -584,6 +728,10 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
             pl.sendMessage("Espere sair de combate.");
             return true;
          } else if (a[0].equalsIgnoreCase("recuperar")) {
+            if (j.raca == Raca.TRITAO && this.tridenteEmVoo(pl)) {
+               pl.sendMessage("Seu tridente ainda está em voo. Libere um espaço para recebê-lo.");
+               return true;
+            }
             if (Arrays.stream(pl.getInventory().getContents()).anyMatch(it -> this.raca(it) == j.raca)) {
                pl.sendMessage("Você já está carregando sua arma tradicional.");
                return true;
@@ -641,6 +789,10 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
                      }
 
                      ItemStack novo = this.criar(origem, alvo);
+                     if (origem == Raca.TRITAO && atual.containsEnchantment(Enchantment.RIPTIDE)
+                        && !atual.containsEnchantment(Enchantment.LOYALTY)) {
+                        novo.removeEnchantment(Enchantment.LOYALTY);
+                     }
                      atual.getEnchantments().forEach((en, lv) -> {
                         if (novo.getEnchantmentLevel(en) < lv) {
                            novo.addUnsafeEnchantment(en, lv);

@@ -61,7 +61,7 @@ public final class Corpos implements Listener {
       return "reinos_" + r.chave() + "_" + (mulher ? "f" : "m") + "_v0" + (1 + Math.floorMod(variacao, 4));
    }
 
-   private static final Set<String> COM_ROUPA = Set.of("LENHADOR", "FAZENDEIRO", "MINERADOR", "CACADOR", "FERREIRO");
+   private static final Set<String> COM_ROUPA = Set.of("LENHADOR", "FAZENDEIRO", "MINERADOR", "CACADOR", "FERREIRO", "COLETOR", "MERCADOR");
 
    /** Textura com a roupa do ofício por cima da skin da raça; devolve a própria skin quando não há roupa. */
    public static String comRoupa(String skin, String profissao) {
@@ -74,23 +74,54 @@ public final class Corpos implements Listener {
    }
 
    private String textura(Mob aldeao, String papel, String skin) {
-      return "cidadao".equals(papel) && this.roupas() ? comRoupa(skin, this.p.vida.profissao(aldeao)) : "raca/" + skin;
+      if (!this.roupas()) {
+         return "raca/" + skin;
+      }
+      return "mercador".equals(papel) ? comRoupa(skin, "MERCADOR") : "cidadao".equals(papel) ? comRoupa(skin, this.p.vida.profissao(aldeao)) : "raca/" + skin;
    }
 
    private void aparencia(Mannequin m, Raca raca, String papel, String textura, boolean slim) {
       m.setProfile(perfilTextura(textura, slim));
       m.getPersistentDataContainer().set(this.kSkin, PersistentDataType.STRING, textura);
       // Chapéu só onde a cabeça está livre: as outras raças têm acessório ou rosto próprio.
-      if ("cidadao".equals(papel) && raca == Raca.HUMANO) {
-         m.getEquipment().setHelmet(textura.startsWith("oficio/") ? this.chapeu(textura.substring(textura.lastIndexOf('_') + 1)) : null);
+      if (("cidadao".equals(papel) || "mercador".equals(papel)) && raca == Raca.HUMANO) {
+         m.getEquipment().setHelmet(textura.startsWith("oficio/") ? this.chapeu("oficio/" + textura.substring(textura.lastIndexOf('_') + 1)) : null);
       }
    }
 
-   private ItemStack chapeu(String oficio) {
+   /** Modelo 3D usado na cabeça. */
+   private ItemStack chapeu(String modelo) {
       ItemStack it = new ItemStack(Material.PAPER);
-      it.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", "oficio/" + oficio));
+      it.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", modelo));
       it.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(EquipmentSlot.HEAD).build());
       return it;
+   }
+
+   /** Escudo da raça na coleção Renaissance. */
+   public static String escudo(Raca raca) {
+      return "visual/" + switch (raca) {
+         case HUMANO -> "humano_escudo_guarnicao";
+         case ANAO -> "anao_escudo_bastiao";
+         case TRITAO -> "tritao_escudo_concha";
+         default -> raca.chave() + "_escudo";
+      };
+   }
+
+   /** Troca só a aparência da armadura e do escudo do guarda; os itens e atributos continuam os mesmos. */
+   private void fardar(Mannequin m, Raca raca, boolean elite) {
+      var eq = m.getEquipment();
+      for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+         ItemStack it = eq.getItem(s);
+         it.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(s).assetId(Key.key("reinos", elite ? "guarda_elite" : "guarda")).build());
+         eq.setItem(s, it);
+      }
+
+      ItemStack escudo = eq.getItemInOffHand();
+      escudo.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", escudo(raca)));
+      eq.setItemInOffHand(escudo);
+      if (raca == Raca.HUMANO) {
+         eq.setHelmet(this.chapeu(elite ? "visual/humano_elmo_guarda_real" : "oficio/guarda"));
+      }
    }
 
    public static ResolvableProfile perfil(String skin, boolean slim) {
@@ -159,6 +190,9 @@ public final class Corpos implements Listener {
                   mm.getEquipment().setLeggings(new ItemStack(elite ? Material.DIAMOND_LEGGINGS : Material.IRON_LEGGINGS));
                   mm.getEquipment().setBoots(new ItemStack(elite ? Material.DIAMOND_BOOTS : Material.IRON_BOOTS));
                   mm.getEquipment().setItemInOffHand(new ItemStack(Material.SHIELD));
+                  if (this.roupas()) {
+                     this.fardar(mm, raca, elite);
+                  }
                }
             });
             aldeao.setInvisible(true);

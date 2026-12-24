@@ -337,6 +337,12 @@ public final class Criaturas implements Listener {
         }
     }
 
+    /** O sol não queima as criaturas do catálogo: no Paper 26.3 o setShouldBurnInDay(false) do zumbi-base não basta. Fogo e lava continuam valendo. */
+    @EventHandler(ignoreCancelled = true)
+    public void aoSol(EntityCombustEvent e) {
+        if (!(e instanceof EntityCombustByBlockEvent) && !(e instanceof EntityCombustByEntityEvent) && tipo(e.getEntity()) != null) e.setCancelled(true);
+    }
+
     @EventHandler
     public void desmontou(org.bukkit.event.entity.EntityDismountEvent e) {
         if (e.getDismounted() instanceof LivingEntity base && vivos.containsKey(base.getUniqueId())) {

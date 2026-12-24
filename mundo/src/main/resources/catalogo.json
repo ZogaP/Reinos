@@ -53,7 +53,138 @@
           3
         ]
       },
-      "acordado": false
+      "acordado": false,
+      "rig": "cervo_astral",
+      "ossos": [
+        {
+          "nome": "corpo",
+          "pivo": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "pai": null,
+          "papel": "corpo",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "cabeca",
+          "pivo": [
+            0.0,
+            18.0,
+            6.0
+          ],
+          "pai": null,
+          "papel": "cabeca",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0296
+        },
+        {
+          "nome": "astro",
+          "pivo": [
+            0.0,
+            37.0,
+            9.0
+          ],
+          "pai": "cabeca",
+          "papel": "segmento",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_fe",
+          "pivo": [
+            -2.7,
+            12.6,
+            4.6
+          ],
+          "pai": null,
+          "papel": "perna_fe",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_te",
+          "pivo": [
+            -2.7,
+            12.6,
+            -7.0
+          ],
+          "pai": null,
+          "papel": "perna_te",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_fd",
+          "pivo": [
+            2.7,
+            12.6,
+            4.6
+          ],
+          "pai": null,
+          "papel": "perna_fd",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_td",
+          "pivo": [
+            2.7,
+            12.6,
+            -7.0
+          ],
+          "pai": null,
+          "papel": "perna_td",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "cauda",
+          "pivo": [
+            0.0,
+            18.0,
+            -9.4
+          ],
+          "pai": null,
+          "papel": "cauda",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        }
+      ]
     },
     "javali": {
       "escala_base": 0.75,
@@ -370,7 +501,106 @@
           6
         ]
       },
-      "acordado": false
+      "acordado": false,
+      "rig": "vagalume_arcano",
+      "ossos": [
+        {
+          "nome": "corpo",
+          "pivo": [
+            0.0,
+            8.0,
+            0.0
+          ],
+          "pai": null,
+          "papel": "corpo",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "cabeca",
+          "pivo": [
+            0.0,
+            8.0,
+            4.0
+          ],
+          "pai": null,
+          "papel": "cabeca",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "asa_e",
+          "pivo": [
+            -1.4,
+            10.8,
+            1.0
+          ],
+          "pai": null,
+          "papel": "asa_e",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "elitro_e",
+          "pivo": [
+            -1.4,
+            10.8,
+            1.4
+          ],
+          "pai": null,
+          "papel": "",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "asa_d",
+          "pivo": [
+            1.4,
+            10.8,
+            1.0
+          ],
+          "pai": null,
+          "papel": "asa_d",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "elitro_d",
+          "pivo": [
+            1.4,
+            10.8,
+            1.4
+          ],
+          "pai": null,
+          "papel": "",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        }
+      ]
     },
     "rastejador_cristal": {
       "escala_base": 0.5,
@@ -848,7 +1078,122 @@
           4
         ]
       },
-      "acordado": false
+      "acordado": false,
+      "rig": "duende_ladrao",
+      "ossos": [
+        {
+          "nome": "corpo",
+          "pivo": [
+            0.0,
+            6.0,
+            0.0
+          ],
+          "pai": null,
+          "papel": "corpo",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "saco",
+          "pivo": [
+            0.0,
+            10.0,
+            -3.0
+          ],
+          "pai": null,
+          "papel": "corpo",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "cabeca",
+          "pivo": [
+            0.0,
+            11.6,
+            1.0
+          ],
+          "pai": null,
+          "papel": "cabeca",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "braco_e",
+          "pivo": [
+            -4.0,
+            10.8,
+            0.4
+          ],
+          "pai": null,
+          "papel": "braco_e",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_fe",
+          "pivo": [
+            -1.8,
+            5.6,
+            0.0
+          ],
+          "pai": null,
+          "papel": "perna_fe",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "braco_d",
+          "pivo": [
+            4.0,
+            10.8,
+            0.4
+          ],
+          "pai": null,
+          "papel": "braco_d",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_fd",
+          "pivo": [
+            1.8,
+            5.6,
+            0.0
+          ],
+          "pai": null,
+          "papel": "perna_fd",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        }
+      ]
     },
     "grifo": {
       "escala_base": 1.3,
@@ -1073,7 +1418,138 @@
           2
         ]
       },
-      "acordado": false
+      "acordado": false,
+      "rig": "lobo_gigante",
+      "ossos": [
+        {
+          "nome": "corpo",
+          "pivo": [
+            0.0,
+            13.0,
+            0.0
+          ],
+          "pai": null,
+          "papel": "corpo",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "cabeca",
+          "pivo": [
+            0.0,
+            16.0,
+            7.0
+          ],
+          "pai": null,
+          "papel": "cabeca",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "mandibula",
+          "pivo": [
+            0.0,
+            16.6,
+            14.6
+          ],
+          "pai": "cabeca",
+          "papel": "mandibula",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_fe",
+          "pivo": [
+            -3.4,
+            11.0,
+            5.0
+          ],
+          "pai": null,
+          "papel": "perna_fe",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_te",
+          "pivo": [
+            -3.4,
+            11.0,
+            -8.0
+          ],
+          "pai": null,
+          "papel": "perna_te",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_fd",
+          "pivo": [
+            3.4,
+            11.0,
+            5.0
+          ],
+          "pai": null,
+          "papel": "perna_fd",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "perna_td",
+          "pivo": [
+            3.4,
+            11.0,
+            -8.0
+          ],
+          "pai": null,
+          "papel": "perna_td",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "cauda",
+          "pivo": [
+            0.0,
+            16.0,
+            -10.0
+          ],
+          "pai": null,
+          "papel": "cauda",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        }
+      ]
     },
     "ent_guardiao": {
       "escala_base": 1.15,
@@ -1260,7 +1736,122 @@
           1
         ]
       },
-      "acordado": false
+      "acordado": false,
+      "rig": "rei_lich",
+      "ossos": [
+        {
+          "nome": "corpo",
+          "pivo": [
+            0.0,
+            14.0,
+            0.0
+          ],
+          "pai": null,
+          "papel": "flutua",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "saia",
+          "pivo": [
+            0.0,
+            16.0,
+            0.0
+          ],
+          "pai": "corpo",
+          "papel": "segmento",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "barra",
+          "pivo": [
+            0.0,
+            9.0,
+            0.0
+          ],
+          "pai": "saia",
+          "papel": "segmento",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "cabeca",
+          "pivo": [
+            0.0,
+            25.6,
+            0.0
+          ],
+          "pai": "corpo",
+          "papel": "cabeca",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "mandibula",
+          "pivo": [
+            0.0,
+            26.8,
+            1.0
+          ],
+          "pai": "cabeca",
+          "papel": "mandibula",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "braco_e",
+          "pivo": [
+            -6.0,
+            23.6,
+            0.0
+          ],
+          "pai": "corpo",
+          "papel": "braco_e",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0
+        },
+        {
+          "nome": "braco_d",
+          "pivo": [
+            6.0,
+            23.6,
+            0.0
+          ],
+          "pai": "corpo",
+          "papel": "braco_d",
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "fator": 1.0251
+        }
+      ]
     },
     "raposa_espiritual": {
       "escala_base": 0.9,

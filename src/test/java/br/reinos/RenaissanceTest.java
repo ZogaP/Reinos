@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class RenaissanceTest {
     private static final Path PACK = Path.of("src/main/resources/REINOS-pack.zip");
     private static final Path MUNDO = Path.of("mundo/src/main/resources/mundo-pack.zip");
-    private static final List<String> OFICIOS = List.of("LENHADOR", "FAZENDEIRO", "MINERADOR", "CACADOR", "FERREIRO");
+    private static final List<String> OFICIOS = List.of("LENHADOR", "FAZENDEIRO", "MINERADOR", "CACADOR", "FERREIRO", "COLETOR", "MERCADOR");
 
     private static String ler(ZipFile z, String nome) throws Exception {
         assertNotNull(z.getEntry(nome), "ausente no pack: " + nome);
@@ -41,9 +41,45 @@ class RenaissanceTest {
     }
 
     @Test
+    void todaRacaTemTresArmasEEscudoProprios() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
+            Set<String> modelos = new java.util.HashSet<>();
+            for (Raca r : Raca.values()) {
+                for (int t = 1; t <= 3; t++) {
+                    String k = r.chave() + "_" + t;
+                    assertTrue(ler(z, "assets/reinos/items/armas/" + k + ".json").contains("reinos:item/armas/" + k + "_gui"), k + " sem ícone próprio");
+                    ler(z, "assets/reinos/models/item/armas/" + k + "_gui.json");
+                    String geometria = JsonParser.parseString(ler(z, "assets/reinos/models/item/armas/" + k + ".json")).getAsJsonObject().get("elements").toString();
+                    assertTrue(modelos.add(geometria), k + " repete a geometria de outra arma");
+                }
+                assertTrue(ler(z, "assets/reinos/items/" + Corpos.escudo(r) + ".json").contains("_bloqueando"), r + " sem escudo erguido");
+            }
+        }
+    }
+
+    @Test
+    void guardaTemFardaECapacete() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
+            for (String g : List.of("guarda", "guarda_elite")) {
+                assertTrue(ler(z, "assets/reinos/equipment/" + g + ".json").contains("reinos:" + g));
+                for (String c : List.of("humanoid", "humanoid_leggings")) assertNotNull(z.getEntry("assets/reinos/textures/entity/equipment/" + c + "/" + g + ".png"));
+            }
+            ler(z, "assets/reinos/items/oficio/guarda.json");
+            ler(z, "assets/reinos/items/visual/humano_elmo_guarda_real.json");
+        }
+    }
+
+    @Test
+    void modelosDoMundoNaoReferenciamAColecaoDeOrigem() throws Exception {
+        try (ZipFile z = new ZipFile(MUNDO.toFile())) {
+            for (var e : java.util.Collections.list(z.entries())) if (e.getName().endsWith(".json")) assertFalse(ler(z, e.getName()).contains("reinos_a0"), e.getName());
+        }
+    }
+
+    @Test
     void todoVisualTemItemModeloEEquipamento() throws Exception {
         var visuais = Visuais.ler(json(Path.of("src/main/resources/visuais.json")));
-        assertEquals(31, visuais.size());
+        assertEquals(48, visuais.size());
         Set<String> grupos = Set.of("espada", "machado", "picareta", "lanca", "martelo", "escudo", "arco", "tridente", "elmo", "peitoral", "calcas", "botas");
         try (ZipFile z = new ZipFile(PACK.toFile())) {
             for (var v : visuais.values()) {
@@ -83,7 +119,7 @@ class RenaissanceTest {
 
     @Test
     void quemNaoTemRoupaMantemASkinDaRaca() {
-        assertEquals("raca/reinos_orc_m_v01", Corpos.comRoupa("reinos_orc_m_v01", "COLETOR"));
+        assertEquals("raca/reinos_orc_m_v01", Corpos.comRoupa("reinos_orc_m_v01", "GUARDA"));
         assertEquals("raca/reinos_orc_m_v01", Corpos.comRoupa("reinos_orc_m_v01", null));
         assertEquals("raca/reinos_rei_orc", Corpos.comRoupa("reinos_rei_orc", "LENHADOR"));
         assertEquals("oficio/reinos_elfo_sombrio_f_v04_ferreiro", Corpos.comRoupa("reinos_elfo_sombrio_f_v04", "FERREIRO"));
@@ -94,7 +130,7 @@ class RenaissanceTest {
         JsonObject criaturas = json(Path.of("mundo/src/main/resources/catalogo.json")).getAsJsonObject("criaturas");
         String esqueleto = Files.readString(Path.of("mundo/src/main/java/br/reinos/mundo/Esqueleto.java"));
         try (ZipFile z = new ZipFile(MUNDO.toFile())) {
-            for (String k : List.of("javali", "caracol_musgo", "ent_guardiao", "rastejador_cristal")) {
+            for (String k : List.of("javali", "caracol_musgo", "ent_guardiao", "rastejador_cristal", "cervo_astral", "lobo_gigante", "duende_ladrao", "vagalume_arcano", "rei_lich")) {
                 JsonObject d = criaturas.getAsJsonObject(k);
                 assertEquals(k, d.get("rig").getAsString());
                 ler(z, "assets/reinos_mundo/textures/rig/" + k + ".png");

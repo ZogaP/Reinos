@@ -2,7 +2,7 @@
 """Aplica a coleção Renaissance aos packs oficiais, sempre com o mesmo resultado para a mesma entrada.
 
 Uso: python scripts/aplicar_renaissance.py [--conferir]
-Entrada: arte/renaissance-integracao/a02 (cópia da A02) e arte/skins.
+Entrada: arte/renaissance-integracao/{a02,a03} (cópias dos resource packs das coleções) e arte/skins.
 Saída: src/main/resources/{REINOS-pack.zip,visuais.json} e mundo/src/main/resources/{mundo-pack.zip,catalogo.json}.
 Rode de novo depois de mundo/ferramentas/gerar.py, que recria o pack do Mundo do zero.
 """
@@ -13,6 +13,7 @@ from PIL import Image
 R = Path(__file__).resolve().parents[1]
 FONTE = R / 'arte/renaissance-integracao/a02'
 A = FONTE / 'assets/reinos_a02'
+A03 = R / 'arte/renaissance-integracao/a03'
 PACK, PACK_MUNDO = R / 'src/main/resources/REINOS-pack.zip', R / 'mundo/src/main/resources/mundo-pack.zip'
 CATALOGO, VISUAIS = R / 'mundo/src/main/resources/catalogo.json', R / 'src/main/resources/visuais.json'
 
@@ -22,9 +23,15 @@ RACIAIS = {
     'anao_1': 'anao_picareta_martelo_aprendiz', 'anao_2': 'anao_picareta_martelo_veio', 'anao_3': 'anao_picareta_martelo_forja',
     'elfo_1': 'elfo_arco_galho', 'elfo_2': 'elfo_arco_luar', 'elfo_3': 'elfo_arco_madeira_viva',
     'tritao_1': 'tritao_tridente_pescador', 'tritao_2': 'tritao_tridente_coral', 'tritao_3': 'tritao_tridente_mares'}
+# na A03 o identificador do modelo já é a chave do plugin
+RACAS_A03 = ('gnomo', 'elfo_sombrio', 'goblin', 'orc', 'meio_gigante', 'draconiano', 'morto_vivo', 'licantropo', 'fada', 'vampiro', 'mumia', 'saci', 'anansi', 'kitsune', 'valhalla', 'arboreo')
+RACIAIS_A03 = {f'{raca}_{n}': f'{raca}_{n}' for raca in RACAS_A03 for n in (1, 2, 3)}
 MUNDO = {'adaga': 'humano_adaga_batedor', 'martelo_guerra': 'humano_martelo_juramento', 'cajado_cura': 'elfo_cajado_raiz'}
 OFICIOS = {'lenhador': 'LENHADOR', 'agricultor': 'FAZENDEIRO', 'minerador': 'MINERADOR', 'cacador': 'CACADOR', 'ferreiro': 'FERREIRO'}
+OFICIOS_A03 = {'coletor': 'COLETOR', 'mercador': 'MERCADOR'}
 CRIATURAS = ('javali', 'caracol_musgo', 'ent_guardiao', 'rastejador_cristal')
+CRIATURAS_A03 = ('cervo_astral', 'lobo_gigante', 'duende_ladrao', 'vagalume_arcano', 'rei_lich')
+MIMIC = ('mimic', 'mimic_acordado')  # dois modelos fixos: o plugin troca um pelo outro
 
 
 def ler_zip(p):
@@ -55,17 +62,17 @@ def png(im):
     b = io.BytesIO(); im.save(b, 'PNG', optimize=True); return b.getvalue()
 
 
-def trocar(d, origem, ns, destino, item):
+def trocar(d, origem, ns, destino, item, col='a02'):
     """Copia definição, modelos (com estados) e texturas de `origem` para `ns:item/<destino>`, na definição items/<item>."""
-    pre = f'assets/{ns}'; antigo = re.compile(re.escape(f'{pre}/') + r'(models|textures)/item/' + re.escape(destino) + r'(_gui|_puxando_\d|_carregando|_bloqueando)?\.(json|png)$')
+    A = R / f'arte/renaissance-integracao/{col}/assets/reinos_{col}'; pre = f'assets/{ns}'; antigo = re.compile(re.escape(f'{pre}/') + r'(models|textures)/item/' + re.escape(destino) + r'(_gui|_puxando_\d|_carregando|_bloqueando)?\.(json|png)$')
     for n in [n for n in d if antigo.match(n)]: del d[n]
-    troca = lambda t: re.sub(r'reinos_a02:item/' + re.escape(origem) + r'(?=["_])', f'{ns}:item/{destino}', t)
+    troca = lambda t: re.sub(f'reinos_{col}:item/' + re.escape(origem) + r'(?=["_])', f'{ns}:item/{destino}', t)
     ok = lambda f: f.stem == origem or re.fullmatch(re.escape(origem) + r'_(gui|puxando_\d|carregando|bloqueando)', f.stem)
     d[f'{pre}/items/{item}.json'] = js(json.loads(troca((A / f'items/{origem}.json').read_text(encoding='utf8'))))
     for f in (A / 'models/item').glob(origem + '*.json'):
         if ok(f):
             t = troca(f.read_text(encoding='utf8'))
-            if 'reinos_a02:' in t: raise SystemExit(f'referência não convertida em {f.name}')
+            if f'reinos_{col}:' in t: raise SystemExit(f'referência não convertida em {f.name}')
             d[f'{pre}/models/item/{destino}{f.stem[len(origem):]}.json'] = js(json.loads(t))
     for f in (A / 'textures/item').glob(origem + '*.png'):
         if ok(f): d[f'{pre}/textures/item/{destino}{f.stem[len(origem):]}.png'] = f.read_bytes()
@@ -87,22 +94,28 @@ def montar():
     d, m, c = ler_zip(PACK), ler_zip(PACK_MUNDO), json.loads(CATALOGO.read_text(encoding='utf8'))
     for n in [n for n in d if '/visual/' in n or '/oficio/' in n or n.startswith('assets/reinos/equipment/')]: del d[n]
     for chave, origem in RACIAIS.items(): trocar(d, origem, 'reinos', 'armas/' + chave, 'armas/' + chave)
+    for chave, origem in RACIAIS_A03.items(): trocar(d, origem, 'reinos', 'armas/' + chave, 'armas/' + chave, 'a03')
     for chave, origem in MUNDO.items(): trocar(m, origem, 'reinos_mundo', chave, chave)
 
-    lista = json.loads((FONTE / 'visuais.json').read_text(encoding='utf8'))
+    lista, nova = (json.loads((f / 'visuais.json').read_text(encoding='utf8')) for f in (FONTE, A03))
+    if lista.keys() & nova.keys(): raise SystemExit('identificador repetido entre as coleções')
+    for i in nova: trocar(d, i, 'reinos', 'visual/' + i, 'visual/' + i, 'a03')
     for i, v in lista.items():
         if v['grupo'] in ('peitoral', 'calcas', 'botas'):
             d[f'assets/reinos/textures/item/visual/{i}.png'] = (A / f'textures/item/{i}.png').read_bytes()
             d[f'assets/reinos/models/item/visual/{i}.json'] = js({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'reinos:item/visual/{i}'}})
             d[f'assets/reinos/items/visual/{i}.json'] = js({'model': {'type': 'minecraft:model', 'model': f'reinos:item/visual/{i}'}})
         else: trocar(d, i, 'reinos', 'visual/' + i, 'visual/' + i)
-    for f in (A / 'equipment').glob('*.json'): d[f'assets/reinos/equipment/{f.name}'] = js(json.loads(f.read_text(encoding='utf8').replace('reinos_a02:', 'reinos:')))
-    for f in (A / 'textures/entity/equipment').rglob('*.png'): d['assets/reinos/textures/' + f.relative_to(A / 'textures').as_posix()] = f.read_bytes()
+    for col, fonte in (('a02', FONTE), ('a03', A03)):
+        B = fonte / f'assets/reinos_{col}'
+        for f in (B / 'equipment').glob('*.json'): d[f'assets/reinos/equipment/{f.name}'] = js(json.loads(f.read_text(encoding='utf8').replace(f'reinos_{col}:', 'reinos:')))
+        for f in (B / 'textures/entity/equipment').rglob('*.png'): d['assets/reinos/textures/' + f.relative_to(B / 'textures').as_posix()] = f.read_bytes()
+    trocar(d, 'oficio_guarda', 'reinos', 'oficio/guarda', 'oficio/guarda', 'a03')
 
     n = 0
-    for of, prof in OFICIOS.items():
-        trocar(d, 'oficio_' + of, 'reinos', 'oficio/' + prof.lower(), 'oficio/' + prof.lower())
-        roupa = Image.open(FONTE / f'roupas/roupa_{of}.png').convert('RGBA'); fina = braco_fino(roupa)
+    for col, fonte, of, prof in [('a02', FONTE, *x) for x in OFICIOS.items()] + [('a03', A03, *x) for x in OFICIOS_A03.items()]:
+        trocar(d, 'oficio_' + of, 'reinos', 'oficio/' + prof.lower(), 'oficio/' + prof.lower(), col)
+        roupa = Image.open(fonte / f'roupas/roupa_{of}.png').convert('RGBA'); fina = braco_fino(roupa)
         for s in sorted((n_ for n_ in d if re.search(r'/raca/reinos_.+_[mf]_v0[1-4]\.png$', n_))):
             im = Image.open(io.BytesIO(d[s])).convert('RGBA'); r = fina if '_f_v0' in s else roupa
             if im.size != r.size: r = r.resize(im.size, Image.NEAREST)  # algumas raças têm skin de 128 px
@@ -110,17 +123,22 @@ def montar():
             im = Image.composite(im, Image.new('RGBA', im.size), im.getchannel('A').point(lambda a: 255 if a else 0))
             d[s.replace('/raca/', '/oficio/').replace('.png', f'_{prof.lower()}.png')] = png(im); n += 1
 
-    ossos = json.loads((FONTE / 'ossos.json').read_text(encoding='utf8'))
-    for k in CRIATURAS:
+    for col, fonte, k in [('a02', FONTE, x) for x in CRIATURAS] + [('a03', A03, x) for x in CRIATURAS_A03]:
+        A_, ossos = fonte / f'assets/reinos_{col}', json.loads((fonte / 'ossos.json').read_text(encoding='utf8'))
         for x in [x for x in m if re.match(rf'assets/reinos_mundo/(items/rig_{k}_|models/rig/{k}/|textures/rig/{k}\.png)', x)]: del m[x]
         for o in ossos[k]:
-            t = (A / f'models/item/criatura/{k}_{o["nome"]}.json').read_text(encoding='utf8').replace(f'reinos_a02:item/criatura_{k}', f'reinos_mundo:rig/{k}')
-            if 'reinos_a02:' in t: raise SystemExit(f'referência não convertida em {k}/{o["nome"]}')
+            t = (A_ / f'models/item/criatura/{k}_{o["nome"]}.json').read_text(encoding='utf8').replace(f'reinos_{col}:item/criatura_{k}', f'reinos_mundo:rig/{k}')
+            if f'reinos_{col}:' in t: raise SystemExit(f'referência não convertida em {k}/{o["nome"]}')
             m[f'assets/reinos_mundo/models/rig/{k}/{o["nome"]}.json'] = js(json.loads(t))
             m[f'assets/reinos_mundo/items/rig_{k}_{o["nome"]}.json'] = js({'model': {'type': 'minecraft:model', 'model': f'reinos_mundo:rig/{k}/{o["nome"]}'}})
-        m[f'assets/reinos_mundo/textures/rig/{k}.png'] = (A / f'textures/item/criatura_{k}.png').read_bytes()
+        m[f'assets/reinos_mundo/textures/rig/{k}.png'] = (A_ / f'textures/item/criatura_{k}.png').read_bytes()
         c['criaturas'][k].update(rig=k, ossos=ossos[k])
-    return {PACK: zip_bytes(d), PACK_MUNDO: zip_bytes(m), CATALOGO: catalogo_bytes(c), VISUAIS: (json.dumps(lista, ensure_ascii=False, indent=1) + '\n').encode()}, len(d), len(m), n
+    N3 = A03 / 'assets/reinos_a03'
+    for origem, destino in [(f'criatura_{k}', f'criatura/{k}') for k in MIMIC] + [(f.stem, 'movel/' + f.stem[6:]) for f in sorted((N3 / 'models/item').glob('movel_*.json'))]:
+        n_ = f'assets/reinos_mundo/models/{destino}.json'; velho = json.loads(m[n_])  # só troca peças que o Mundo já conhece
+        novo = json.loads((N3 / f'models/item/{origem}.json').read_text(encoding='utf8').replace(f'reinos_a03:item/{origem}', f'reinos_mundo:{destino}'))
+        novo['display'] = velho['display']; m[n_] = js(novo); m[f'assets/reinos_mundo/textures/{destino}.png'] = (N3 / f'textures/item/{origem}.png').read_bytes()
+    return {PACK: zip_bytes(d), PACK_MUNDO: zip_bytes(m), CATALOGO: catalogo_bytes(c), VISUAIS: (json.dumps(dict(sorted({**lista, **nova}.items())), ensure_ascii=False, indent=1) + '\n').encode()}, len(d), len(m), n
 
 
 def catalogo_bytes(c):

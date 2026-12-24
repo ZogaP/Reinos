@@ -3,11 +3,15 @@ package br.reinos.servico;
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.kyori.adventure.key.Key;
@@ -57,9 +61,45 @@ public final class Corpos implements Listener {
       return "reinos_" + r.chave() + "_" + (mulher ? "f" : "m") + "_v0" + (1 + Math.floorMod(variacao, 4));
    }
 
+   private static final Set<String> COM_ROUPA = Set.of("LENHADOR", "FAZENDEIRO", "MINERADOR", "CACADOR", "FERREIRO");
+
+   /** Textura com a roupa do ofício por cima da skin da raça; devolve a própria skin quando não há roupa. */
+   public static String comRoupa(String skin, String profissao) {
+      return profissao != null && COM_ROUPA.contains(profissao) && skin.matches("reinos_.+_[mf]_v0[1-4]")
+         ? "oficio/" + skin + "_" + profissao.toLowerCase(Locale.ROOT) : "raca/" + skin;
+   }
+
+   private boolean roupas() {
+      return this.p.getConfig().getBoolean("renaissance.roupas-de-oficio", true) && this.p.servidorPack.renaissance();
+   }
+
+   private String textura(Mob aldeao, String papel, String skin) {
+      return "cidadao".equals(papel) && this.roupas() ? comRoupa(skin, this.p.vida.profissao(aldeao)) : "raca/" + skin;
+   }
+
+   private void aparencia(Mannequin m, Raca raca, String papel, String textura, boolean slim) {
+      m.setProfile(perfilTextura(textura, slim));
+      m.getPersistentDataContainer().set(this.kSkin, PersistentDataType.STRING, textura);
+      // Chapéu só onde a cabeça está livre: as outras raças têm acessório ou rosto próprio.
+      if ("cidadao".equals(papel) && raca == Raca.HUMANO) {
+         m.getEquipment().setHelmet(textura.startsWith("oficio/") ? this.chapeu(textura.substring(textura.lastIndexOf('_') + 1)) : null);
+      }
+   }
+
+   private ItemStack chapeu(String oficio) {
+      ItemStack it = new ItemStack(Material.PAPER);
+      it.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", "oficio/" + oficio));
+      it.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(EquipmentSlot.HEAD).build());
+      return it;
+   }
+
    public static ResolvableProfile perfil(String skin, boolean slim) {
+      return perfilTextura("raca/" + skin, slim);
+   }
+
+   private static ResolvableProfile perfilTextura(String textura, boolean slim) {
       return ResolvableProfile.resolvableProfile()
-         .skinPatch(b -> b.body(Key.key("reinos", "entity/raca/" + skin)).model(slim ? SkinModel.SLIM : SkinModel.CLASSIC))
+         .skinPatch(b -> b.body(Key.key("reinos", "entity/" + textura)).model(slim ? SkinModel.SLIM : SkinModel.CLASSIC))
          .build();
    }
 
@@ -75,7 +115,13 @@ public final class Corpos implements Listener {
    public void vestir(Mob aldeao, Dados.Reino r, String papel, int indice) {
       if (this.ativo()) {
          UUID atual = this.pares.get(aldeao.getUniqueId());
-         if (atual == null || Bukkit.getEntity(atual) == null) {
+         if (atual != null && Bukkit.getEntity(atual) instanceof Mannequin corpo) {
+            String skin = aldeao.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING);
+            String textura = skin == null ? null : this.textura(aldeao, papel, skin);
+            if (textura != null && !textura.equals(corpo.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING))) {
+               this.aparencia(corpo, r.npc ? r.racaNpc : this.p.vida.racaDo(r), papel, textura, skin.contains("_f_"));
+            }
+         } else {
             Raca raca = r.npc ? r.racaNpc : this.p.vida.racaDo(r);
             PersistentDataContainer pdc = aldeao.getPersistentDataContainer();
             String skin = pdc.get(this.kSkin, PersistentDataType.STRING);
@@ -85,10 +131,10 @@ public final class Corpos implements Listener {
             }
 
             boolean slim = skin.contains("_f_");
-            String sk = skin;
+            String textura = this.textura(aldeao, papel, skin);
             Location l = aldeao.getLocation();
             Mannequin m = aldeao.getWorld().spawn(l, Mannequin.class, mm -> {
-               mm.setProfile(perfil(sk, slim));
+               this.aparencia(mm, raca, papel, textura, slim);
                mm.setPersistent(false);
                mm.setImmovable(true);
                mm.setGravity(false);

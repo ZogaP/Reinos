@@ -402,16 +402,17 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
             }
          }
       );
-      int modeloTier = Math.min(Math.max(n, 1), 3);
-      if (r != Raca.ELFO) {
-         it.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", "armas/" + r.chave() + "_" + modeloTier));
-      }
+      it.setData(DataComponentTypes.ITEM_MODEL, modelo(r, n));
 
       if (n >= 4) {
          it.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
       }
 
       return it;
+   }
+
+   private static Key modelo(Raca r, int nivel) {
+      return Key.key("reinos", "armas/" + r.chave() + "_" + Math.min(Math.max(nivel, 1), 3));
    }
 
    private static String fmt(double v) {
@@ -439,6 +440,12 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
          ItemStack corrigido = it.clone();
          corrigido.addUnsafeEnchantment(Enchantment.LOYALTY, lealdade(this.nivel(it)));
          return corrigido;
+      }
+      if (it != null && it.getType() == Material.BOW && this.raca(it) == Raca.ELFO && !it.isDataOverridden(DataComponentTypes.ITEM_MODEL)) {
+         // Arcos emitidos antes do modelo 3D: só a aparência entra, o resto do item fica como está.
+         ItemStack comModelo = it.clone();
+         comModelo.setData(DataComponentTypes.ITEM_MODEL, modelo(Raca.ELFO, this.nivel(it)));
+         return comModelo;
       }
       if (!this.ehArma(it)) {
          return it;

@@ -82,6 +82,7 @@ import br.reinos.servico.Trabalho;
 import br.reinos.servico.TritaoBlocos;
 import br.reinos.servico.Utilidades;
 import br.reinos.servico.Vida;
+import br.reinos.servico.Visuais;
 import br.reinos.servico.VooFada;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.io.IOException;
@@ -269,6 +270,10 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.armas = new ArmasRaciais(this);
       Bukkit.getPluginManager().registerEvents(this.armas, this);
       this.getCommand("arma").setExecutor(this.armas);
+      Visuais visuais = new Visuais(this);
+      Bukkit.getPluginManager().registerEvents(visuais, this);
+      this.getCommand("visual").setExecutor(visuais);
+      this.getCommand("visual").setTabCompleter(visuais);
       this.passivasArmas = new PassivasArmas(this);
       Bukkit.getPluginManager().registerEvents(this.passivasArmas, this);
       this.tritaoBlocos = new TritaoBlocos(this);

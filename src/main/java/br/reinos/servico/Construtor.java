@@ -254,6 +254,10 @@ public final class Construtor implements Listener {
       this.alterados.add(this.chave(e.getBlock()));
    }
 
+   boolean alteradoPorJogador(Block bloco) {
+      return this.alterados.contains(this.chave(bloco));
+   }
+
    public boolean protegidoDaColeta(Block b) {
       for (Dados.Reino r : this.p.armazem.reinos.values()) {
          if (Objects.equals(r.mundo, b.getWorld().getName()) && this.identidade(r).equals(this.registro.getString(this.base(r) + "identidade"))) {

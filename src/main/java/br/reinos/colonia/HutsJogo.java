@@ -27,6 +27,10 @@ public final class HutsJogo implements Listener {
  public boolean areaDeOutraHut(Dados.Reino r,Block b){
   return registro.doReino(r.id).stream().anyMatch(h->h.tipo()!=Hut.Tipo.LENHADOR&&h.mundo().equals(b.getWorld().getName())&&h.area().contem(b.getX(),b.getY(),b.getZ()));
  }
+ public boolean emAreaDePosto(Dados.Reino reino, Block bloco) {
+  return registro.doReino(reino.id).stream().anyMatch(posto ->
+   posto.mundo().equals(bloco.getWorld().getName()) && posto.area().contem(bloco.getX(), bloco.getY(), bloco.getZ()));
+ }
  public Area areaLenhador(Dados.Reino r, org.bukkit.entity.Mob m){Hut h=posto(r,m,Hut.Tipo.LENHADOR);return h==null?null:h.area();}
  public boolean permiteTrabalho(Dados.Reino r, org.bukkit.entity.Mob m, Block alvo){
   Hut h=posto(r,m,Hut.Tipo.LENHADOR);

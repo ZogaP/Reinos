@@ -528,6 +528,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Bukkit.getScheduler().runTaskTimer(this, this.vida::passear, 120L, 120L);
       if (this.getConfig().getBoolean("cidadaos.trabalho-real", true)) {
          Bukkit.getScheduler().runTaskTimer(this, this.trabalho::tique, 30L, 20L);
+         Bukkit.getScheduler().runTaskTimer(this, this.trabalho::tiqueRotasTerrestres, 30L, 1L);
       }
 
       Bukkit.getScheduler().runTaskTimer(this, () -> {

@@ -292,10 +292,10 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       this.plugin.trabalho.diagnostico().forEach((motivo, total) -> novosMotivos.put(motivo, total - this.motivosInicio.getOrDefault(motivo, 0L)));
       getLogger().info(String.format(Locale.ROOT,
          "CORE_CARGA npcs=%d presentes=%d obstaculo=%s cheio=%s mineracao=%s misto=%s paredeFixa=%s ticks=%d tps=%.2f mspt=%.2f p95=%.2f p99=%.2f somaMs=%.2f heapPicoMiB=%.2f"
-            + " rotas=%d picoTarefas=%d picoVeios=%d rodadasVeios=%d saidasComAlvoMaduro=%d colhidas=%d fisico=%d virtual=%d transito=%d reservado=%d saldo=%d diferenca=%d"
+            + " rotas=%d picoRotasTerrestres=%d picoTarefas=%d picoVeios=%d rodadasVeios=%d saidasComAlvoMaduro=%d colhidas=%d fisico=%d virtual=%d transito=%d reservado=%d saldo=%d diferenca=%d"
             + " madeira=%d torasRemovidas=%d ferro=%d mineriosRemovidos=%d motivos=%s",
          this.quantidade, moradores, this.obstaculo, this.cheio, this.mineracao, this.misto, this.paredeFixa, AMOSTRAS, AMOSTRAS / segundos, media, p95, p99,
-         media * AMOSTRAS, java.util.Arrays.stream(this.heap).max().orElseThrow(), this.tentativasRota, this.picoTarefas,
+         media * AMOSTRAS, java.util.Arrays.stream(this.heap).max().orElseThrow(), this.tentativasRota, this.plugin.trabalho.picoRotasTerrestres(), this.picoTarefas,
          this.picoVeios, this.rodadasMineracao, this.saidasComAlvoMaduro, colhidas, fisico, virtual, transito, reservado, saldo, saldo - colhidas,
          madeira, torasRemovidas, ferro, mineriosRemovidos, novosMotivos));
       Bukkit.shutdown();

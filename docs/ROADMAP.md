@@ -29,12 +29,27 @@
 - Verificar persistência, desempenho, compatibilidade de mundos, backups restauráveis e carregamento de chunks.
 - Revisar em conjunto alterações no fluxo de cidadãos, estoque, postos, território e obras. [Protocolo](../AGENTS.md).
 
-## Renaissance R0.2 � Motor Universal de Huts
+## Renaissance R0.2 — Motor Universal de Huts
 
-- N�cleo de n�veis 1�5, registro e persist�ncia YAML implementados em feat/renaissance-huts.
-- Pr�ximo passo: ligar registro de estruturas existentes, trabalhadores e invent�rios f�sicos aos servi�os do servidor e testar em Paper descart�vel.
+- Núcleo de níveis 1–5, registro e persistência YAML implementados em feat/renaissance-huts.
+- Próximo passo: ligar registro de estruturas existentes, trabalhadores e inventários físicos aos serviços do servidor e testar em Paper descartável.
 
 ## Renaissance R0.3
 
 - Em andamento na branch `feat/renaissance-huts`: registro em jogo por atril, seleção de área, menu de consulta, vínculos, baú e custo de melhoria.
 - Pendente antes de homologação: vínculo com rotinas de trabalho, distribuição em baús, segurança da coleta, requisições e livro Crônicas do Reino.
+
+## Renaissance R0.3.2 a R1.0
+
+| Etapa | Entrega e critério |
+| --- | --- |
+| R0.3.2 | Distribuir rotas terrestres ao longo dos tiques. Comparar cauda de MSPT e saldo físico com a R0.3.1 em Paper. [PR #22](https://github.com/ZogaP/Reinos/pull/22) |
+| R0.4 | Consolidar o ciclo das profissões existentes. Começar pela segurança da pedreira. Homologar sementes e replantio, seleção de árvores, abastecimento, transporte e retomada de obras com a arquitetura existente. |
+| R0.5 | Evoluir os postos existentes nos níveis 1–5 com requisitos configuráveis e registro de estruturas dos jogadores. Validar capacidade, área, armazenamento, ferramentas, especializações e compatibilidade com os registros atuais. |
+| R0.6 | Unir pedidos, reservas, prioridades, estoques mínimos, movimentações, relatórios e tesouraria. Conciliar produção física e passiva com testes contra crédito duplo. |
+| R0.7 | Acrescentar rotinas, moradia, alimentação, população e defesa aos sistemas existentes. Limitar atividade por proximidade, manter a recuperação após reinício e medir o uso do servidor. |
+| R0.8 | Usar a matriz das 20 raças para propor afinidades profissionais e preparar identificadores de equipamento. Submeter mudanças de balanceamento a Felipe. |
+| R0.9 | Consolidar a matriz de testes. Cobrir Paper, carga prolongada, concorrência, permissões, desligamento abrupto, economia e compatibilidade dos dados. |
+| R1.0 | Fechar os contratos com a produção artística A02. Validar registro de itens, resource packs, configuração externa, migração, atualização, backups, reversão e documentação para jogadores. |
+
+O hotfix do tridente segue na linha operacional do Bila. A retomada da Renaissance parte do handoff da R0.3.2. [PR #21](https://github.com/ZogaP/Reinos/pull/21) · [Handoff R0.3.2](handoff/MIGUEL_R032.md)

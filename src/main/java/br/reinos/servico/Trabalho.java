@@ -90,7 +90,10 @@ public final class Trabalho implements Listener {
    private final Map<UUID, Long> proximaBusca = new HashMap<>();
    private final Map<Motivo, Long> ocorrencias = new EnumMap<>(Motivo.class);
    private int cursor;
-   private int orcamentoRotas;
+   static final int ROTAS_TERRESTRES_POR_TIQUE = 4;
+   private final FilaRotasTrabalho rotasTerrestres = new FilaRotasTrabalho();
+   private int picoRotasTerrestres;
+   private final Map<UUID, Long> reavaliarRotaEntrega = new HashMap<>();
    private int orcamentoEntregas;
    private int passosVarredura;
 
@@ -107,6 +110,7 @@ public final class Trabalho implements Listener {
    }
 
    private void liberar(UUID id, Motivo motivo) {
+      this.rotasTerrestres.cancelar(id);
       Tarefa t = this.tarefas.remove(id);
       if (t != null) {
          if (reservaBloco(t.tipo)) {
@@ -1211,7 +1215,6 @@ public final class Trabalho implements Listener {
       long agora = System.currentTimeMillis();
       Set<UUID> vistos = new HashSet<>();
       List<Trabalhador> disponiveis = new ArrayList<>();
-      this.orcamentoRotas = 48;
       this.orcamentoEntregas = 8;
       this.passosVarredura = 4096;
       int buscas = 32;
@@ -1278,6 +1281,7 @@ public final class Trabalho implements Listener {
       }
       this.proximaBusca.keySet().retainAll(vistos);
       this.retomarEntrega.keySet().retainAll(vistos);
+      this.reavaliarRotaEntrega.keySet().retainAll(vistos);
       this.inalcancaveis.entrySet().removeIf(en -> en.getValue() <= agora);
    }
 
@@ -1291,26 +1295,55 @@ public final class Trabalho implements Listener {
       this.liberar(morador.getUniqueId(), motivo);
    }
 
+   public void tiqueRotasTerrestres() {
+      int processadas = this.rotasTerrestres.processar(ROTAS_TERRESTRES_POR_TIQUE);
+      this.picoRotasTerrestres = Math.max(this.picoRotasTerrestres, processadas);
+   }
+
+   public int picoRotasTerrestres() {
+      return this.picoRotasTerrestres;
+   }
+
+   private boolean podeProcessarRota(Dados.Reino reino, Mob morador, Location destino) {
+      World mundo = morador.getWorld();
+      return morador.isValid() && !morador.isDead() && mundo.equals(destino.getWorld())
+         && mundo.isChunkLoaded(destino.getBlockX() >> 4, destino.getBlockZ() >> 4)
+         && this.p.armazem.reinos.get(reino.id) == reino && reino.id.equals(this.p.vida.reinoDe(morador))
+         && !this.p.construtor.ocupadoEmObra(morador.getUniqueId()) && this.p.rotina.podeTrabalhar(morador)
+         && (!(morador instanceof Villager aldeao) || !aldeao.isSleeping());
+   }
+
    private void replanejar(Dados.Reino reino, Mob morador, Tarefa tarefa, Location alvo, double alcance, long agora) {
-      if (agora < tarefa.reavaliarRota || this.orcamentoRotas <= 0) {
-         return;
-      }
-      if (morador.getPathfinder().hasPath() && agora - tarefa.ultimoMovimento < 3000L
+      if (agora < tarefa.reavaliarRota || morador.getPathfinder().hasPath() && agora - tarefa.ultimoMovimento < 3000L
          && (tarefa.ultimoAlvo == null || tarefa.ultimoAlvo.distanceSquared(alvo) <= 4.0)) {
          return;
       }
-      this.orcamentoRotas--;
-      tarefa.reavaliarRota = agora + 1500L;
-      tarefa.ultimoAlvo = alvo.clone();
-      List<Location> postos = this.postosTerrestres(reino, morador, alvo.getBlock(), alcance);
-      for (int i = 0; i < 3 && i < postos.size(); i++) {
-         Location posto = postos.get(Math.floorMod(tarefa.proximoPosto++, postos.size()));
-         var rota = morador.getPathfinder().findPath(posto);
-         if (rota != null && rota.canReachFinalPoint()
-            && morador.getPathfinder().moveTo(rota, tarefa.presa == null ? 0.6 : 0.8)) {
+      UUID id = morador.getUniqueId();
+      this.rotasTerrestres.solicitar(id, () -> {
+         if (this.tarefas.get(id) != tarefa || tarefa.inicio >= 0L || !this.podeProcessarRota(reino, morador, alvo)
+            || tarefa.presa != null && (!tarefa.presa.isValid()
+               || !tarefa.presa.getWorld().equals(alvo.getWorld()) || tarefa.presa.getLocation().distanceSquared(alvo) > 4.0)) {
             return;
          }
+         tarefa.reavaliarRota = System.currentTimeMillis() + 2500L;
+         tarefa.ultimoAlvo = alvo.clone();
+         int tentativas = this.seguirRota(reino, morador, alvo.getBlock(), alcance, tarefa.proximoPosto,
+            tarefa.presa == null ? 0.6 : 0.8);
+         tarefa.proximoPosto += tentativas;
+      });
+   }
+
+   private int seguirRota(Dados.Reino reino, Mob morador, Block alvo, double alcance, int inicial, double velocidade) {
+      List<Location> postos = this.postosTerrestres(reino, morador, alvo, alcance);
+      int tentativas = Math.min(3, postos.size());
+      for (int i = 0; i < tentativas; i++) {
+         Location posto = postos.get(Math.floorMod(inicial + i, postos.size()));
+         var rota = morador.getPathfinder().findPath(posto);
+         if (rota != null && rota.canReachFinalPoint() && morador.getPathfinder().moveTo(rota, velocidade)) {
+            return i + 1;
+         }
       }
+      return tentativas;
    }
 
    private void ferramenta(Mob m, Trabalho.Tipo t) {
@@ -1529,14 +1562,16 @@ public final class Trabalho implements Listener {
                this.p.rotina.moverTritao(reino, mob, destino, margem, posto ->
                   this.dentroDoReino(reino, posto) && posto.distanceSquared(centro) <= 4.0
                      && acessoAoAlvo(posto.clone().add(0, altura, 0), destino));
-            } else if (this.orcamentoRotas > 0 && !mob.getPathfinder().hasPath()) {
-               this.orcamentoRotas--;
-               for (Location posto : this.postosTerrestres(reino, mob, bau, 2.0).stream().limit(3).toList()) {
-                  var rota = mob.getPathfinder().findPath(posto);
-                  if (rota != null && rota.canReachFinalPoint() && mob.getPathfinder().moveTo(rota, 0.65)) {
-                     break;
+            } else if (!mob.getPathfinder().hasPath() && agora >= this.reavaliarRotaEntrega.getOrDefault(id, 0L)) {
+               this.rotasTerrestres.solicitar(id, () -> {
+                  if (!this.podeProcessarRota(reino, mob, destino)
+                     || !(madeira ? this.temCargaMadeira(mob) : this.temCargaColheita(mob))
+                     || !bau.equals(this.p.estoqueBau.destino(reino, categoria, mob.getLocation()))) {
+                     return;
                   }
-               }
+                  this.reavaliarRotaEntrega.put(id, System.currentTimeMillis() + 3000L);
+                  this.seguirRota(reino, mob, bau, 2.0, 0, 0.65);
+               });
             }
             return;
          }
@@ -1546,6 +1581,7 @@ public final class Trabalho implements Listener {
          return;
       }
       this.orcamentoEntregas--;
+      this.rotasTerrestres.cancelar(id);
       this.p.rotina.pararNaAgua(mob);
       mob.getPathfinder().stopPathfinding();
       PersistentDataContainer dados = mob.getPersistentDataContainer();
@@ -1560,6 +1596,7 @@ public final class Trabalho implements Listener {
          }
          dados.remove(carga);
          this.retomarEntrega.remove(id);
+         this.reavaliarRotaEntrega.remove(id);
       } catch (IOException erro) {
          this.contar(Motivo.ENTREGA_PENDENTE);
          this.p.getLogger().warning("Entrega de " + id + " em " + reino.id + " será retomada: " + erro.getMessage());

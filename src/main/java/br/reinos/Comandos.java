@@ -270,11 +270,11 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                   NamedTextColor.YELLOW
                )
             );
-            if (this.p.estoqueBau != null && r.bauEstoque != null) {
+            if (this.p.estoqueBau != null && this.p.estoqueBau.temBau(r)) {
                Map<String, Integer> noBau = this.p.estoqueBau.conteudoBau(r);
                pl.sendMessage(
                   Component.text(
-                     "Baú de Estoque (" + r.bauEstoque + "): " + noBau + (r.estoque.isEmpty() ? "" : " · pendente: " + r.estoque), NamedTextColor.GRAY
+                     "Estoque físico: " + noBau + (r.estoque.isEmpty() ? "" : " · pendente: " + r.estoque), NamedTextColor.GRAY
                   )
                );
             } else {
@@ -411,7 +411,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             }
 
             Map<String, Integer> entrou = this.p.reinos.recolherParaEstoque(r);
-            int noBau = this.p.estoqueBau != null && r.bauEstoque != null ? this.p.estoqueBau.despejarPendentes(r) : 0;
+            int noBau = this.p.estoqueBau != null && this.p.estoqueBau.temBau(r) ? this.p.estoqueBau.despejarPendentes(r) : 0;
             msg(
                pl,
                new Reinos.R(
@@ -433,7 +433,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             for (ItemStack it : pl.getInventory().getStorageContents()) {
                String cat;
                if (it != null && (cat = Regras.categoria(it.getType().name())) != null) {
-                  if (this.p.estoqueBau != null && r.bauEstoque != null) {
+                  if (this.p.estoqueBau != null && this.p.estoqueBau.temBau(r)) {
                      this.p.estoqueBau.depositar(r, cat, it.getAmount());
                   } else {
                      this.p.reinos.depositar(r, cat, it.getAmount());
@@ -468,7 +468,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             }
 
             int pedidoQtd = Math.max(0, Integer.parseInt(a[2]));
-            int qtdRet = this.p.estoqueBau != null && r.bauEstoque != null
+            int qtdRet = this.p.estoqueBau != null && this.p.estoqueBau.temBau(r)
                ? this.p.estoqueBau.retirar(r, cat, pedidoQtd)
                : this.p.reinos.retirar(r, cat, pedidoQtd);
             if (qtdRet > 0) {

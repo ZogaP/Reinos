@@ -33,42 +33,15 @@ public final class HutsJogo implements Listener {
   if(h==null)return registro.doReino(r.id).stream().noneMatch(x->x.tipo()==Hut.Tipo.LENHADOR);
   return h.area().contem(alvo.getX(),alvo.getY(),alvo.getZ());
  }
- public Block destinoArmazem(Dados.Reino r){
-  for(Hut h:registro.doReino(r.id))if(h.tipo()==Hut.Tipo.ARMAZEM){
-   World w=Bukkit.getWorld(h.mundo());if(w==null)continue;
-   for(String chave:h.inventarios()){
-    String[] v=chave.split(":");if(v.length!=3)continue;
-    try{int x=Integer.parseInt(v[0]),y=Integer.parseInt(v[1]),z=Integer.parseInt(v[2]);
-     if(w.isChunkLoaded(x>>4,z>>4)){Block b=w.getBlockAt(x,y,z);if(b.getState() instanceof org.bukkit.block.Container)return b;}
-    }catch(NumberFormatException ignored){}
-   }
-  }return plugin.estoqueBau.blocoBau(r);
- }
- public int depositarArmazens(Dados.Reino r, Material material, int quantidade){
-  int falta=quantidade;Set<Inventory> vistos=Collections.newSetFromMap(new IdentityHashMap<>());
-  for(Hut h:registro.doReino(r.id)){
-   if(h.tipo()!=Hut.Tipo.ARMAZEM)continue;
-   World mundo=Bukkit.getWorld(h.mundo());if(mundo==null)continue;
-   for(String chave:h.inventarios()){
-    String[] partes=chave.split(":");if(partes.length!=3)continue;
-    try{
-     int x=Integer.parseInt(partes[0]),y=Integer.parseInt(partes[1]),z=Integer.parseInt(partes[2]);
-     if(!mundo.isChunkLoaded(x>>4,z>>4))continue;
-     Block b=mundo.getBlockAt(x,y,z);
-     if(!(b.getState() instanceof org.bukkit.block.Container container))continue;
-     Inventory inventario=container.getInventory();if(!vistos.add(inventario))continue;
-     falta=br.reinos.servico.EstoqueBau.adicionarAoInventario(inventario,material,falta);
-     if(falta==0)return 0;
-    }catch(NumberFormatException ignored){}
-   }
-  }return falta;
+ public List<Hut> armazens(Dados.Reino reino) {
+  return registro.doReino(reino.id).stream().filter(hut -> hut.tipo() == Hut.Tipo.ARMAZEM).toList();
  }
  private void salvar(){try{ArquivoHuts.salvar(plugin.getDataFolder().toPath().resolve("huts.yml"),registro);}catch(Exception e){plugin.getLogger().severe("Falha ao salvar huts: "+e);}}
  private Dados.Reino reino(Player p){Dados.Jogador j=plugin.armazem.jogadores.get(p.getUniqueId());return j==null?null:plugin.armazem.reinos.get(j.reino);}
  private Hut achar(Block b){return registro.todas().stream().filter(h->h.mundo().equals(b.getWorld().getName())&&h.x()==b.getX()&&h.y()==b.getY()&&h.z()==b.getZ()).findFirst().orElse(null);}
  public void comando(Player p,String[] a){
   Dados.Reino r=reino(p);if(r==null){p.sendMessage("Entre em um reino primeiro.");return;}
-  if(a.length<2){p.sendMessage("/reino hut marcar | registrar <tipo> | listar | atribuir <id> <indice> | remover <id> <indice> | bau <id> | melhorar <id>");return;}
+  if(a.length<2){p.sendMessage("/reino hut marcar | registrar <tipo> | listar | atribuir <id> <indice> | remover <id> <indice> | bau <id> [categoria] | melhorar <id>");return;}
   String op=a[1].toLowerCase(Locale.ROOT);
   if(op.equals("cronicas")){cronicas(p);return;}
   if(op.equals("listar")){for(Hut h:registro.doReino(r.id))p.sendMessage(h.id()+" "+h.tipo()+" nível "+h.nivel()+" trabalhadores "+h.trabalhadores());return;}
@@ -84,7 +57,26 @@ public final class HutsJogo implements Listener {
   try{
    List<Integer> trabalhadores=new ArrayList<>(h.trabalhadores());List<String> inventarios=new ArrayList<>(h.inventarios());int nivel=h.nivel();
    if(op.equals("atribuir")||op.equals("remover")){int indice=Integer.parseInt(a[3]);if(indice<0||indice>=r.cidadaos())throw new IllegalArgumentException("Cidadão indisponível");if(op.equals("atribuir")&&!trabalhadores.contains(indice))trabalhadores.add(indice);if(op.equals("remover"))trabalhadores.remove(Integer.valueOf(indice));}
-   else if(op.equals("bau")){Block b=p.getTargetBlockExact(6);if(b==null||!(b.getState() instanceof org.bukkit.block.Container)||!h.mundo().equals(b.getWorld().getName()))throw new IllegalArgumentException("Olhe para um baú no mesmo mundo");String chave=b.getX()+":"+b.getY()+":"+b.getZ();if(!inventarios.contains(chave))inventarios.add(chave);}
+   else if (op.equals("bau")) {
+    Block bloco = p.getTargetBlockExact(6);
+    String categoria = a.length >= 4 ? a[3].toLowerCase(Locale.ROOT) : "";
+    var partes = plugin.estoqueBau.validarVinculo(r, h, bloco, categoria);
+    for (Block parte : partes) {
+     String chave = plugin.estoqueBau.coordenadasHut(parte);
+     if (!inventarios.contains(chave)) inventarios.add(chave);
+    }
+    Hut atualizada = new Hut(h.id(), h.reinoId(), h.mundo(), h.tipo(), h.x(), h.y(), h.z(), nivel, h.area(), trabalhadores, inventarios);
+    registro.registrar(atualizada);
+    try {
+     ArquivoHuts.salvar(plugin.getDataFolder().toPath().resolve("huts.yml"), registro);
+    } catch (java.io.IOException erro) {
+     registro.registrar(h);
+     throw new IllegalStateException("Falha ao salvar os vínculos", erro);
+    }
+    plugin.estoqueBau.marcarVinculo(h, partes, categoria);
+    p.sendMessage("Depósito autorizado em " + h.id() + (categoria.isEmpty() ? "." : " para " + categoria + "."));
+    return;
+   }
    else if(op.equals("melhorar")){if(nivel==5||r.nivel<nivel+1)throw new IllegalArgumentException("Nível do reino insuficiente");int custo=16*nivel;if(r.estoque.getOrDefault("madeira",0)<custo)throw new IllegalArgumentException("Faltam "+custo+" madeiras no estoque");r.estoque.merge("madeira",-custo,Integer::sum);nivel++;plugin.armazem.salvar();}
    else {p.sendMessage("Operação desconhecida.");return;}
    registro.registrar(new Hut(h.id(),h.reinoId(),h.mundo(),h.tipo(),h.x(),h.y(),h.z(),nivel,h.area(),trabalhadores,inventarios));salvar();p.sendMessage("Hut atualizada.");

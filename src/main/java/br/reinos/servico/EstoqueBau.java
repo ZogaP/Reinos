@@ -1,18 +1,26 @@
 package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
+import br.reinos.colonia.Hut;
+import br.reinos.dados.TransferenciaEstoque;
+import br.reinos.servico.InventariosArmazem.Deposito;
 import br.reinos.modelo.Dados;
 import br.reinos.regras.Regras;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
@@ -23,17 +31,24 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 public final class EstoqueBau implements Listener {
    private final ReinosPlugin p;
    private final Map<String, Long> ultimoAvisoSemBau = new HashMap<>();
-   private final Map<String, Map<String, Integer>> cacheBau = new HashMap<>();
+   private final InventariosArmazem armazens;
+   private final NamespacedKey identidade;
+   private final NamespacedKey ultimoDeposito;
+   private long ultimoAvisoPendente;
+   private int cursorVilas;
 
    public EstoqueBau(ReinosPlugin p) {
       this.p = p;
+      this.armazens = new InventariosArmazem(p);
+      this.identidade = new NamespacedKey(p, "deposito_identidade");
+      this.ultimoDeposito = new NamespacedKey(p, "deposito_ultimo_recibo");
    }
 
    public void iniciar() {
@@ -51,37 +66,12 @@ public final class EstoqueBau implements Listener {
    }
 
    public Block blocoBau(Dados.Reino r, boolean forcarChunk) {
-      if (r != null && !r.npc && r.bauEstoque != null && !r.bauEstoque.isBlank() && r.mundo != null) {
-         World w = Bukkit.getWorld(r.mundo);
-         if (w == null) {
-            return null;
-         } else {
-            String[] pts = r.bauEstoque.split(",");
-            if (pts.length < 3) {
-               return null;
-            } else {
-               try {
-                  int x = Integer.parseInt(pts[0].trim());
-                  int y = Integer.parseInt(pts[1].trim());
-                  int z = Integer.parseInt(pts[2].trim());
-                  if (!w.isChunkLoaded(x >> 4, z >> 4)) {
-                     if (!forcarChunk) {
-                        return null;
-                     }
-
-                     w.getChunkAt(x >> 4, z >> 4);
-                  }
-
-                  Block b = w.getBlockAt(x, y, z);
-                  return b.getState() instanceof Container ? b : null;
-               } catch (NumberFormatException var9) {
-                  return null;
-               }
-            }
-         }
-      } else {
+      if (r == null || r.npc || r.bauEstoque == null || r.mundo == null) {
          return null;
       }
+      World mundo = Bukkit.getWorld(r.mundo);
+      Block b = mundo == null ? null : InventariosArmazem.localizar(mundo, r.bauEstoque, ",", forcarChunk);
+      return b != null && b.getState() instanceof Container ? b : null;
    }
 
    public Block blocoBau(Dados.Reino r) {
@@ -89,51 +79,75 @@ public final class EstoqueBau implements Listener {
    }
 
    public Inventory inventarioBau(Dados.Reino r, boolean forcarChunk) {
-      Block b = this.blocoBau(r, forcarChunk);
-      return b != null && b.getState() instanceof Container c ? c.getInventory() : null;
+      return this.inventarios(r, forcarChunk).stream().findFirst().map(Deposito::inventario).orElse(null);
    }
 
    public Inventory inventarioBau(Dados.Reino r) {
       return this.inventarioBau(r, false);
    }
 
+   public String coordenadasHut(Block b) {
+      return InventariosArmazem.coordenadas(b);
+   }
+
+   public List<Block> validarVinculo(Dados.Reino r, Hut h, Block b, String categoria) {
+      return this.armazens.validar(r, h, b, categoria);
+   }
+
+   public void marcarVinculo(Hut h, List<Block> partes, String categoria) {
+      this.armazens.marcar(h, partes, categoria);
+   }
+
+   private List<Deposito> inventarios(Dados.Reino r, boolean forcarChunk) {
+      return r == null || r.npc ? List.of() : this.armazens.listar(r, this.blocoBau(r, forcarChunk));
+   }
+
+   private List<Deposito> paraCategoria(Dados.Reino r, String categoria) {
+      return this.inventarios(r, false).stream().filter(d -> d.categoria().isEmpty() || d.categoria().equals(categoria))
+         .sorted(Comparator.comparing(d -> d.categoria().isEmpty())).toList();
+   }
+
+   public Block destino(Dados.Reino r, String categoria, Location local) {
+      Material material = materialDaCategoria(categoria);
+      if (material == null) {
+         return null;
+      }
+      ItemStack item = new ItemStack(material);
+      return this.paraCategoria(r, categoria).stream().filter(d -> d.entrada().getWorld().equals(local.getWorld()))
+         .min(Comparator.<Deposito, Boolean>comparing(d -> InventariosArmazem.capacidade(d.inventario(), item) == 0)
+            .thenComparing(d -> d.categoria().isEmpty()).thenComparingDouble(d -> d.entrada().getLocation().distanceSquared(local)))
+         .map(Deposito::entrada).orElse(null);
+   }
+
+   private int distribuir(Dados.Reino r, String categoria, int quantidade) {
+      Material material = materialDaCategoria(categoria);
+      if (material != null) {
+         for (Deposito d : this.paraCategoria(r, categoria)) {
+            quantidade = adicionarAoInventario(d.inventario(), material, quantidade);
+            if (quantidade == 0) {
+               break;
+            }
+         }
+      }
+      return quantidade;
+   }
+
    public int depositar(Dados.Reino r, String categoria, int qtd) {
       if (r == null || qtd <= 0) {
          return 0;
-      } else if (r.npc) {
+      }
+      if (r.npc) {
          r.estoque.merge(categoria, qtd, Integer::sum);
          return qtd;
-      } else {
-         Material mat = materialDaCategoria(categoria);
-         int total = qtd;
-         if (mat != null && this.p.huts != null) qtd = this.p.huts.depositarArmazens(r, mat, qtd);
-         if (qtd == 0) return total;
-         Inventory inv = mat == null ? null : this.inventarioBau(r);
-         if (inv == null) {
-            r.estoque.merge(categoria, qtd, Integer::sum);
-            if (r.bauEstoque == null) {
-               this.avisarSemBau(r);
-            }
-
-            return total - qtd;
-         } else {
-            int restante = adicionarAoInventario(inv, mat, qtd);
-            int entrou = qtd - restante;
-            if (entrou > 0) {
-               Block b = this.blocoBau(r);
-               if (b != null) {
-                  b.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, b.getLocation().add(0.5, 1.05, 0.5), 4, 0.25, 0.15, 0.25);
-                  b.getWorld().playSound(b.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.35F, 1.15F);
-               }
-            }
-
-            if (restante > 0) {
-               r.estoque.merge(categoria, restante, Integer::sum);
-            }
-
-            return total - restante;
+      }
+      int falta = this.distribuir(r, categoria, qtd);
+      if (falta > 0) {
+         r.estoque.merge(categoria, falta, Integer::sum);
+         if (!this.temBau(r)) {
+            this.avisarSemBau(r);
          }
       }
+      return qtd - falta;
    }
 
    public static int adicionarAoInventario(Inventory inv, Material mat, int qtd) {
@@ -159,154 +173,167 @@ public final class EstoqueBau implements Listener {
    }
 
    public int despejarPendentes(Dados.Reino r) {
-      Inventory inv = this.inventarioBau(r);
-      if (inv == null) {
+      if (r == null || r.npc) {
          return 0;
-      } else {
-         int totalEntrou = 0;
-
-         for (String cat : new ArrayList<>(r.estoque.keySet())) {
-            int pend = r.estoque.getOrDefault(cat, 0);
-            if (pend > 0) {
-               Material mat = materialDaCategoria(cat);
-               if (mat != null) {
-                  int sobra = adicionarAoInventario(inv, mat, pend);
-                  int entrou = pend - sobra;
-                  if (entrou > 0) {
-                     if (sobra <= 0) {
-                        r.estoque.remove(cat);
-                     } else {
-                        r.estoque.put(cat, sobra);
-                     }
-
-                     totalEntrou += entrou;
+      }
+      try {
+         TransferenciaEstoque pendente = this.p.armazem.depositoPendente();
+         if (pendente != null) {
+            return pendente.reino().equals(r.id) ? this.confirmarDeposito(pendente) : 0;
+         }
+         for (Map.Entry<String, Integer> saldo : r.estoque.entrySet()) {
+            Material material = materialDaCategoria(saldo.getKey());
+            if (saldo.getValue() <= 0 || material == null) {
+               continue;
+            }
+            ItemStack item = new ItemStack(material);
+            for (Deposito d : this.paraCategoria(r, saldo.getKey())) {
+               for (Block parte : d.partes()) {
+                  if (!(parte.getState() instanceof Container estado)) {
+                     continue;
                   }
+                  int quantidade = Math.min(saldo.getValue(), InventariosArmazem.capacidade(estado.getSnapshotInventory(), item));
+                  if (quantidade <= 0) {
+                     continue;
+                  }
+                  String id = estado.getPersistentDataContainer().get(this.identidade, PersistentDataType.STRING);
+                  if (id == null) {
+                     id = UUID.randomUUID().toString();
+                     estado.getPersistentDataContainer().set(this.identidade, PersistentDataType.STRING, id);
+                     if (!estado.update(false, false)) {
+                        return 0;
+                     }
+                     // Uma reserva só aponta para uma identidade já salva na região do depósito.
+                     parte.getWorld().save(true);
+                  }
+                  TransferenciaEstoque ordem = new TransferenciaEstoque(UUID.randomUUID(), r.id, r.fundadoEm,
+                     saldo.getKey(), quantidade, parte.getWorld().getUID(), parte.getX(), parte.getY(), parte.getZ(), UUID.fromString(id));
+                  this.p.armazem.reservarDeposito(ordem);
+                  return this.confirmarDeposito(ordem);
                }
             }
          }
+      } catch (IOException | RuntimeException erro) {
+         this.avisarPendente(erro.getMessage());
+      }
+      return 0;
+   }
 
-         if (totalEntrou > 0) {
-            this.p.armazem.salvar();
+   private int confirmarDeposito(TransferenciaEstoque ordem) throws IOException {
+      this.p.armazem.confirmarReservaDeposito();
+      World mundo = Bukkit.getWorld(ordem.mundo());
+      if (mundo == null || !mundo.isChunkLoaded(ordem.x() >> 4, ordem.z() >> 4)) {
+         return 0;
+      }
+      Block bloco = mundo.getBlockAt(ordem.x(), ordem.y(), ordem.z());
+      if (!(bloco.getState() instanceof Container estado)
+         || !ordem.deposito().toString().equals(estado.getPersistentDataContainer().get(this.identidade, PersistentDataType.STRING))) {
+         this.avisarPendente("O depósito reservado foi substituído ou removido. Ordem " + ordem.id());
+         return 0;
+      }
+      if (!ordem.id().toString().equals(estado.getPersistentDataContainer().get(this.ultimoDeposito, PersistentDataType.STRING))) {
+         Dados.Reino r = this.p.armazem.reinos.get(ordem.reino());
+         Material material = materialDaCategoria(ordem.categoria());
+         if (r == null || r.fundadoEm != ordem.fundadoEm() || material == null) {
+            return 0;
          }
+         boolean autorizado = this.paraCategoria(r, ordem.categoria()).stream()
+            .anyMatch(d -> d.partes().contains(bloco));
+         Inventory snapshot = estado.getSnapshotInventory();
+         if (!autorizado || InventariosArmazem.capacidade(snapshot, new ItemStack(material)) < ordem.quantidade()) {
+            this.p.armazem.encerrarDeposito(ordem, true);
+            return 0;
+         }
+         if (adicionarAoInventario(snapshot, material, ordem.quantidade()) != 0) {
+            throw new IOException("O snapshot do depósito perdeu capacidade");
+         }
+         estado.getPersistentDataContainer().set(this.ultimoDeposito, PersistentDataType.STRING, ordem.id().toString());
+         if (!estado.update(false, false)) {
+            return 0;
+         }
+      }
 
-         return totalEntrou;
+      // Conteúdo e recibo ficam no mesmo bloco. A reserva só fecha após o flush do Paper.
+      mundo.save(true);
+      this.p.armazem.encerrarDeposito(ordem, false);
+      return ordem.quantidade();
+   }
+
+   private void avisarPendente(String motivo) {
+      long agora = System.currentTimeMillis();
+      if (agora - this.ultimoAvisoPendente >= 30000L) {
+         this.ultimoAvisoPendente = agora;
+         this.p.getLogger().warning("Estoque pendente: " + motivo);
       }
    }
 
    public Map<String, Integer> conteudoBau(Dados.Reino r) {
-      if (r != null && !r.npc && r.bauEstoque != null && !r.bauEstoque.isBlank()) {
-         Inventory inv = this.inventarioBau(r, false);
-         if (inv == null) {
-            Map<String, Integer> cached = this.cacheBau.get(r.id);
-            if (cached != null) {
-               return new LinkedHashMap<>(cached);
-            }
-
-            inv = this.inventarioBau(r, true);
-            if (inv == null) {
-               return Map.of();
-            }
-         }
-
-         Map<String, Integer> map = new LinkedHashMap<>();
-
-         for (ItemStack it : inv.getContents()) {
-            if (it != null && !it.getType().isAir()) {
-               String cat = Regras.categoria(it.getType().name());
-               if (cat != null) {
-                  map.merge(cat, it.getAmount(), Integer::sum);
-               }
-            }
-         }
-
-         this.cacheBau.put(r.id, new LinkedHashMap<>(map));
-         return map;
-      } else {
-         return Map.of();
-      }
-   }
-
-   @EventHandler
-   public void fechouBau(InventoryCloseEvent e) {
-      if (e.getInventory().getLocation() != null) {
-         Location loc = e.getInventory().getLocation();
-
-         for (Dados.Reino r : this.p.armazem.reinos.values()) {
-            if (!r.npc && r.bauEstoque != null) {
-               Block b = this.blocoBau(r, false);
-               if (b != null && b.getWorld().equals(loc.getWorld()) && b.getLocation().distanceSquared(loc) <= 4.0) {
-                  this.conteudoBau(r);
+      Map<String, Integer> mapa = new LinkedHashMap<>();
+      for (Deposito d : this.inventarios(r, false)) {
+         for (ItemStack item : d.inventario().getContents()) {
+            if (item != null && !item.isEmpty()) {
+               String categoria = Regras.categoria(item.getType().name());
+               if (categoria != null) {
+                  mapa.merge(categoria, item.getAmount(), Integer::sum);
                }
             }
          }
       }
+      return mapa;
    }
 
    public int totalDisponivel(Dados.Reino r, String categoria) {
-      int pend = r.estoque.getOrDefault(categoria, 0);
-      return r.npc ? pend : pend + this.conteudoBau(r).getOrDefault(categoria, 0);
+      return r.estoque.getOrDefault(categoria, 0) + this.conteudoBau(r).getOrDefault(categoria, 0);
    }
 
-   public boolean depositarItem(Dados.Reino r, ItemStack it) {
-      if (r != null && it != null && !it.getType().isAir()) {
-         Inventory inv = this.inventarioBau(r, true);
-         if (inv == null) {
-            return false;
-         } else {
-            Map<Integer, ItemStack> sobra = inv.addItem(it.clone());
-            this.conteudoBau(r);
-            return sobra.isEmpty();
-         }
-      } else {
+   public boolean depositarItem(Dados.Reino r, ItemStack item) {
+      if (r == null || item == null || item.isEmpty()) {
          return false;
       }
+      for (Deposito d : this.paraCategoria(r, Regras.categoria(item.getType().name()))) {
+         if (InventariosArmazem.capacidade(d.inventario(), item) >= item.getAmount()) {
+            return d.inventario().addItem(item.clone()).isEmpty();
+         }
+      }
+      return false;
    }
 
    public boolean temBau(Dados.Reino r) {
-      return r != null && !r.npc && r.bauEstoque != null && !r.bauEstoque.isBlank();
+      return r != null && !r.npc && (r.bauEstoque != null && !r.bauEstoque.isBlank()
+         || this.p.huts != null && this.p.huts.armazens(r).stream().anyMatch(h -> !h.inventarios().isEmpty()));
    }
 
    public int retirar(Dados.Reino r, String categoria, int qtd) {
-      if (r != null && qtd > 0) {
-         int falta = qtd;
-         Inventory inv = this.inventarioBau(r, true);
-         if (inv != null) {
-            for (int i = 0; i < inv.getSize() && falta > 0; i++) {
-               ItemStack it = inv.getItem(i);
-               if (it != null && !it.getType().isAir() && categoria.equals(Regras.categoria(it.getType().name()))) {
-                  int tirar = Math.min(falta, it.getAmount());
-                  if (tirar >= it.getAmount()) {
-                     inv.setItem(i, null);
-                  } else {
-                     it.setAmount(it.getAmount() - tirar);
-                  }
-
-                  falta -= tirar;
-               }
-            }
-
-            this.conteudoBau(r);
-         }
-
-         if (falta > 0) {
-            int pend = r.estoque.getOrDefault(categoria, 0);
-            int tirar = Math.min(falta, pend);
-            if (tirar > 0) {
-               int resto = pend - tirar;
-               if (resto <= 0) {
-                  r.estoque.remove(categoria);
+      if (r == null || qtd <= 0) {
+         return 0;
+      }
+      int falta = qtd;
+      for (Deposito d : this.inventarios(r, false)) {
+         Inventory inv = d.inventario();
+         for (int i = 0; i < inv.getSize() && falta > 0; i++) {
+            ItemStack item = inv.getItem(i);
+            if (item != null && !item.isEmpty() && categoria.equals(Regras.categoria(item.getType().name()))) {
+               int tirar = Math.min(falta, item.getAmount());
+               if (tirar == item.getAmount()) {
+                  inv.setItem(i, null);
                } else {
-                  r.estoque.put(categoria, resto);
+                  item.setAmount(item.getAmount() - tirar);
+                  inv.setItem(i, item);
                }
-
                falta -= tirar;
             }
          }
-
-         return qtd - falta;
-      } else {
-         return 0;
+         if (falta == 0) {
+            return qtd;
+         }
       }
+      int pendente = r.estoque.getOrDefault(categoria, 0);
+      int tirar = Math.min(falta, pendente);
+      if (tirar > 0) {
+         int sobra = pendente - tirar;
+         r.estoque.compute(categoria, (chave, valor) -> sobra == 0 ? null : sobra);
+      }
+      return qtd - falta + tirar;
    }
 
    private void avisarSemBau(Dados.Reino r) {
@@ -328,10 +355,26 @@ public final class EstoqueBau implements Listener {
    }
 
    private void tique() {
-      for (Dados.Reino r : this.p.armazem.reinos.values()) {
-         if (!r.npc && r.bauEstoque != null) {
-            this.p.reinos.recolherParaEstoque(r);
-            this.despejarPendentes(r);
+      TransferenciaEstoque ordem = this.p.armazem.depositoPendente();
+      if (ordem != null) {
+         try {
+            this.confirmarDeposito(ordem);
+         } catch (IOException | RuntimeException erro) {
+            this.avisarPendente(erro.getMessage());
+         }
+         return;
+      }
+
+      List<Dados.Reino> reinos = this.p.armazem.reinos.values().stream().filter(this::temBau).toList();
+      if (reinos.isEmpty()) {
+         return;
+      }
+      // Uma confirmação física por ciclo, com rodízio entre vilas.
+      for (int i = 0; i < reinos.size(); i++) {
+         Dados.Reino r = reinos.get(Math.floorMod(this.cursorVilas++, reinos.size()));
+         this.p.reinos.recolherParaEstoque(r);
+         if (this.despejarPendentes(r) > 0 || this.p.armazem.depositoPendente() != null) {
+            return;
          }
       }
    }
@@ -342,7 +385,7 @@ public final class EstoqueBau implements Listener {
       } else if (a.length <= 1 || !a[1].equalsIgnoreCase("remover")) {
          Block mirado = pl.getTargetBlockExact(6);
          if (mirado == null || !(mirado.getState() instanceof Container) || a.length != 1 && !a[1].equalsIgnoreCase("definir")) {
-            if (r.bauEstoque == null) {
+            if (!this.temBau(r)) {
                pl.sendMessage(Component.text("\ud83d\udce6 " + r.nome + " ainda não tem um Baú de Estoque definido.", NamedTextColor.YELLOW));
                pl.sendMessage(Component.text("Mire em um Baú, Baú Duplo ou Barril dentro da vila e use /reino estoque para definir!", NamedTextColor.GRAY));
                if (!r.estoque.isEmpty()) {
@@ -351,7 +394,7 @@ public final class EstoqueBau implements Listener {
             } else {
                Block b = this.blocoBau(r);
                Map<String, Integer> noBau = this.conteudoBau(r);
-               pl.sendMessage(Component.text("— Baú de Estoque de " + r.nome + " (" + r.bauEstoque + ") —", NamedTextColor.GOLD));
+               pl.sendMessage(Component.text("— Estoque de " + r.nome + " —", NamedTextColor.GOLD));
                pl.sendMessage(Component.text("Itens no baú: " + (noBau.isEmpty() ? "vazio (ou chunk longe)" : noBau.toString()), NamedTextColor.YELLOW));
                if (!r.estoque.isEmpty()) {
                   pl.sendMessage(Component.text("Pendente para entrar no baú (se estiver cheio): " + r.estoque, NamedTextColor.GRAY));
@@ -365,9 +408,11 @@ public final class EstoqueBau implements Listener {
             }
          } else if (!pl.getUniqueId().equals(r.dono)) {
             pl.sendMessage(Component.text("Só o soberano pode definir o Baú de Estoque da vila.", NamedTextColor.RED));
-         } else if (this.p.reinos.reinoEm(mirado.getWorld().getName(), mirado.getX(), mirado.getZ()) != r) {
+         } else if (InventariosArmazem.partes(mirado).isEmpty()
+            || InventariosArmazem.partes(mirado).stream().anyMatch(parte -> !this.armazens.permitido(r, parte))) {
             pl.sendMessage(Component.text("O Baú de Estoque precisa estar dentro do território de " + r.nome + ".", NamedTextColor.RED));
          } else {
+            this.armazens.marcarLegado(r, InventariosArmazem.partes(mirado));
             r.bauEstoque = mirado.getX() + "," + mirado.getY() + "," + mirado.getZ();
             this.p.armazem.salvar();
             this.p.reinos.recolherParaEstoque(r);
@@ -395,7 +440,6 @@ public final class EstoqueBau implements Listener {
          pl.sendMessage(Component.text("Só o soberano pode desvincular o Baú de Estoque.", NamedTextColor.RED));
       } else {
          r.bauEstoque = null;
-         this.cacheBau.remove(r.id);
          this.p.armazem.salvar();
          pl.sendMessage(
             Component.text("Baú de Estoque desvinculado. Mire em outro baú/barril e use /reino estoque para definir um novo.", NamedTextColor.YELLOW)
@@ -403,28 +447,36 @@ public final class EstoqueBau implements Listener {
       }
    }
 
-   @EventHandler(
-      priority = EventPriority.HIGH,
-      ignoreCancelled = true
-   )
-   public void quebrarBau(BlockBreakEvent e) {
+   @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+   public void verificarQuebra(BlockBreakEvent e) {
+      Block b = e.getBlock();
+      if (!(b.getState() instanceof Container recipiente)) {
+         return;
+      }
+      TransferenciaEstoque pendente = this.p.armazem.depositoPendente();
+      if (pendente != null && pendente.mundo().equals(b.getWorld().getUID())
+         && InventariosArmazem.partes(b).stream().anyMatch(parte ->
+            parte.getX() == pendente.x() && parte.getY() == pendente.y() && parte.getZ() == pendente.z())) {
+         e.setCancelled(true);
+         e.getPlayer().sendMessage(Component.text("Este depósito aguarda a confirmação da entrega.", NamedTextColor.YELLOW));
+         return;
+      }
+      Dados.Reino r = this.p.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ());
+      if (r != null && this.armazens.ehVinculado(r, b, recipiente, this.blocoBau(r))
+         && !e.getPlayer().getUniqueId().equals(r.dono) && !e.getPlayer().hasPermission("reinos.admin")) {
+         e.setCancelled(true);
+         e.getPlayer().sendMessage(Component.text("Só o soberano pode quebrar um depósito vinculado.", NamedTextColor.RED));
+      }
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void desvincularQuebra(BlockBreakEvent e) {
       Block b = e.getBlock();
       if (b.getState() instanceof Container) {
          Dados.Reino r = this.p.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ());
-         if (r != null && r.bauEstoque != null) {
-            String coords = b.getX() + "," + b.getY() + "," + b.getZ();
-            if (coords.equals(r.bauEstoque)) {
-               Player pl = e.getPlayer();
-               if (!pl.getUniqueId().equals(r.dono) && !pl.hasPermission("reinos.admin")) {
-                  e.setCancelled(true);
-                  pl.sendMessage(Component.text("Só o soberano pode quebrar o Baú de Estoque de " + r.nome + ".", NamedTextColor.RED));
-               } else {
-                  r.bauEstoque = null;
-                  this.cacheBau.remove(r.id);
-                  this.p.armazem.salvar();
-                  pl.sendMessage(Component.text("Baú de Estoque removido. Mire em outro baú e use /reino estoque para definir um novo.", NamedTextColor.YELLOW));
-               }
-            }
+         if (r != null && b.equals(this.blocoBau(r))) {
+            r.bauEstoque = null;
+            this.p.armazem.salvar();
          }
       }
    }

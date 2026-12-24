@@ -1,5 +1,6 @@
 package br.reinos;
 
+import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent;
 import br.reinos.dados.Armazem;
 import br.reinos.dados.Migracao;
 import br.reinos.menu.Menus;
@@ -190,6 +191,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public PixQr pixQr;
    public Utilidades utilidades;
    public final Set<UUID> aguardandoPack = ConcurrentHashMap.newKeySet();
+   /** Pack enviado e ainda sem nenhuma resposta do cliente. */
+   private final Set<UUID> packSemResposta = ConcurrentHashMap.newKeySet();
 
    @Override
    public void onEnable() {
@@ -735,12 +738,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       boolean var2 = !var6.isBlank();
       if (var2) {
          this.aguardandoPack.add(var3.getUniqueId());
-         var3.setResourcePack(
-            var6,
-            this.servidorPack.sha1(),
-            this.getConfig().getBoolean("pack.obrigatorio", true),
-            Component.text("O REINOS usa um pacote de texturas próprio (acessórios e menus).", NamedTextColor.GOLD)
-         );
+         this.packSemResposta.add(var3.getUniqueId());
+         this.pedirPack(var3, var6);
       }
 
       if (!var5.escolheuOrigem()) {
@@ -774,9 +773,34 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       }
    }
 
+   private void pedirPack(Player pl, String url) {
+      pl.setResourcePack(
+         url,
+         this.servidorPack.sha1(),
+         this.getConfig().getBoolean("pack.obrigatorio", true),
+         Component.text("O REINOS usa um pacote de texturas próprio (acessórios e menus).", NamedTextColor.GOLD)
+      );
+   }
+
+   /**
+    * Na primeira entrada, o cliente 26.3 abre a confirmação do pack junto com a tela de carregamento e a descarta quando o mundo aparece.
+    * Sem resposta até aqui, a janela se perdeu: pede de novo.
+    */
+   @EventHandler
+   public void mundoCarregado(PlayerClientLoadedWorldEvent evento) {
+      Player pl = evento.getPlayer();
+      if (this.packSemResposta.contains(pl.getUniqueId())) {
+         String url = this.servidorPack.url(pl);
+         if (!url.isBlank()) {
+            this.pedirPack(pl, url);
+         }
+      }
+   }
+
    @EventHandler
    public void statusPack(PlayerResourcePackStatusEvent var1) {
       Player var4 = var1.getPlayer();
+      this.packSemResposta.remove(var4.getUniqueId());
       Status var5 = var1.getStatus();
       this.getLogger().info("Pack de " + var4.getName() + ": " + var5);
 
@@ -808,6 +832,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    @EventHandler
    public void saiu(PlayerQuitEvent var1) {
       this.aguardandoPack.remove(var1.getPlayer().getUniqueId());
+      this.packSemResposta.remove(var1.getPlayer().getUniqueId());
       Dados.Jogador var2 = this.armazem.jogadores.get(var1.getPlayer().getUniqueId());
       if (var2 != null) {
          var2.ultimoLogin = this.armazem.agora();

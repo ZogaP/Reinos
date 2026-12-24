@@ -2,6 +2,8 @@ package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
 import br.reinos.dados.ArquivoAtomico;
+import br.reinos.dados.ArquivoDuravel;
+import br.reinos.dados.PremioContrato;
 import br.reinos.modelo.Dados;
 import java.io.File;
 import java.io.IOException;
@@ -32,6 +34,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -54,6 +57,9 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    public long inicioContratoMs = System.currentTimeMillis();
    public final Map<String, Integer> pontosReino = new HashMap<>();
    private final Set<String> abatesDaSemana = new HashSet<>();
+   private PremioContrato premioPendente;
+   private boolean pendenciaConfirmada;
+   private boolean dadosCarregados;
    public String reinoCampeaoId = null;
    private boolean inscricoesAbertas = false;
    private boolean emAndamento = false;
@@ -74,6 +80,8 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
 
    public void iniciar() {
       this.carregar();
+      this.recuperarPagamento();
+      Bukkit.getScheduler().runTaskTimer(this.p, this::recuperarPagamento, 100L, 100L);
       Bukkit.getPluginManager().registerEvents(this, this.p);
       Bukkit.getScheduler().runTaskTimer(this.p, this::tique, 40L, 40L);
    }
@@ -93,7 +101,7 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
 
    private void tique() {
       long agora = System.currentTimeMillis();
-      if (agora - this.inicioContratoMs >= 604800000L) {
+      if (this.premioPendente == null && agora - this.inicioContratoMs >= DURACAO_SEMANA_MS) {
          this.encerrarEGirarContrato();
       }
 
@@ -112,10 +120,20 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    }
 
    public void encerrarEGirarContrato() {
+      if (!Bukkit.isPrimaryThread()) {
+         throw new IllegalStateException("O fechamento do contrato deve rodar na thread principal");
+      }
+      if (!this.dadosCarregados || this.premioPendente != null) {
+         return;
+      }
+
       String vencId = this.pontosReino
          .entrySet()
          .stream()
-         .filter(e -> this.p.armazem.reinos.containsKey(e.getKey()) && e.getValue() > 0)
+         .filter(e -> {
+            Dados.Reino reino = this.p.armazem.reinos.get(e.getKey());
+            return reino != null && !reino.npc && e.getValue() > 0;
+         })
          .max(Entry.comparingByValue())
          .map(Entry::getKey)
          .orElse(null);
@@ -128,27 +146,34 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
       this.contratoAtual = vals[(anterior.ordinal() + 1) % vals.length];
       this.inicioContratoMs = System.currentTimeMillis();
       if (vencId != null) {
+         Dados.Reino venc = this.p.armazem.reinos.get(vencId);
          this.reinoCampeaoId = vencId;
+         this.premioPendente = new PremioContrato(UUID.randomUUID(), vencId, venc.fundadoEm, PREMIO_CONTRATO);
+         this.pendenciaConfirmada = false;
       }
       this.pontosReino.clear();
       this.abatesDaSemana.clear();
-      // Consome a rodada antes de creditar o tesouro, que é salvo em outro arquivo.
-      if (!this.gravar()) {
+      try {
+         this.gravarEstado(this.premioPendente != null);
+         this.pendenciaConfirmada = this.premioPendente != null;
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         this.p.getLogger().log(Level.WARNING, "Fechamento do contrato aguarda confirmação da gravação", erro);
+         return;
+      } catch (IOException erro) {
          this.contratoAtual = anterior;
          this.inicioContratoMs = inicioAnterior;
          this.reinoCampeaoId = campeaoAnterior;
          this.pontosReino.putAll(pontosAnteriores);
          this.abatesDaSemana.addAll(abatesAnteriores);
+         this.premioPendente = null;
+         this.p.getLogger().log(Level.WARNING, "Falha ao salvar o fechamento do contrato", erro);
          return;
       }
+
       if (vencId != null) {
-         Dados.Reino venc = this.p.armazem.reinos.get(vencId);
-         venc.tesouro += PREMIO_CONTRATO;
-         this.p.armazem.salvar();
-         Bukkit.broadcast(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.GOLD));
-         Bukkit.broadcast(Component.text(" \ud83c\udfc6 CONTRATO SEMANAL ENCERRADO: " + anterior.titulo + "!", NamedTextColor.GOLD));
-         Bukkit.broadcast(Component.text(" ★ Reino Campeão: " + venc.nome + " (+1500 coroas no tesouro)!", NamedTextColor.YELLOW));
-         Bukkit.broadcast(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.GOLD));
+         Bukkit.broadcast(Component.text("🏆 Contrato encerrado: " + anterior.titulo + ". Reino campeão: "
+            + this.p.armazem.reinos.get(vencId).nome + "!", NamedTextColor.GOLD));
+         this.recuperarPagamento();
       }
 
       Bukkit.broadcast(
@@ -163,12 +188,38 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
       );
    }
 
+   private void recuperarPagamento() {
+      PremioContrato premio = this.premioPendente;
+      if (premio == null) {
+         return;
+      }
+      try {
+         if (!this.pendenciaConfirmada) {
+            this.gravarEstado(true);
+            this.pendenciaConfirmada = true;
+         }
+         this.p.armazem.creditarPremioContrato(premio);
+         this.premioPendente = null;
+         try {
+            this.gravarEstado(true);
+         } catch (IOException erro) {
+            this.premioPendente = premio;
+            throw erro;
+         }
+         this.pendenciaConfirmada = false;
+         Bukkit.broadcast(Component.text("Prêmio do contrato creditado ao reino " + premio.reino() + " (+"
+            + premio.coroas() + " coroas no tesouro).", NamedTextColor.YELLOW));
+      } catch (IOException erro) {
+         this.p.getLogger().log(Level.WARNING, "Prêmio do contrato pendente: " + premio.id(), erro);
+      }
+   }
+
    @EventHandler(
       priority = EventPriority.MONITOR,
       ignoreCancelled = true
    )
    public void abateMonstro(EntityDeathEvent e) {
-      if (this.contratoAtual != TipoContrato.CACADA || System.currentTimeMillis() - this.inicioContratoMs >= DURACAO_SEMANA_MS
+      if (!this.dadosCarregados || this.contratoAtual != TipoContrato.CACADA || System.currentTimeMillis() - this.inicioContratoMs >= DURACAO_SEMANA_MS
          || !(e.getEntity() instanceof Monster monstro) || !(e.getDamageSource().getCausingEntity() instanceof Player jogador)
          || jogador.getGameMode() != GameMode.SURVIVAL && jogador.getGameMode() != GameMode.ADVENTURE) {
          return;
@@ -430,7 +481,17 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
 
    private void carregar() {
       if (this.arquivo.exists()) {
-         YamlConfiguration y = YamlConfiguration.loadConfiguration(this.arquivo);
+         YamlConfiguration y = new YamlConfiguration();
+         try {
+            y.load(this.arquivo);
+            String id = y.getString("premioPendente.id");
+            if (y.contains("premioPendente")) {
+               this.premioPendente = PremioContrato.ler(UUID.fromString(id), y.getConfigurationSection("premioPendente"));
+            }
+         } catch (IOException | InvalidConfigurationException | IllegalArgumentException | NullPointerException erro) {
+            this.p.getLogger().log(Level.SEVERE, "Falha ao carregar contratos.yml. Fechamento e gravação suspensos.", erro);
+            return;
+         }
 
          try {
             this.contratoAtual = ContratosTorneio.TipoContrato.valueOf(y.getString("atual", "CACADA"));
@@ -452,6 +513,7 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
             }
          }
       }
+      this.dadosCarregados = true;
    }
 
    public void salvar() {
@@ -459,10 +521,28 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    }
 
    private boolean gravar() {
+      try {
+         this.gravarEstado(this.premioPendente != null);
+         return true;
+      } catch (IOException erro) {
+         this.p.getLogger().log(Level.WARNING, "Falha ao salvar o contrato semanal", erro);
+         return false;
+      }
+   }
+
+   private void gravarEstado(boolean duravel) throws IOException {
+      if (!this.dadosCarregados) {
+         throw new IOException("contratos.yml precisa ser carregado antes de gravar");
+      }
       YamlConfiguration y = new YamlConfiguration();
       y.set("atual", this.contratoAtual.name());
       y.set("inicioMs", this.inicioContratoMs);
       y.set("campeao", this.reinoCampeaoId);
+      if (this.premioPendente != null) {
+         ConfigurationSection pendente = y.createSection("premioPendente");
+         pendente.set("id", this.premioPendente.id().toString());
+         this.premioPendente.gravar(pendente);
+      }
       if (!this.abatesDaSemana.isEmpty()) {
          y.set("abates", this.abatesDaSemana.stream().sorted().toList());
       }
@@ -471,12 +551,10 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
          y.set("pontos." + e.getKey(), e.getValue());
       }
 
-      try {
+      if (duravel) {
+         ArquivoDuravel.salvar(y, this.arquivo);
+      } else {
          ArquivoAtomico.salvar(y, this.arquivo);
-         return true;
-      } catch (IOException e) {
-         this.p.getLogger().log(Level.WARNING, "Falha ao salvar o contrato semanal", e);
-         return false;
       }
    }
 
@@ -515,7 +593,12 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
             s.sendMessage(Component.text("Apenas administradores.", NamedTextColor.RED));
             return true;
          } else {
-            this.encerrarEGirarContrato();
+            this.recuperarPagamento();
+            if (this.premioPendente != null) {
+               s.sendMessage(Component.text("O prêmio da rodada anterior ainda aguarda confirmação.", NamedTextColor.YELLOW));
+            } else {
+               this.encerrarEGirarContrato();
+            }
             return true;
          }
       } else if (args.length == 0) {

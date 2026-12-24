@@ -812,21 +812,58 @@ public final class Trabalho implements Listener {
          || m == Material.DIRT;
    }
 
+   private static final List<BlockFace> VIZINHOS_PEDREIRA = List.of(
+      BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST);
+
+   private boolean extracaoSegura(Dados.Reino reino, Block bloco, Location morador) {
+      Location alvo = bloco.getLocation();
+      World mundo = bloco.getWorld();
+      if (!cavavel(bloco.getType()) || !this.alvoValidoParaAtividade(reino, "minerador", alvo)
+         || Evolucao.dentroDeCasaPrivada(reino, bloco.getX(), bloco.getZ())
+         || this.p.construtor.alteradoPorJogador(bloco) || this.p.construtor.protegidoDaColeta(bloco)
+         || this.p.huts != null && this.p.huts.emAreaDePosto(reino, bloco)) {
+         return false;
+      }
+      if (morador != null && morador.getBlockX() == bloco.getX() && morador.getBlockZ() == bloco.getZ()
+         && morador.getBlockY() - 1 == bloco.getY()) {
+         return false;
+      }
+      for (BlockFace face : VIZINHOS_PEDREIRA) {
+         int x = bloco.getX() + face.getModX();
+         int y = bloco.getY() + face.getModY();
+         int z = bloco.getZ() + face.getModZ();
+         if (y < mundo.getMinHeight() || y >= mundo.getMaxHeight() || !mundo.isChunkLoaded(x >> 4, z >> 4)) {
+            return false;
+         }
+         Material vizinho = mundo.getBlockAt(x, y, z).getType();
+         if (vizinho == Material.LAVA || face == BlockFace.UP && vizinho.hasGravity()) {
+            return false;
+         }
+      }
+      return true;
+   }
+
    private Block blocoPedreira(Dados.Reino r, Location perto) {
       int[] q = this.pedreira(r);
       boolean fora = apenasFora(r, "minerador");
-      if (q != null) {
-         World w = this.centro(r).getWorld();
+      Location centro = this.centro(r);
+      if (q != null && !fora && centro != null && centro.getWorld() != null) {
+         World w = centro.getWorld();
          boolean algumCavavelNaPedreira = false;
+         boolean pedreiraCarregada = true;
 
-         for (int y = q[1]; y >= r.pedreiraFundo; y--) {
+         for (int y = Math.min(q[1], w.getMaxHeight() - 1); y >= Math.max(r.pedreiraFundo, w.getMinHeight()); y--) {
             Block melhor = null;
             double md = Double.MAX_VALUE;
 
             for (int x = q[0]; x < q[0] + 7; x++) {
                for (int z = q[2]; z < q[2] + 7; z++) {
+                  if (!w.isChunkLoaded(x >> 4, z >> 4)) {
+                     pedreiraCarregada = false;
+                     continue;
+                  }
                   Block b = w.getBlockAt(x, y, z);
-                  if (cavavel(b.getType()) && this.alvoValidoParaAtividade(r, "minerador", b.getLocation())) {
+                  if (this.extracaoSegura(r, b, perto)) {
                      algumCavavelNaPedreira = true;
                      if (!this.inalcancavel(b.getLocation()) && !this.alvosReservados.contains(b.getLocation())) {
                         double d = perto == null ? 0.0 : b.getLocation().distanceSquared(perto);
@@ -845,20 +882,12 @@ public final class Trabalho implements Listener {
             // Se toda esta camada estava em inalcancaveis, continua para a próxima camada disponível
          }
 
-         if (r.npc && !fora && !algumCavavelNaPedreira) {
-            for (int var17 = r.pedreiraFundo; var17 < q[1]; var17++) {
-               for (int x = q[0]; x < q[0] + 7; x++) {
-                  for (int zx = q[2]; zx < q[2] + 7; zx++) {
-                     w.getBlockAt(x, var17, zx).setType((x + var17 + zx) % 11 == 0 ? Material.IRON_ORE : Material.STONE, false);
-                  }
-               }
-            }
-         } else {
+         if (pedreiraCarregada) {
             long agora = System.currentTimeMillis();
             if (deveAvisarPedreiraEsgotada(r.npc, fora, algumCavavelNaPedreira, this.avisoPedreiraEsgotada.getOrDefault(r.id, 0L), agora)) {
                this.avisoPedreiraEsgotada.put(r.id, agora);
                Component msg = Component.text(
-                  "⛏ A pedreira de " + r.nome + " chegou ao fundo! Use /reino trabalho minerador fora ou amplie a área para os mineradores continuarem.",
+                  "⛏ A pedreira de " + r.nome + " está sem blocos seguros. Revise a área ou use /reino trabalho minerador fora.",
                   NamedTextColor.YELLOW
                );
                for (UUID u : r.membros) {
@@ -898,9 +927,7 @@ public final class Trabalho implements Listener {
          int y0 = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
          for (int y = y0; y >= Math.max(w.getMinHeight() + 1, y0 - 4); y--) {
             Block b = w.getBlockAt(x, y, z);
-            if (ehRochaExterna(b.getType())
-               && this.alvoValidoParaAtividade(r, "minerador", b.getLocation())
-               && !this.arvoreProtegida(b)
+            if (ehRochaExterna(b.getType()) && this.extracaoSegura(r, b, perto)
                && !this.inalcancavel(b.getLocation())
                && !this.alvosReservados.contains(b.getLocation())) {
                double d = perto == null ? 0.0 : b.getLocation().distanceSquared(perto);
@@ -1358,6 +1385,11 @@ public final class Trabalho implements Listener {
 
    private void executar(Dados.Reino r, Mob m, Trabalho.Tarefa t) {
       Location alvo = t.presa != null ? t.presa.getLocation() : t.alvo;
+      if (t.tipo == Tipo.PEDREIRA && (!m.getWorld().equals(alvo.getWorld())
+         || !m.getWorld().isChunkLoaded(alvo.getBlockX() >> 4, alvo.getBlockZ() >> 4))) {
+         this.abandonar(m, t, Motivo.INDISPONIVEL);
+         return;
+      }
       boolean tritao = this.tritao(r);
       boolean colheitaTritao = tritao && (t.tipo == Trabalho.Tipo.COLHEITA || t.tipo == Trabalho.Tipo.ALGA);
       boolean postoTritao = colheitaTritao || tritao && (t.tipo == Trabalho.Tipo.PEDREIRA || t.tipo == Trabalho.Tipo.FORJA);
@@ -1479,7 +1511,7 @@ public final class Trabalho implements Listener {
          case COLHEITA -> this.madura(alvo, false) && (!this.tritao(reino) || this.canteiroTritao(reino, alvo));
          case FRUTO -> this.madura(alvo, true);
          case ALGA -> alvo.getType() == Material.KELP && alvo.getRelative(BlockFace.DOWN).getType() == Material.KELP_PLANT;
-         case PEDREIRA -> cavavel(alvo.getType()) && !this.arvoreProtegida(alvo);
+         case PEDREIRA -> this.extracaoSegura(reino, alvo, morador.getLocation());
          case CACA -> t.presa != null && t.presa.isValid();
          case FORJA -> ehBlocoForja(alvo.getType());
          case ESPIAR -> true;

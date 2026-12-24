@@ -1,4 +1,7 @@
 import br.reinos.ReinosPlugin;
+import br.reinos.colonia.Area;
+import br.reinos.colonia.Hut;
+import br.reinos.colonia.RegistroHuts;
 import br.reinos.modelo.Dados;
 import br.reinos.servico.EstoqueBau;
 import br.reinos.servico.Utilidades;
@@ -29,6 +32,8 @@ import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
@@ -51,10 +56,13 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
    private final boolean mineracao = Boolean.getBoolean("reinos.teste.mineracao");
    private final boolean paredeFixa = Boolean.getBoolean("reinos.teste.paredeFixa");
    private final boolean misto = Boolean.getBoolean("reinos.teste.misto");
+   private final boolean pedreiraSegura = Boolean.getBoolean("reinos.teste.pedreiraSegura");
    private final int comprimento = Math.max(103, this.quantidade / 5 * 10 + 3);
    private final List<Block> parede = new ArrayList<>();
    private final List<Block> toras = new ArrayList<>();
    private final List<Block> minerios = new ArrayList<>();
+   private final List<Block> mineriosProtegidos = new ArrayList<>();
+   private Block protegidoDuranteTarefa;
    private Map<Trabalho.Motivo, Long> motivosInicio = Map.of();
    private ReinosPlugin plugin;
    private World mundo;
@@ -109,6 +117,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
          this.plugin.armazem.reinos.put(this.reino.id, this.reino);
          this.fazenda();
          this.prepararCache();
+         if (this.pedreiraSegura) this.prepararPedreiraSegura();
          if (this.mineracao) this.configurarMineracao();
 
          Bukkit.getScheduler().runTaskLater(this, () -> {
@@ -136,6 +145,61 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       this.tarefas = (Map<UUID, ?>)campoTarefas.get(this.plugin.trabalho);
    }
 
+   private void prepararPedreiraSegura() throws ReflectiveOperationException {
+      if (!this.misto) throw new IllegalStateException("a pedreira segura requer o cenário misto");
+      Block colocado = this.minerios.get(0);
+      this.marcarComoColocado(colocado);
+      Block lava = this.minerios.get(2);
+      lava.getRelative(0, 1, 0).setType(Material.LAVA, false);
+      for (var face : List.of(org.bukkit.block.BlockFace.NORTH, org.bukkit.block.BlockFace.SOUTH,
+         org.bukkit.block.BlockFace.WEST, org.bukkit.block.BlockFace.EAST)) {
+         lava.getRelative(0, 1, 0).getRelative(face).setType(Material.GLASS, false);
+      }
+      Block areia = this.minerios.get(4);
+      areia.getRelative(0, 1, 0).setType(Material.SAND, false);
+      Block noPosto = this.minerios.get(6);
+      var registro = this.plugin.huts.getClass().getDeclaredField("registro");
+      registro.setAccessible(true);
+      int x = noPosto.getX(), y = noPosto.getY(), z = noPosto.getZ();
+      ((RegistroHuts)registro.get(this.plugin.huts)).registrar(new Hut("sonda-posto", REINO, this.mundo.getName(),
+         Hut.Tipo.RESIDENCIA, x, y, z, 1, Area.entre(x, y, z, x, y + 1, z), List.of(), List.of()));
+      this.mineriosProtegidos.addAll(List.of(colocado, lava, areia, noPosto));
+
+      var procurar = Trabalho.class.getDeclaredMethod("blocoPedreira", Dados.Reino.class, Location.class);
+      procurar.setAccessible(true);
+      int longe = 200_000;
+      var descarregada = new Dados.Reino("pedreira-fora-da-simulacao", "Sonda de chunk");
+      descarregada.npc = true;
+      descarregada.mundo = this.mundo.getName();
+      descarregada.x = descarregada.z = longe;
+      descarregada.y = descarregada.pedreiraFundo = Y - 1;
+      descarregada.pedreira = longe + "," + Y + "," + longe;
+      if (this.mundo.isChunkLoaded(longe >> 4, longe >> 4)
+         || procurar.invoke(this.plugin.trabalho, descarregada, null) != null
+         || this.mundo.isChunkLoaded(longe >> 4, longe >> 4)) {
+         throw new IllegalStateException("a busca da pedreira carregou um chunk");
+      }
+      int xVazio = X + 47, zVazio = Z + 48;
+      Block estrutura = this.mundo.getBlockAt(xVazio, Y - 1, zVazio);
+      estrutura.setType(Material.BRICKS, false);
+      var esgotada = new Dados.Reino("pedreira-esgotada", "Sonda de esgotamento");
+      esgotada.npc = true;
+      esgotada.mundo = this.mundo.getName();
+      esgotada.x = xVazio;
+      esgotada.z = zVazio;
+      esgotada.y = Y;
+      esgotada.pedreiraFundo = Y - 1;
+      esgotada.pedreira = xVazio + "," + Y + "," + zVazio;
+      if (procurar.invoke(this.plugin.trabalho, esgotada, null) != null || estrutura.getType() != Material.BRICKS) {
+         throw new IllegalStateException("a consulta da pedreira esgotada alterou uma estrutura");
+      }
+   }
+
+   private void marcarComoColocado(Block bloco) {
+      this.plugin.construtor.colocado(new BlockPlaceEvent(
+         bloco, bloco.getState(), bloco, new ItemStack(bloco.getType()), null, true, EquipmentSlot.HAND));
+   }
+
    private void observarSaidas() throws ReflectiveOperationException {
       Map<UUID, Location> atual = new HashMap<>();
       for (UUID id : this.cidadaos) {
@@ -147,6 +211,13 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
             campo.setAccessible(true);
             alvo = (Location)campo.get(tarefa);
             atual.put(id, alvo);
+            if (this.pedreiraSegura && this.protegidoDuranteTarefa == null) {
+               Block bloco = alvo.getBlock();
+               if (this.minerios.contains(bloco) && !this.mineriosProtegidos.contains(bloco)) {
+                  this.marcarComoColocado(bloco);
+                  this.protegidoDuranteTarefa = bloco;
+               }
+            }
          }
          if (anterior != null && !anterior.equals(alvo) && anterior.getBlock().getBlockData() instanceof Ageable idade
             && idade.getAge() == idade.getMaximumAge()) {
@@ -288,6 +359,14 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       int ferro = this.plugin.estoqueBau.totalDisponivel(this.reino, "ferro");
       long torasRemovidas = this.toras.stream().filter(b -> b.getType() != Material.OAK_LOG).count();
       long mineriosRemovidos = this.minerios.stream().filter(b -> b.getType() != Material.IRON_ORE).count();
+      if (this.pedreiraSegura) {
+         if (this.protegidoDuranteTarefa == null || this.protegidoDuranteTarefa.getType() != Material.IRON_ORE
+            || this.mineriosProtegidos.stream().anyMatch(b -> b.getType() != Material.IRON_ORE)
+            || mineriosRemovidos == 0 || mineriosRemovidos != ferro) {
+            throw new IllegalStateException("a pedreira rompeu proteção, deixou de produzir ou divergiu do saldo de ferro");
+         }
+         getLogger().info("PEDREIRA_SEGURA_PASS quatro proteções iniciais, uma durante tarefa, esgotamento e chunk descarregado. Ferro=" + ferro);
+      }
       var novosMotivos = new java.util.EnumMap<Trabalho.Motivo, Long>(Trabalho.Motivo.class);
       this.plugin.trabalho.diagnostico().forEach((motivo, total) -> novosMotivos.put(motivo, total - this.motivosInicio.getOrDefault(motivo, 0L)));
       getLogger().info(String.format(Locale.ROOT,

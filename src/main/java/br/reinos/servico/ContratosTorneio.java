@@ -1,6 +1,7 @@
 package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
+import br.reinos.dados.ArquivoAtomico;
 import br.reinos.modelo.Dados;
 import java.io.File;
 import java.io.IOException;
@@ -8,12 +9,15 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -49,6 +53,7 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    public ContratosTorneio.TipoContrato contratoAtual = ContratosTorneio.TipoContrato.CACADA;
    public long inicioContratoMs = System.currentTimeMillis();
    public final Map<String, Integer> pontosReino = new HashMap<>();
+   private final Set<String> abatesDaSemana = new HashSet<>();
    public String reinoCampeaoId = null;
    private boolean inscricoesAbertas = false;
    private boolean emAndamento = false;
@@ -114,22 +119,38 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
          .max(Entry.comparingByValue())
          .map(Entry::getKey)
          .orElse(null);
+      TipoContrato anterior = this.contratoAtual;
+      long inicioAnterior = this.inicioContratoMs;
+      String campeaoAnterior = this.reinoCampeaoId;
+      Map<String, Integer> pontosAnteriores = new HashMap<>(this.pontosReino);
+      Set<String> abatesAnteriores = new HashSet<>(this.abatesDaSemana);
+      TipoContrato[] vals = TipoContrato.values();
+      this.contratoAtual = vals[(anterior.ordinal() + 1) % vals.length];
+      this.inicioContratoMs = System.currentTimeMillis();
+      if (vencId != null) {
+         this.reinoCampeaoId = vencId;
+      }
+      this.pontosReino.clear();
+      this.abatesDaSemana.clear();
+      // Consome a rodada antes de creditar o tesouro, que é salvo em outro arquivo.
+      if (!this.gravar()) {
+         this.contratoAtual = anterior;
+         this.inicioContratoMs = inicioAnterior;
+         this.reinoCampeaoId = campeaoAnterior;
+         this.pontosReino.putAll(pontosAnteriores);
+         this.abatesDaSemana.addAll(abatesAnteriores);
+         return;
+      }
       if (vencId != null) {
          Dados.Reino venc = this.p.armazem.reinos.get(vencId);
-         this.reinoCampeaoId = vencId;
-         venc.tesouro += 1500.0;
+         venc.tesouro += PREMIO_CONTRATO;
          this.p.armazem.salvar();
          Bukkit.broadcast(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.GOLD));
-         Bukkit.broadcast(Component.text(" \ud83c\udfc6 CONTRATO SEMANAL ENCERRADO: " + this.contratoAtual.titulo + "!", NamedTextColor.GOLD));
+         Bukkit.broadcast(Component.text(" \ud83c\udfc6 CONTRATO SEMANAL ENCERRADO: " + anterior.titulo + "!", NamedTextColor.GOLD));
          Bukkit.broadcast(Component.text(" ★ Reino Campeão: " + venc.nome + " (+1500 coroas no tesouro)!", NamedTextColor.YELLOW));
          Bukkit.broadcast(Component.text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", NamedTextColor.GOLD));
       }
 
-      ContratosTorneio.TipoContrato[] vals = ContratosTorneio.TipoContrato.values();
-      this.contratoAtual = vals[(this.contratoAtual.ordinal() + 1) % vals.length];
-      this.inicioContratoMs = System.currentTimeMillis();
-      this.pontosReino.clear();
-      this.salvar();
       Bukkit.broadcast(
          Component.text(
             "\ud83d\udcdc Novo Contrato Semanal iniciado: "
@@ -147,8 +168,25 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
       ignoreCancelled = true
    )
    public void abateMonstro(EntityDeathEvent e) {
-      if (e.getEntity() instanceof Monster && e.getEntity().getKiller() != null) {
-         this.registrarProgresso(e.getEntity().getKiller(), ContratosTorneio.TipoContrato.CACADA, 1);
+      if (this.contratoAtual != TipoContrato.CACADA || System.currentTimeMillis() - this.inicioContratoMs >= DURACAO_SEMANA_MS
+         || !(e.getEntity() instanceof Monster monstro) || !(e.getDamageSource().getCausingEntity() instanceof Player jogador)
+         || jogador.getGameMode() != GameMode.SURVIVAL && jogador.getGameMode() != GameMode.ADVENTURE) {
+         return;
+      }
+      Dados.Reino reino = this.p.armazem.reinoDe(jogador.getUniqueId());
+      String abate = monstro.getUniqueId().toString();
+      if (reino == null || reino.npc || !this.abatesDaSemana.add(abate)) {
+         return;
+      }
+      Integer anterior = this.pontosReino.get(reino.id);
+      this.pontosReino.merge(reino.id, 1, Integer::sum);
+      if (!this.gravar()) {
+         this.abatesDaSemana.remove(abate);
+         if (anterior == null) {
+            this.pontosReino.remove(reino.id);
+         } else {
+            this.pontosReino.put(reino.id, anterior);
+         }
       }
    }
 
@@ -402,6 +440,10 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
 
          this.inicioContratoMs = y.getLong("inicioMs", System.currentTimeMillis());
          this.reinoCampeaoId = y.getString("campeao", null);
+         this.abatesDaSemana.clear();
+         if (this.contratoAtual == TipoContrato.CACADA) {
+            this.abatesDaSemana.addAll(y.getStringList("abates"));
+         }
          this.pontosReino.clear();
          ConfigurationSection sec = y.getConfigurationSection("pontos");
          if (sec != null) {
@@ -413,18 +455,28 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    }
 
    public void salvar() {
+      this.gravar();
+   }
+
+   private boolean gravar() {
       YamlConfiguration y = new YamlConfiguration();
       y.set("atual", this.contratoAtual.name());
       y.set("inicioMs", this.inicioContratoMs);
       y.set("campeao", this.reinoCampeaoId);
+      if (!this.abatesDaSemana.isEmpty()) {
+         y.set("abates", this.abatesDaSemana.stream().sorted().toList());
+      }
 
       for (Entry<String, Integer> e : this.pontosReino.entrySet()) {
          y.set("pontos." + e.getKey(), e.getValue());
       }
 
       try {
-         y.save(this.arquivo);
-      } catch (IOException var4) {
+         ArquivoAtomico.salvar(y, this.arquivo);
+         return true;
+      } catch (IOException e) {
+         this.p.getLogger().log(Level.WARNING, "Falha ao salvar o contrato semanal", e);
+         return false;
       }
    }
 

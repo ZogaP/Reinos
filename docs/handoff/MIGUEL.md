@@ -1,5 +1,13 @@
 # Handoff de Miguel
 
+## Hunts Evolution R0.1 — 24/12/2026, 10h10 BRT
+
+- **Responsável e base** — Miguel, `feat/miguel-hunts-r01`, commit-base `c721d1adfb154aed65e5d0f30afb4a8cb68da196`. Código `63d47f671f58d8c95268a74f8a12b21a858eeb4e`, [PR #16](https://github.com/ZogaP/Reinos/pull/16) em rascunho, sem Issue associada. O [PR #15](https://github.com/ZogaP/Reinos/pull/15) segue independente desta entrega.
+- **Escopo** — Auditar objetivos, dificuldade, prêmio, placar e caçadores. Endurecer a pontuação semanal e manter o formato legado de `contratos.yml`. O código alterado está em `ContratosTorneio.java` e a sonda Paper está em `testes/paper/`. A [auditoria e o desenho técnico](../HUNTS_R01.md) registram também o futuro contrato vanilla e a integração com as criaturas e equipamentos do Renaissance.
+- **Validação** — Compilação local dos dois plugins com Java 25 e 108/108 testes JUnit. Paper 26.3 build 273 descartável, três inicializações. O placar legado começou em 3 e chegou a 5 após um golpe direto e um projétil. Criativo, ambiente, causador NPC e presa passiva foram rejeitados. A falha de gravação simulada preservou o placar. O reinício barrou o mesmo UUID e aceitou a tentativa recuperada. O segundo reinício preservou o campeão e o prêmio único de 1.500 coroas. A sonda usa eventos Bukkit controlados, com alvos reais e jogador simulado.
+- **CI** — O workflow do [commit de código](https://github.com/ZogaP/Reinos/actions/runs/51591815925) passou.
+- **Pendências e continuação** — Alinhar com Felipe a reserva de presas, a recuperação de rotas e o crédito só após morte confirmada em `Trabalho`, que também está no [PR #12](https://github.com/ZogaP/Reinos/pull/12). Para recompensas garantidas mesmo com queda entre os dois arquivos, registrar o identificador do pagamento junto do saldo do tesouro. Próximo incremento independente é o piloto de um contrato com espécie vanilla, objetivo curto e dificuldade explícita. Produção preservada.
+
 ## Incidente dos NPCs do Aquário em 23/12/2026
 
 - **Fechamento** — 23/12/2026, 18h07 BRT (UTC−03).

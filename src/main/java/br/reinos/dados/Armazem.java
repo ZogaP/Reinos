@@ -10,6 +10,7 @@ import br.reinos.servico.AmbienteBase;
 import br.reinos.servico.VariacaoBase;
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Logger;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 public final class Armazem {
@@ -28,6 +30,8 @@ public final class Armazem {
    public final List<Dados.Espiao> espioes = new ArrayList<>();
    private final File pasta;
    private final Logger log;
+   private final Map<UUID, PremioContrato> recibosContratos = new LinkedHashMap<>();
+   private boolean dadosCarregados = true;
    public long deslocamento;
    public double coroasIniciais = 300.0;
 
@@ -106,14 +110,35 @@ public final class Armazem {
       return this.reinos.values().stream().filter(r -> !r.npc).mapToInt(r -> r.nivel).max().orElse(1);
    }
 
-   public void carregar() {
+   public synchronized void carregar() {
+      this.dadosCarregados = false;
       this.pasta.mkdirs();
+      File arquivo = new File(this.pasta, "dados.yml");
+      YamlConfiguration y = new YamlConfiguration();
+      if (arquivo.exists()) {
+         try {
+            y.load(arquivo);
+         } catch (IOException erro) {
+            throw new UncheckedIOException("Falha ao carregar dados.yml", erro);
+         } catch (InvalidConfigurationException erro) {
+            throw new IllegalStateException("dados.yml inválido", erro);
+         }
+      }
+      this.recibosContratos.clear();
+      ConfigurationSection recibos = y.getConfigurationSection("recibosContratos");
+      if (recibos != null) {
+         for (String id : recibos.getKeys(false)) {
+            UUID uuid = UUID.fromString(id);
+            this.recibosContratos.put(uuid, PremioContrato.ler(uuid, recibos.getConfigurationSection(id)));
+         }
+      } else if (y.contains("recibosContratos")) {
+         throw new IllegalStateException("Recibos de contratos inválidos em dados.yml");
+      }
       this.jogadores.clear();
       this.reinos.clear();
       this.casamentos.clear();
       this.tratados.clear();
       this.espioes.clear();
-      YamlConfiguration y = YamlConfiguration.loadConfiguration(new File(this.pasta, "dados.yml"));
       this.deslocamento = y.getLong("relogio.deslocamento", 0L);
       ConfigurationSection js = y.getConfigurationSection("jogadores");
       if (js != null) {
@@ -331,13 +356,58 @@ public final class Armazem {
          this.espioes.add(ex);
       }
 
+      this.dadosCarregados = true;
       this.log
          .info("REINOS: " + this.jogadores.size() + " jogadores, " + this.reinos.size() + " reinos, " + this.casamentos.size() + " casamentos carregados.");
    }
 
-   public void salvar() {
+   public synchronized void salvar() {
+      try {
+         this.gravarDados();
+      } catch (IOException erro) {
+         this.log.severe("REINOS: falha ao salvar dados: " + erro.getMessage());
+      }
+   }
+
+   /** Chamado na thread principal, em ordem com os demais débitos e créditos do tesouro. */
+   public synchronized void creditarPremioContrato(PremioContrato premio) throws IOException {
+      PremioContrato recibo = this.recibosContratos.get(premio.id());
+      if (recibo != null) {
+         if (!recibo.equals(premio)) {
+            throw new IOException("Recibo divergente para o prêmio " + premio.id());
+         }
+         // Confirma também a substituição anterior que pode ter falhado ao sincronizar o diretório.
+         this.gravarDados();
+         return;
+      }
+
+      Dados.Reino reino = this.reinos.get(premio.reino());
+      if (reino == null || reino.npc || reino.fundadoEm != premio.fundadoEm()) {
+         throw new IOException("Reino original indisponível para o prêmio " + premio.id());
+      }
+
+      double antes = reino.tesouro;
+      reino.tesouro += premio.coroas();
+      this.recibosContratos.put(premio.id(), premio);
+      try {
+         this.gravarDados();
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         // O arquivo novo já está visível. Preserva o par saldo/recibo para a próxima tentativa.
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         reino.tesouro = antes;
+         this.recibosContratos.remove(premio.id());
+         throw erro;
+      }
+   }
+
+   private void gravarDados() throws IOException {
+      if (!this.dadosCarregados) {
+         throw new IOException("dados.yml precisa ser carregado antes de gravar");
+      }
       YamlConfiguration y = new YamlConfiguration();
       y.set("relogio.deslocamento", this.deslocamento);
+      this.recibosContratos.forEach((id, premio) -> premio.gravar(y.createSection("recibosContratos." + id)));
 
       for (Dados.Jogador jogador : this.jogadores.values()) {
          String string = "jogadores." + jogador.id + ".";
@@ -527,10 +597,11 @@ public final class Armazem {
 
       y.set("espioes", arrayList);
 
-      try {
-         ArquivoAtomico.salvar(y, new File(this.pasta, "dados.yml"));
-      } catch (IOException var10) {
-         this.log.severe("REINOS: falha ao salvar dados: " + var10.getMessage());
+      File arquivo = new File(this.pasta, "dados.yml");
+      if (this.recibosContratos.isEmpty()) {
+         ArquivoAtomico.salvar(y, arquivo);
+      } else {
+         ArquivoDuravel.salvar(y, arquivo);
       }
    }
 

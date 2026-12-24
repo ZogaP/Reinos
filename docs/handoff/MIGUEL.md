@@ -1,5 +1,13 @@
 # Handoff de Miguel
 
+## Integridade das Hunts — 24/12/2026, 11h12 BRT
+
+- **Responsável e base** — Miguel, `fix/miguel-hunts-pagamentos` sobre `704afb543e6f4041439bd39fe6b414aab38480ed` do [PR #16](https://github.com/ZogaP/Reinos/pull/16). Felipe aprovou exclusivamente a alteração de persistência em `Armazem.java`. O commit deste handoff está no histórico do arquivo. Nenhuma Issue vinculada.
+- **Implementação** — Fechamento com ordem de pagamento em `ContratosTorneio.java`, recibo e saldo no mesmo YAML via `Armazem.java`, sincronização de arquivo e diretório via `ArquivoDuravel.java` e dados da ordem em `PremioContrato.java`.
+- **Evidência** — Na base, o crédito falho deixou o saldo em 1.600 na memória, mas após a interrupção o Paper carregou 100 com a rodada já encerrada. No incremento, a sonda interrompeu antes e depois do crédito. Os saldos esperados foram 1.640 e 1.615, com um recibo em cada cenário. Os casos incluem falhas de escrita e alterações econômicas entre etapas. Java 25, 111/111 testes JUnit. Cobertura em `PremioContratoTest.java` e `PremioContratoHomologacao.java`.
+- **Dependências** — O PR #16 é a base funcional. O #15 altera a busca de rotas e o handoff. O #12 tem outra base e altera componentes de NPCs e estoque, sem editar as classes de pagamento. A revisão de integração deve conciliar o histórico do handoff.
+- **Pendências** — CI deve ser consultado no SHA publicado. Validar o filesystem de homologação. A recuperação operacional exige restaurar os dois YAML em conjunto. Economias de farms, afiliação por contribuição e o desenho de caçadas coletivas estão registrados no [relatório técnico](../HUNTS_PAGAMENTOS.md). Nenhum deploy foi realizado.
+
 ## Hunts Evolution R0.1 — 24/12/2026, 10h10 BRT
 
 - **Responsável e base** — Miguel, `feat/miguel-hunts-r01`, commit-base `c721d1adfb154aed65e5d0f30afb4a8cb68da196`. Código `63d47f671f58d8c95268a74f8a12b21a858eeb4e`, [PR #16](https://github.com/ZogaP/Reinos/pull/16) em rascunho, sem Issue associada. O [PR #15](https://github.com/ZogaP/Reinos/pull/15) segue independente desta entrega.

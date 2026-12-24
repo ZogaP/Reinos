@@ -1,0 +1,153 @@
+{
+ "credit": "REINOS Renaissance A03",
+ "texture_size": [
+  64,
+  64
+ ],
+ "gui_light": "front",
+ "textures": {
+  "0": "reinos_a03:item/criatura_raia_lunar",
+  "particle": "reinos_a03:item/criatura_raia_lunar"
+ },
+ "elements": [
+  {
+   "name": "cauda",
+   "from": [
+    7.4,
+    7.52,
+    2.2
+   ],
+   "to": [
+    8.6,
+    8.48,
+    8.2
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      9.5,
+      6.75,
+      9.8,
+      6.99
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      1.75,
+      6.75,
+      3.25,
+      6.99
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      1.75,
+      6.75,
+      3.25,
+      6.99
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      2.5,
+      4.0,
+      2.8,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      3.0,
+      4.0,
+      3.3,
+      5.5
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "ferrao",
+   "from": [
+    6.9,
+    7.55,
+    0.8
+   ],
+   "to": [
+    9.1,
+    8.45,
+    3.2
+   ],
+   "rotation": {
+    "angle": 45.0,
+    "axis": "y",
+    "origin": [
+     8.0,
+     8.0,
+     2.0
+    ]
+   },
+   "light_emission": 13,
+   "faces": {
+    "north": {
+     "uv": [
+      7.75,
+      6.75,
+      8.3,
+      6.975
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      7.75,
+      6.75,
+      8.3,
+      6.975
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      7.75,
+      6.75,
+      8.35,
+      6.975
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      7.75,
+      6.75,
+      8.35,
+      6.975
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      5.5,
+      4.55,
+      6.1
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      4.0,
+      5.5,
+      4.55,
+      6.1
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

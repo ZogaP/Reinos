@@ -1,0 +1,152 @@
+{
+ "id": "rei_lich",
+ "nome": "Rei Lich",
+ "familia": "criatura",
+ "versao": "A03",
+ "dimensoes_px": [
+  22.1,
+  39.5,
+  9.4
+ ],
+ "escala_no_catalogo": 1.5,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 69,
+  "ossos": 7,
+  "textura": 128
+ },
+ "animacoes": [
+  "idle",
+  "andar",
+  "atacar"
+ ],
+ "ossos": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    14.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "flutua",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "saia",
+   "pivo": [
+    0.0,
+    16.0,
+    0.0
+   ],
+   "pai": "corpo",
+   "papel": "segmento",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "barra",
+   "pivo": [
+    0.0,
+    9.0,
+    0.0
+   ],
+   "pai": "saia",
+   "papel": "segmento",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    25.6,
+    0.0
+   ],
+   "pai": "corpo",
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "mandibula",
+   "pivo": [
+    0.0,
+    26.8,
+    1.0
+   ],
+   "pai": "cabeca",
+   "papel": "mandibula",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "braco_e",
+   "pivo": [
+    -6.0,
+    23.6,
+    0.0
+   ],
+   "pai": "corpo",
+   "papel": "braco_e",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "braco_d",
+   "pivo": [
+    6.0,
+    23.6,
+    0.0
+   ],
+   "pai": "corpo",
+   "papel": "braco_d",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0251
+  }
+ ],
+ "arquivos": {
+  "sources/rei_lich.bbmodel": "f0b8de44c02dd7f4b9c43bb415939f1b604cb9e3691f2b6f25f2c353fe39a9c4",
+  "textures/rei_lich.png": "0d17197767f52283cca23dfeda60d7d6a1873671e5fec0168a3507e826b8c61a",
+  "models/rei_lich/corpo.json": "e6b0e24894cc0973b0efb3156586c772a158ab868278b4087704e123647286cc",
+  "models/rei_lich/saia.json": "bb69751974cf77086ebafd18337a52dd1c16f0b84f8714aa00091922516ff1ca",
+  "models/rei_lich/barra.json": "544b7ea5e449ae464f972bc781fcbef5483f173e7b82917bc9f4f2e4405baa4d",
+  "models/rei_lich/cabeca.json": "f9f41eef9c16f3a594c3b4aacf4dceb824fa0f416b5c88557a0f5f7287750bf3",
+  "models/rei_lich/mandibula.json": "5841a673f0800c9977dc7a4a3e847759677d1d2bbb6a7712f81bd5000060d2e3",
+  "models/rei_lich/braco_e.json": "e4d0d8065ccdd20273a089319bc084b3dcc0bb57d76c5d35b177e0992e54b95f",
+  "models/rei_lich/braco_d.json": "a3a1728a919b8ef8e0dfded3d9de6dc4037b95670101141b0514aa41ea602f1c"
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A03)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

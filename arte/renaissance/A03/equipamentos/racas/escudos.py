@@ -159,4 +159,14 @@ def arboreo_escudo():
     m.grupo('broto'); m.curva('galho', [(3, 14), (2.4, 18), (4.4, 21)], [2, 1.4], [2, 1.4], 'casca', sobra=.4); folha(m, 4.6, 20.4, 8, -40); folha(m, 2.4, 17.6, 8.6, 50, nome='folha2'); folha(m, 13.6, 13.4, 8.6, -30, nome='folha3'); m.caixa('musgo', (1.4, 1, 8.4), (5.6, 3.4, 9.8), 'musgo'); m.caixa('musgo2', (2.6, -.6, 8.4), (8, 1.2, 9.7), 'musgo')
     alca(m); return m
 
-ITENS = [gnomo_escudo, elfo_sombrio_escudo, goblin_escudo, orc_escudo, meio_gigante_escudo, draconiano_escudo, morto_vivo_escudo, licantropo_escudo, fada_escudo, vampiro_escudo, mumia_escudo, saci_escudo, anansi_escudo, kitsune_escudo, valhalla_escudo, arboreo_escudo]
+def elfo_escudo():
+    m = _novo('elfo', 'Escudo da Folha Antiga')
+    m.grupo('folha')
+    for i, (y, w, h) in enumerate(((-3.4, 2.4, 3), (1, 5, 6), (7, 6.4, 6.4), (12.6, 4.8, 5.4), (17, 2.6, 4))): m.caixa(f'limbo_{i + 1}', (8 - w, y - h / 2, 7.2 + .04 * (i % 2)), (8 + w, y + h / 2, 8.8 - .04 * (i % 2)), 'folha:musgo@2.6')
+    m.curva('nervura', [(8, -9), (8, 2), (8, 12), (8.6, 20.4)], [2, 2, 1.6, 1.2], [2.6, 2.6, 2.4, 2], 'ancestral', sobra=.3)
+    for l in (-1, 1):
+        m.curva('borda', [(8, -5.6), (8 + l * 5.4, -1), (8 + l * 7, 6), (8 + l * 5.6, 13.4), (8 + l * 1.6, 19.4)], [1.5, 1.6, 1.6, 1.4], 2.2, 'prata', sobra=.4, sem_id='bo')
+        for y in (1, 6, 11): m.segmento('veio', (8 + l * .6, y), (8 + l * 4.8, y + 3.4), 1, 2.1, 'folha:chapado@4', sem_id='ve')
+    joia(m, (8, 7, 9), 3.6, 'prata', 'cristal', 2.6, brilho=8); alca(m); return m
+
+ITENS = [elfo_escudo, gnomo_escudo, elfo_sombrio_escudo, goblin_escudo, orc_escudo, meio_gigante_escudo, draconiano_escudo, morto_vivo_escudo, licantropo_escudo, fada_escudo, vampiro_escudo, mumia_escudo, saci_escudo, anansi_escudo, kitsune_escudo, valhalla_escudo, arboreo_escudo]

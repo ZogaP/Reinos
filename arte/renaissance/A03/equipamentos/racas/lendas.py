@@ -28,7 +28,7 @@ def draconiano_3():
     for z in (6.4, 9.6): m.curva('chifre', [(6, 5), (2.6, 6), (.4, 9)], [1.8, 1.2], [1.6, 1.2], 'osso', z=z, sobra=.35, sem_id='ch')
     m.grupo('lamina'); P = [(8.4, 5), (10, 10), (9.4, 16), (6.4, 21.4), (1.6, 25.4)]; lamina_curva(m, 'lamina', P, [4.4, 5.2, 5.4, 4], 'basalto:metal@2.4', 'brasa:metal@4', prof=1.8, brilho_fio=13)
     m.curva('magma', [(8, 6), (9, 10), (8.4, 15.4), (5.8, 20), (3, 22.8)], [1.4, 1.4, 1.2, 1], 2.3, 'brasa:chapado@3', sobra=.1, brilho=13)
-    for x, y, a in ((5.4, 13, 30), (3.6, 17.4, 45), (.8, 21.4, 60)): m.cx('chama', (x, y, 8), (3, 2.2, 1.3), 'brasa:gema@3', (0, 0, a), brilho=12, sem_id='cm'); m.cx('chama_ponta', (x - 1.2, y + 1, 8), (2, 1.6, .9), 'brasa:gema@4', (0, 0, a), brilho=12, sem_id='cp')
+    for x, y, a in ((5.4, 13, 30), (3.6, 17.4, 45), (.8, 21.4, 60)): m.cx('chama', (x, y, 8), (3, 2.2, 1.3), 'brasa:metal@2.6', (0, 0, a), brilho=12, sem_id='cm'); m.cx('chama_ponta', (x - 1.2, y + 1, 8), (2, 1.6, .9), 'brasa:chapado@4', (0, 0, a), brilho=12, sem_id='cp')
     return m
 
 # ------------------------------------------------------------ múmia: khopesh de bronze, ouro e lápis

@@ -22,6 +22,7 @@ public class ServidorPack {
    private HttpServer http;
    private byte[] pack;
    private String sha1 = "";
+   private String embutido = "";
    private final Map<String, byte[]> extras = new ConcurrentHashMap<>();
 
    public ServidorPack(ReinosPlugin p) {
@@ -52,7 +53,32 @@ public class ServidorPack {
       return this.externo() ? this.p.getConfig().getString("pack.sha1", "") : this.sha1;
    }
 
+   /**
+    * Os clientes recebem o pack que acompanha este JAR? Em "auto", compara o SHA-1 entregue com o embutido.
+    * Protege servidores com pack.url antiga: sem os arquivos novos, roupas e visuais apareceriam quebrados.
+    */
+   public boolean renaissance() {
+      String modo = this.p.getConfig().getString("renaissance.ativo", "auto");
+      if (!"auto".equalsIgnoreCase(modo)) {
+         return "sim".equalsIgnoreCase(modo) || "true".equalsIgnoreCase(modo);
+      }
+      return !this.embutido.isEmpty() && this.embutido.equalsIgnoreCase(this.sha1());
+   }
+
+   private void lerEmbutido() {
+      try (InputStream in = this.p.getResource("REINOS-pack.zip")) {
+         this.embutido = in == null ? "" : sha1(in.readAllBytes());
+      } catch (IOException e) {
+         this.embutido = "";
+      }
+      if (this.externo() && !this.renaissance()) {
+         this.p.getLogger().warning("O pack em pack.url não é o deste JAR (SHA-1 esperado " + this.embutido
+            + "). Roupas de ofício e /visual ficam desligados até atualizar pack.url e pack.sha1.");
+      }
+   }
+
    public void iniciar() {
+      this.lerEmbutido();
       if (!this.externo() && this.p.getConfig().getBoolean("pack.servidor-embutido.ativo", true)) {
          try {
             Path local = this.p.getDataFolder().toPath().resolve("REINOS-pack.zip");

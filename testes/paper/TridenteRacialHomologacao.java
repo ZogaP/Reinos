@@ -126,6 +126,9 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
    private void interacoes() {
       this.jogador.getInventory().clear();
       this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).raca = Raca.TRITAO;
+      // Toda classe usa agachar + usar na primeira habilidade; o arremesso precisa conviver com ela.
+      this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).classe = br.reinos.modelo.Classe.GUERREIRO;
+      this.jogador.addAttachment(this, "reinos.admin.habilidades", true);
       for (int nivel = 1; nivel <= 4; nivel++) {
          exigir(this.reinos.armas.criar(Raca.TRITAO, nivel).getEnchantmentLevel(Enchantment.LOYALTY) == (nivel >= 3 ? 3 : 1),
             "Lealdade incorreta no nível " + nivel);
@@ -227,7 +230,23 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
       this.jogador.getInventory().setItemInOffHand(null);
       this.jogador.getInventory().setItemInMainHand(anterior);
       this.getLogger().info("TRIDENTE_PASS gesto padrão do tridente vanilla e arco élfico");
-      this.depois(2, this::cancelarLancamento);
+      this.depois(2, this::toqueRapido);
+   }
+
+   /** Agachar + usar: segurar não gasta a habilidade da classe; soltar antes da carga usa a habilidade e não arremessa. */
+   private void toqueRapido() {
+      var recargas = this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).aventura.recargasClasse;
+      this.posicionar(0, 0, true);
+      this.usar(InteractionHand.MAIN_HAND);
+      exigir(this.nativo.isUsingItem() && recargas.isEmpty(), "a habilidade da classe roubou o gesto de arremesso");
+      this.depois(3, () -> {
+         this.soltar();
+         exigir(recargas.containsKey("GUERREIRO_1"), "o toque rápido não usou a habilidade da classe");
+         exigir(this.projeteis() == 0 && this.quantidadeNoInventario() == 1, "o toque rápido arremessou o tridente");
+         this.jogador.setVelocity(new org.bukkit.util.Vector());
+         this.getLogger().info("TRIDENTE_PASS toque rápido usa a habilidade da classe e segurar prepara o arremesso");
+         this.depois(2, this::cancelarLancamento); // daqui em diante, o arremesso ocorre com a habilidade em recarga
+      });
    }
 
    private void cancelarLancamento() {

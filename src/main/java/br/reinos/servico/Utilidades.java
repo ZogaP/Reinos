@@ -561,7 +561,13 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                                        break;
                                     }
 
-                                    var17.breakNaturally(var5);
+                                    // Os blocos vizinhos são consumidos, mas seus drops saem
+                                    // do minério que o jogador quebrou, como um ímã.
+                                    java.util.Collection<ItemStack> drops = var17.getDrops(var5);
+                                    var17.setType(Material.AIR, false);
+                                    for (ItemStack drop : drops) {
+                                       var3.getWorld().dropItemNaturally(var3.getLocation().add(0.5, 0.5, 0.5), drop);
+                                    }
                                     var22++;
                                  }
                               }

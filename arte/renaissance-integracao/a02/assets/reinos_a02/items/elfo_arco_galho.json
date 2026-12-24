@@ -1,0 +1,50 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "reinos_a02:item/elfo_arco_galho_gui"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:condition",
+   "property": "minecraft:using_item",
+   "on_false": {
+    "type": "minecraft:model",
+    "model": "reinos_a02:item/elfo_arco_galho"
+   },
+   "on_true": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:use_duration",
+    "scale": 0.05,
+    "entries": [
+     {
+      "threshold": 0.65,
+      "model": {
+       "type": "minecraft:model",
+       "model": "reinos_a02:item/elfo_arco_galho_puxando_1"
+      }
+     },
+     {
+      "threshold": 0.9,
+      "model": {
+       "type": "minecraft:model",
+       "model": "reinos_a02:item/elfo_arco_galho_puxando_2"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "reinos_a02:item/elfo_arco_galho_puxando_0"
+    }
+   }
+  }
+ }
+}

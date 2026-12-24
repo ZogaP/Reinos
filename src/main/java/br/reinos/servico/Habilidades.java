@@ -6,6 +6,7 @@ import br.reinos.modelo.Dados;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.ProgressaoHabilidades;
 import br.reinos.regras.Regras;
+import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -93,6 +94,10 @@ public final class Habilidades implements Listener {
                   return;
                }
 
+               if (this.p.armas != null && this.p.armas.tridenteRacial(mao)) {
+                  return; // segurar arremessa; o toque rápido é decidido em soltarTridente
+               }
+
                if (mao != null && this.p.itensSistemas != null && ItensSistemas.capacidade(this.p.itensSistemas.id(mao)) > 0) {
                   return;
                }
@@ -110,6 +115,21 @@ public final class Habilidades implements Listener {
             }
          }
       }
+   }
+
+   /** Com o tridente racial, agachar + usar serve a dois gestos: segurar arremessa e um toque rápido usa a habilidade. */
+   @EventHandler
+   public void soltarTridente(PlayerStopUsingItemEvent e) {
+      Player pl = e.getPlayer();
+      if (pl.isSneaking() && pl.getActiveItemHand() == EquipmentSlot.HAND && toqueRapido(e.getTicksHeldFor())
+         && this.p.armas != null && this.p.armas.tridenteRacial(e.getItem())) {
+         this.usar(pl, 1);
+      }
+   }
+
+   /** Abaixo disso o Minecraft não arremessa o tridente. */
+   static boolean toqueRapido(int ticks) {
+      return ticks < 10;
    }
 
    @EventHandler

@@ -7,6 +7,9 @@ authors: [Miguel]
 commands:
   arma:
     description: Arma tradicional da raça, melhorias e recuperação.
+  visual:
+    description: Troca só a aparência do equipamento comum na sua mão por uma peça Renaissance da sua raça.
+    usage: /visual [peça|remover]
   acessorio:
     description: Consulta e recupera o acessório inicial herdado da sua raça.
     usage: /acessorio [info|recuperar]

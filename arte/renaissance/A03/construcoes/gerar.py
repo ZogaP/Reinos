@@ -14,7 +14,7 @@ def fazer(k, n, limpo=True): o = getattr(P, k)(n); return (o.limpar(topo(k)) if 
 def gerar(k):
     out = []; est = J.Estados(); V = J.versao_dados()
     for n in range(1, 6):
-        o = fazer(k, n); er, av = K.verificar(o, est); d = A / 'estruturas' / k; d.mkdir(parents=True, exist_ok=True); arq = {f'{k}_{n}.nbt': K.nbt(o, V), f'{k}_{n}.litematic': K.litematic(o, V)}
+        o = fazer(k, n); er, av = K.verificar(o, est); d = A / 'estruturas' / k; d.mkdir(parents=True, exist_ok=True); arq = {f'{k}_{n}.nbt': K.nbt(o, V), f'{k}_{n}.litematic': K.litematic(o)}
         for nome, b in arq.items(): (d / nome).write_bytes(b)
         lo, hi = o.limites(); mat = o.materiais(); out.append({'nivel': n, 'tamanho': [hi[i] - lo[i] + 1 for i in range(3)], 'camada_do_chao': -lo[1], 'canto': list(lo), 'entrada': list(o.entrada), 'posto': list(o.posto), 'camas': sum('part=head' in s for s in o.d.values()), 'blocos': sum(mat.values()), 'materiais': dict(mat.most_common()), 'sha256': {a: hashlib.sha256(b).hexdigest() for a, b in arq.items()}, 'verificacao': {'ok': not er, 'erros': er, 'avisos': av, 'posicoes_alcancaveis': getattr(o, 'andavel', 0)}})
     m = {'id': k, 'nome': o.nome, 'versao': 'A03', 'jogo': J.VERSAO, 'lote': [o.W, o.D], 'frente': 'sul (+Z)', 'submerso': o.agua, 'niveis': out, 'autoria': 'REINOS Renaissance, produzido com Claude (Asset Studio A03)', 'licenca': 'Propriedade do projeto REINOS; planta original, sem estruturas de terceiros'}

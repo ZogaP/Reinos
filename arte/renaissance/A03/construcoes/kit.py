@@ -198,7 +198,10 @@ class Obra:
     def fechar(o):
         """Preenche conexões de cercas, muros, vidros e cantos de escada, como o jogo faria."""
         D = o.d
-        inteiro = lambda s: s is not None and not any(k in s for k in ('air', 'fence', 'pane', 'bars', 'wall', 'stairs', 'slab', 'door', 'lantern', 'chain', 'ladder', 'bed[', 'banner', 'carpet', 'campfire', 'rail', 'torch', 'water', 'lava', 'leaves', 'wheat', 'potted', 'rod', 'anvil', 'bell', 'button', 'coral_fan', 'pickle', 'conduit', 'composter', 'cauldron', 'grindstone', 'stonecutter', 'lectern', 'sign', 'flower', 'tulip', 'poppy', 'dandelion', 'seagrass', 'kelp', 'candle', 'short_grass', 'farmland', 'dirt_path', 'hopper', 'chest', 'carrots', 'potatoes', 'beetroots', 'cornflower', 'pressure', 'scaffolding', 'enchanting', 'brewing', 'cobweb', 'vine', 'azalea', 'big_drip', 'decorated_pot', 'head', 'lever', 'tripwire')) or (s is not None and s.split('[')[0] in ('red_nether_bricks', 'waxed_copper_bulb'))
+        inteiro = lambda s: s is not None and not any(k in s for k in ('air', 'fence', 'pane', 'bars', 'wall', 'stairs', 'slab', 'door', 'lantern', 'chain', 'ladder', 'bed[', 'banner', 'carpet', 'campfire', 'rail', 'torch', 'water', 'lava', 'leaves', 'wheat', 'potted', 'rod', 'anvil', 'bell', 'button', 'coral_fan', 'pickle', 'conduit', 'composter', 'cauldron', 'grindstone', 'stonecutter', 'lectern', 'sign', 'flower', 'tulip', 'poppy', 'dandelion', 'seagrass', 'kelp', 'candle', 'short_grass', 'farmland', 'dirt_path', 'hopper', 'chest', 'carrots', 'potatoes', 'beetroots', 'cornflower', 'pressure', 'scaffolding', 'enchanting', 'brewing', 'cobweb', 'vine', 'azalea', 'big_drip', 'decorated_pot', 'head', 'lever', 'tripwire')) or (s is not None and s.split('[')[0] in ('red_nether_bricks', 'waxed_copper_bulb', 'sea_lantern'))
+        aba = lambda v, f: v is not None and '_trapdoor' in v and 'open=true' in v and sep(v)[1]['facing'] == f  # alçapão aberto encostado conta como face cheia
+        muro = lambda v: v is not None and v.split('[')[0].endswith('_wall')
+        def liga(x, y, z): return {f: bool(v) and (inteiro(v) or muro(v) or 'pane' in v or v.startswith('iron_bars') or aba(v, f) or ('_fence_gate' in v and sep(v)[1]['facing'] not in (f, OPOSTO[f]))) for f in OPOSTO for v in [D.get((x + DIR[f][0], y, z + DIR[f][2]))]}
         E_ = lambda s: s is not None and s.split('[')[0].endswith('_stairs')
         for (x, y, z), s in list(D.items()):
             n, p = sep(s); viz = {f: D.get((x + DIR[f][0], y, z + DIR[f][2])) for f in OPOSTO}
@@ -206,13 +209,13 @@ class Obra:
                 fam = (lambda v: v.split('[')[0].endswith('_fence') and (n == 'nether_brick_fence') == (v.startswith('nether_brick_fence'))) if n.endswith('_fence') else (lambda v: v.split('[')[0].endswith('_pane') or v.startswith('iron_bars') or v.split('[')[0].endswith('_wall'))
                 for f, v in viz.items():
                     porteira = v is not None and '_fence_gate' in v and n.endswith('_fence') and sep(v)[1]['facing'] not in (f, OPOSTO[f])
-                    p[f] = 'true' if v and (fam(v) or inteiro(v) or porteira or (E_(v) and sep(v)[1]['facing'] == OPOSTO[f])) else 'false'
+                    p[f] = 'true' if v and (fam(v) or inteiro(v) or aba(v, f) or porteira or (E_(v) and sep(v)[1]['facing'] == OPOSTO[f])) else 'false'
                 p.setdefault('waterlogged', 'false')
             elif n.endswith('_wall') and not n.endswith('banner_wall'):
-                c = {f: bool(v) and (inteiro(v) or v.split('[')[0].endswith('_wall') or 'pane' in v or v.startswith('iron_bars') or ('_fence_gate' in v and sep(v)[1]['facing'] not in (f, OPOSTO[f]))) for f, v in viz.items()}; cima = D.get((x, y + 1, z), 'air'); tapa = inteiro(cima) or cima.split('[')[0].endswith('_wall')
-                for f in c: p[f] = ('tall' if tapa and inteiro(cima) else 'low') if c[f] else 'none'
+                c = liga(x, y, z); cima = D.get((x, y + 1, z), 'air'); alto = liga(x, y + 1, z) if muro(cima) else {}
+                for f in c: p[f] = ('tall' if inteiro(cima) or alto.get(f) else 'low') if c[f] else 'none'
                 reto = (c['north'] and c['south'] and not c['east'] and not c['west']) or (c['east'] and c['west'] and not c['north'] and not c['south'])
-                p['up'] = 'false' if reto and cima.split('[')[0] in ('air', 'water') else 'true'; p.setdefault('waterlogged', 'false')
+                p['up'] = 'false' if reto and (cima.split('[')[0] in ('air', 'water') or ('_trapdoor' in cima and 'open=true' in cima)) else 'true'; p.setdefault('waterlogged', 'false')
             elif E_(s):
                 f, h = p['facing'], p.setdefault('half', 'bottom')
                 def pode(l): v = viz[l]; return not (E_(v) and sep(v)[1]['facing'] == f and sep(v)[1].get('half', 'bottom') == h)
@@ -227,6 +230,7 @@ class Obra:
                         if g not in (f, OPOSTO[f]) and pode(g): forma = 'inner_left' if g == ANTI[f] else 'inner_right'
                 p['shape'] = forma; p.setdefault('waterlogged', 'false')
             elif n.endswith('_slab') or n.endswith('_trapdoor') or n in ('ladder', 'lantern', 'iron_chain', 'soul_lantern', 'campfire', 'lightning_rod', 'sea_pickle', 'conduit') or 'coral' in n and 'block' not in n: p.setdefault('waterlogged', 'false')
+            if n == 'dirt_path' and D.get((x, y + 1, z), 'air').split('[')[0] not in ('air', 'poppy') and (inteiro(D[x, y + 1, z]) or 'fence' in D[x, y + 1, z] or 'log' in D[x, y + 1, z]): n = 'dirt'
             if n.endswith('_trapdoor'): p.setdefault('powered', 'false')
             if n.endswith('_door'): p.setdefault('powered', 'false')
             if n.endswith('_leaves'): p.update(persistent='true', distance='1', waterlogged='false')
@@ -263,17 +267,20 @@ def gravar_nbt(raiz):
     b = io.BytesIO()
     with gzip.GzipFile(fileobj=b, mode='wb', mtime=0) as z: z.write(b'\x0a\0\0' + _val(raiz))
     return b.getvalue()
-def _estado(s): n, p = sep(s); return {'Name': 'minecraft:' + n, **({'Properties': dict(sorted(p.items()))} if p else {})}
+def _estado(s, a='id', b='properties'):
+    """A 26.3 grava `id`/`properties`; até a 1.21.11 era `Name`/`Properties`. Com a chave errada o jogo lê tudo como ar, sem avisar."""
+    n, p = sep(s); return {a: 'minecraft:' + n, **({b: dict(sorted(p.items()))} if p else {})}
+ANTIGO = 4671  # 1.21.11: o .litematic declara esta versão e usa os nomes antigos
 def nbt(o, versao):
     lo, hi = o.limites(); P = sorted(set(o.d.values())); I = {s: i for i, s in enumerate(P)}
     return gravar_nbt({'DataVersion': versao, 'size': L(3, [hi[i] - lo[i] + 1 for i in range(3)]), 'palette': L(10, [_estado(s) for s in P]), 'blocks': L(10, [{'pos': L(3, [p[i] - lo[i] for i in range(3)]), 'state': I[s]} for p, s in sorted(o.d.items(), key=lambda t: (t[0][1], t[0][2], t[0][0]))]), 'entities': L(10)})
-def litematic(o, versao):
+def litematic(o, versao=ANTIGO):
     lo, hi = o.limites(); X, Y, Z = (hi[i] - lo[i] + 1 for i in range(3)); P = ['air'] + sorted(set(o.d.values()) - {'air'}); I = {s: i for i, s in enumerate(P)}; bits = max(2, (len(P) - 1).bit_length()); acc = 0; tot = 0
     for (x, y, z), s in o.d.items():
         if I[s]: acc |= I[s] << (((y - lo[1]) * Z + (z - lo[2])) * X + (x - lo[0])) * bits; tot += 1
     n = (X * Y * Z * bits + 63) // 64; b = acc.to_bytes(n * 8, 'little'); V = lambda x, y, z: {'x': x, 'y': y, 'z': z}
     return gravar_nbt({'MinecraftDataVersion': versao, 'Version': 6, 'SubVersion': 1, 'Metadata': {'Name': f'{o.nome} {o.n}', 'Author': 'REINOS Renaissance', 'Description': 'Asset Studio A03', 'RegionCount': 1, 'TotalVolume': X * Y * Z, 'TotalBlocks': tot, 'TimeCreated': Long(0), 'TimeModified': Long(0), 'EnclosingSize': V(X, Y, Z)},
-        'Regions': {f'{o.id}_{o.n}': {'Position': V(0, 0, 0), 'Size': V(X, Y, Z), 'BlockStatePalette': L(10, [_estado(s) for s in P]), 'BlockStates': LongArray(struct.unpack(f'<{n}Q', b)), 'TileEntities': L(10), 'Entities': L(10), 'PendingBlockTicks': L(10), 'PendingFluidTicks': L(10)}}})
+        'Regions': {f'{o.id}_{o.n}': {'Position': V(0, 0, 0), 'Size': V(X, Y, Z), 'BlockStatePalette': L(10, [_estado(s, 'Name', 'Properties') for s in P]), 'BlockStates': LongArray(struct.unpack(f'<{n}Q', b)), 'TileEntities': L(10), 'Entities': L(10), 'PendingBlockTicks': L(10), 'PendingFluidTicks': L(10)}}})
 
 # -------------------------------------------------------------------- verificação
 PASSA = ('water', 'carpet', 'torch', 'rail', 'banner', 'pressure_plate', 'button', 'wheat', 'carrots', 'potatoes', 'beetroots', 'short_grass', 'poppy', 'dandelion', 'cornflower', 'tulip', 'seagrass', 'ladder', '_door[', 'fence_gate', 'sign', 'coral_fan', 'vine', 'cobweb', 'tall_', 'allium', 'oxeye')

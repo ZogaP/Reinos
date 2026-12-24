@@ -44,7 +44,7 @@ def prefeitura(n):
     o = Obra('prefeitura', 'Prefeitura', n, (25, 23)); s = E[n]; c = 12; Z = 17  # fachada
     if n == 1:
         o.corpo(6, 9, 18, 17, 0, 4, s); o.portao(11, 13, 1, 17, 3, s, 'oak'); o.telhado(6, 9, 18, 17, 4, s); o.tirantes(6, 9, 18, 17, 4, s)
-        o.cx(12, 10, 13, 12, 10, 13, 'oak_log[axis=y]'); [o.b(12, y, 13, 'oak_fence') for y in (11, 12)]; o.estandarte(12, 6, 18, 'south')
+        o.cx(12, 10, 13, 12, 10, 13, 'oak_log[axis=y]'); [o.b(12, y, 13, 'oak_fence') for y in (11, 12)]; o.estandarte(10, 4, 18, 'south'); o.estandarte(14, 4, 18, 'south')
     else:
         w = {2: 6, 3: 6, 4: 6, 5: 6}[n]; x0, x1 = c - w, c + w; h = 5; o.corpo(x0, 7, x1, 17, 0, h, s, pedra=n >= 4, passo=4, sem=()); 
         if n >= 3: o.corpo(x0, 7, x1, 17, h, 5, s, passo=4)
@@ -97,7 +97,7 @@ def castelo(n):
                     if abs(x - c) <= 1 and z == b: continue
                     o.b(x, 0, z, s.base); [o.b(x, y, z, pal[(x + z) % 3]) for y in range(1, 5 + (x + z) % 2)]
         for x in (c - 2, c + 2): o.cx(x, 1, b, x, 7, b, 'dark_oak_log[axis=y]')
-        o.cx(c - 3, 7, b, c + 3, 7, b, 'dark_oak_log[axis=x]'); o.estandarte(c, 6, b + 1, 'south', 'red'); o.luz(c - 1, 6, b, True); o.luz(c + 1, 6, b, True)
+        o.cx(c - 3, 7, b, c + 3, 7, b, 'dark_oak_log[axis=x]'); o.estandarte(c, 7, b + 1, 'south', 'red'); o.luz(c - 1, 6, b, True); o.luz(c + 1, 6, b, True)
         for X, Zt in ((a, a), (b, a), (a, b), (b, b)):  # guaritas
             dx, dz = (1 if X == a else -1), (1 if Zt == a else -1); x0, x1 = sorted((X, X + 4 * dx)); z0, z1 = sorted((Zt, Zt + 4 * dz))
             for px in (x0, x1):
@@ -221,7 +221,7 @@ def ferraria(n):
     o.cx(fx - 1, 1, fz - 1, fx + 1, 3, fz, M); o.b(fx, 1, fz, 'blast_furnace[facing=south,lit=true]'); o.b(fx, 2, fz, 'magma_block'); o.cx(fx - 1, 4, fz - 1, fx + 1, 5, fz, M); 
     w = 1 if n >= 4 else 0; o.cx(fx - w, 5, fz - 1, fx + w, T, fz - 1 + w, M); o.cx(fx - 1, 5, fz - 1, fx + 1, 6, fz, M); 
     if n >= 3: o.b(fx - w - 0, T + 1, fz - 1, 'stone_brick_wall') if w else None; o.b(fx + w, T + 1, fz - 1, 'stone_brick_wall') if w else None
-    o.b(fx, T + 1, fz - 1, 'campfire[facing=south,lit=true,signal_fire=true]')
+    o.b(fx, T + 1, fz - 1, 'campfire[facing=south,lit=true,signal_fire=false]')
     o.b(fx - 2, 1, fz + 2, 'anvil[facing=east]'); o.b(fx, 1, fz + 3, 'water_cauldron[level=3]'); o.b(fx - 2, 1, fz, 'smithing_table'); o.b(fx + 1, 1, fz + 1, 'grindstone[face=floor,facing=west]') if n >= 2 else None
     if n >= 4:  # cuba de fundição
         o.cx(fx - 1, 1, fz + 5, fx + 1, 1, fz + 6, 'polished_blackstone_bricks'); o.b(fx, 1, fz + 5, 'lava_cauldron'); o.b(fx, 1, fz + 6, 'polished_blackstone_brick_stairs[facing=north,half=bottom]')
@@ -302,7 +302,7 @@ def fazenda(n):
     o.tirantes(x0, z0, x1, z1, h, sc); o.cx(mx - 1, 1, z1, mx + 1, 3, z1, 'air')
     for X_ in (mx - 2, mx + 2): o.cx(X_, 1, z1 + 1, X_, 3, z1 + 1, 'birch_trapdoor[facing=south,half=bottom,open=true]')
     for k in range(3): o.b(x0 + 1, 1 + k % 2, z0 + 1 + k // 2, 'hay_block[axis=z]')
-    o.b(x1 - 1, 1, z0 + 1, 'composter[level=7]'); o.cx(x1 - 1, 1, z0 + 3, x1 - 1, 1, z1 - 2, f'{s.mad}_fence'); _barris(o, x1 - 1, 1, z1 - 1)
+    o.b(x1 - 1, 1, z0 + 1, 'composter[level=8]'); o.cx(x1 - 1, 1, z0 + 3, x1 - 1, 1, z1 - 2, f'{s.mad}_fence'); _barris(o, x1 - 1, 1, z1 - 1)
     if n >= 3 : # silo
         sx, sz = 20, 2; 
         for y in range(1, 9 + n):

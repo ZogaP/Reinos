@@ -2,10 +2,10 @@
 
 ## VeinMiner de homologação — 24/12/2026, 11h18 BRT
 
-- **Responsável e base** — Miguel, `feat/miguel-veinminer-homologacao` sobre `be5184c86ff369afff0dea08ab6d90675ffcebff` de `main`. Sem Issue associada. Os PRs #15 e #16 seguem em outras bases. A frente de pagamentos está no [PR #17](https://github.com/ZogaP/Reinos/pull/17).
+- **Responsável e base** — Miguel, `feat/miguel-veinminer-homologacao` sobre `be5184c86ff369afff0dea08ab6d90675ffcebff` de `main`. Código `e69fdb287222310ab0553fb1ae6815b0a0ae8537`, [PR #18](https://github.com/ZogaP/Reinos/pull/18) em rascunho. Sem Issue associada. Os PRs #15 e #16 seguem em outras bases. A frente de pagamentos está no [PR #17](https://github.com/ZogaP/Reinos/pull/17).
 - **Entrega** — `VeinMiner.java` e `Utilidades.java`. Fila progressiva e orçamento global, tabela configurável, suporte a materiais e PDC sem assets, proteção territorial, cancela em troca de equipamento, preserva loot e desgaste Paper. A escavação respeita a criação de caminhos e a arma anã com 3×3 tem precedência.
 - **Evidência** — Quatro linhas `VEIN_PASS` no Paper 26.3 build 273, Java 25. Quatro jogadores simulados, 50 blocos extras e limite de três operações por tique, uma jazida de 64 blocos com ferramenta inquebrável e a borda com chunk mantido descarregado. Sonda e configuração em `testes/paper/`. Detalhes de execução, compatibilidade e limites em [VeinMiner de homologação](../VEINMINER_HOMOLOGACAO.md).
-- **Suíte e CI** — 78/82 na suíte JUnit local desta linha. As três falhas de `RegrasTest` e uma de `PackTest` são conhecidas na base compartilhada. O resultado do CI deverá ser conferido no SHA publicado.
+- **Suíte e CI** — 78/82 na suíte JUnit local desta linha. As três falhas de `RegrasTest` e uma de `PackTest` são conhecidas na base compartilhada. As mesmas quatro falhas foram reproduzidas na base. Nenhum workflow disparou no SHA de código em consulta ao GitHub.
 - **Continuação** — Medir a fila e o custo junto de trabalhadores em Paper. Homologar com cliente e validar Fortune, Unbreaking e XP. Verificar integrações externas de proteção antes da distribuição. Nenhum deploy foi realizado.
 
 ## Histórico

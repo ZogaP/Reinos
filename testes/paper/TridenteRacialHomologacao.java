@@ -158,6 +158,9 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
       this.usar(InteractionHand.MAIN_HAND);
       this.soltar();
       exigir(!this.nativo.isUsingItem() && this.projeteis() == 0, "clique normal do NPC iniciou o arremesso");
+      this.posicionar(180, 0, true);
+      this.usar(InteractionHand.MAIN_HAND);
+      exigir(!this.nativo.isUsingItem(), "interface aberta permitiu armar o tridente longe do NPC");
       this.jogador.closeInventory();
       this.posicionar(0, 0, true);
       this.jogador.getInventory().setItemInOffHand(antigo);

@@ -46,6 +46,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.inventory.PrepareSmithingEvent;
@@ -554,7 +555,7 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       if (!this.tridenteRacial(item)) {
          return;
       }
-      if (e.useItemInHand() == Event.Result.DENY || !pl.isSneaking()
+      if (e.useItemInHand() == Event.Result.DENY || !pl.isSneaking() || this.emInterface(pl)
          || acao == Action.RIGHT_CLICK_AIR && (this.npc(pl.getTargetEntity(6, false)) || this.miraBlocoInterativo(pl))) {
          this.interromperArremesso(pl);
          e.setUseItemInHand(Event.Result.DENY);
@@ -575,6 +576,11 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       return alvo != null && alvo.getType().isInteractable();
    }
 
+   private boolean emInterface(Player pl) {
+      InventoryType tipo = pl.getOpenInventory().getTopInventory().getType();
+      return tipo != InventoryType.CRAFTING && tipo != InventoryType.CREATIVE;
+   }
+
    @EventHandler(priority = EventPriority.HIGHEST)
    public void lancarTridente(PlayerLaunchProjectileEvent e) {
       if (!(e.getProjectile() instanceof Trident) || !this.tridenteRacial(e.getItemStack())) {
@@ -583,7 +589,7 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       Player pl = e.getPlayer();
       EquipmentSlot mao = this.arremessosPreparados.remove(pl.getUniqueId());
       // O Paper ainda não inseriu o projétil nem consumiu o item.
-      if (mao == null || !pl.hasActiveItem() || mao != pl.getActiveItemHand()
+      if (mao == null || this.emInterface(pl) || !pl.hasActiveItem() || mao != pl.getActiveItemHand()
          || !this.tridenteRacial(pl.getActiveItem()) || !e.shouldConsume() && pl.getGameMode() != GameMode.CREATIVE) {
          e.setCancelled(true);
       }

@@ -28,3 +28,13 @@
 - Estabilidade, segurança e CI devem acompanhar PRs com código. O CI de referência está em revisão no PR #8.
 - Verificar persistência, desempenho, compatibilidade de mundos, backups restauráveis e carregamento de chunks.
 - Revisar em conjunto alterações no fluxo de cidadãos, estoque, postos, território e obras. [Protocolo](../AGENTS.md).
+
+## Renaissance R0.2 � Motor Universal de Huts
+
+- N�cleo de n�veis 1�5, registro e persist�ncia YAML implementados em feat/renaissance-huts.
+- Pr�ximo passo: ligar registro de estruturas existentes, trabalhadores e invent�rios f�sicos aos servi�os do servidor e testar em Paper descart�vel.
+
+## Renaissance R0.3
+
+- Em andamento na branch `feat/renaissance-huts`: registro em jogo por atril, seleção de área, menu de consulta, vínculos, baú e custo de melhoria.
+- Pendente antes de homologação: vínculo com rotinas de trabalho, distribuição em baús, segurança da coleta, requisições e livro Crônicas do Reino.

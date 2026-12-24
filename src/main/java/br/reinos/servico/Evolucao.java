@@ -1162,6 +1162,7 @@ public final class Evolucao implements Listener {
                }
 
                b.setBlockData(o.d(), false);
+               ob.blocosColocados++;
                ob.i++;
                feitos++;
             }
@@ -1192,6 +1193,12 @@ public final class Evolucao implements Listener {
       }
    }
 
+   public static int calcularServicosPorObra(int blocos, int divisor, int minimo, int maximo) {
+      if (blocos <= 0) return 0;
+      int unidades = 1 + (blocos - 1) / Math.max(1, divisor);
+      return Math.max(Math.max(1, minimo), Math.min(maximo, unidades));
+   }
+
    private void terminar(Evolucao.Obra ob, boolean ok) {
       if (ob.tarefa != null) {
          ob.tarefa.cancel();
@@ -1207,6 +1214,9 @@ public final class Evolucao implements Listener {
       }
 
       this.exames.remove(ob.r.id);
+      if (ok && this.p.materiais != null) {
+         this.p.materiais.registrarServicosDeObra(ob.r, ob.nome, ob.blocosColocados);
+      }
       this.p.armazem.salvar();
       if (ok) {
          this.avisar(ob.r, "Os trabalhadores terminaram a obra \"" + ob.nome + "\".");
@@ -1987,6 +1997,7 @@ public final class Evolucao implements Listener {
    }
 
    final class Obra {
+      int blocosColocados;
       final Dados.Reino r;
       final String nome;
       final List<Evolucao.Op> fila;

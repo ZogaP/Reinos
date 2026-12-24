@@ -105,6 +105,9 @@ public final class EstoqueBau implements Listener {
          return qtd;
       } else {
          Material mat = materialDaCategoria(categoria);
+         int total = qtd;
+         if (mat != null && this.p.huts != null) qtd = this.p.huts.depositarArmazens(r, mat, qtd);
+         if (qtd == 0) return total;
          Inventory inv = mat == null ? null : this.inventarioBau(r);
          if (inv == null) {
             r.estoque.merge(categoria, qtd, Integer::sum);
@@ -112,7 +115,7 @@ public final class EstoqueBau implements Listener {
                this.avisarSemBau(r);
             }
 
-            return 0;
+            return total - qtd;
          } else {
             int restante = adicionarAoInventario(inv, mat, qtd);
             int entrou = qtd - restante;
@@ -128,7 +131,7 @@ public final class EstoqueBau implements Listener {
                r.estoque.merge(categoria, restante, Integer::sum);
             }
 
-            return entrou;
+            return total - restante;
          }
       }
    }

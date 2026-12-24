@@ -33,6 +33,7 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -41,6 +42,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 public final class HabitatCidadao implements Listener {
+   private static final int[] ALTURAS_DA_VILA = {0, -1, 1, -2, 2, -3, 3, -4, 4};
+   private static final int TIQUES_ANTES_DO_RESGATE = 400;
    private final ReinosPlugin p;
    private final NamespacedKey kGravidade;
    private final Map<UUID, BuscaSemRota> buscasSemRota = new HashMap<>();
@@ -49,6 +52,7 @@ public final class HabitatCidadao implements Listener {
    private final Map<UUID, Boolean> gravidade = new HashMap<>();
    private final Map<UUID, HabitatCidadao.Nado> nadadores = new HashMap<>();
    private final Map<UUID, Location> repousos = new HashMap<>();
+   private final Map<UUID, Subida> subidas = new HashMap<>();
 
    public HabitatCidadao(ReinosPlugin p) {
       this.p = p;
@@ -243,6 +247,91 @@ public final class HabitatCidadao implements Listener {
       }
 
       return null;
+   }
+
+   Location postoNoNivelDaVila(Dados.Reino r, Mob morador, Location referencia, boolean somenteAgua) {
+      World mundo = referencia.getWorld();
+      NavegacaoTritao navegacao = new NavegacaoTritao(this.p, r, morador, 0);
+      for (int raio = 0; raio <= 8; raio++) {
+         for (int dx = -raio; dx <= raio; dx++) {
+            for (int dz = -raio; dz <= raio; dz++) {
+               if (Math.max(Math.abs(dx), Math.abs(dz)) != raio) {
+                  continue;
+               }
+               int x = referencia.getBlockX() + dx;
+               int z = referencia.getBlockZ() + dz;
+               if (!mundo.isChunkLoaded(x >> 4, z >> 4)) {
+                  continue;
+               }
+               for (int dy : ALTURAS_DA_VILA) {
+                  Location local = new Location(mundo, x + 0.5, r.y + dy + 0.015625, z + 0.5);
+                  if ((!somenteAgua || submerso(local)) && navegacao.postoSeguro(local)) {
+                     return local;
+                  }
+               }
+            }
+         }
+      }
+      return null;
+   }
+
+   boolean recuperarProfundidade(Dados.Reino r, Mob morador) {
+      Location atual = morador.getLocation();
+      UUID id = morador.getUniqueId();
+      int altura = atual.getBlockY();
+      Subida subida = this.subidas.get(id);
+      if (subida == null && (!morador.isInWater() || altura >= r.y - 12)) {
+         return false;
+      }
+      NavegacaoTritao navegacao = new NavegacaoTritao(this.p, r, morador, 0);
+      Location casa = null;
+      if (this.p.evolucao != null && "cidadao".equals(this.p.vida.papel(morador))) {
+         int indice = morador.getPersistentDataContainer().getOrDefault(this.p.vida.kIndice, PersistentDataType.INTEGER, -1);
+         if (indice >= 0) {
+            Location porta = this.p.evolucao.portaDeCasa(r, indice);
+            if (porta != null && navegacao.postoSeguro(porta)) {
+               casa = porta;
+            }
+         }
+      }
+      boolean pertoDaCasa = casa == null || atual.distanceSquared(casa) <= 4.0;
+      if ((!morador.isInWater() || altura >= r.y - 4) && pertoDaCasa) {
+         this.subidas.remove(id);
+         return false;
+      }
+      int tique = Bukkit.getCurrentTick();
+      if (subida == null || altura > subida.altura()) {
+         this.subidas.put(id, new Subida(altura, tique));
+      } else if (tique - subida.tique() >= TIQUES_ANTES_DO_RESGATE) {
+         this.subidas.put(id, new Subida(altura, tique));
+         Location posto = casa;
+         if (posto == null) {
+            posto = this.postoNoNivelDaVila(r, morador, this.p.vida.centro(r), false);
+         }
+         if (posto == null) {
+            posto = this.postoNoNivelDaVila(r, morador, atual, true);
+         }
+         // Em bolsões isolados, resgata a entidade existente para um posto livre do mesmo reino.
+         if (posto != null && morador.teleport(posto)) {
+            this.pararNado(morador);
+            this.subidas.remove(id);
+            return true;
+         }
+      }
+      Nado percurso = this.nadadores.get(id);
+      if (percurso != null && percurso.passos.getLast().getBlockY() > altura + 1) {
+         return true;
+      }
+      if (casa != null && altura >= r.y - 4) {
+         CaminhoAquatico.Ponto chegada = ponto(casa);
+         return this.irParaTritao(morador, r, casa, 0, posto -> ponto(posto).equals(chegada));
+      }
+      int acima = Math.min(r.y - 4, altura + 8);
+      Location referencia = atual.clone();
+      referencia.setY(acima);
+      return this.nadar(morador, referencia, true,
+         q -> q.y() >= acima && submerso(local(morador.getWorld(), q)),
+         q -> Math.max(0, acima - q.y()), navegacao);
    }
 
    public Location localAbrigo(Dados.Reino r, Location origem) {
@@ -453,11 +542,17 @@ public final class HabitatCidadao implements Listener {
    @EventHandler
    public void descarregar(EntitiesUnloadEvent evento) {
       for (Entity e : evento.getEntities()) {
+         this.subidas.remove(e.getUniqueId());
          if (this.gravidade.containsKey(e.getUniqueId()) || e.getPersistentDataContainer().has(this.kGravidade)) {
             this.devolver(e.getUniqueId(), e);
             this.abrigos.remove(e.getUniqueId());
          }
       }
+   }
+
+   @EventHandler
+   public void morreu(EntityDeathEvent evento) {
+      this.subidas.remove(evento.getEntity().getUniqueId());
    }
 
    public void tiqueNado() {
@@ -531,7 +626,10 @@ public final class HabitatCidadao implements Listener {
       this.abrigos.clear();
       this.buscarAbrigoApos.clear();
       this.buscasSemRota.clear();
+      this.subidas.clear();
    }
+
+   private record Subida(int altura, int tique) {}
 
    private record BuscaSemRota(
       World mundo, CaminhoAquatico.Ponto origem, CaminhoAquatico.Ponto referencia, boolean posto, boolean misto, long ate

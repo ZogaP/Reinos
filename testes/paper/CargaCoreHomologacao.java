@@ -1,0 +1,363 @@
+import br.reinos.ReinosPlugin;
+import br.reinos.modelo.Dados;
+import br.reinos.servico.EstoqueBau;
+import br.reinos.servico.Utilidades;
+import br.reinos.servico.Trabalho;
+import com.destroystokyo.paper.event.entity.EntityPathfindEvent;
+import com.destroystokyo.paper.event.server.ServerTickEndEvent;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.GameRule;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
+import org.bukkit.block.data.Ageable;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** Mede um cenário por boot em uma composição local do #15 com o VeinMiner. */
+public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
+   private static final int X = 512;
+   private static final int Z = 512;
+   private static final int Y = 136;
+   private static final int AMOSTRAS = 240;
+   private static final String REINO = "carga-core";
+   private final List<Block> canteiros = new ArrayList<>();
+   private final List<Double> tempos = new ArrayList<>();
+   private final List<Minerador> mineradores = new ArrayList<>();
+   private final List<UUID> cidadaos = new ArrayList<>();
+   private final int quantidade = Integer.getInteger("reinos.teste.npcs", 10);
+   private final boolean obstaculo = Boolean.getBoolean("reinos.teste.obstaculo");
+   private final boolean cheio = Boolean.getBoolean("reinos.teste.estoqueCheio");
+   private final boolean mineracao = Boolean.getBoolean("reinos.teste.mineracao");
+   private final boolean paredeFixa = Boolean.getBoolean("reinos.teste.paredeFixa");
+   private final boolean misto = Boolean.getBoolean("reinos.teste.misto");
+   private final int comprimento = Math.max(103, this.quantidade / 5 * 10 + 3);
+   private final List<Block> parede = new ArrayList<>();
+   private final List<Block> toras = new ArrayList<>();
+   private final List<Block> minerios = new ArrayList<>();
+   private Map<Trabalho.Motivo, Long> motivosInicio = Map.of();
+   private ReinosPlugin plugin;
+   private World mundo;
+   private Dados.Reino reino;
+   private Chest bau;
+   private final double[] heap = new double[AMOSTRAS];
+   private boolean medindo;
+   private int tentativasRota;
+   private int picoTarefas;
+   private int picoVeios;
+   private int rodadasMineracao;
+   private int saidasComAlvoMaduro;
+   private Map<UUID, ?> tarefas;
+   private Map<UUID, Location> alvos = Map.of();
+   private long inicio;
+   private Object veinMiner;
+   private Method minerar;
+   private Map<?, ?> filaVeios = Map.of();
+
+   @Override public void onEnable() {
+      Bukkit.getPluginManager().registerEvents(this, this);
+      Bukkit.getScheduler().runTaskLater(this, this::preparar, 1L);
+   }
+
+   private void preparar() {
+      try {
+         this.plugin = JavaPlugin.getPlugin(ReinosPlugin.class);
+         this.mundo = Bukkit.getWorlds().getFirst();
+         this.mundo.setGameRule(GameRule.RANDOM_TICK_SPEED, 0);
+         this.mundo.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+         this.mundo.setTime(2900L);
+         this.plugin.getConfig().set("cidadaos.exigir-casa", false);
+         this.plugin.getConfig().set("cidadaos.rotina", "desligada");
+         this.plugin.getConfig().set("cidadaos.fisicos-maximo", this.quantidade);
+         for (int x = X - 16; x <= X + 96; x += 16) {
+            for (int z = Z - 16; z <= Z + this.comprimento + 16; z += 16) {
+               this.mundo.getChunkAt(x >> 4, z >> 4).addPluginChunkTicket(this);
+            }
+         }
+         this.reino = new Dados.Reino(REINO, "Teste de carga");
+         this.reino.mundo = this.mundo.getName();
+         this.reino.nivel = this.quantidade > 50 ? 19 : 9;
+         this.reino.x = X + 13;
+         this.reino.z = Z + this.comprimento / 2;
+         this.reino.y = Y;
+         this.reino.aldeiaReal = true;
+         this.reino.dono = UUID.randomUUID();
+         this.reino.membros.add(this.reino.dono);
+         this.reino.cotaVila = 100;
+         this.reino.ultimaProducao = this.plugin.armazem.agora();
+         this.reino.ultimoImposto = this.reino.ultimaProducao;
+         this.plugin.armazem.reinos.put(this.reino.id, this.reino);
+         this.fazenda();
+         this.prepararCache();
+         if (this.mineracao) this.configurarMineracao();
+
+         Bukkit.getScheduler().runTaskLater(this, () -> {
+            this.motivosInicio = this.plugin.trabalho.diagnostico();
+            this.inicio = System.nanoTime();
+            this.medindo = true;
+         }, 60L);
+      } catch (Exception erro) {
+         this.falhar(erro);
+      }
+   }
+
+   @SuppressWarnings("unchecked")
+   private void prepararCache() throws ReflectiveOperationException {
+      var classe = this.plugin.trabalho.getClass();
+      var plantacoes = classe.getDeclaredField("plantacoes");
+      plantacoes.setAccessible(true);
+      ((Map<String, List<Location>>)plantacoes.get(this.plugin.trabalho)).put(REINO,
+         this.canteiros.stream().map(Block::getLocation).toList());
+      var varridoEm = classe.getDeclaredField("varridoEm");
+      varridoEm.setAccessible(true);
+      ((Map<String, Long>)varridoEm.get(this.plugin.trabalho)).put(REINO, System.currentTimeMillis());
+      var campoTarefas = classe.getDeclaredField("tarefas");
+      campoTarefas.setAccessible(true);
+      this.tarefas = (Map<UUID, ?>)campoTarefas.get(this.plugin.trabalho);
+   }
+
+   private void observarSaidas() throws ReflectiveOperationException {
+      Map<UUID, Location> atual = new HashMap<>();
+      for (UUID id : this.cidadaos) {
+         Object tarefa = this.tarefas.get(id);
+         Location anterior = this.alvos.get(id);
+         Location alvo = null;
+         if (tarefa != null) {
+            var campo = tarefa.getClass().getDeclaredField("alvo");
+            campo.setAccessible(true);
+            alvo = (Location)campo.get(tarefa);
+            atual.put(id, alvo);
+         }
+         if (anterior != null && !anterior.equals(alvo) && anterior.getBlock().getBlockData() instanceof Ageable idade
+            && idade.getAge() == idade.getMaximumAge()) {
+            this.saidasComAlvoMaduro++;
+         }
+      }
+      this.alvos = atual;
+   }
+
+   private void fazenda() {
+      for (int x = X; x <= X + (this.misto ? 52 : 28); x++) {
+         for (int z = Z; z <= Z + this.comprimento; z++) {
+            this.mundo.getBlockAt(x, Y - 1, z).setType(Material.STONE, false);
+            if (this.obstaculo && x == X + 12 && z > Z + 1 && z < Z + this.comprimento - 1) {
+               for (int y = Y; y < Y + 3; y++) {
+                  Block obstaculo = this.mundo.getBlockAt(x, y, z);
+                  obstaculo.setType(Material.GLASS, false);
+                  this.parede.add(obstaculo);
+               }
+            }
+         }
+      }
+      Block blocoBau = this.mundo.getBlockAt(X + 1, Y, Z + 1);
+      blocoBau.setType(Material.CHEST, false);
+      this.bau = (Chest)blocoBau.getState();
+      this.reino.bauEstoque = (X + 1) + "," + Y + "," + (Z + 1);
+      if (this.cheio) {
+         for (int i = 0; i < this.bau.getInventory().getSize(); i++) {
+            this.bau.getInventory().setItem(i, new ItemStack(Material.COBBLESTONE, 64));
+         }
+      }
+
+      if (this.misto) {
+         this.reino.pedreira = (X + 36) + "," + Y + "," + (Z + 18);
+         this.reino.pedreiraFundo = Y;
+         for (int dx = 36; dx < 43; dx++) {
+            for (int dz = 18; dz < 25; dz++) {
+               Block minério = this.mundo.getBlockAt(X + dx, Y, Z + dz);
+               minério.setType(Material.IRON_ORE, false);
+               this.minerios.add(minério);
+            }
+         }
+         for (int dz = 8; dz < 100; dz += 5) {
+            int x = X + 24;
+            this.mundo.getBlockAt(x, Y - 1, Z + dz).setType(Material.GRASS_BLOCK, false);
+            for (int dy = 0; dy < 3; dy++) {
+               Block tora = this.mundo.getBlockAt(x, Y + dy, Z + dz);
+               tora.setType(Material.OAK_LOG, false);
+               this.toras.add(tora);
+            }
+            for (int dx = -1; dx <= 1; dx++) {
+               for (int ramo = -1; ramo <= 1; ramo++) {
+                  this.mundo.getBlockAt(x + dx, Y + 3, Z + dz + ramo).setType(Material.OAK_LEAVES, false);
+               }
+            }
+         }
+      }
+
+      for (int i = 0; i < this.quantidade; i++) {
+         int x = X + 3 + i % 5 * 2;
+         int z = Z + 4 + i / 5 * 10;
+         String profissao = this.misto && i % 6 == 0 ? "LENHADOR"
+            : this.misto && i % 6 == 1 ? "MINERADOR" : "FAZENDEIRO";
+         if (profissao.equals("FAZENDEIRO")) {
+            int destino = x + 10;
+            this.mundo.getBlockAt(destino, Y - 1, z).setType(Material.FARMLAND, false);
+            Block cultura = this.mundo.getBlockAt(destino, Y, z);
+            Ageable madura = (Ageable)Material.WHEAT.createBlockData();
+            madura.setAge(madura.getMaximumAge());
+            cultura.setBlockData(madura, false);
+            this.canteiros.add(cultura);
+
+         }
+         int indice = i;
+         Location postoInicial = switch (profissao) {
+            case "MINERADOR" -> new Location(this.mundo, X + 33.5, Y, Z + 18.5 + i / 6);
+            case "LENHADOR" -> new Location(this.mundo, X + 27.5, Y, Z + 8.5 + 5 * (i / 6));
+            default -> new Location(this.mundo, x + 0.5, Y, z + 0.5);
+         };
+         Villager agricultor = this.mundo.spawn(postoInicial, Villager.class, v -> {
+            v.setPersistent(true);
+            v.getPersistentDataContainer().set(this.plugin.vida.kReino, PersistentDataType.STRING, REINO);
+            v.getPersistentDataContainer().set(this.plugin.vida.kPapel, PersistentDataType.STRING, "cidadao");
+            v.getPersistentDataContainer().set(this.plugin.vida.kIndice, PersistentDataType.INTEGER, indice);
+            v.getPersistentDataContainer().set(this.plugin.vida.kProfissao, PersistentDataType.STRING, profissao);
+         });
+         this.cidadaos.add(agricultor.getUniqueId());
+      }
+   }
+
+   @EventHandler public void rota(EntityPathfindEvent evento) {
+      if (this.medindo && this.cidadaos.contains(evento.getEntity().getUniqueId())) this.tentativasRota++;
+   }
+
+   @EventHandler public void tique(ServerTickEndEvent evento) {
+      if (this.reino != null) {
+         // Isola o trabalho físico da produção passiva acumulada por relógio.
+         this.reino.ultimaProducao = this.plugin.armazem.agora();
+      }
+      if (!this.medindo) return;
+      try {
+         if (this.obstaculo && !this.paredeFixa && this.tempos.size() == AMOSTRAS / 2) {
+            for (Block bloco : this.parede) {
+               if ((bloco.getZ() - Z) % 18 < 2) bloco.setType(Material.AIR, false);
+            }
+         }
+         if (this.mineracao && this.tempos.size() % 40 == 0 && this.filaVeios.isEmpty()) this.iniciarVeios();
+         int ativas = (int)this.cidadaos.stream().filter(this.plugin.trabalho::ocupado).count();
+         this.picoTarefas = Math.max(this.picoTarefas, ativas);
+         this.picoVeios = Math.max(this.picoVeios, this.filaVeios.size());
+         this.observarSaidas();
+         Runtime runtime = Runtime.getRuntime();
+         this.heap[this.tempos.size()] = (runtime.totalMemory() - runtime.freeMemory()) / 1048576.0;
+         this.tempos.add(evento.getTickDuration());
+         if (this.tempos.size() == AMOSTRAS) this.relatar();
+      } catch (Exception erro) {
+         this.falhar(erro);
+      }
+   }
+
+   private void relatar() {
+      this.medindo = false;
+      double segundos = (System.nanoTime() - this.inicio) / 1.0e9;
+      this.tempos.sort(Double::compare);
+      double media = this.tempos.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
+      double p95 = this.tempos.get((int)Math.ceil(AMOSTRAS * 0.95) - 1);
+      double p99 = this.tempos.get((int)Math.ceil(AMOSTRAS * 0.99) - 1);
+      long colhidas = this.canteiros.stream().filter(b -> b.getBlockData() instanceof Ageable a && a.getAge() == 0).count();
+      int fisico = this.bau.getInventory().all(EstoqueBau.materialDaCategoria("comida")).values().stream().mapToInt(ItemStack::getAmount).sum();
+      int virtual = this.reino.estoque.getOrDefault("comida", 0);
+      int moradores = (int)this.cidadaos.stream().filter(id -> Bukkit.getEntity(id) instanceof Villager).count();
+      NamespacedKey carga = new NamespacedKey(this.plugin, "carga_colheita");
+      int transito = this.cidadaos.stream().map(Bukkit::getEntity).filter(e -> e instanceof Villager)
+         .mapToInt(e -> e.getPersistentDataContainer().getOrDefault(carga, PersistentDataType.INTEGER, 0)).sum();
+      var reserva = this.plugin.armazem.depositoPendente();
+      int reservado = reserva != null && reserva.reino().equals(REINO) && reserva.categoria().equals("comida") ? reserva.quantidade() : 0;
+      int saldo = fisico + virtual + this.reino.reservaCidadaos.getOrDefault("comida", 0) + transito + reservado;
+      int madeira = this.plugin.estoqueBau.totalDisponivel(this.reino, "madeira");
+      int ferro = this.plugin.estoqueBau.totalDisponivel(this.reino, "ferro");
+      long torasRemovidas = this.toras.stream().filter(b -> b.getType() != Material.OAK_LOG).count();
+      long mineriosRemovidos = this.minerios.stream().filter(b -> b.getType() != Material.IRON_ORE).count();
+      var novosMotivos = new java.util.EnumMap<Trabalho.Motivo, Long>(Trabalho.Motivo.class);
+      this.plugin.trabalho.diagnostico().forEach((motivo, total) -> novosMotivos.put(motivo, total - this.motivosInicio.getOrDefault(motivo, 0L)));
+      getLogger().info(String.format(Locale.ROOT,
+         "CORE_CARGA npcs=%d presentes=%d obstaculo=%s cheio=%s mineracao=%s misto=%s paredeFixa=%s ticks=%d tps=%.2f mspt=%.2f p95=%.2f p99=%.2f somaMs=%.2f heapPicoMiB=%.2f"
+            + " rotas=%d picoTarefas=%d picoVeios=%d rodadasVeios=%d saidasComAlvoMaduro=%d colhidas=%d fisico=%d virtual=%d transito=%d reservado=%d saldo=%d diferenca=%d"
+            + " madeira=%d torasRemovidas=%d ferro=%d mineriosRemovidos=%d motivos=%s",
+         this.quantidade, moradores, this.obstaculo, this.cheio, this.mineracao, this.misto, this.paredeFixa, AMOSTRAS, AMOSTRAS / segundos, media, p95, p99,
+         media * AMOSTRAS, java.util.Arrays.stream(this.heap).max().orElseThrow(), this.tentativasRota, this.picoTarefas,
+         this.picoVeios, this.rodadasMineracao, this.saidasComAlvoMaduro, colhidas, fisico, virtual, transito, reservado, saldo, saldo - colhidas,
+         madeira, torasRemovidas, ferro, mineriosRemovidos, novosMotivos));
+      Bukkit.shutdown();
+   }
+
+   private void configurarMineracao() throws Exception {
+      var campo = Utilidades.class.getDeclaredField("veinMiner");
+      campo.setAccessible(true);
+      this.veinMiner = campo.get(this.plugin.utilidades);
+      this.minerar = this.veinMiner.getClass().getMethod("iniciar", BlockBreakEvent.class);
+      this.minerar.setAccessible(true);
+      var fila = this.veinMiner.getClass().getDeclaredField("fila");
+      fila.setAccessible(true);
+      this.filaVeios = (Map<?, ?>)fila.get(this.veinMiner);
+      this.plugin.getConfig().set("utilidades.veinminer", true);
+      for (int i = 0; i < 4; i++) {
+         Location local = new Location(this.mundo, X + 64.5 + i * 16, Y, Z + 38.5);
+         ArmorStand suporte = this.mundo.spawn(local, ArmorStand.class, entidade -> entidade.setGravity(false));
+         suporte.getPersistentDataContainer().set(new NamespacedKey(this.plugin, "veinminer_ativo"), PersistentDataType.BYTE, (byte)1);
+         ItemStack picareta = new ItemStack(Material.DIAMOND_PICKAXE);
+         picareta.editMeta(meta -> meta.setUnbreakable(true));
+         UUID uuid = UUID.randomUUID();
+         PlayerInventory inventario = (PlayerInventory)Proxy.newProxyInstance(PlayerInventory.class.getClassLoader(),
+            new Class<?>[]{PlayerInventory.class}, (obj, metodo, args) -> switch (metodo.getName()) {
+               case "getHeldItemSlot" -> 0;
+               case "getItemInMainHand" -> picareta;
+               default -> throw new UnsupportedOperationException(metodo.getName());
+            });
+         Player jogador = (Player)Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class},
+            (obj, metodo, args) -> switch (metodo.getName()) {
+               case "getGameMode" -> GameMode.SURVIVAL;
+               case "getInventory" -> inventario;
+               case "getUniqueId" -> uuid;
+               case "getPersistentDataContainer" -> suporte.getPersistentDataContainer();
+               case "hasPermission", "isOnline" -> true;
+               case "isDead", "isSneaking" -> false;
+               case "getWorld" -> this.mundo;
+               case "getLocation" -> local.clone();
+               case "damageItemStack" -> null;
+               default -> throw new UnsupportedOperationException(metodo.getName());
+            });
+         this.mineradores.add(new Minerador(jogador, local));
+      }
+   }
+
+   private void iniciarVeios() throws Exception {
+      for (Minerador minerador : this.mineradores) {
+         Block origem = minerador.local.getBlock();
+         for (int dz = 0; dz <= 12; dz++) origem.getRelative(0, 0, dz).setType(Material.IRON_ORE, false);
+         this.minerar.invoke(this.veinMiner, new BlockBreakEvent(origem, minerador.jogador));
+         origem.setType(Material.AIR, false);
+      }
+      if (this.filaVeios.size() != 4) throw new IllegalStateException("quatro veios precisam ser aceitos");
+      this.rodadasMineracao++;
+   }
+
+   private void falhar(Exception erro) {
+      this.medindo = false;
+      getLogger().log(java.util.logging.Level.SEVERE, "CORE_CARGA_FAIL", erro);
+      Bukkit.shutdown();
+   }
+
+   private record Minerador(Player jogador, Location local) {
+   }
+}

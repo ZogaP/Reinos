@@ -1,0 +1,218 @@
+{
+ "id": "javali",
+ "nome": "Javali Selvagem",
+ "familia": "criatura",
+ "raca": "mundo",
+ "versao": "A02",
+ "conceito": "Montaria robusta: cernelha alta, crina escura em degraus e presas claras que marcam a leitura do rosto.",
+ "base_vanilla_no_catalogo": "HORSE",
+ "dimensoes_px": [
+  11.4,
+  22.4,
+  32.9
+ ],
+ "escala_base": 0.75,
+ "altura_blocos": 1.05,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 36,
+  "faces": 195,
+  "textura": 64,
+  "ossos": 8
+ },
+ "animacoes": {
+  "idle": {
+   "duracao_s": 2.6,
+   "ossos": [
+    "cabeca",
+    "cauda"
+   ]
+  },
+  "andar": {
+   "duracao_s": 0.9,
+   "ossos": [
+    "cabeca",
+    "perna_fe",
+    "perna_te",
+    "perna_fd",
+    "perna_td",
+    "cauda"
+   ]
+  },
+  "atacar": {
+   "duracao_s": 0.63,
+   "ossos": [
+    "cabeca",
+    "focinho",
+    "cauda"
+   ]
+  }
+ },
+ "arquivos": {
+  "sources/criaturas/javali.bbmodel": "9616a9ecb434c4590ae0f10c6a1328e7f80b92adf5f01a00c681410822647e64",
+  "textures/criaturas/javali.png": "608158f8b67f1b66531819cda420069a83e7177c43d46dc2772e78a4d637ed9e",
+  "models/criaturas/javali/corpo.json": "8eb24a2ae61eccaff31c39960237c95acd83780a05b05d4cc91bf166955c7eea",
+  "models/criaturas/javali/cabeca.json": "fce8d8789a20e7e7c1182481c61691a61e8e834be27a9050d7ff4b1e86c7fe7f",
+  "models/criaturas/javali/focinho.json": "095f449a52e2456cc75d6cf39bec7920e740f08f810d2bd768618565c7b3283d",
+  "models/criaturas/javali/perna_fe.json": "5a813bc4277352c4b9fc8494c7c50d5f649beeb66aa8b0c19139698d31c59e98",
+  "models/criaturas/javali/perna_te.json": "a9944bc0b904fb44bfa50be708f28a1b170cbc884b41dba5399beab8fdf5c6b8",
+  "models/criaturas/javali/perna_fd.json": "5a813bc4277352c4b9fc8494c7c50d5f649beeb66aa8b0c19139698d31c59e98",
+  "models/criaturas/javali/perna_td.json": "a9944bc0b904fb44bfa50be708f28a1b170cbc884b41dba5399beab8fdf5c6b8",
+  "models/criaturas/javali/cauda.json": "39d273d007894a7da5835e6e0ecdb429049ba993a1df026dd08108c67825be12"
+ },
+ "previas": [
+  "previews/criaturas/javali_frente.png",
+  "previews/criaturas/javali_lado.png",
+  "previews/criaturas/javali_costas.png",
+  "previews/criaturas/javali_perspectiva.png",
+  "animations/javali_idle.gif",
+  "animations/javali_andar.gif",
+  "animations/javali_atacar.gif"
+ ],
+ "folha": "concepts/javali.png",
+ "integracao_servidor": {
+  "estado": "NÃO integrado; arte e dados apenas",
+  "fragmento_catalogo": {
+   "javali": {
+    "rig": "javali",
+    "escala_base": 0.75,
+    "ossos": [
+     {
+      "nome": "corpo",
+      "pivo": [
+       0.0,
+       11.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "corpo",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "cabeca",
+      "pivo": [
+       0.0,
+       12.0,
+       8.0
+      ],
+      "pai": null,
+      "papel": "cabeca",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "focinho",
+      "pivo": [
+       0.0,
+       9.6,
+       13.0
+      ],
+      "pai": "cabeca",
+      "papel": "mandibula",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "perna_fe",
+      "pivo": [
+       -3.4,
+       8.0,
+       5.0
+      ],
+      "pai": null,
+      "papel": "perna_fe",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "perna_te",
+      "pivo": [
+       -3.4,
+       8.0,
+       -7.0
+      ],
+      "pai": null,
+      "papel": "perna_te",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "perna_fd",
+      "pivo": [
+       3.4,
+       8.0,
+       5.0
+      ],
+      "pai": null,
+      "papel": "perna_fd",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "perna_td",
+      "pivo": [
+       3.4,
+       8.0,
+       -7.0
+      ],
+      "pai": null,
+      "papel": "perna_td",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "cauda",
+      "pivo": [
+       0.0,
+       14.0,
+       -10.0
+      ],
+      "pai": null,
+      "papel": "cauda",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     }
+    ]
+   }
+  },
+  "chave_modelo": "reinos_mundo:rig_javali_<osso>",
+  "observacao": "Papéis já existentes em Esqueleto.java; sem código Java novo. Comportamento, atributos e IA não foram tocados."
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

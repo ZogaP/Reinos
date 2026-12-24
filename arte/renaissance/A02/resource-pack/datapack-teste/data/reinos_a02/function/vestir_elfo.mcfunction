@@ -1,0 +1,4 @@
+item replace entity @s armor.head with iron_helmet[item_model="reinos_a02:elfo_elmo_sentinela",equippable={slot:"head"}]
+item replace entity @s armor.chest with iron_chestplate[item_model="reinos_a02:elfo_sentinela_peitoral",custom_name={text:"Peitoral · Sentinela da Clareira",italic:false},equippable={slot:"chest",asset_id:"reinos_a02:elfo_sentinela"}]
+item replace entity @s armor.legs with iron_leggings[item_model="reinos_a02:elfo_sentinela_calcas",custom_name={text:"Calças · Sentinela da Clareira",italic:false},equippable={slot:"legs",asset_id:"reinos_a02:elfo_sentinela"}]
+item replace entity @s armor.feet with iron_boots[item_model="reinos_a02:elfo_sentinela_botas",custom_name={text:"Botas · Sentinela da Clareira",italic:false},equippable={slot:"feet",asset_id:"reinos_a02:elfo_sentinela"}]

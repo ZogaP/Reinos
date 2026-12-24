@@ -1,0 +1,4 @@
+item replace entity @s armor.head with iron_helmet[item_model="reinos_a02:humano_elmo_guarda_real",equippable={slot:"head"}]
+item replace entity @s armor.chest with iron_chestplate[item_model="reinos_a02:humano_guarda_real_peitoral",custom_name={text:"Peitoral · Guarda Real",italic:false},equippable={slot:"chest",asset_id:"reinos_a02:humano_guarda_real"}]
+item replace entity @s armor.legs with iron_leggings[item_model="reinos_a02:humano_guarda_real_calcas",custom_name={text:"Calças · Guarda Real",italic:false},equippable={slot:"legs",asset_id:"reinos_a02:humano_guarda_real"}]
+item replace entity @s armor.feet with iron_boots[item_model="reinos_a02:humano_guarda_real_botas",custom_name={text:"Botas · Guarda Real",italic:false},equippable={slot:"feet",asset_id:"reinos_a02:humano_guarda_real"}]

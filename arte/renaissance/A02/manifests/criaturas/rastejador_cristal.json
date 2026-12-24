@@ -1,0 +1,270 @@
+{
+ "id": "rastejador_cristal",
+ "nome": "Rastejador de Cristal",
+ "familia": "criatura",
+ "raca": "mundo",
+ "versao": "A02",
+ "conceito": "Aracnídeo de basalto que carrega um jardim de cristais; o brilho fica só nos cristais, olhos e veio do dorso.",
+ "base_vanilla_no_catalogo": "ZOMBIE",
+ "dimensoes_px": [
+  27.9,
+  20.1,
+  24.9
+ ],
+ "escala_base": 0.5,
+ "altura_blocos": 0.62,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 53,
+  "faces": 281,
+  "textura": 64,
+  "ossos": 11
+ },
+ "animacoes": {
+  "idle": {
+   "duracao_s": 2.6,
+   "ossos": [
+    "cabeca"
+   ]
+  },
+  "andar": {
+   "duracao_s": 0.9,
+   "ossos": [
+    "cabeca",
+    "pata0e",
+    "pata0d",
+    "pata1e",
+    "pata1d",
+    "pata2e",
+    "pata2d",
+    "pata3e",
+    "pata3d"
+   ]
+  },
+  "atacar": {
+   "duracao_s": 0.63,
+   "ossos": [
+    "cabeca",
+    "queliceras"
+   ]
+  }
+ },
+ "arquivos": {
+  "sources/criaturas/rastejador_cristal.bbmodel": "e41d984f9fe76161b7241d030389bb799298e57e6087afef9f2cf0010a0a7720",
+  "textures/criaturas/rastejador_cristal.png": "819dd1bf02117b36c6926f16053fcbb88d39e6c5b0bb34e1a05d112ddde0fd03",
+  "models/criaturas/rastejador_cristal/corpo.json": "092debb4e6eccf1a4b8068a1c56e4c285b831a5bcc45369e08ef2b7879d58ab4",
+  "models/criaturas/rastejador_cristal/cabeca.json": "f9c40ec0032d1af8b2caf917e10b0e956ce78cea6eba7ec38ad2d46e300723e4",
+  "models/criaturas/rastejador_cristal/queliceras.json": "1e5653fc6745cb2b7f1bd6a129f8ad5de03383a89f8149822c71e16225783509",
+  "models/criaturas/rastejador_cristal/pata0e.json": "24125cef6a8363f444a1dede819e038ae9f2d1121825d85f1e80eded1fbf672f",
+  "models/criaturas/rastejador_cristal/pata0d.json": "021672f389c37b1b1eb2376498b5d4eab2b8a2c101b3caa841c908e3ee55f6d2",
+  "models/criaturas/rastejador_cristal/pata1e.json": "a037ff444c132f37d2337221cd27a7aac9718170998e3ed5a795d23796551f10",
+  "models/criaturas/rastejador_cristal/pata1d.json": "6232e726d318dd3cf4d06493482a36a30becd16ff005d271119e91b72e4f3fe2",
+  "models/criaturas/rastejador_cristal/pata2e.json": "8dc8b2f7bb3cb3e9ec9d5994874415cc3dd851ee0fd159da39770b6f549b6d74",
+  "models/criaturas/rastejador_cristal/pata2d.json": "ffbbab3e21d8da4da1b0bae56d9a1f9b13996dc21ce67327717896447932a0b0",
+  "models/criaturas/rastejador_cristal/pata3e.json": "06ed18699e018cbdfc73b920b71e7443dd58f8779d3370e5d258f404d010370c",
+  "models/criaturas/rastejador_cristal/pata3d.json": "fea49ddb4dd772a6f07bebcfa0af61a76581deb87e71baeb387b7545c52f8a28"
+ },
+ "previas": [
+  "previews/criaturas/rastejador_cristal_frente.png",
+  "previews/criaturas/rastejador_cristal_lado.png",
+  "previews/criaturas/rastejador_cristal_costas.png",
+  "previews/criaturas/rastejador_cristal_perspectiva.png",
+  "animations/rastejador_cristal_idle.gif",
+  "animations/rastejador_cristal_andar.gif",
+  "animations/rastejador_cristal_atacar.gif"
+ ],
+ "folha": "concepts/rastejador_cristal.png",
+ "integracao_servidor": {
+  "estado": "NÃO integrado; arte e dados apenas",
+  "fragmento_catalogo": {
+   "rastejador_cristal": {
+    "rig": "rastejador_cristal",
+    "escala_base": 0.5,
+    "ossos": [
+     {
+      "nome": "corpo",
+      "pivo": [
+       0.0,
+       6.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "corpo",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "cabeca",
+      "pivo": [
+       0.0,
+       6.0,
+       1.0
+      ],
+      "pai": null,
+      "papel": "cabeca",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "queliceras",
+      "pivo": [
+       0.0,
+       5.0,
+       8.4
+      ],
+      "pai": "cabeca",
+      "papel": "mandibula",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "pata0e",
+      "pivo": [
+       -5.0,
+       6.0,
+       2.0
+      ],
+      "pai": null,
+      "papel": "perna_fe",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "pata0d",
+      "pivo": [
+       5.0,
+       6.0,
+       2.0
+      ],
+      "pai": null,
+      "papel": "perna_fd",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "pata1e",
+      "pivo": [
+       -5.0,
+       6.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "perna_fd",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "pata1d",
+      "pivo": [
+       5.0,
+       6.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "perna_fe",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "pata2e",
+      "pivo": [
+       -5.0,
+       6.0,
+       -2.0
+      ],
+      "pai": null,
+      "papel": "perna_fe",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "pata2d",
+      "pivo": [
+       5.0,
+       6.0,
+       -2.0
+      ],
+      "pai": null,
+      "papel": "perna_fd",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "pata3e",
+      "pivo": [
+       -5.0,
+       6.0,
+       -4.0
+      ],
+      "pai": null,
+      "papel": "perna_fd",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "pata3d",
+      "pivo": [
+       5.0,
+       6.0,
+       -4.0
+      ],
+      "pai": null,
+      "papel": "perna_fe",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     }
+    ]
+   }
+  },
+  "chave_modelo": "reinos_mundo:rig_rastejador_cristal_<osso>",
+  "observacao": "Papéis já existentes em Esqueleto.java; sem código Java novo. Comportamento, atributos e IA não foram tocados."
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

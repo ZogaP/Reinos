@@ -1,0 +1,244 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "comp_pomo_losango",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": true,
+ "java_block_version": "26.3",
+ "credit": "REINOS Renaissance A02",
+ "visible_box": [
+  3,
+  3,
+  1
+ ],
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "pomo",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    6.2,
+    6.2,
+    6.6
+   ],
+   "to": [
+    9.8,
+    9.8,
+    9.4
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8.0,
+    8.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      3.6,
+      3.6
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      4,
+      0,
+      7.6,
+      3.6
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      8,
+      0,
+      10.8,
+      3.6
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      11,
+      0,
+      13.8,
+      3.6
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      6,
+      4,
+      9.6,
+      6.8
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      10,
+      4,
+      13.6,
+      6.8
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "9adb4964-de85-5fa3-bd49-ed2e31bebc42",
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ]
+  },
+  {
+   "name": "pomo_gema",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    6.9,
+    6.9,
+    6.25
+   ],
+   "to": [
+    9.1,
+    9.1,
+    9.75
+   ],
+   "autouv": 0,
+   "color": 1,
+   "origin": [
+    8.0,
+    8.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8,
+      8,
+      10.2,
+      10.2
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      8,
+      8,
+      10.2,
+      10.2
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      3.5,
+      10.2
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      4,
+      8,
+      7.5,
+      10.2
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      0,
+      4,
+      2.2,
+      7.5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      3,
+      4,
+      5.2,
+      7.5
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "be1e4b04-b2a6-5aa5-97b3-500970a46ed6",
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ]
+  }
+ ],
+ "outliner": [
+  {
+   "name": "pomo_losango",
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "color": 0,
+   "uuid": "9e438944-d259-5878-81a0-d2b9fb920f63",
+   "export": true,
+   "mirror_uv": false,
+   "isOpen": false,
+   "locked": false,
+   "visibility": true,
+   "autouv": 0,
+   "children": [
+    "9adb4964-de85-5fa3-bd49-ed2e31bebc42",
+    "be1e4b04-b2a6-5aa5-97b3-500970a46ed6"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "comp_pomo_losango.png",
+   "folder": "item/a02",
+   "namespace": "reinos_a02",
+   "id": "0",
+   "particle": true,
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "render_mode": "default",
+   "visible": true,
+   "internal": true,
+   "saved": false,
+   "uuid": "122b7b2e-ba7d-5258-80de-df3edbe19665",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA60lEQVR42u2RMWvCQBiGn5N061BBp05SsGMXQXCsi5PuZu3k4NS9P0Ho0Klds4rQ+TYPAhHcNIJkKmRwuKFTG4hTPrQ2KpVuPtN793HHPe+p70Uv/ZxPAVhOYu7cFps41x3JycdI8kX1RQE4/CC7LONyzwygwInsvGA5ibfWN0xzZwAq/kpTAC9IZFMby7D9tFet2DZqS0EbC0C35hD54fEKXpDIYW0sb4Pwbx1EfkilfguAnRn5pkP82sGm0n3jSvL7Y1nlfqM2dqeHyA/RxvLaL+X2UvCChIfnlWhoY2m6Y1EBaLpjyWf+gTWkImpcDMYzLgAAAABJRU5ErkJggg=="
+  }
+ ]
+}

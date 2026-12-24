@@ -1,0 +1,4 @@
+data merge entity @e[tag=a02_caracol_musgo_corpo,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0.0000f,0.3750f,0.0000f],left_rotation:[0.00000f,0.00000f,0.00000f,1.00000f],right_rotation:[0f,1f,0f,0f],scale:[1.5000f,1.5000f,1.5000f]}}
+data merge entity @e[tag=a02_caracol_musgo_concha,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0.0000f,1.0312f,-0.2812f],left_rotation:[0.00000f,0.00000f,0.00000f,1.00000f],right_rotation:[0f,1f,0f,0f],scale:[1.5000f,1.5000f,1.5000f]}}
+data merge entity @e[tag=a02_caracol_musgo_cabeca,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0.0000f,0.3187f,-0.2812f],left_rotation:[0.00000f,0.00000f,0.00000f,1.00000f],right_rotation:[0f,1f,0f,0f],scale:[1.5000f,1.5000f,1.5000f]}}
+schedule function reinos_a02:anim/recolher_6 6t replace

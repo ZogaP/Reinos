@@ -128,7 +128,8 @@ public final class HutsJogo {
         if (h.nivel() >= 5 || r.nivel <= h.nivel()) throw new IllegalArgumentException("Nível do reino insuficiente ou nível máximo.");
         int custo = 16 * h.nivel();
         if (plugin.estoqueBau.totalDisponivel(r, "madeira") < custo)
-            throw new IllegalArgumentException("São necessárias " + custo + " madeiras no estoque do reino.");
+            throw new IllegalArgumentException("Faltam " + custo + " madeiras no estoque");
+        // Como no PR #35, confirme o nível em disco antes de cobrar da mesma lista de depósitos.
         Hut nova = salvar(p, r, h, h.evoluir());
         plugin.estoqueBau.retirar(r, "madeira", custo);
         plugin.armazem.salvar();

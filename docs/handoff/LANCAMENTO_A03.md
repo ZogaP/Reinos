@@ -101,3 +101,17 @@ Em 28/12/2026, já com a primeira correção no servidor, Felipe confirmou que a
 - **Partida** — "Done" em 14,8 s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido. Os cinco moradores do Reino Peugeotiano continuaram na vila.
 - **Falta** — usar o atril com jogador real, como soberano e como membro.
 - **Para voltar** — com o servidor parado, devolver o JAR `.pre-atril-20261228` ao nome original. O `huts.yml` tem o mesmo formato.
+
+## Skins A04 das 20 raças
+
+### Instalação — 28/12/2026, 1h40 a 1h45 BRT
+
+- **Autorização** — Felipe, no chat: "Pode subir as skins". O [PR 40](https://github.com/ZogaP/Reinos/pull/40) entrou na `main` em `e00cf32`.
+- **O que mudou** — `plugins/Reinos-0.5.0.jar` e as linhas `url` e `sha1` de `plugins/Reinos/config.yml`. No pack mudaram 236 skins, 1.120 roupas de ofício e 20 ícones de raça. Nenhum arquivo entrou ou saiu.
+- **Pack** — commit `e00cf327d0ed76ad1880a19a471cf8185fdb149a`, SHA-1 `e6f4134cb048de348ce358266c90ba8db0bcb524`, igual no arquivo publicado e no JAR.
+- **JAR** — compilado localmente do mesmo commit, SHA-256 `49bb9c7a70559ecf7c40c7043bc9f87b45d5d900bc1cc8759981e1b5cbb0231c`. O anterior ficou em `plugins/Reinos-0.5.0.jar.pre-skins-20261228`.
+- **Backup** — com o servidor parado: `archive-2026-12-28T044121Z.tar.gz`, 641,1 MB, com os mesmos seis itens dos anteriores.
+- **Testes antes** — `mvn verify` 128 de 128. As skins foram vistas no Minecraft 26.3 num servidor local.
+- **Partida** — "Done" em 13,8 s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido.
+- **Falta** — um jogador entrar e baixar o pack; ver cidadãos andando e trocando de roupa. A skin que o jogador veste não mudou: depende da assinatura no MineSkin.
+- **Para voltar** — com o servidor parado, devolver o JAR `.pre-skins-20261228` ao nome original e, no `config.yml`, usar o commit `6e7e9e3c00db70bed832fab7de1662c7d2716f6f` com o SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`.

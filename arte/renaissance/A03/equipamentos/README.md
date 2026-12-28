@@ -33,3 +33,7 @@ python gerar.py pacote           # ../resource-pack, namespace reinos_a03
 `base.py` usa os moldes da A02 sem alterá-la e acrescenta materiais (latão, crepúsculo, escama, seda, papel…) e formas (lâmina curva, engrenagem, caveira). Cada módulo em `racas/` é uma família visual.
 
 A validação automática cobre limites do Minecraft, peças soltas, faces coplanares, UV e densidade de texel. O resultado de cada item está em `manifests/`.
+
+## Armas longas na mão
+
+Cajados, lanças e tridentes ficam inclinados para a frente em terceira pessoa (`GIRO_PE = -10`). Em pé (-74, valor da A02), a ponta fica na altura do rosto e o cobre quando o corpo gira e a cabeça não: até 88% no bastão arbóreo. A A02 original não foi regerada; a integração aplica o mesmo ajuste ao montar o pacote.

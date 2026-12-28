@@ -24,6 +24,7 @@ FAM = {  # família: (vanilla, pegada, giro Z extra, escala 3ª, escala 1ª)
 }
 
 EM_PE = ('tridente', 'lanca', 'cajado')
+GIRO_PE = -74  # 3ª pessoa, quase vertical (A02). A A03 usa -10: em pé, a ponta passa na frente do rosto quando o corpo gira
 
 def _alvo(v):
     r, t, s, g = v
@@ -75,7 +76,7 @@ def exibicao(m, uso=None):
         g = m.meta.get('pegada', g); st = m.meta.get('esc3', st); sf = m.meta.get('esc1', sf)
         for modo, s in (('tp', st), ('fp', sf)):
             r = list(VAN[v][modo][0]); h = _alvo(VAN[v][modo]); r[2] += z
-            if fam in EM_PE: r[2] = -74 if modo == 'tp' else 6
+            if fam in EM_PE: r[2] = GIRO_PE if modo == 'tp' else 6
             if uso == 'carregando': r = [0, 90, 145] if modo == 'tp' else [0, 90, 25]
             if uso == 'carregando' and modo == 'fp': r, h = _carga_1p(g, s)
             nome = {'tp': 'thirdperson', 'fp': 'firstperson'}[modo]

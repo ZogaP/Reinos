@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 import base  # noqa: F401  (materiais novos)
 from reinos_studio import exportar as X, render as R, exibicao as D, boneco as B, icone as I, validar as V
 
+D.GIRO_PE = -10  # armas longas inclinadas para a frente, com a ponta abaixo do rosto
 A = Path(__file__).resolve().parent
 MODULOS = [p.stem for p in sorted((A / 'racas').glob('*.py')) if p.stem != '__init__']
 SKINS = A.parents[2] / 'skins'

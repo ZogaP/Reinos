@@ -77,4 +77,14 @@ Em 28/12/2026, já com a primeira correção no servidor, Felipe confirmou que a
 - **O que muda** — Cimitarra, khopesh e faca goblin, níveis I a III, agora giram também em primeira pessoa. Para a ponta não sair da tela, inclinam para a frente: 35° na cimitarra, 30° na faca, 20° na khopesh I e II e 32° na III (`inclina1`).
 - **O que não muda** — Visão de fora, forma, textura, ícone e as demais armas. Só `firstperson_righthand` e `firstperson_lefthand` das nove armas são diferentes.
 - **Comparação** — `arte/renaissance-integracao/a03/evidencias/pose-armas-primeira-pessoa.jpg`, uma simulação. A linha "antes" bate com a captura que Felipe mandou do jogo.
-- **Pack** — SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`. O do Mundo não mudou. **Ainda não está no servidor oficial.**
+- **Pack** — SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`. O do Mundo não mudou. Instalado em 28/12/2026; veja abaixo.
+
+### Instalação — 28/12/2026, 0h34 a 0h39 BRT
+
+- **Autorização** — Felipe, no chat: "Pode subir". O [PR 34](https://github.com/ZogaP/Reinos/pull/34) entrou na `main` em `8058ccf`.
+- **Backup** — com o servidor parado: `archive-2026-12-28T033609Z.tar.gz`, 627,82 MB, com mundo, plugins e configurações.
+- **JAR** — o do CI do commit `6e7e9e3`, SHA-256 `2aaf13a62625401ad5dc375c728b659f9f3f55f7050b6f054882a39786a27082`. O anterior ficou em `plugins/Reinos-0.5.0.jar.pre-fp-20261228`.
+- **Pack** — `plugins/Reinos/config.yml` aponta para o commit `6e7e9e3c00db70bed832fab7de1662c7d2716f6f`, SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`. O arquivo publicado e o que vai dentro do JAR têm o mesmo SHA-1.
+- **Partida** — "Done" às 0h38min55s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido.
+- **Falta** — ver as nove armas na mão, no jogo.
+- **Para voltar** — com o servidor parado, restaurar o JAR anterior e, no `config.yml`, o commit `4715fe4f5f7b25ddcedebd1df63df7f48414b7ab` com o SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`.

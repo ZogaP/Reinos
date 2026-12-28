@@ -49,7 +49,7 @@ public final class PainelHutsHomologacao extends JavaPlugin {
                 catch (java.lang.reflect.InvocationTargetException e) { throw e.getCause(); }
             });
             vista = (InventoryView)Proxy.newProxyInstance(getClassLoader(), new Class[]{InventoryView.class}, (o, m, a) -> switch (m.getName()) {
-                case "getTopInventory" -> tela;
+                case "getTopInventory" -> tela == null ? mochila : tela; // sem tela aberta, o cliente mostra a mochila
                 case "getInventory" -> (int)a[0] < 54 ? tela : mochila;
                 case "getBottomInventory" -> inv;
                 case "getPlayer" -> jogador();
@@ -276,6 +276,11 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         dono.reino("depositar");
         dono.reino("retirar", "madeira", "4");
         getLogger().info("PAINEL_HUTS ATUAL 4 tabuas (1 tora) depositadas voltaram como " + soma(dono.mochila, Material.OAK_LOG) + " toras");
+        dono.mochila.clear();
+        dono.mochila.addItem(new ItemStack(Material.WHEAT, 3));
+        dono.reino("depositar");
+        dono.reino("retirar", "comida", "3");
+        getLogger().info("PAINEL_HUTS ATUAL 3 trigos (1 pao) depositados voltaram como " + soma(dono.mochila, Material.BREAD) + " paes");
         try {
             dono.reino("retirar", "madeira", "abc");
             getLogger().info("PAINEL_HUTS ATUAL quantidade em texto: " + dono.aviso);

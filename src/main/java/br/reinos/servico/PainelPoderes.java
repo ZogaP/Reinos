@@ -140,7 +140,8 @@ public final class PainelPoderes implements Listener {
       Map<String, Recarga> depois = new HashMap<>();
       List<LinhaPainel.Poder> l = new ArrayList<>();
       boolean passivo = j.raca == Raca.HUMANO;
-      l.add(this.poder(chave(j.raca), passivo ? -1 : 0, passivo ? 0L : j.aventura.recargaRacial, antes, depois, agora));
+      LinhaPainel.Poder racial = this.poder(chave(j.raca), passivo ? -1 : 0, passivo ? 0L : j.aventura.recargaRacial, antes, depois, agora);
+      l.add(this.p.poderes.segundoUso(pl) ? racial.pronto() : racial);
 
       for (int n = 1; n <= 3; n++) {
          l.add(this.poder(chave(j.classe, n), n, j.aventura.recargasClasse.getOrDefault(j.classe.name() + "_" + n, 0L), antes, depois, agora));

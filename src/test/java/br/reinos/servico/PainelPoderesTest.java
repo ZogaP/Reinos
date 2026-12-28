@@ -50,8 +50,8 @@ class PainelPoderesTest {
     }
 
     @Test
-    void combinacaoSemIconeNaoMostraPainel() {
-        assertTrue(PainelPoderes.completo(Raca.DRACONIANO, Classe.GUERREIRO));
+    void todaCombinacaoTemIconesENaoSobraNenhum() {
+        for (Raca r : Raca.values()) for (Classe c : Classe.values()) assertTrue(PainelPoderes.completo(r, c), r + " + " + c + " sem ícone");
         Set<String> validas = new HashSet<>();
         for (Raca r : Raca.values()) validas.add(PainelPoderes.chave(r));
         for (Classe c : Classe.values()) for (int n = 1; n <= 3; n++) validas.add(PainelPoderes.chave(c, n));
@@ -59,6 +59,22 @@ class PainelPoderesTest {
             for (String k : JsonParser.parseString(Files.readString(Path.of("src/main/resources/painel_poderes.json"))).getAsJsonObject().keySet())
                 assertTrue(validas.contains(k), "ícone sem poder correspondente: " + k);
         });
+    }
+
+    @Test
+    void iconesSaoTodosDiferentes() throws Exception {
+        Set<String> vistos = new HashSet<>();
+        try (var arquivos = Files.list(Path.of("arte/painel-poderes/icones"))) {
+            for (Path f : arquivos.toList()) {
+                var im = javax.imageio.ImageIO.read(f.toFile());
+                assertTrue(vistos.add(java.util.Arrays.toString(im.getRGB(0, 0, 16, 16, null, 0, 16))), f + " repete outro ícone");
+            }
+        }
+    }
+
+    @Test
+    void segundoUsoApareceProntoDuranteARecarga() {
+        assertEquals(new LinhaPainel.Poder('\ue103', 0, 0, 0), new LinhaPainel.Poder('\ue103', 0, 58, 7).pronto());
     }
 
     @Test

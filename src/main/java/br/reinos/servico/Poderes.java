@@ -440,6 +440,12 @@ public final class Poderes implements Listener, CommandExecutor {
       }
    }
 
+   /** O bote do licantropo gasta a marca e pode ser usado com a recarga já correndo. */
+   public boolean segundoUso(Player pl) {
+      Poderes.Marca m = this.marcas.get(pl.getUniqueId());
+      return m != null && m.ate() > System.currentTimeMillis();
+   }
+
    public void adiantarRecarga(Player pl, long ms) {
       Progresso a = this.p.aventura.jogador(pl).aventura;
       a.recargaRacial = ms < 0L ? 0L : Math.max(0L, a.recargaRacial - ms);

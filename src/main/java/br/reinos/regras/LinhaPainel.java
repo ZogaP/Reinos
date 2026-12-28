@@ -33,6 +33,10 @@ public final class LinhaPainel {
 
    /** Um quadrado do painel: segundos 0 significa pronto; tecla negativa significa passivo. */
    public record Poder(char icone, int tecla, int segundos, int sombra) {
+      /** Pode ser usado agora, mesmo com a recarga correndo. */
+      public Poder pronto() {
+         return new Poder(this.icone, this.tecla, 0, 0);
+      }
    }
 
    private LinhaPainel() {

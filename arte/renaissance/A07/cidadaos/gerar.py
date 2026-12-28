@@ -1,4 +1,4 @@
-"""Cidadãos A07: roupa do pescador e insígnias de experiência. Uso: python gerar.py [--previa arquivo.png]
+"""Cidadãos A07: roupa do pescador e sinais de experiência. Uso: python gerar.py [--previa arquivo.png]
 
 A roupa segue o pipeline da A02/A03: uma camada transparente 64x64 que scripts/aplicar_renaissance.py veste em toda raça.
 A insígnia é uma camada de equipamento 64x32, como a farda da guarda: três texturas servem às 20 raças e a todos os ofícios."""
@@ -17,15 +17,18 @@ PESCADOR = dict(nome='Pescador', plugin=None, rampas=('ambar', 'pano_azul', 'pan
                lado=['2222', '3223', '3223', '3223', '3223', '2222', '2222', 'BBBB', '2222', '2222', '2112', '1111']),
     braco=dict(frente=['3333', '3223', '3223', '2222', '2222', '1221', 'EDDE', 'CDDC'] + V * 4, lado=['3333', '3223', '3223', '2222', '2222', '1221', 'EDDE', 'CDDC'] + V * 4),
     perna=dict(frente=['cddc', 'cddc', 'cccc', 'bccb', 'bccb', 'DEED', 'bccb', 'bccb', 'bbbb', 'bbbb', 'abba', 'aaaa'], lado=['cddc', 'cccc', 'cccc', 'bccb', 'bccb', 'DEED', 'bbbb', 'bbbb', 'bbbb', 'abba', 'aaaa', 'aaaa']))
-# A forma muda junto com a cor: uma faixa, duas faixas, faixas com gola e fecho.
+# Experiência em peças de trabalho, sem faixa no braço nem dragona: lenço; lenço e bolsa de ferramentas; avental de mestre com lenço bordado.
 _v = lambda n: V * n
-_b = lambda *l: dict(frente=list(l), lado=list(l))
+_c = lambda n: ['........'] * n
+_lenco = ['34455443', '.344443.', '..3443..', '...32...']
 INSIGNIAS = {
-    'aprendiz': dict(nome='Aprendiz', rampas=('pano_cru', 'couro', 'ferro'), partes=dict(braco=_b(*_v(3), '4554', *_v(8)))),
-    'oficial': dict(nome='Oficial', rampas=('pano_azul', 'prata', 'ferro'), partes=dict(braco=_b(*_v(2), '4554', 'cddc', '4554', *_v(7)))),
-    'mestre': dict(nome='Mestre', rampas=('pano_verm', 'ouro', 'ferro'), partes=dict(
-        braco=_b(*_v(2), 'deed', '3443', 'deed', *_v(7)),
-        corpo=dict(frente=['cddddddc', '3cd..dc3', '.3cddc3.', '..3ee3..', '...dd...'] + ['........'] * 7, costas=['cddddddc', '33333333'] + ['........'] * 10, lado=['cddc', '3333'] + _v(10)))),
+    'aprendiz': dict(nome='Lenço de aprendiz', rampas=('pano_cru', 'couro', 'ferro'), partes=dict(
+        corpo=dict(frente=_lenco + _c(8), costas=['34444443', '..3333..'] + _c(10), lado=['3443'] + _v(11)))),
+    'oficial': dict(nome='Bolsa de oficial', rampas=('folha', 'couro', 'ferro'), partes=dict(
+        corpo=dict(frente=_lenco + _c(4) + ['cddccddc', 'dedb.D.b', 'dccb.C.b', 'bbb.....'], costas=['34444443', '..3333..'] + _c(6) + ['cddccddc'] + _c(3), lado=['3443'] + _v(7) + ['cddc', 'deed', 'cddc', 'bccb']))),
+    'mestre': dict(nome='Avental de mestre', rampas=('pano_cru', 'couro', 'latao'), partes=dict(
+        corpo=dict(frente=['D344443D', 'c.3443.c', 'c..32..c', 'cddddddc', 'cdeeeedc', 'cdeDDedc', 'cdeeeedc', 'cddddddc', 'bCDEEDCb', 'cddccddc', 'cdecceDc', 'cdddcddc'],
+                   costas=['34444443', 'c.3333.c', '.c....c.', '..c..c..', '...cc...', '..c..c..', '.c....c.', '........', 'bbbccbbb'] + _c(3), lado=['3443'] + _v(7) + ['bbbb', 'cddc', 'cddc', 'cddc']))),
 }
 
 def gerar():

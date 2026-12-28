@@ -14,8 +14,7 @@ import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.RecipeChoice;
-import org.bukkit.inventory.ShapelessRecipe;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class MarcadoresHutsHomologacao extends JavaPlugin {
@@ -31,9 +30,29 @@ public final class MarcadoresHutsHomologacao extends JavaPlugin {
             var world = Bukkit.getWorlds().getFirst();
             var eventos = new MarcadoresHuts();
             for (var tipo : Hut.Tipo.values()) {
-                var receita = (ShapelessRecipe) Bukkit.getRecipe(MarcadoresHuts.receita(tipo));
-                verificar(receita != null && receita.getChoiceList().getFirst() instanceof RecipeChoice.ExactChoice,
-                    "receita ausente ou aceita usar outro marcador");
+                var receita = (ShapedRecipe) Bukkit.getRecipe(MarcadoresHuts.receita(tipo));
+                verificar(receita != null, "receita ausente " + tipo);
+                var ingredientes = receita.getChoiceMap().values().stream().filter(java.util.Objects::nonNull).toList();
+                verificar(ingredientes.stream().anyMatch(escolha -> escolha.test(new ItemStack(Material.OAK_PLANKS))
+                    && escolha.test(new ItemStack(Material.SPRUCE_PLANKS))), "receita não aceita tipos diferentes de tábuas");
+                verificar(ingredientes.stream().noneMatch(escolha -> escolha.test(new ItemStack(Material.LECTERN))
+                    || escolha.test(new ItemStack(Material.BOOKSHELF))), "receita exige atril ou estante");
+                Material p = Material.SPRUCE_PLANKS, o = Material.OAK_PLANKS, s = Material.STICK;
+                Material b = Material.CRAFTING_TABLE;
+                Material[] montagem = switch (tipo) {
+                    case SEDE -> new Material[]{p, o, p, null, b};
+                    case RESIDENCIA -> new Material[]{null, o, null, p, s, o};
+                    case LENHADOR -> new Material[]{Material.WOODEN_AXE, null, null, p, null, null, s};
+                    case ARMAZEM -> new Material[]{p, o, p, o, Material.CHEST, o, p, o, p};
+                    case CONSTRUTOR -> new Material[]{s, p, null, o, b};
+                };
+                ItemStack[] grade = new ItemStack[9];
+                for (int i = 0; i < montagem.length; i++) {
+                    if (montagem[i] != null) grade[i] = new ItemStack(montagem[i]);
+                }
+                var encontrada = Bukkit.getCraftingRecipe(grade, world);
+                verificar(encontrada instanceof ShapedRecipe real && real.getKey().equals(receita.getKey()),
+                    "a grade não encontra a receita " + tipo);
                 ItemStack item = receita.getResult();
                 verificar(item.getItemMeta().getCustomModelDataComponent().getStrings().equals(
                     List.of(MarcadoresHuts.receita(tipo).toString())), "contrato do modelo");

@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.Lectern;
 import org.bukkit.event.EventHandler;
@@ -17,7 +18,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
-import org.bukkit.inventory.ShapelessRecipe;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -55,21 +56,33 @@ public final class MarcadoresHuts implements Listener {
         };
     }
 
-    static Material ingrediente(Hut.Tipo tipo) {
+    static String[] desenho(Hut.Tipo tipo) {
         return switch (tipo) {
-            case SEDE -> Material.TORCH;
-            case RESIDENCIA -> Material.WHITE_WOOL;
-            case LENHADOR -> Material.WOODEN_AXE;
-            case ARMAZEM -> Material.CHEST;
-            case CONSTRUTOR -> Material.COBBLESTONE;
+            case SEDE -> new String[]{"PPP", " B "};
+            case RESIDENCIA -> new String[]{" P ", "PSP"};
+            case LENHADOR -> new String[]{"A", "P", "S"};
+            case ARMAZEM -> new String[]{"PPP", "PCP", "PPP"};
+            case CONSTRUTOR -> new String[]{"SP", "PB"};
         };
     }
 
     public void iniciar(JavaPlugin plugin) {
         for (Hut.Tipo tipo : Hut.Tipo.values()) {
-            var rec = new ShapelessRecipe(receita(tipo), item(tipo));
-            rec.addIngredient(new RecipeChoice.ExactChoice(new ItemStack(Material.LECTERN)));
-            rec.addIngredient(new RecipeChoice.ExactChoice(new ItemStack(ingrediente(tipo))));
+            var rec = new ShapedRecipe(receita(tipo), item(tipo)).shape(desenho(tipo));
+            rec.setIngredient('P', new RecipeChoice.MaterialChoice(Tag.PLANKS));
+            switch (tipo) {
+                case SEDE -> rec.setIngredient('B', Material.CRAFTING_TABLE);
+                case RESIDENCIA -> rec.setIngredient('S', Material.STICK);
+                case LENHADOR -> {
+                    rec.setIngredient('A', new RecipeChoice.ExactChoice(new ItemStack(Material.WOODEN_AXE)));
+                    rec.setIngredient('S', Material.STICK);
+                }
+                case ARMAZEM -> rec.setIngredient('C', Material.CHEST);
+                case CONSTRUTOR -> {
+                    rec.setIngredient('S', Material.STICK);
+                    rec.setIngredient('B', Material.CRAFTING_TABLE);
+                }
+            }
             Bukkit.addRecipe(rec);
         }
         Bukkit.getPluginManager().registerEvents(this, plugin);

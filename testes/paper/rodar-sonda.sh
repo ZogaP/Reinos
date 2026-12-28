@@ -17,7 +17,7 @@ case "$cenario" in
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
   construtor-nivel) classe=ConstrutorNivelHomologacao; yml=construtor-nivel; espera="CONSTRUTOR_NIVEL PASS"; total=1; proibido="$proibido|CONSTRUTOR_NIVEL FAIL" ;;
   menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
-  painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=10; proibido="$proibido|PAINEL_HUTS FAIL" ;;
+  painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=11; proibido="$proibido|PAINEL_HUTS FAIL" ;;
   efeitos) classe=EfeitosHomologacao; yml=efeitos; espera='EFEITOS PASS'; total=3; proibido="$proibido|EFEITOS FAIL" ;;
   confirmacao) classe=ConfirmacaoHomologacao; yml=confirmacao; espera='CONFIRMACAO PASS'; total=6; proibido="$proibido|CONFIRMACAO FAIL" ;;
   sons) classe=SonsHomologacao; yml=sons; espera='SONS PASS'; total=5; proibido="$proibido|SONS FAIL" ;;

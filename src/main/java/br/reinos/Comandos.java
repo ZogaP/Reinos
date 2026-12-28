@@ -177,7 +177,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             this.p.borda.mapa(pl);
             break;
          case "hunt":
-            info(pl, "Para uma construção, clique no atril com a mão vazia ou use /reino hut. Para a caçada, use /contrato.");
+            info(pl, "Para cadastrar ou administrar uma construção, clique no atril com a mão vazia ou use /reino hut.");
             break;
          case "huts":
          case "hut":

@@ -30,7 +30,7 @@ public final class MenuHutsHomologacao extends JavaPlugin {
     private World mundo;
     private Villager npc;
     private final Queue<Runnable> passos = new ArrayDeque<>();
-    private int tempo, carga, espera;
+    private int tempo, carga, espera, particulas;
     private boolean machado, replantou, voltou;
 
     @Override public void onEnable() {
@@ -96,7 +96,12 @@ public final class MenuHutsHomologacao extends JavaPlugin {
         menu = new MenuHuts(plugin, plugin.huts);
         criarJogador();
         interagir(bloco(4, 0, 6));
-        clicar(14, 11, 21, 9);
+        clicar(14, 13);
+        passos.add(() -> {
+            exigir(tela == null && particulas > 0 && plugin.huts.armazens(reino).isEmpty(), "prévia sem registro");
+            interagir(bloco(4, 0, 6));
+        });
+        clicar(11, 21, 9);
         passos.add(() -> {
             interagir(bloco(4, 0, 9));
             exigir(plugin.estoqueBau.resumo(reino, armazem()).slots() == 54, "baú duplo");
@@ -182,6 +187,7 @@ public final class MenuHutsHomologacao extends JavaPlugin {
             case "getOpenInventory" -> vista;
             case "openInventory" -> { tela = (Inventory)a[0]; yield vista; }
             case "closeInventory" -> { tela = null; yield null; }
+            case "spawnParticle" -> { particulas++; yield null; }
             case "sendActionBar", "sendMessage" -> null;
             default -> throw new UnsupportedOperationException(m.getName());
         });

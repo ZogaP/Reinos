@@ -173,6 +173,9 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          case "mapa":
             this.p.borda.mapa(pl);
             break;
+         case "hunt":
+            info(pl, "Para uma construção, clique no atril com a mão vazia ou use /reino hut. Para a caçada, use /contrato.");
+            break;
          case "huts":
          case "hut":
             this.p.huts.comando(pl, a);
@@ -1984,6 +1987,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                "necessidades",
                "reunir",
                "estoque",
+               "hut",
                "monumentos",
                "festival",
                "diplomacia",

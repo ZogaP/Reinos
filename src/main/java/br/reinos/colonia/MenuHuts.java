@@ -8,12 +8,14 @@ import java.util.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Lectern;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.*;
@@ -24,6 +26,9 @@ public final class MenuHuts implements Listener {
     private final ReinosPlugin plugin;
     private final HutsJogo jogo;
     private final Map<UUID, Selecao> selecoes = new HashMap<>();
+    private final Map<UUID, Previa> previas = new HashMap<>();
+
+    private record Previa(Dados.Reino reino, Block atril, Hut.Tipo tipo, Area area) {}
 
     private record Selecao(Dados.Reino reino, Block atril, Hut.Tipo tipo, Block canto, Hut hut, String categoria) {}
 
@@ -85,11 +90,13 @@ public final class MenuHuts implements Listener {
     }
 
     @EventHandler public void sair(PlayerQuitEvent e) {
+        previas.remove(e.getPlayer().getUniqueId());
         selecoes.remove(e.getPlayer().getUniqueId());
         jogo.sair(e.getPlayer());
     }
 
     @EventHandler public void trocarMundo(PlayerChangedWorldEvent e) {
+        previas.remove(e.getPlayer().getUniqueId());
         selecoes.remove(e.getPlayer().getUniqueId());
         jogo.sair(e.getPlayer());
     }
@@ -108,10 +115,23 @@ public final class MenuHuts implements Listener {
         }, 2400L);
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void colocar(BlockPlaceEvent e) {
+        Block b = e.getBlockPlaced();
+        if (b.getType() != Material.LECTERN) return;
+        Player p = e.getPlayer();
+        Dados.Reino r = jogo.reino(p);
+        if (r != null && p.getUniqueId().equals(r.dono)
+            && plugin.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ()) == r)
+            p.sendActionBar(Component.text("Clique com a mão vazia para abrir Construções", NamedTextColor.GOLD));
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void cancelar(PlayerToggleSneakEvent e) {
-        if (e.isSneaking() && selecoes.remove(e.getPlayer().getUniqueId()) != null)
-            avisar(e.getPlayer(), "Seleção cancelada.");
+        if (!e.isSneaking()) return;
+        UUID id = e.getPlayer().getUniqueId();
+        Previa previa = previas.remove(id);
+        if (selecoes.remove(id) != null || previa != null) avisar(e.getPlayer(), "Seleção cancelada.");
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -145,13 +165,16 @@ public final class MenuHuts implements Listener {
         Dados.Reino r = jogo.reino(p);
         if (r == null) return;
         Hut h = jogo.achar(b);
+        Previa previa = previas.remove(p.getUniqueId());
         if (h != null && h.reinoId().equals(r.id)) {
             e.setCancelled(true);
             painel(p, r, h);
         } else if (h == null && !e.hasItem() && p.getUniqueId().equals(r.dono)
             && plugin.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ()) == r) {
             e.setCancelled(true);
-            tipos(p, r, b);
+            if (previa != null && previa.reino == r && previa.atril.equals(b))
+                confirmar(p, r, b, previa.tipo, previa.area);
+            else tipos(p, r, b);
         }
     }
 
@@ -201,6 +224,35 @@ public final class MenuHuts implements Listener {
         return (a.maxX() - a.minX() + 1) + " × " + (a.maxZ() - a.minZ() + 1) + " blocos de terreno";
     }
 
+    /** Contorno privado e temporário, sem modificar blocos ou buscar chunks. */
+    private void verArea(Player p, Dados.Reino r, Block b, Hut.Tipo tipo, Area area) {
+        p.closeInventory();
+        UUID id = p.getUniqueId();
+        Previa previa = new Previa(r, b, tipo, area);
+        previas.put(id, previa);
+        avisar(p, "Clique no mesmo atril para voltar. Agache para cancelar.");
+        for (int t = 0; t < 160; t += 10) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (previas.get(id) != previa || jogo.reino(p) != r || !p.getWorld().equals(b.getWorld())) return;
+                int largura = area.maxX() - area.minX() + 1;
+                int fundo = area.maxZ() - area.minZ() + 1;
+                double y = b.getY() + 0.25;
+                int passos = Math.min(32, Math.max(largura, fundo));
+                for (int i = 0; i <= passos; i++) {
+                    double x = area.minX() + (double)i * largura / passos;
+                    double z = area.minZ() + (double)i * fundo / passos;
+                    p.spawnParticle(Particle.END_ROD, x, y, area.minZ(), 1, 0, 0, 0, 0);
+                    p.spawnParticle(Particle.END_ROD, x, y, area.maxZ() + 1, 1, 0, 0, 0, 0);
+                    p.spawnParticle(Particle.END_ROD, area.minX(), y, z, 1, 0, 0, 0, 0);
+                    p.spawnParticle(Particle.END_ROD, area.maxX() + 1, y, z, 1, 0, 0, 0, 0);
+                }
+            }, t);
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (previas.get(id) == previa) previas.remove(id);
+        }, 1200L);
+    }
+
     private void confirmar(Player p, Dados.Reino r, Block b, Hut.Tipo tipo, Area a) {
         Tela t = new Tela(p, r, nome(tipo) + " • Área", 3);
         t.botao(11, Material.LIME_CONCRETE, "Confirmar construção", () -> {
@@ -209,6 +261,8 @@ public final class MenuHuts implements Listener {
             painel(p, r, h);
         }, dimensoes(a), "De " + a.minX() + ", " + a.minY() + ", " + a.minZ(),
             "Até " + a.maxX() + ", " + a.maxY() + ", " + a.maxZ(), "Preserva os blocos existentes.");
+        t.botao(13, Material.SPYGLASS, "Ver limites no terreno", () -> verArea(p, r, b, tipo, a),
+            "O contorno brilha por 8 segundos.", "Volte ao atril em até 1 minuto.");
         t.botao(15, Material.GOLDEN_SHOVEL, "Marcar dois cantos", () ->
             selecionar(p, new Selecao(r, b, tipo, null, null, null), "Clique no primeiro canto do chão."),
             "Clique no chão com a mão vazia.", "Inclua o atril. Limite de 64 × 64.");
@@ -221,7 +275,11 @@ public final class MenuHuts implements Listener {
         Tela t = new Tela(p, r, nome(h.tipo()) + " • Nível " + h.nivel() + "/5", 4);
         int madeira = plugin.estoqueBau.totalDisponivel(r, "madeira");
         int producao = plugin.trabalho.feito.getOrDefault(r.id, Map.of()).getOrDefault("madeira", 0);
-        t.botao(10, icone(h.tipo()), nome(h.tipo()), null, dimensoes(h.area()),
+        t.botao(10, icone(h.tipo()), nome(h.tipo()), () -> {
+            if (!p.getWorld().getName().equals(h.mundo()) || !p.getWorld().isChunkLoaded(h.x() >> 4, h.z() >> 4))
+                throw new IllegalArgumentException("Aproxime-se da construção para ver o contorno.");
+            verArea(p, r, p.getWorld().getBlockAt(h.x(), h.y(), h.z()), h.tipo(), h.area());
+        }, "Clique para ver os limites.", dimensoes(h.area()),
             "Atril em " + h.x() + ", " + h.y() + ", " + h.z(), h.id());
         t.botao(12, Material.PLAYER_HEAD, "Equipe • " + h.trabalhadores().size(), () -> equipe(p, r, h, 0),
             dono ? "Escolha quem trabalha aqui." : "Consultar cidadãos vinculados.");
@@ -237,7 +295,7 @@ public final class MenuHuts implements Listener {
             var resumo = plugin.estoqueBau.resumo(r, h);
             if (resumo.depositos() == 0) aviso = "Nenhum depósito acessível";
             else if (resumo.livres() == 0) aviso = "Sem espaços vazios";
-            t.botao(21, Material.CHEST, "Depósitos acessíveis • " + resumo.depositos(),
+            t.botao(21, Material.CHEST, (dono ? "Vincular baú" : "Depósitos") + " • " + resumo.depositos(),
                 dono ? () -> categorias(p, r, h) : null, "Espaços vazios: " + resumo.livres() + " de " + resumo.slots(),
                 dono ? "Clique para vincular ou mudar a categoria." : "Só o soberano altera os vínculos.");
         } else if (h.tipo() == Hut.Tipo.LENHADOR) {
@@ -245,7 +303,8 @@ public final class MenuHuts implements Listener {
             else if (h.trabalhadores().isEmpty()) aviso = "Escolha um cidadão na equipe";
             else if (!plugin.estoqueBau.temBau(r)) aviso = "Falta um depósito no reino";
         }
-        t.botao(23, Material.PAPER, aviso, () -> painel(p, r, jogo.listar(r).stream().filter(atual -> atual.id().equals(h.id())).findFirst().orElseThrow()),
+        t.botao(23, aviso.startsWith("Sem pendências") ? Material.LIME_DYE : Material.ORANGE_DYE, aviso,
+            () -> painel(p, r, jogo.listar(r).stream().filter(atual -> atual.id().equals(h.id())).findFirst().orElseThrow()),
             "Clique para atualizar.");
         t.botao(27, Material.WRITTEN_BOOK, "Crônicas do Reino", () -> jogo.cronicas(p));
         t.botao(31, Material.MAP, "Construções do reino", () -> lista(p, r, 0));
@@ -282,8 +341,10 @@ public final class MenuHuts implements Listener {
         Map<Integer, Hut> postos = new HashMap<>();
         for (Hut outra : jogo.listar(r)) for (int i : outra.trabalhadores()) postos.put(i, outra);
         Map<Integer, String> profissoes = new HashMap<>();
+        Map<Integer, String> nomes = new HashMap<>();
         for (var e : plugin.vida.entidades(r, "cidadao")) {
             int i = e.getPersistentDataContainer().getOrDefault(plugin.vida.kIndice, PersistentDataType.INTEGER, -1);
+            if (e.customName() != null) nomes.put(i, PlainTextComponentSerializer.plainText().serialize(e.customName()).split(" · ", 2)[0]);
             if (plugin.vida.profissao(e) != null) profissoes.put(i, plugin.vida.profissao(e).toLowerCase(Locale.ROOT));
         }
         List<Integer> indices = new ArrayList<>(h.trabalhadores());
@@ -298,7 +359,7 @@ public final class MenuHuts implements Listener {
             boolean editar = p.getUniqueId().equals(r.dono) && (aqui || livre);
             String estado = aqui ? "Nesta equipe" : livre ? "Disponível" : "Ocupado em " + nome(posto.tipo());
             t.botao(pos % 45, aqui ? Material.LIME_DYE : livre ? Material.PLAYER_HEAD : Material.GRAY_DYE,
-                "Cidadão " + i + " • " + estado,
+                nomes.getOrDefault(i, "Cidadão") + " #" + i + " • " + estado,
                 editar ? () -> equipe(p, r, jogo.trabalhador(p, r, h, i, !aqui), pagina) : null,
                 "Ofício original: " + profissoes.getOrDefault(i, "ausente"),
                 editar ? aqui ? "Clique para remover." : "Clique para atribuir." : estado);

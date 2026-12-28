@@ -81,7 +81,7 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
          this.esperado = ItemStack.deserializeBytes(Files.readAllBytes(arquivo));
          this.entrar();
          exigir(this.projeteis() == 1 && this.quantidadeNoInventario() == 0, "o reinício perdeu ou duplicou o projétil salvo");
-         this.depois(2, () -> this.aguardarRetorno(0, "reinício limpo com projétil persistido", Bukkit::shutdown));
+         this.depois(2, () -> this.aguardarRetorno(0, "reinício limpo com projétil persistido", this::regressoesRetorno));
          return;
       }
       for (int x = X; x <= X + 10; x++) {
@@ -365,6 +365,52 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
          Files.createDirectories(this.getDataFolder().toPath());
          Files.write(this.getDataFolder().toPath().resolve("item-esperado"), this.esperado.serializeAsBytes());
          this.getLogger().info("TRIDENTE_PASS preparado reinício com um projétil e nenhum tridente no jogador");
+         Bukkit.shutdown();
+      });
+   }
+
+   private void regressoesRetorno() {
+      Location local = new Location(this.mundo, X + 5.5, Y, Z + 5.5);
+      // Simula projétil antigo ainda carregado, sem depender da trajetória da Lealdade.
+      this.jogador.getInventory().clear();
+      Trident preso = this.mundo.spawn(local, Trident.class, tr -> {
+         tr.setShooter(this.jogador);
+         tr.setItemStack(this.esperado.clone());
+         tr.setPickupStatus(org.bukkit.entity.AbstractArrow.PickupStatus.ALLOWED);
+      });
+      preso.setTicksLived(241);
+      var comando = this.reinos.getCommand("arma");
+      this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).raca = Raca.TRITAO;
+      var perfil = this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName());
+      perfil.classe = br.reinos.modelo.Classe.GUERREIRO;
+      perfil.armaRecebida = true;
+      this.jogador.setGameMode(org.bukkit.GameMode.SURVIVAL);
+      this.reinos.armas.onCommand(this.jogador, comando, "arma", new String[]{"recuperar"});
+      exigir(!preso.isValid() && this.quantidadeNoInventario() == 1, "resgate do projétil preso alterou ou perdeu a arma");
+      this.reinos.armas.onCommand(this.jogador, comando, "arma", new String[]{"recuperar"});
+      exigir(this.quantidadeNoInventario() == 1, "resgate duplicou a arma");
+
+      var vila = new Dados.Reino("teste-piso", "Teste piso");
+      vila.dono = this.jogador.getUniqueId();
+      for (int dy = -3; dy <= 2; dy++) {
+         this.mundo.getBlockAt(X + 7, Y + dy, Z + 7).setType(
+            dy < -1 ? Material.WATER : dy == -1 ? Material.STONE : Material.AIR, false);
+      }
+      Location centro = new Location(this.mundo, X + 7.5, Y, Z + 7.5);
+      exigir(this.reinos.vida.pontoNoCentro(vila, centro).getBlockY() == Y,
+         "o ponto de reunião atravessou o piso da cúpula");
+
+      // O PDC sobreviveu, mas o mapa volátil de chefes não contém esta entidade.
+      var chefe = this.mundo.spawn(local, org.bukkit.entity.Drowned.class);
+      chefe.getPersistentDataContainer().set(this.reinos.chefes.kChefe, PersistentDataType.STRING, "leviata_atlante");
+      chefe.setHealth(0);
+      this.depois(2, () -> {
+         long trofeus = this.mundo.getEntitiesByClass(org.bukkit.entity.Item.class).stream()
+            .map(org.bukkit.entity.Item::getItemStack)
+            .filter(it -> it.getType() == Material.HEART_OF_THE_SEA && this.reinos.chefes.ehTrofeuChefe(it))
+            .mapToInt(ItemStack::getAmount).sum();
+         exigir(trofeus == 1, "esperava exatamente um troféu de Leviatã sem registro volátil, recebeu " + trofeus);
+         this.getLogger().info("TRIDENTE_PASS resgate sem duplicação e troféu após perda do registro volátil");
          Bukkit.shutdown();
       });
    }

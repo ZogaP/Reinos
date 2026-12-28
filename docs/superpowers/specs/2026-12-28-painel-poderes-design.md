@@ -26,6 +26,6 @@ Aprovado por Felipe em 28/12/2026: arranjo **B, em fila**, entre as prévias A (
 
 ## Etapas
 
-1. Draconiano + Guerreiro. Outras combinações não mostram o painel enquanto faltar ícone.
+1. Draconiano + Guerreiro. Outras combinações não mostram o painel enquanto faltar ícone. (feita, visual aprovado em 28/12/2026)
 2. Depois do OK de Felipe: demais raças e classes.
 3. Partículas e sons.

@@ -1,0 +1,60 @@
+name: Homologação em Paper
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/main/java/**'
+      - 'testes/paper/**'
+      - '.github/workflows/homologacao-paper.yml'
+permissions:
+  contents: read
+env:
+  PAPER_URL: https://fill-data.papermc.io/v1/objects/2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364/paper-26.3-273.jar
+  PAPER_SHA256: 2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - run: mvn --batch-mode --no-transfer-progress verify
+      - uses: actions/upload-artifact@v4
+        with: { name: reinos-homologacao, path: target/Reinos-*.jar, if-no-files-found: error }
+  sonda:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cenario: [hunts-abates, hunts-pagamento-antes, hunts-pagamento-depois, estoque-antes, estoque-depois, veinminer, corpos, tridente, carga-mista, carga-parede]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: actions/download-artifact@v4
+        with: { name: reinos-homologacao, path: jar }
+      - name: Preparar o Paper
+        run: |
+          sudo apt-get install -y -qq ripgrep > /dev/null
+          mkdir -p runtime && curl -fsSL "$PAPER_URL" -o runtime/paper.jar
+          echo "$PAPER_SHA256  runtime/paper.jar" | sha256sum -c
+      - name: Rodar o cenário
+        env:
+          CENARIO: ${{ matrix.cenario }}
+        run: |
+          REINOS=$(ls "$PWD"/jar/Reinos-*.jar | head -1); PASTA="$RUNNER_TEMP/cenario"
+          case "$CENARIO" in
+            tridente|carga-*)
+              (cd runtime && java -Dpaperclip.patchonly=true -jar paper.jar > /dev/null)
+              if [ "$CENARIO" = tridente ]; then bash testes/paper/rodar-tridente-racial.sh runtime "$REINOS" "$PASTA"; exit; fi
+              API=$(find "$PWD/runtime/libraries" "$PWD/runtime/versions" -name '*.jar' -printf ':%p'); export PAPER_TEST_RUNTIME="$PWD/runtime"
+              if [ "$CENARIO" = carga-mista ]; then export PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true; else export PAPER_TEST_PAREDE_FIXA=true; fi
+              bash testes/paper/rodar-carga-core.sh runtime/paper.jar "${API#:}" "$REINOS" "$PASTA" 50 true true true ;;
+            *) bash testes/paper/rodar-sonda.sh runtime/paper.jar "$REINOS" "$PASTA" "$CENARIO" ;;
+          esac
+      - name: Mostrar o log em caso de falha
+        if: failure()
+        run: tail -n 120 "$RUNNER_TEMP"/cenario/*.log || true

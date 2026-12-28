@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Roda uma sonda num Paper descartável. Uso: rodar-sonda.sh PAPER.jar REINOS.jar PASTA_NOVA CENARIO
+set -euo pipefail
+paper=$(realpath "$1"); reinos=$(realpath "$2"); destino=$(realpath -m "$3"); cenario="$4"
+fontes=$(cd "$(dirname "$0")" && pwd)
+depois=false; pontos=""; corte=false; partidas=1; proibido='(ESTOQUE_R031|HUNTS_PAGAMENTO|CORPOS_CICLO) FAIL|HUNTS_FAIL|VEIN_FAIL'
+case "$cenario" in
+  hunts-abates) classe=CacadaContratoHomologacao; yml=cacada-contrato; partidas=3; pontos=teste-hunt; espera=HUNTS_PASS; total=3 ;;
+  hunts-pagamento-antes) classe=PremioContratoHomologacao; yml=premio-contrato; partidas=3; pontos=reino-teste; corte=true; espera='HUNTS_PAGAMENTO PASS saldo=1640'; total=2 ;;
+  hunts-pagamento-depois) classe=PremioContratoHomologacao; yml=premio-contrato; partidas=3; pontos=reino-teste; corte=true; depois=true; espera='HUNTS_PAGAMENTO PASS saldo=1615'; total=2 ;;
+  estoque-antes) classe=EstoqueR031Homologacao; yml=estoque-r031; partidas=3; corte=true; espera='ESTOQUE_R031 PASS'; total=2 ;;
+  estoque-depois) classe=EstoqueR031Homologacao; yml=estoque-r031; partidas=3; corte=true; depois=true; espera='ESTOQUE_R031 PASS'; total=2 ;;
+  veinminer) classe=VeinMinerHomologacao; yml=veinminer; espera=VEIN_PASS; total=6 ;;
+  corpos) classe=CorposCicloHomologacao; yml=corpos-ciclo; espera='CORPOS_CICLO PASS'; total=1 ;;
+  *) echo "Cenário desconhecido: $cenario"; exit 2 ;;
+esac
+[ ! -e "$destino" ] || { echo "Escolha uma pasta que ainda não existe."; exit 2; }
+mkdir -p "$destino"/{classes,plugins/{Reinos,bStats}}
+cd "$destino"
+java -Dpaperclip.patchonly=true -jar "$paper" > preparo.log 2>&1
+cp_api=$(find libraries versions -name '*.jar' -printf "$destino/%p:")
+javac --release 21 -cp "$cp_api$reinos" -d classes "$fontes/$classe.java"
+cp "$fontes/$yml-plugin.yml" classes/plugin.yml
+grep -q '^depend' classes/plugin.yml || printf '\ndepend: [Reinos]\n' >> classes/plugin.yml
+jar cf plugins/Sonda.jar -C classes .
+cp "$reinos" plugins/Reinos.jar
+unzip -p "$reinos" config.yml > plugins/Reinos/config.yml
+sed -i '/^npc:/,/^[^ #]/s/^  gerar-automatico: true/  gerar-automatico: false/;
+  /^discord:/,/^[^ #]/s/^  ativo: true/  ativo: false/;
+  /^discord:/,/^[^ #]/s/^  webhook:.*/  webhook: ""/;
+  /^pack:/,/^[^ #]/s/^  url:.*/  url: ""/;
+  /^pack:/,/^[^ #]/s/^    ativo: true/    ativo: false/' plugins/Reinos/config.yml
+if [ -n "$pontos" ]; then printf 'atual: CACADA\ninicioMs: %s000\npontos:\n  %s: 3\n' "$(date +%s)" "$pontos" > plugins/Reinos/contratos.yml; fi
+printf 'enabled: false\n' > plugins/bStats/config.yml
+printf 'eula=true\n' > eula.txt
+printf '%s\n' server-ip=127.0.0.1 server-port=25631 online-mode=false pause-when-empty-seconds=-1 view-distance=4 simulation-distance=4 \
+  level-name=cenario level-type=minecraft:flat level-seed=20261224 > server.properties
+for i in $(seq 1 "$partidas"); do
+  codigo=0
+  timeout 180 java -Xms256m -Xmx1500m -Dterminal.jline=false -Dterminal.ansi=false -Dreinos.teste.depoisDoCredito="$depois" \
+    -jar "$paper" --nogui < /dev/null > "partida-$i.log" 2>&1 || codigo=$?
+  esperado=0; if [ "$corte" = true ] && [ "$i" = 1 ]; then esperado=71; fi
+  echo "partida $i: código $codigo (esperado $esperado)"
+  grep -hE 'PASS|FAIL|QUEDA' "partida-$i.log" | cut -c1-260 || true
+  if [ "$codigo" != "$esperado" ]; then tail -80 "partida-$i.log"; exit 1; fi
+done
+if grep -hE -A15 "$proibido" partida-*.log; then exit 1; fi
+if grep -hE -A12 '\[Reinos\].*(Exception|SEVERE)|Error occurred while enabling|Could not pass event' partida-*.log; then exit 1; fi
+achados=$(grep -hcE "$espera" partida-*.log | paste -sd+ | bc)
+echo "$cenario: $achados aprovações (mínimo $total)"
+[ "$achados" -ge "$total" ]

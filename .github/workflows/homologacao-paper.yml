@@ -80,8 +80,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Commit do JAR que está no servidor oficial. Ver docs/handoff/LANCAMENTO_A03.md.
-      INSTALADO: e00cf327d0ed76ad1880a19a471cf8185fdb149a
+      # Commit do JAR que está no servidor oficial. Ver docs/INSTALACAO_R05_A06.md.
+      INSTALADO: ecb13d25e9dc97da6aaa8afc08ffaa9d05bb10c1
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

@@ -100,7 +100,7 @@ public final class SonsHomologacao extends JavaPlugin {
         hut("b", 1);
         s.tique();
         exigir(s.ultimaConstrucao().equals("registro b"), "registro: " + s.ultimaConstrucao());
-        registro.remover("a");
+        registro.apagar("a");
         hut("a", 2);
         s.tique();
         exigir(s.ultimaConstrucao().equals("melhoria a"), "melhoria: " + s.ultimaConstrucao());

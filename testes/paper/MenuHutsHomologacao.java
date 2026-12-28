@@ -72,6 +72,8 @@ public final class MenuHutsHomologacao extends JavaPlugin {
         reino.mundo = mundo.getName();
         reino.x = 520; reino.y = 140; reino.z = 520;
         reino.cotaVila = 100;
+        // Definir o primeiro baú também recolhe a produção anterior da vila.
+        reino.ultimaProducao = plugin.armazem.agora();
         plugin.armazem.reinos.put(ID, reino);
         var dono = new Dados.Jogador(DONO, "Sonda");
         dono.reino = ID;
@@ -93,10 +95,19 @@ public final class MenuHutsHomologacao extends JavaPlugin {
             .getOrDefault(plugin.vida.kIndice, PersistentDataType.INTEGER, -1) == 0).map(Villager.class::cast).findFirst().orElseThrow();
         npc.getPersistentDataContainer().set(plugin.vida.kProfissao, PersistentDataType.STRING, "FAZENDEIRO");
         npc.teleport(bloco(3, 0, 8).getLocation().add(0.5, 0, 0.5));
-        menu = new MenuHuts(plugin, plugin.huts);
+        menu = plugin.menuHuts;
         criarJogador();
-        interagir(bloco(4, 0, 6));
-        clicar(14, 13);
+        plugin.estoqueBau.comando(jogador, reino, new String[]{"estoque"});
+        clicar(20);
+        passos.add(() -> {
+            interagir(bloco(3, 0, 9));
+            exigir(plugin.estoqueBau.blocoBau(reino).equals(bloco(3, 0, 9)), "baú principal");
+            plugin.estoqueBau.comando(jogador, reino, new String[]{"estoque", "area"});
+            interagir(bloco(4, 0, 6));
+            exigir(tela.getItem(11).getType() == Material.LIME_CONCRETE, "atalho de área");
+            interagir(bloco(4, 0, 6));
+        });
+        clicar(14, 24, 13);
         passos.add(() -> {
             exigir(tela == null && particulas > 0 && plugin.huts.armazens(reino).isEmpty(), "prévia sem registro");
             interagir(bloco(4, 0, 6));
@@ -105,6 +116,7 @@ public final class MenuHutsHomologacao extends JavaPlugin {
         passos.add(() -> {
             interagir(bloco(4, 0, 9));
             exigir(plugin.estoqueBau.resumo(reino, armazem()).slots() == 54, "baú duplo");
+            exigir(plugin.estoqueBau.totalDisponivel(reino, "madeira") == 16, "baú principal contado duas vezes");
         });
         clicar(16);
         passos.add(() -> {
@@ -182,6 +194,7 @@ public final class MenuHutsHomologacao extends JavaPlugin {
             case "getUniqueId" -> DONO;
             case "getGameMode" -> GameMode.SURVIVAL;
             case "getWorld" -> mundo;
+            case "getTargetBlockExact" -> null;
             case "isOnline" -> true;
             case "isSneaking" -> false;
             case "getOpenInventory" -> vista;

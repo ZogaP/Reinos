@@ -1926,7 +1926,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          }
 
          if (a[0].equalsIgnoreCase("estoque")) {
-            return List.of("definir", "remover").stream().filter(xx -> xx.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            return List.of("definir", "area", "menu", "remover").stream().filter(xx -> xx.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
          }
 
          if (a[0].equalsIgnoreCase("eclipse")) {

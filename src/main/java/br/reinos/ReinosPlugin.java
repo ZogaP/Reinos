@@ -121,6 +121,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ReinosPlugin extends JavaPlugin implements Listener {
    public br.reinos.colonia.HutsJogo huts;
+   public br.reinos.colonia.MenuHuts menuHuts;
    public Armazem armazem;
    public Reinos reinos;
    public Painel painel;
@@ -516,7 +517,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       }
 
       this.huts = new br.reinos.colonia.HutsJogo(this);
-      Bukkit.getPluginManager().registerEvents(new br.reinos.colonia.MenuHuts(this, this.huts), this);
+      this.menuHuts = new br.reinos.colonia.MenuHuts(this, this.huts);
+      Bukkit.getPluginManager().registerEvents(this.menuHuts, this);
       Comandos var18 = new Comandos(this);
 
       for (String var22 : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo", "pix", "acelerar"}) {

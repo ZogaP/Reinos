@@ -403,9 +403,15 @@ public final class EstoqueBau implements Listener {
    public void comando(Player pl, Dados.Reino r, String[] a) {
       if (r == null) {
          pl.sendMessage(Component.text("Você não tem reino.", NamedTextColor.RED));
+      } else if (a.length > 1 && (a[1].equalsIgnoreCase("area") || a[1].equalsIgnoreCase("área"))) {
+         this.p.menuHuts.criarArmazem(pl, r, pl.getTargetBlockExact(6));
+      } else if (a.length > 1 && a[1].equalsIgnoreCase("menu")) {
+         this.p.menuHuts.estoque(pl, r, null);
       } else if (a.length <= 1 || !a[1].equalsIgnoreCase("remover")) {
          Block mirado = pl.getTargetBlockExact(6);
-         if (mirado == null || !(mirado.getState() instanceof Container) || a.length != 1 && !a[1].equalsIgnoreCase("definir")) {
+         if (a.length == 1 && (mirado == null || !(mirado.getState() instanceof Container))) {
+            this.p.menuHuts.estoque(pl, r, mirado);
+         } else if (mirado == null || !(mirado.getState() instanceof Container) || a.length != 1 && !a[1].equalsIgnoreCase("definir")) {
             if (!this.temBau(r)) {
                pl.sendMessage(Component.text("\ud83d\udce6 " + r.nome + " ainda não tem um Baú de Estoque definido.", NamedTextColor.YELLOW));
                pl.sendMessage(Component.text("Mire em um Baú, Baú Duplo ou Barril dentro da vila e use /reino estoque para definir!", NamedTextColor.GRAY));
@@ -427,7 +433,20 @@ public final class EstoqueBau implements Listener {
 
                pl.sendMessage(Component.text("Para trocar de baú, mire em outro baú/barril e use /reino estoque.", NamedTextColor.DARK_GRAY));
             }
-         } else if (!pl.getUniqueId().equals(r.dono)) {
+         } else {
+            this.definir(pl, r, mirado);
+         }
+      } else if (!pl.getUniqueId().equals(r.dono)) {
+         pl.sendMessage(Component.text("Só o soberano pode desvincular o Baú de Estoque.", NamedTextColor.RED));
+      } else {
+         r.bauEstoque = null;
+         this.p.armazem.salvar();
+         pl.sendMessage(Component.text("Baú de Estoque desvinculado. Os armazéns permanecem ativos.", NamedTextColor.YELLOW));
+      }
+   }
+
+   public void definir(Player pl, Dados.Reino r, Block mirado) {
+         if (r == null || this.p.armazem.reinoDe(pl.getUniqueId()) != r || !pl.getUniqueId().equals(r.dono)) {
             pl.sendMessage(Component.text("Só o soberano pode definir o Baú de Estoque da vila.", NamedTextColor.RED));
          } else if (InventariosArmazem.partes(mirado).isEmpty()
             || InventariosArmazem.partes(mirado).stream().anyMatch(parte -> !this.armazens.permitido(r, parte))) {
@@ -457,15 +476,6 @@ public final class EstoqueBau implements Listener {
                )
             );
          }
-      } else if (!pl.getUniqueId().equals(r.dono)) {
-         pl.sendMessage(Component.text("Só o soberano pode desvincular o Baú de Estoque.", NamedTextColor.RED));
-      } else {
-         r.bauEstoque = null;
-         this.p.armazem.salvar();
-         pl.sendMessage(
-            Component.text("Baú de Estoque desvinculado. Mire em outro baú/barril e use /reino estoque para definir um novo.", NamedTextColor.YELLOW)
-         );
-      }
    }
 
    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

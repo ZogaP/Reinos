@@ -30,7 +30,8 @@ public final class MenuHuts implements Listener {
 
     private record Previa(Dados.Reino reino, Block atril, Hut.Tipo tipo, Area area) {}
 
-    private record Selecao(Dados.Reino reino, Block atril, Hut.Tipo tipo, Block canto, Hut hut, String categoria) {}
+    private enum Etapa { BAU_PRINCIPAL, ATRIL, DEPOSITO, CANTOS }
+    private record Selecao(Dados.Reino reino, Etapa etapa, Block atril, Hut.Tipo tipo, Block canto, Hut hut, String categoria) {}
 
     public MenuHuts(ReinosPlugin plugin, HutsJogo jogo) {
         this.plugin = plugin;
@@ -103,6 +104,7 @@ public final class MenuHuts implements Listener {
 
     private void selecionar(Player p, Selecao s, String instrucao) {
         jogo.exigirDono(p, s.reino);
+        previas.remove(p.getUniqueId());
         p.closeInventory();
         selecoes.put(p.getUniqueId(), s);
         avisar(p, instrucao);
@@ -147,12 +149,17 @@ public final class MenuHuts implements Listener {
             if (p.isSneaking()) { avisar(p, "Seleção cancelada."); return; }
             try {
                 jogo.exigirDono(p, s.reino);
-                if (s.hut != null) {
+                if (s.etapa == Etapa.BAU_PRINCIPAL) {
+                    plugin.estoqueBau.definir(p, s.reino, b);
+                } else if (s.etapa == Etapa.ATRIL) {
+                    if (b.getType() != Material.LECTERN) throw new IllegalArgumentException("Use um atril para identificar a sala.");
+                    criarArmazem(p, s.reino, b);
+                } else if (s.etapa == Etapa.DEPOSITO) {
                     Hut nova = jogo.vincular(p, s.reino, s.hut, b, s.categoria);
                     avisar(p, "Depósito vinculado.");
                     painel(p, s.reino, nova);
                 } else if (s.canto == null) {
-                    selecionar(p, new Selecao(s.reino, s.atril, s.tipo, b, null, null), "Agora clique no canto oposto do chão.");
+                    selecionar(p, new Selecao(s.reino, Etapa.CANTOS, s.atril, s.tipo, b, null, null), "Agora clique no canto oposto do chão.");
                 } else {
                     Area area = Area.entre(s.canto.getX(), Math.min(b.getY(), s.canto.getY()), s.canto.getZ(),
                         b.getX(), Math.max(b.getY(), s.canto.getY()) + 15, b.getZ());
@@ -212,12 +219,53 @@ public final class MenuHuts implements Listener {
                 case RESIDENCIA -> "Registre uma moradia existente.";
                 case CONSTRUTOR -> "Registre a oficina de construção.";
             };
-            t.botao(slot++, icone(tipo), nome(tipo), () -> confirmar(p, r, b, tipo, area), dica, "Clique para conferir a área.");
+            if (tipo == Hut.Tipo.ARMAZEM)
+                t.botao(slot++, Material.CHEST, "Estoque e armazém", () -> estoque(p, r, b), "Escolha um baú ou uma área.");
+            else t.botao(slot++, icone(tipo), nome(tipo), () -> confirmar(p, r, b, tipo, area), dica, "Clique para conferir a área.");
         }
         t.botao(18, Material.WRITTEN_BOOK, "Crônicas do Reino", () -> jogo.cronicas(p));
         t.botao(22, Material.MAP, "Construções do reino", () -> lista(p, r, 0));
         t.botao(26, Material.BARRIER, "Cancelar", p::closeInventory);
         t.abrir();
+    }
+
+    public void estoque(Player p, Dados.Reino r, Block alvo) {
+        boolean dono = p.getUniqueId().equals(r.dono);
+        Tela t = new Tela(p, r, "Estoque do reino", 4);
+        Map<String, Integer> fisico = plugin.estoqueBau.conteudoBau(r);
+        int slot = 9;
+        for (String cat : new TreeSet<>(Regras.ITEM_DA_CATEGORIA.keySet())) {
+            int itens = fisico.getOrDefault(cat, 0), saldo = r.estoque.getOrDefault(cat, 0);
+            t.botao(slot++, EstoqueBau.materialDaCategoria(cat), (itens + saldo) + " • " + cat, null,
+                "Nos depósitos acessíveis: " + itens, "Pendente: " + saldo);
+        }
+        if (dono) {
+            t.botao(20, Material.BARREL, "Usar um baú", () ->
+                selecionar(p, new Selecao(r, Etapa.BAU_PRINCIPAL, null, null, null, null, null),
+                    "Clique no baú ou barril principal do reino."), "Substitui o baú principal.", "Aceita baú duplo ou barril.");
+            t.botao(24, Material.LECTERN, "Criar armazém", () -> criarArmazem(p, r, alvo),
+                "Marque a área da sala pelo atril.", "Escolha quais baús e barris entram.");
+        }
+        t.botao(22, Material.MAP, "Construções do reino", () -> lista(p, r, 0),
+            "Armazéns: " + jogo.armazens(r).size());
+        t.botao(31, Material.BARRIER, "Fechar", p::closeInventory);
+        t.abrir();
+    }
+
+    public void criarArmazem(Player p, Dados.Reino r, Block b) {
+        if (!p.getUniqueId().equals(r.dono)) { avisar(p, "Só o soberano pode criar armazéns."); return; }
+        if (b == null || !(b.getBlockData() instanceof Lectern atril) || atril.hasBook()) {
+            selecionar(p, new Selecao(r, Etapa.ATRIL, null, null, null, null, null), "Clique no atril vazio da sala.");
+            return;
+        }
+        Hut h = jogo.achar(b);
+        if (h != null) {
+            if (h.tipo() == Hut.Tipo.ARMAZEM && h.reinoId().equals(r.id)) painel(p, r, h);
+            else avisar(p, "Esse atril já identifica outra construção.");
+            return;
+        }
+        confirmar(p, r, b, Hut.Tipo.ARMAZEM, Area.entre(b.getX() - 4, b.getY() - 1, b.getZ() - 4,
+            b.getX() + 4, b.getY() + 14, b.getZ() + 4));
     }
 
     private String dimensoes(Area a) {
@@ -264,7 +312,7 @@ public final class MenuHuts implements Listener {
         t.botao(13, Material.SPYGLASS, "Ver limites no terreno", () -> verArea(p, r, b, tipo, a),
             "O contorno brilha por 8 segundos.", "Volte ao atril em até 1 minuto.");
         t.botao(15, Material.GOLDEN_SHOVEL, "Marcar dois cantos", () ->
-            selecionar(p, new Selecao(r, b, tipo, null, null, null), "Clique no primeiro canto do chão."),
+            selecionar(p, new Selecao(r, Etapa.CANTOS, b, tipo, null, null, null), "Clique no primeiro canto do chão."),
             "Clique no chão com a mão vazia.", "Inclua o atril. Limite de 64 × 64.");
         t.botao(22, Material.ARROW, "Voltar", () -> tipos(p, r, b));
         t.abrir();
@@ -329,7 +377,7 @@ public final class MenuHuts implements Listener {
         for (String cat : categorias) {
             String nome = cat.isEmpty() ? "Qualquer material" : cat.substring(0, 1).toUpperCase(Locale.ROOT) + cat.substring(1);
             t.botao(slot++, cat.isEmpty() ? Material.CHEST : EstoqueBau.materialDaCategoria(cat), nome,
-                () -> selecionar(p, new Selecao(r, null, h.tipo(), null, h, cat), "Clique em um baú ou barril do armazém."),
+                () -> selecionar(p, new Selecao(r, Etapa.DEPOSITO, null, h.tipo(), null, h, cat), "Clique em um baú ou barril do armazém."),
                 "Escolha a categoria do depósito.", "Depois clique no baú ou barril.");
         }
         t.botao(22, Material.ARROW, "Voltar", () -> painel(p, r, h));

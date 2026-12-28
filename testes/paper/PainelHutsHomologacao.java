@@ -356,6 +356,7 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         });
         passos.add(() -> {
             exigir(membro.item(4).startsWith("Lealdade: ") && membro.item(6).startsWith("Cota da vila: ") && membro.item(9).contains(" por hora") && membro.lore(9).contains("A recolher: ") && membro.item(28).startsWith("Lenhador"), "produção: " + membro.item(9) + "|" + membro.lore(9) + "|" + membro.item(28));
+            despejar("producao", membro.tela);
             String antes = reino.producao + "|" + reino.reservaCidadaos + "|" + reino.ultimaProducao;
             for (int s : new int[]{4, 6, 9, 22, 28}) membro.clicar(s);
             exigir(antes.equals(reino.producao + "|" + reino.reservaCidadaos + "|" + reino.ultimaProducao), "a tela produziu ou recolheu");
@@ -364,6 +365,7 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         });
         passos.add(() -> {
             exigir(membro.item(4).equals("Fatos: 41") && membro.lore(9).contains("declarou guerra") && membro.item(35).length() > 0 && !membro.item(42).isEmpty() && membro.item(38).isEmpty(), "histórico: " + membro.item(4) + "|" + membro.lore(9));
+            despejar("historico", membro.tela);
             membro.clicar(42);
         });
         passos.add(() -> {
@@ -372,6 +374,7 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         });
         passos.add(() -> {
             exigir(membro.item(4).equals("Você é membro") && membro.lore(12).startsWith("Você pode.") && membro.lore(14).startsWith("Você não pode.") && membro.item(27).equals("SondaDono") && membro.lore(27).equals("Soberano"), "permissões: " + membro.lore(12) + "|" + membro.lore(14) + "|" + membro.item(27));
+            despejar("permissoes", membro.tela);
             exigir(membro.item(28).equals("SondaMembro"), "membros: " + membro.item(28));
             dono.reino("hut", "painel");
             dono.clicar(1);

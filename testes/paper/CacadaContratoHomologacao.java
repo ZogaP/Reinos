@@ -5,7 +5,6 @@ import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -14,7 +13,6 @@ import org.bukkit.World;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Arrow;
-import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -42,69 +40,50 @@ public final class CacadaContratoHomologacao extends JavaPlugin {
       try {
          Path etapa = this.getDataFolder().toPath().resolve("etapa.txt");
          Files.createDirectories(etapa.getParent());
-         Player jogador = jogador(GameMode.SURVIVAL);
-         if (!Files.exists(etapa)) {
-            this.mundo.setTime(18000);
-            Dados.Reino reino = new Dados.Reino(REINO, "Caçada de teste");
+         Path yaml = this.reinos.getDataFolder().toPath().resolve("contratos.yml");
+         String fase = Files.exists(etapa) ? Files.readString(etapa).strip() : "";
+         if (fase.isEmpty()) {
+            Dados.Reino reino = new Dados.Reino(REINO, "Reino de teste");
             reino.dono = JOGADOR;
             reino.tesouro = 100;
             this.reinos.armazem.reinos.put(REINO, reino);
-            this.reinos.armazem.jogador(JOGADOR, "CacadorHomologacao").reino = REINO;
-            exigir(pontos() == 3, "placar legado não carregou");
-            Zombie direto = zumbi();
-            Zombie flecha = zumbi();
-            Zombie retry = zumbi();
-            EntityDeathEvent repetido = evento(direto, jogador, jogador, DamageType.PLAYER_ATTACK);
-            Bukkit.getPluginManager().callEvent(repetido);
-            Bukkit.getPluginManager().callEvent(repetido);
+            this.reinos.armazem.jogador(JOGADOR, "Homologacao").reino = REINO;
+            var estado = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(yaml.toFile());
+            exigir(this.reinos.contratos.contratoAtual == TipoContrato.COLHEITA && pontos() == 0
+               && "COLHEITA".equals(estado.getString("atual")) && !estado.contains("abates")
+               && !estado.contains("premioPendente"), "rodada CACADA não foi cancelada corretamente");
+            Player jogador = jogador(GameMode.SURVIVAL);
+            Zombie alvo = zumbi();
+            Bukkit.getPluginManager().callEvent(evento(alvo, jogador, jogador, DamageType.PLAYER_ATTACK));
+            Bukkit.getPluginManager().callEvent(evento(alvo, jogador, jogador, DamageType.PLAYER_ATTACK));
             Arrow proj = this.mundo.spawn(this.local, Arrow.class);
-            Bukkit.getPluginManager().callEvent(evento(flecha, jogador, proj, DamageType.ARROW));
+            Zombie outro = zumbi();
+            Bukkit.getPluginManager().callEvent(evento(outro, jogador, proj, DamageType.ARROW));
+            alvo.remove();
+            outro.remove();
             proj.remove();
-            Player criativo = jogador(GameMode.CREATIVE);
-            Bukkit.getPluginManager().callEvent(evento(zumbi(), criativo, criativo, DamageType.PLAYER_ATTACK));
-            Bukkit.getPluginManager().callEvent(evento(zumbi(), null, null, DamageType.FALL));
-            Bukkit.getPluginManager().callEvent(evento(zumbi(), zumbi(), null, DamageType.MOB_ATTACK));
-            var vaca = this.mundo.spawn(this.local, Cow.class);
-            Bukkit.getPluginManager().callEvent(evento(vaca, jogador, jogador, DamageType.PLAYER_ATTACK));
-            vaca.remove();
-            exigir(pontos() == 5, "autoria ou deduplicação do placar incorreta");
-            Path yaml = this.reinos.getDataFolder().toPath().resolve("contratos.yml");
-            Path salvo = yaml.resolveSibling("contratos-fixture.yml");
-            Files.move(yaml, salvo);
-            Files.createDirectory(yaml);
-            Files.writeString(yaml.resolve("bloqueio"), "falha de escrita simulada");
-            try {
-               Bukkit.getPluginManager().callEvent(evento(retry, jogador, jogador, DamageType.PLAYER_ATTACK));
-               exigir(pontos() == 5, "abate avançou apesar da falha de escrita");
-            } finally {
-               Files.delete(yaml.resolve("bloqueio"));
-               Files.delete(yaml);
-               Files.move(salvo, yaml);
-            }
+            exigir(pontos() == 0 && reino.tesouro == 100, "abates geraram pontos ou prêmio");
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "contrato girar");
+            exigir(this.reinos.contratos.contratoAtual == TipoContrato.DUELOS && reino.tesouro == 100,
+               "pontos antigos geraram prêmio ou rotação incorreta");
             this.reinos.armazem.salvar();
-            Files.write(etapa, List.of(direto.getUniqueId().toString(), retry.getUniqueId().toString()));
-            getLogger().info("HUNTS_PASS legado=3 direto+flecha=5 rejeições, replay e rollback de escrita");
-         } else if (Files.readAllLines(etapa).size() == 2) {
-            var ids = Files.readAllLines(etapa);
-            exigir(pontos() == 5 && reino().tesouro == 100, "placar ou tesouro divergiu após reinício");
-            for (String id : ids) {
-               Entity alvo = Bukkit.getEntity(UUID.fromString(id));
-               exigir(alvo instanceof Zombie, "entidade de teste não persistiu");
-               Bukkit.getPluginManager().callEvent(evento((Zombie) alvo, jogador, jogador, DamageType.PLAYER_ATTACK));
-            }
-            exigir(pontos() == 6, "abate reaberto duplicou ou a tentativa anterior foi perdida");
+            Files.writeString(etapa, "duelos");
+            getLogger().info("HUNTS_PASS migração e abates sem pontos ou prêmio");
+         } else if (fase.equals("duelos")) {
+            exigir(this.reinos.contratos.contratoAtual == TipoContrato.DUELOS && pontos() == 0
+               && reino().tesouro == 100, "estado divergiu após reinício");
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "contrato girar");
-            exigir(reino().tesouro == 1600 && this.reinos.contratos.contratoAtual == TipoContrato.COLHEITA && pontos() == 0,
-               "fechamento não pagou uma vez e limpou o placar");
-            Files.writeString(etapa, "premiado\n");
-            getLogger().info("HUNTS_PASS reinício, UUID repetido ignorado, retry aceito e 1500 coroas creditadas");
+            exigir(this.reinos.contratos.contratoAtual == TipoContrato.MINERACAO && reino().tesouro == 100,
+               "mineração não entrou na rotação");
+            Files.writeString(etapa, "mineracao");
+            getLogger().info("HUNTS_PASS primeiro reinício, duelos e mineração preservados");
          } else {
-            exigir(this.reinos.contratos.contratoAtual == TipoContrato.COLHEITA && reino().tesouro == 1600 && pontos() == 0
-               && this.reinos.contratos.ehCampeaoSemanal(reino()),
-               "rodada ou prêmio divergiu após segundo reinício");
+            exigir(fase.equals("mineracao") && this.reinos.contratos.contratoAtual == TipoContrato.MINERACAO
+               && pontos() == 0 && reino().tesouro == 100, "estado divergiu após segundo reinício");
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "contrato girar");
-            exigir(reino().tesouro == 1600, "rodada encerrada pagou novamente");
-            getLogger().info("HUNTS_PASS segundo reinício preservou campeão e prêmio único");
+            exigir(this.reinos.contratos.contratoAtual == TipoContrato.COLHEITA && reino().tesouro == 100,
+               "caçada voltou à rotação ou prêmio indevido");
+            getLogger().info("HUNTS_PASS ciclo completo sem caçada e sem prêmio indevido");
          }
       } catch (Throwable erro) {
          getLogger().log(java.util.logging.Level.SEVERE, "HUNTS_FAIL", erro);

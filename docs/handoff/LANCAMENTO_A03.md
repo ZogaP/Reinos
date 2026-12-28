@@ -115,3 +115,19 @@ Em 28/12/2026, já com a primeira correção no servidor, Felipe confirmou que a
 - **Partida** — "Done" em 13,8 s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido.
 - **Falta** — um jogador entrar e baixar o pack; ver cidadãos andando e trocando de roupa. A skin que o jogador veste não mudou: depende da assinatura no MineSkin.
 - **Para voltar** — com o servidor parado, devolver o JAR `.pre-skins-20261228` ao nome original e, no `config.yml`, usar o commit `6e7e9e3c00db70bed832fab7de1662c7d2716f6f` com o SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`.
+
+## Renaissance R0.5 + A06
+
+### Instalação — 28/12/2026, 12h47 a 12h54 BRT
+
+- **Autorização** — Felipe, no chat, às 12h44, para a release [`renaissance-r0.5-a06`](https://github.com/ZogaP/Reinos/releases/tag/renaissance-r0.5-a06), commit `ecb13d25e9dc97da6aaa8afc08ffaa9d05bb10c1`.
+- **O que mudou** — os dois JARs e as linhas `url` e `sha1` de `plugins/Reinos/config.yml`. O pack do Mundo é o mesmo.
+- **Backup** — com o servidor parado: `archive-2026-12-28T154735Z.tar.gz`, 647,47 MB, com os seis itens de sempre mais `commands.yml`, `ops.json`, `usercache.json`, `whitelist.json` e as listas de banidos.
+- **Restauração testada** — extraído em `restauracao-teste/`. Os 671 arquivos de `world`, `plugins` e `config` batem em nome e tamanho, e 11 arquivos principais também em SHA-256. Só a pasta vazia `world/datapacks` não entrou.
+- **JARs** — baixados do servidor depois da troca: `Reinos` `61881e336a8b0a13eafb67500f6b1c41e509f0c9098d47204b30d5678f86fd6a` e `ReinosMundo` `64e5a3f30382ccf7de90ed4de416ce3397fb0b51668372a0a68fc7da3c63ed03`. Os anteriores ficaram com o final `.pre-r05-20261228`.
+- **Partida** — "Done" em 14,3 s, com 11 reinos e 9 jogadores e nenhum erro no log. Caçada Imperial virou Grande Celeiro. `/mundo verificar` deu 113 de 113.
+- **Dados** — em `dados.yml` mudaram só produção, estoque produzido, tesouro e hora do imposto. Pets, postos, profissões, fazendas e mercado ficaram iguais.
+- **Cidadãos** — os cinco moradores do Reino Peugeotiano continuam lá. A vila ficou carregada por três minutos, só para esta conferência.
+- **Desempenho** — 19,9 TPS e 6,1 ms por tique, sem jogadores. Um pico de 620 ms no último minuto medido. O salvamento do mundo após depósito, causa provável, já existia na versão anterior.
+- **Falta** — um jogador entrar. Ver no jogo os packs, as armas, o painel de poderes, o atril e o estoque manual. Não há Hut registrada no servidor. `interface.painel-huts` está `false`.
+- **Para voltar** — [INSTALACAO_R05_A06.md](../INSTALACAO_R05_A06.md), "Quando voltar".

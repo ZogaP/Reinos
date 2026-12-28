@@ -1,5 +1,7 @@
 # REINOS — Hunts Evolution R0.1
 
+> **Nota de 28/12/2026, Issue #49:** documento histórico. A Caçada Imperial foi retirada da proposta Renaissance; não implementar Hunts. As regras de pagamentos já constituídos e os contratos restantes são preservados. As sondas antigas foram adaptadas para verificar a retirada e a integridade de pagamentos de colheita.
+
 ## Estado auditado
 
 | Área | Implementação e limite |

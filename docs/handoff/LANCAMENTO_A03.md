@@ -50,6 +50,11 @@ Felipe, 27/12/2026. Branch `integracao/lancamento-a03`, partindo do PR #29. Feli
 2. Devolver os dois JARs `.pre-a03-20261227` ao nome original, ou restaurar o arquivo do backup. Restaurar o backup desfaz tudo o que foi jogado depois dele.
 3. Em `plugins/Reinos/config.yml` e `plugins/ReinosMundo/config.yml`, usar `url: https://raw.githubusercontent.com/ZogaP/Reinos/be5184c86ff369afff0dea08ab6d90675ffcebff/src/main/resources/REINOS-pack.zip` e `sha1: f4d14e2a99c22d4727e7b117aef1a76925d98e46`. A configuração antiga, que aponta para a `main`, não serve mais: o arquivo de lá mudou e o SHA-1 não bate.
 
-## Pendência de arte
+## Correção seguinte: armas com o fio para cima
 
-Na mão em terceira pessoa, a cimitarra dracônica (níveis I a III) e a khopesh da múmia (nível I) ficam com o lado curvo para cima e a ponta caída. É preciso girar 180° em torno do cabo.
+Felipe viu no servidor oficial que a cimitarra dracônica ficava com a ponta caída. A causa era o lado em que o modelo foi desenhado: o fio olhava para cima na mão. Outras armas tinham o mesmo defeito.
+
+- **Só vistas de fora** — cimitarra dracônica, khopesh da múmia e faca goblin, níveis I a III. Em primeira pessoa elas não mudam, porque viradas a ponta sairia da tela.
+- **Nas duas visões** — foice do morto-vivo, níveis I a III, e machado do orc, níveis I e II. O machado III tem fio dos dois lados e não precisou.
+
+Forma, textura e ícone não mudaram. A comparação está em `arte/renaissance-integracao/a03/evidencias/pose-armas-viradas.jpg`: é uma simulação, não uma captura do jogo. O pack novo do REINOS tem SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`; o do Mundo não mudou. **Ainda não está no servidor oficial.**

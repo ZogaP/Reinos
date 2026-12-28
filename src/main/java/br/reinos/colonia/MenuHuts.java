@@ -3,6 +3,7 @@ package br.reinos.colonia;
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Dados;
 import br.reinos.regras.Regras;
+import br.reinos.servico.BarraAcao;
 import br.reinos.servico.EstoqueBau;
 import java.util.*;
 import net.kyori.adventure.text.Component;
@@ -87,7 +88,7 @@ public final class MenuHuts implements Listener {
 
     private void avisar(Player p, String texto) {
         p.sendMessage(Component.text(texto, NamedTextColor.YELLOW));
-        p.sendActionBar(Component.text(texto, NamedTextColor.YELLOW));
+        BarraAcao.enviar(p, Component.text(texto, NamedTextColor.YELLOW));
     }
 
     @EventHandler public void sair(PlayerQuitEvent e) {
@@ -125,7 +126,7 @@ public final class MenuHuts implements Listener {
         Dados.Reino r = jogo.reino(p);
         if (r != null && p.getUniqueId().equals(r.dono)
             && plugin.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ()) == r)
-            p.sendActionBar(Component.text("Clique com a mão vazia para abrir Construções", NamedTextColor.GOLD));
+            BarraAcao.enviar(p, Component.text("Clique com a mão vazia para abrir Construções", NamedTextColor.GOLD));
     }
 
     @EventHandler(ignoreCancelled = true)

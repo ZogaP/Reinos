@@ -52,6 +52,20 @@ class PackTest {
     }
 
     @Test
+    void cadaConstrucaoTemMarcadorNosCincoNiveis() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
+            var area = br.reinos.colonia.Area.entre(0, 0, 0, 4, 4, 4);
+            for (var tipo : br.reinos.colonia.Hut.Tipo.values()) for (int nivel = 1; nivel <= 5; nivel++) {
+                var hut = new br.reinos.colonia.Hut("h", "r", "m", tipo, 1, 1, 1, nivel, area, List.of(), List.of());
+                String m = br.reinos.colonia.MarcadoresHuts.modelo(hut);
+                assertTrue(ler(z, "assets/reinos/items/" + m + ".json").contains("reinos:item/" + m + "\""), m);
+                ler(z, "assets/reinos/models/item/" + m + ".json");
+                assertNotNull(ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/item/" + m + ".png"))), m);
+            }
+        }
+    }
+
+    @Test
     void cadaAcessorioTemModeloTexturaENome() throws Exception {
         try (ZipFile z = new ZipFile(PACK.toFile())) {
             String pt = ler(z, "assets/reinos/lang/pt_br.json"), en = ler(z, "assets/reinos/lang/en_us.json");

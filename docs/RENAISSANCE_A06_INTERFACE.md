@@ -63,3 +63,21 @@ Duas telas novas no painel de construções, atrás da mesma chave (`interface.p
 O detalhe da construção passou a mostrar o nome dos trabalhadores no lugar do número. Quem está longe continua como "Cidadão #n", porque o nome fica no morador e não no cadastro.
 
 Depende do PR #62. Entra depois dele.
+
+## A08: estoque, produção, histórico e permissões
+
+Quatro telas de consulta no mesmo painel e na mesma chave (`interface.painel-huts`, desligada).
+
+| Tela | Como chegar | O que mostra |
+| --- | --- | --- |
+| Estoque | Barril na linha de baixo | Cada material, separando o que está nos baús do que espera espaço; espaço livre nos armazéns |
+| Produção | Ícone do tesouro | Quanto rende por hora, quanto fica com a vila e com os cidadãos, quanto falta recolher e onde cada atividade trabalha |
+| Histórico | Aba na linha de baixo | A crônica do reino, do fato mais novo para o mais antigo, com ícone por assunto |
+| Permissões | Ícone do nível | O que soberano, membro e aliado podem fazer hoje, e a lista de membros |
+
+As quatro têm as mesmas abas na linha de baixo.
+
+- **Produção não produz.** Abrir a tela só projeta a conta. Um teste compara o resultado com o que `/reino recolher` traria.
+- **Permissões não mudaram.** A tela mostra as regras atuais. Hoje qualquer membro retira do estoque, sem limite e sem registro. A proposta de mudança continua em `A06_PERMISSOES_ESTOQUE.md`, à espera de decisão.
+- **Histórico** usa a crônica que já existe, que guarda os anúncios do servidor com o nome do reino. Entrada e retirada de material ainda não são registradas.
+- O atalho do estoque abria direto a tela de administração. Ela continua a um clique, em "Administrar".

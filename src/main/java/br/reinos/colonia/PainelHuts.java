@@ -45,9 +45,9 @@ import org.bukkit.persistence.PersistentDataType;
 public final class PainelHuts implements Listener {
     public static final String CHAVE = "interface.painel-huts";
     private static final int FUNDO = 4;
-    private static final TextColor OURO = TextColor.color(0xE0B04A);
-    private static final TextColor VERDE = TextColor.color(0x6EDC6E);
-    private static final TextColor LARANJA = TextColor.color(0xF0A03C);
+    static final TextColor OURO = TextColor.color(0xE0B04A);
+    static final TextColor VERDE = TextColor.color(0x6EDC6E);
+    static final TextColor LARANJA = TextColor.color(0xF0A03C);
     private static final int[] FILTROS = {12, 13, 14, 15, 16};
 
     private static final String FUNDO_LISTA = "\uf808\ue008\uf880\uf820\uf808\uf801";
@@ -56,11 +56,13 @@ public final class PainelHuts implements Listener {
     private final ReinosPlugin plugin;
     private final HutsJogo jogo;
     private final boolean arteNoJar;
+    private final PainelReino reino;
 
     public PainelHuts(ReinosPlugin plugin, HutsJogo jogo) {
         this.plugin = plugin;
         this.jogo = jogo;
         this.arteNoJar = temArte();
+        this.reino = new PainelReino(plugin, jogo, this);
     }
 
     private boolean temArte() {
@@ -75,7 +77,7 @@ public final class PainelHuts implements Listener {
     }
 
     /** Só usa a arte nova se o cliente recebe o pack deste JAR. Senão, itens do jogo e o fundo que já existia. */
-    private boolean arte() { return arteNoJar && plugin.servidorPack != null && plugin.servidorPack.renaissance(); }
+    boolean arte() { return arteNoJar && plugin.servidorPack != null && plugin.servidorPack.renaissance(); }
 
     private Component tituloLista(String texto) {
         if (!arte()) return Menus.titulo(FUNDO, texto);
@@ -83,7 +85,7 @@ public final class PainelHuts implements Listener {
             .append(Component.text(texto, OURO).font(Key.key("minecraft", "default")));
     }
 
-    private static final class Tela implements InventoryHolder {
+    static final class Tela implements InventoryHolder {
         final Player jogador;
         final Dados.Reino reino;
         final Inventory inventario;
@@ -195,13 +197,13 @@ public final class PainelHuts implements Listener {
     /** Linha 0 da tela principal: nível, população, tesouro e construções. Telas secundárias não repetem. */
     private void indicadores(Tela t, List<Hut> huts) {
         Dados.Reino r = t.reino;
-        t.item(1, "coroa", Material.GOLD_BLOCK, r.nivel, "Nível " + r.nivel + " · " + Regras.nomeNivel(r.nivel), OURO, null,
-            "Reino: " + r.nome, "Membros: " + r.membros.size());
+        t.item(1, "coroa", Material.GOLD_BLOCK, r.nivel, "Nível " + r.nivel + " · " + Regras.nomeNivel(r.nivel), OURO, () -> reino.permissoes(t.jogador, r),
+            "Reino: " + r.nome, "Membros: " + r.membros.size(), "Clique para ver quem pode o quê.");
         int presentes = plugin.vida.entidades(r, "cidadao").size();
         t.item(3, "povo", Material.PLAYER_HEAD, r.cidadaos(), "População: " + r.cidadaos(), OURO, () -> cidadaos(t.jogador, r, 0),
             "Vagas de cidadão neste nível.", "Na vila agora: " + presentes, "Clique para ver os cidadãos.");
-        t.item(5, "moeda", Material.GOLD_NUGGET, 1, "Tesouro: " + Diplomacia.fmt(r.tesouro) + " coroas", OURO, null,
-            "Coroas guardadas pelo reino.");
+        t.item(5, "moeda", Material.GOLD_NUGGET, 1, "Tesouro: " + Diplomacia.fmt(r.tesouro) + " coroas", OURO, () -> reino.producao(t.jogador, r),
+            "Coroas guardadas pelo reino.", "Clique para ver a produção.");
         Map<Hut.Tipo, Integer> total = ResumoHuts.contar(huts);
         List<String> linhas = new ArrayList<>();
         for (Hut.Tipo tipo : Hut.Tipo.values()) linhas.add(nome(tipo) + ": " + total.get(tipo));
@@ -227,6 +229,8 @@ public final class PainelHuts implements Listener {
         };
     }
 
+    void inicio(Player p, Dados.Reino r) { lista(p, r, null, 0); }
+
     private void lista(Player p, Dados.Reino r, Hut.Tipo filtro, int pedida) {
         List<Hut> todas = jogo.listar(r), huts = ResumoHuts.filtrar(todas, filtro);
         int pagina = ResumoHuts.ajustarPagina(pedida, huts.size());
@@ -249,8 +253,8 @@ public final class PainelHuts implements Listener {
         }
         if (huts.isEmpty()) t.item(31, "perg", Material.PAPER, 1, "Nenhuma construção aqui", NamedTextColor.WHITE, null,
             "O soberano registra uma clicando", "num atril vazio com a mão vazia.");
-        t.item(46, "barril", Material.BARREL, 1, "Estoque do reino", OURO, () -> plugin.menuHuts.estoque(p, r, null),
-            "Abre a tela de estoque atual.");
+        t.item(46, "barril", Material.BARREL, 1, "Estoque do reino", OURO, () -> reino.estoque(p, r),
+            "Clique para ver o que o reino guarda.");
         if (pagina > 0) t.item(48, "voltar", Material.ARROW, 1, "Página anterior", NamedTextColor.WHITE, () -> lista(p, r, filtro, pagina - 1));
         t.item(49, "relogio", Material.CLOCK, 1, "Página " + (pagina + 1) + " de " + ResumoHuts.paginas(huts.size()), OURO,
             () -> lista(p, r, filtro, pagina), "Clique para atualizar.");

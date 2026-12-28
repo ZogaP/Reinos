@@ -115,6 +115,29 @@ final class InventariosArmazem {
       }
    }
 
+   /** Tira a marca da hut apagada. O baú principal volta à marca do reino, senão um baú duplo contaria só uma metade. */
+   void liberar(Dados.Reino reino, Hut hut, Block principal) {
+      World mundo = Bukkit.getWorld(hut.mundo());
+      if (mundo == null) {
+         return;
+      }
+      boolean eraPrincipal = false;
+      for (String coordenada : hut.inventarios()) {
+         Block b = localizar(mundo, coordenada, ":", true);
+         if (b == null || !(b.getState() instanceof Container recipiente)
+            || !hut.id().equals(recipiente.getPersistentDataContainer().get(this.vinculo, PersistentDataType.STRING))) {
+            continue;
+         }
+         recipiente.getPersistentDataContainer().remove(this.vinculo);
+         recipiente.getPersistentDataContainer().remove(this.categoria);
+         recipiente.update(false, false);
+         eraPrincipal |= b.equals(principal);
+      }
+      if (eraPrincipal) {
+         this.marcarLegado(reino, partes(principal));
+      }
+   }
+
    private String chaveLegado(Dados.Reino reino) {
       return "legado:" + reino.id + ":" + reino.fundadoEm;
    }

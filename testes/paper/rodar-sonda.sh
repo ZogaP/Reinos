@@ -3,7 +3,7 @@
 set -euo pipefail
 paper=$(realpath "$1"); reinos=$(realpath "$2"); destino=$(realpath -m "$3"); cenario="$4"
 fontes=$(cd "$(dirname "$0")" && pwd)
-depois=false; pontos=""; corte=false; partidas=1; proibido='(ESTOQUE_R031|HUNTS_PAGAMENTO|CORPOS_CICLO) FAIL|HUNTS_FAIL|VEIN_FAIL'
+depois=false; pontos=""; corte=false; partidas=1; proibido='(ESTOQUE_R031|HUNTS_PAGAMENTO|CORPOS_CICLO|HUT_MELHORAR) FAIL|HUNTS_FAIL|VEIN_FAIL'
 case "$cenario" in
   hunts-abates) classe=CacadaContratoHomologacao; yml=cacada-contrato; partidas=3; pontos=teste-hunt; espera=HUNTS_PASS; total=3 ;;
   hunts-pagamento-antes) classe=PremioContratoHomologacao; yml=premio-contrato; partidas=3; pontos=reino-teste; corte=true; espera='HUNTS_PAGAMENTO PASS saldo=1640'; total=2 ;;
@@ -12,11 +12,17 @@ case "$cenario" in
   estoque-depois) classe=EstoqueR031Homologacao; yml=estoque-r031; partidas=3; corte=true; depois=true; espera='ESTOQUE_R031 PASS'; total=2 ;;
   veinminer) classe=VeinMinerHomologacao; yml=veinminer; espera=VEIN_PASS; total=6 ;;
   corpos) classe=CorposCicloHomologacao; yml=corpos-ciclo; espera='CORPOS_CICLO PASS'; total=1 ;;
+  hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
+  menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
   *) echo "Cenário desconhecido: $cenario"; exit 2 ;;
 esac
 [ ! -e "$destino" ] || { echo "Escolha uma pasta que ainda não existe."; exit 2; }
 mkdir -p "$destino"/{classes,plugins/{Reinos,bStats}}
 cd "$destino"
+if [ "$cenario" = menu-huts ]; then
+  # Sem cliente conectado, mantenha os aldeões ativos para verificar a caminhada.
+  printf '%s\n' 'world-settings:' '  default:' '    entity-activation-range:' '      villagers: 0' > spigot.yml
+fi
 java -Dpaperclip.patchonly=true -jar "$paper" > preparo.log 2>&1
 cp_api=$(find libraries versions -name '*.jar' -printf "$destino/%p:")
 javac --release 21 -cp "$cp_api$reinos" -d classes "$fontes/$classe.java"

@@ -2,7 +2,7 @@
 """Aplica a coleção Renaissance aos packs oficiais, sempre com o mesmo resultado para a mesma entrada.
 
 Uso: python scripts/aplicar_renaissance.py [--conferir]
-Entrada: arte/renaissance-integracao/{a02,a03} (cópias dos resource packs das coleções), arte/skins e arte/painel-poderes.
+Entrada: arte/renaissance-integracao/{a02,a03} (cópias dos resource packs das coleções), a04/skins (as skins das raças) e arte/painel-poderes.
 Saída: src/main/resources/{REINOS-pack.zip,visuais.json,painel_poderes.json} e mundo/src/main/resources/{mundo-pack.zip,catalogo.json}.
 Rode de novo depois de mundo/ferramentas/gerar.py, que recria o pack do Mundo do zero.
 """
@@ -14,6 +14,7 @@ R = Path(__file__).resolve().parents[1]
 FONTE = R / 'arte/renaissance-integracao/a02'
 A = FONTE / 'assets/reinos_a02'
 A03 = R / 'arte/renaissance-integracao/a03'
+A04 = R / 'arte/renaissance-integracao/a04/skins'
 PACK, PACK_MUNDO = R / 'src/main/resources/REINOS-pack.zip', R / 'mundo/src/main/resources/mundo-pack.zip'
 CATALOGO, VISUAIS = R / 'mundo/src/main/resources/catalogo.json', R / 'src/main/resources/visuais.json'
 
@@ -125,9 +126,27 @@ def painel_poderes(d):
     return (json.dumps(mapa, indent=1) + '\n').encode()
 
 
+def icone(skin):
+    """Ícone da raça no menu: o rosto da skin, 8x8, ampliado para 12x12 com borda escura."""
+    rosto = skin.crop((8, 8, 16, 16)); rosto.alpha_composite(skin.crop((40, 8, 48, 16)))
+    ic = Image.new('RGBA', (16, 16)); ic.paste((30, 28, 34, 255), (1, 1, 15, 15)); ic.paste(rosto.resize((12, 12), Image.NEAREST), (2, 2)); return ic
+
+
+def por_skins(d):
+    """Troca as skins das raças pelas da A04, com os mesmos nomes, e refaz os ícones do menu a partir delas."""
+    pasta = 'assets/reinos/textures/entity/raca/'; novas = {f.name: f for f in A04.glob('*.png')}
+    dif = {n[len(pasta):] for n in d if n.startswith(pasta)} ^ novas.keys()
+    if dif: raise SystemExit(f'nomes de skin diferentes dos do pack: {sorted(dif)}')
+    for n, f in novas.items():
+        im = Image.open(f).convert('RGBA'); d[pasta + n] = png(im)
+        r = re.fullmatch(r'reinos_(.+)_m_v01\.png', n)
+        if r and not r[1].endswith('_fera'): d[f'assets/reinos/textures/item/racas/{r[1]}.png'] = png(icone(im))
+
+
 def montar():
     d, m, c = ler_zip(PACK), ler_zip(PACK_MUNDO), json.loads(CATALOGO.read_text(encoding='utf8'))
     for n in [n for n in d if '/visual/' in n or '/oficio/' in n or n.startswith('assets/reinos/equipment/')]: del d[n]
+    por_skins(d)
     for chave, origem in RACIAIS.items(): trocar(d, origem, 'reinos', 'armas/' + chave, 'armas/' + chave)
     for chave, origem in RACIAIS_A03.items(): trocar(d, origem, 'reinos', 'armas/' + chave, 'armas/' + chave, 'a03')
     for chave, origem in MUNDO.items(): trocar(m, origem, 'reinos_mundo', chave, chave)
@@ -154,7 +173,7 @@ def montar():
         roupa = Image.open(fonte / f'roupas/roupa_{of}.png').convert('RGBA'); fina = braco_fino(roupa)
         for s in sorted((n_ for n_ in d if re.search(r'/raca/reinos_.+_[mf]_v0[1-4]\.png$', n_))):
             im = Image.open(io.BytesIO(d[s])).convert('RGBA'); r = fina if '_f_v0' in s else roupa
-            if im.size != r.size: r = r.resize(im.size, Image.NEAREST)  # algumas raças têm skin de 128 px
+            if not im.crop((16, 48, 32, 64)).getchannel('A').getbbox(): r = r.copy(); r.paste((0, 0, 0, 0), (0, 48, 32, 64))  # o saci não tem a perna esquerda
             im.paste(r, (0, 0), r.getchannel('A').point(lambda a: 255 if a else 0))
             im = Image.composite(im, Image.new('RGBA', im.size), im.getchannel('A').point(lambda a: 255 if a else 0))
             d[s.replace('/raca/', '/oficio/').replace('.png', f'_{prof.lower()}.png')] = png(im); n += 1

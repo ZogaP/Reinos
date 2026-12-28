@@ -88,3 +88,16 @@ Em 28/12/2026, já com a primeira correção no servidor, Felipe confirmou que a
 - **Partida** — "Done" às 0h38min55s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido.
 - **Falta** — ver as nove armas na mão, no jogo.
 - **Para voltar** — com o servidor parado, restaurar o JAR anterior e, no `config.yml`, o commit `4715fe4f5f7b25ddcedebd1df63df7f48414b7ab` com o SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`.
+
+## Construções pelo atril e moradores de reino extinto
+
+### Instalação — 28/12/2026, 1h25 a 1h29 BRT
+
+- **Autorização** — Felipe, no chat: "sobe tudo pro git e pro srv". Entraram na `main` o [PR 37](https://github.com/ZogaP/Reinos/pull/37), que já trazia o 35 e o 39, e o [PR 38](https://github.com/ZogaP/Reinos/pull/38). Miguel ainda não tinha revisado; vale olhar `Trabalho.java`.
+- **O que mudou no servidor** — só `plugins/Reinos-0.5.0.jar`. O pack e o `config.yml` são os mesmos.
+- **Backup** — com o servidor parado: `archive-2026-12-28T042624Z.tar.gz`, 634,44 MB, com `world`, `plugins`, `config`, `bukkit.yml`, `spigot.yml` e `server.properties`.
+- **JAR** — compilado localmente do commit `13202c8`, SHA-256 `75ad9d2747719d6acc1b543184cd016aa57aae8c0dd137d2610ed6dab911a493`. O anterior ficou em `plugins/Reinos-0.5.0.jar.pre-atril-20261228`.
+- **Testes antes** — `mvn verify` 128 de 128. Paper local com os dois PRs juntos: `menu-huts` com reinício e `corpos`.
+- **Partida** — "Done" em 14,8 s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido. Os cinco moradores do Reino Peugeotiano continuaram na vila.
+- **Falta** — usar o atril com jogador real, como soberano e como membro.
+- **Para voltar** — com o servidor parado, devolver o JAR `.pre-atril-20261228` ao nome original. O `huts.yml` tem o mesmo formato.

@@ -90,6 +90,7 @@ public final class Vida implements Listener {
       "Joran",
       "Kaia"
    };
+   private static final Set<String> PAPEIS_DE_MORADOR = Set.of("cidadao", "guarda", "mercador", "rei");
    private static final Structure[] ALDEIAS = new Structure[]{
       Structure.VILLAGE_PLAINS, Structure.VILLAGE_TAIGA, Structure.VILLAGE_SAVANNA, Structure.VILLAGE_DESERT, Structure.VILLAGE_SNOWY
    };
@@ -264,7 +265,21 @@ public final class Vida implements Listener {
       }
    }
 
+   /** Remove moradores de reinos que não existem mais; o corpo visual sai junto no próximo tique. */
+   private void dispensarOrfaos() {
+      for (World w : Bukkit.getWorlds()) {
+         for (Villager v : w.getEntitiesByClass(Villager.class)) {
+            String reino = this.reinoDe(v);
+            String papel = this.papel(v);
+            if (reino != null && papel != null && PAPEIS_DE_MORADOR.contains(papel) && !this.p.armazem.reinos.containsKey(reino)) {
+               v.remove();
+            }
+         }
+      }
+   }
+
    public void sincronizar() {
+      this.dispensarOrfaos();
       for (Dados.Reino r : new ArrayList<>(this.p.armazem.reinos.values())) {
          Location c = this.centro(r);
          if (this.carregado(c)) {

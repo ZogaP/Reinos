@@ -128,6 +128,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public br.reinos.colonia.PainelHuts painelHuts;
    public br.reinos.colonia.SonsReino sons;
    public br.reinos.colonia.SimbolosHuts simbolosHuts;
+   public br.reinos.servico.Brasoes brasoes;
    public Armazem armazem;
    public Reinos reinos;
    public Painel painel;
@@ -541,6 +542,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.painelHuts = new br.reinos.colonia.PainelHuts(this, this.huts);
       Bukkit.getPluginManager().registerEvents(this.painelHuts, this);
       this.simbolosHuts = new br.reinos.colonia.SimbolosHuts(this, this.huts);
+      this.brasoes = new br.reinos.servico.Brasoes(this);
+      Bukkit.getPluginManager().registerEvents(this.brasoes, this);
       Comandos var18 = new Comandos(this);
 
       for (String var22 : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo", "pix", "acelerar"}) {

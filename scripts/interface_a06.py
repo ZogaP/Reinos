@@ -44,7 +44,7 @@ def main():
                 fonte = json.loads(dados)
                 fonte['providers'] = [p for p in fonte['providers'] if GLIFO not in ''.join(p.get('chars', []))]
                 fonte['providers'].insert(0, {'type': 'bitmap', 'file': 'reinos:font/gui/huts_lista.png', 'ascent': 13, 'height': 222, 'chars': [GLIFO]})
-                dados = json.dumps(fonte, indent=2).encode()
+                dados = json.dumps(fonte, indent=2, ensure_ascii=False).encode()  # como o arquivo original
             z.writestr(info, dados)
         for nome, dados in sorted(novo.items()):
             info = zipfile.ZipInfo(nome, (2026, 12, 28, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16

@@ -70,4 +70,12 @@ class ResumoHutsTest {
             assertEquals(m.disponivel(), ResumoHuts.faltas(m).isEmpty(), m.toString());
         }
     }
+
+    /** Mesma medida dos outros fundos: largura do baú e última coluna visível, senão o título sai do lugar. */
+    @Test void fundoNovoTemAMedidaDoBau() throws Exception {
+        var im = javax.imageio.ImageIO.read(new java.io.File("arte/renaissance-a06/fundos/huts_lista.png"));
+        assertEquals(176, im.getWidth());
+        assertEquals(222, im.getHeight());
+        assertEquals(255, im.getRGB(175, 100) >>> 24);
+    }
 }

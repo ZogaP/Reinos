@@ -19,7 +19,7 @@ A inteligência dos NPCs, hunts, armazenamento e persistência não foram tocado
 
 **Armas longas cobrindo o rosto (27/12/2026).** Felipe viu no jogo que cajados, lanças e tridentes passavam na frente do rosto em terceira pessoa. Eles ficavam em pé, com a ponta na altura da cabeça; quando o corpo gira e a cabeça não, a ponta cobre o rosto. Agora ficam inclinados para a frente, com a mão no mesmo ponto do cabo. São 22 modelos, da A02 e da A03. Só mudou a pose em terceira pessoa: forma, textura, primeira pessoa e escudos são os mesmos. A arte original da A02 não foi alterada; `inclinar`, em `aplicar_renaissance.py`, faz o ajuste.
 
-Num simulador com nove vistas por arma, a cobertura média do rosto caiu de 15% para menos de 1%; no pior caso, o bastão arbóreo, de 88% para cerca de 30%. No cliente, quatro armas foram vistas em cinco giros do corpo, e o bastão arbóreo também em F5 com escudo: `evidencias/pose-armas-longas.jpg`. Não foram vistas em movimento, atacando ou na mão esquerda.
+Num simulador com nove vistas por arma, a cobertura média do rosto caiu de 15% para menos de 1%; no pior caso, o bastão arbóreo, de 88% para 24%. No cliente, quatro armas foram vistas em cinco giros do corpo, e o bastão arbóreo também em F5 com escudo: `evidencias/pose-armas-longas.jpg`. Não foram vistas em movimento, atacando ou na mão esquerda.
 
 ## Evidência
 

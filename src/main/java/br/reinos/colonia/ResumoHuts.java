@@ -1,5 +1,6 @@
 package br.reinos.colonia;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,26 @@ public final class ResumoHuts {
             }
             default -> emOrdem();
         };
+    }
+
+    /** Texto do contrato R0.5. Tipo sem ganho definido é dito com clareza, sem prometer nada. */
+    public static String beneficio(Hut.Tipo tipo, ProgressoHut.Beneficios b) {
+        return switch (tipo) {
+            case LENHADOR -> b.reducaoCortePercentual() == 0 ? "Tempo de corte normal"
+                : b.reducaoCortePercentual() + "% menos tempo de corte";
+            case ARMAZEM -> b.limiteAnexos() == 0 ? "Só baús dentro da área"
+                : b.limiteAnexos() == 1 ? "Até 1 baú em anexo" : "Até " + b.limiteAnexos() + " baús em anexo";
+            default -> "Sem ganho por nível ainda";
+        };
+    }
+
+    /** O que falta para melhorar. Vazio quando o contrato considera a melhoria disponível. */
+    public static List<String> faltas(ProgressoHut.Melhoria m) {
+        List<String> faltas = new ArrayList<>();
+        if (m.pagamentoPendente()) faltas.add("Há outra melhoria sendo confirmada");
+        if (m.nivelReinoAtual() < m.nivelReinoMinimo()) faltas.add("Falta o reino chegar ao nível " + m.nivelReinoMinimo());
+        if (m.madeiraDisponivel() < m.custo()) faltas.add("Falta " + m.categoriaCusto() + ": " + (m.custo() - m.madeiraDisponivel()));
+        return faltas;
     }
 
     private static Situacao pendente(String texto) { return new Situacao(Estado.PENDENTE, texto); }

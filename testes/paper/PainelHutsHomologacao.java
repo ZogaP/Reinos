@@ -34,6 +34,7 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         final Inventory mochila = Bukkit.createInventory(null, 36);
         Inventory tela;
         int abertas;
+        Block mirado;
         String aviso = "";
         final InventoryView vista;
         final Player jogador;
@@ -65,6 +66,7 @@ public final class PainelHutsHomologacao extends JavaPlugin {
                 case "getLocation" -> bloco(0, 0, 0).getLocation();
                 case "getInventory" -> inv;
                 case "hasPermission", "isSneaking" -> false;
+                case "getTargetBlockExact" -> mirado;
                 case "isOnline" -> true;
                 case "getOpenInventory" -> vista;
                 case "openInventory" -> { tela = (Inventory)a[0]; abertas++; yield vista; }
@@ -91,6 +93,11 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         void clicar(int slot) {
             exigir(tela != null && tela.getItem(slot) != null, nome + " sem botão " + slot);
             exigir(clique(slot, ClickType.LEFT), "clique não cancelado em " + slot);
+        }
+
+        String lore(int slot) {
+            ItemStack i = tela.getItem(slot);
+            return i == null || i.lore() == null ? "" : String.join("~", i.lore().stream().map(PainelHutsHomologacao::texto).toList());
         }
 
         String item(int slot) {
@@ -152,7 +159,8 @@ public final class PainelHutsHomologacao extends JavaPlugin {
             bau().addItem(new ItemStack(Material.OAK_LOG, 40));
             hut("hut-sede", Hut.Tipo.SEDE, 0, 3, List.of(), List.of());
             hut("hut-lenhador", Hut.Tipo.LENHADOR, 1, 2, List.of(0), List.of());
-            hut("hut-armazem", Hut.Tipo.ARMAZEM, 2, 1, List.of(), List.of());
+            registro.registrar(new Hut("hut-armazem", ID, mundo.getName(), Hut.Tipo.ARMAZEM, 513, 140, 513, 1,
+                Area.entre(512, 139, 512, 516, 145, 516), List.of(), List.of()));
             for (int i = 3; i < 33; i++) hut("hut-casa-" + i, Hut.Tipo.RESIDENCIA, i, 1 + i % 5, List.of(), List.of());
             ArquivoHuts.salvar(huts, registro);
             primeira();
@@ -219,19 +227,21 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         });
         passos.add(() -> { exigir(dono.item(18).startsWith("Lenhador") && dono.item(19).isEmpty(), "filtro"); dono.clicar(18); });
         passos.add(() -> {
-            exigir(dono.item(13).equals("Lenhador · Nível 2 de 5") && dono.item(29).equals("Equipe: 1") && dono.item(31).equals("Em ordem") && dono.item(1).isEmpty(), "detalhe: " + dono.item(31));
-            despejar("detalhe", dono.tela);
+            exigir(dono.item(13).equals("Lenhador · Nível 2 de 5") && dono.item(38).equals("Equipe: 1") && dono.item(40).equals("Em ordem") && dono.item(1).isEmpty(), "detalhe: " + dono.item(40));
+            exigir(dono.lore(20).equals("5% menos tempo de corte") && dono.lore(24).equals("10% menos tempo de corte") && dono.item(22).isEmpty(), "benefícios: " + dono.lore(20) + "|" + dono.lore(24));
+            exigir(dono.item(29).equals("Exige reino no nível 3") && dono.item(31).equals("Custa 32 de madeira") && dono.lore(31).equals("No estoque: 40")
+                && dono.lore(33).equals("Falta o reino chegar ao nível 3"), "requisitos: " + dono.lore(33));
             ok("clique repetido, paginas, filtro e detalhe");
             // Outra tela muda a construção enquanto esta está aberta.
             plugin.huts.comando(dono.jogador, new String[]{"hut", "melhorar", "hut-lenhador"});
             exigir(dono.aviso.contains("recusada"), "nível do reino deveria impedir: " + dono.aviso);
             plugin.huts.comando(dono.jogador, new String[]{"hut", "remover", "hut-lenhador", "0"});
-            dono.clicar(31);
+            dono.clicar(40);
         });
         passos.add(() -> {
-            exigir(dono.item(29).equals("Equipe: 0") && dono.item(31).contains("Falta escolher"), "detalhe não releu: " + dono.item(29));
+            exigir(dono.item(38).equals("Equipe: 0") && dono.item(40).contains("Falta escolher"), "detalhe não releu: " + dono.item(38));
             plugin.huts.comando(dono.jogador, new String[]{"hut", "apagar", "hut-lenhador"});
-            dono.clicar(31);
+            dono.clicar(40);
         });
         passos.add(() -> {
             exigir(dono.aviso.contains("não existe mais") && dono.item(7).equals("Construções: 32"), "construção apagada: " + dono.aviso + " " + dono.item(7));
@@ -248,13 +258,50 @@ public final class PainelHutsHomologacao extends JavaPlugin {
             exigir(dono.tela == null && membro.tela == null, "tela aberta ao desligar o plugin");
             ok("saida do reino e desligamento fecham a tela");
         });
+        // Armazém e melhoria de verdade: baú vinculado, custo do contrato e confirmação pelo serviço do Miguel.
+        passos.add(() -> {
+            dono.mirado = bloco(3, 0, 3);
+            plugin.huts.comando(dono.jogador, new String[]{"hut", "bau", "hut-armazem"});
+            reino.nivel = 3;
+            dono.reino("hut", "painel");
+            dono.clicar(15);
+        });
+        passos.add(() -> dono.clicar(18));
+        passos.add(() -> {
+            exigir(dono.item(22).equals("Espaços livres: 26 de 27") && dono.lore(22).equals("Baús ao alcance: 1~Anexos: 0 de 0"), "capacidade: " + dono.item(22) + dono.lore(22));
+            exigir(dono.lore(24).equals("Até 1 baú em anexo") && dono.item(31).equals("Custa 16 de madeira") && dono.item(33).equals("Pronta para melhorar"), "melhoria: " + dono.item(33));
+            String antes = retrato();
+            for (int slot : new int[]{20, 22, 24, 29, 31, 33, 38, 42}) dono.clicar(slot);
+            exigir(antes.equals(retrato()), "o painel cobrou ou melhorou");
+            despejar("armazem", dono.tela);
+            ok("beneficios, capacidade, requisitos e custo, sem cobrar");
+        });
+        passos.add(() -> {
+            plugin.huts.comando(dono.jogador, new String[]{"hut", "melhorar", "hut-armazem"});
+            dono.clicar(40);
+        });
+        passos.add(() -> {
+            exigir(dono.item(13).equals("Armazém · Nível 2 de 5") && dono.lore(20).equals("Até 1 baú em anexo") && dono.lore(22).endsWith("Anexos: 0 de 1"), "após melhorar: " + dono.item(13));
+            exigir(dono.lore(31).equals("No estoque: 24") && dono.lore(33).equals("Falta madeira: 8"), "custo relido: " + dono.lore(31) + dono.lore(33));
+            exigir(modelo(13) == null, "arte sem pack entregue");
+            // Simula o cliente com o pack deste JAR. Sem a arte dentro dele, ficam os itens do jogo.
+            plugin.getConfig().set("renaissance.ativo", "sim");
+            dono.clicar(40);
+        });
+        passos.add(() -> {
+            boolean arte = temArte();
+            exigir(arte ? "reinos:interface/bau".equals(modelo(13)) : modelo(13) == null, "modelo: " + modelo(13));
+            getLogger().info("PAINEL_HUTS ARTE no jar=" + arte + " modelo=" + modelo(13));
+            plugin.getConfig().set("renaissance.ativo", "auto");
+            reino.nivel = 2;
+            ok("melhoria pelo servico relida e arte so com o pack certo");
+        });
         passos.add(() -> { membro.reino("hut", "painel"); membro.clicar(46); });
         passos.add(() -> {
             exigir(membro.item(9).contains("•") && membro.item(20).isEmpty() && membro.item(24).isEmpty(), "estoque do membro: " + membro.item(9) + membro.item(20));
             membro.tela = null;
             ok("atalho do estoque abre sem botoes de soberano para o membro");
         });
-        passos.add(this::retiradas);
         passos.add(() -> {
             plugin.armazem.salvar();
             Files.writeString(getDataFolder().toPath().getParent().resolve("retrato-painel.txt"), registro.doReino(ID).toString());
@@ -262,36 +309,15 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         });
     }
 
-    private int soma(Inventory i, Material m) { return i.all(m).values().stream().mapToInt(ItemStack::getAmount).sum(); }
+    private String modelo(int slot) {
+        var chave = dono.tela.getItem(slot).getData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL);
+        return chave == null || chave.namespace().equals("minecraft") ? null : chave.asString();
+    }
 
-    /** Não é código da A06. Registra o comportamento atual de /reino retirar e depositar para a proposta de permissões. */
-    private void retiradas() {
-        reino.estoque.clear();
-        fora.reino("retirar", "madeira", "5");
-        exigir(fora.mochila.isEmpty() && soma(bau(), Material.OAK_LOG) == 40, "visitante retirou");
-        dono.reino("retirar", "madeira", "-5");
-        exigir(dono.mochila.isEmpty() && soma(bau(), Material.OAK_LOG) == 40, "quantidade negativa");
-        for (int i = 0; i < 6; i++) { dono.reino("retirar", "madeira", "10"); membro.reino("retirar", "madeira", "10"); }
-        int total = soma(dono.mochila, Material.OAK_LOG) + soma(membro.mochila, Material.OAK_LOG);
-        exigir(total == 40 && soma(bau(), Material.OAK_LOG) == 0, "retirada repetida criou ou perdeu itens: " + total);
-        ok("retirada repetida por duas pessoas conserva 40 de 40");
-        getLogger().info("PAINEL_HUTS ATUAL membro comum retirou " + soma(membro.mochila, Material.OAK_LOG) + " toras sem autorizacao do soberano");
-        dono.mochila.clear();
-        bau().clear();
-        dono.mochila.addItem(new ItemStack(Material.OAK_PLANKS, 4));
-        dono.reino("depositar");
-        dono.reino("retirar", "madeira", "4");
-        getLogger().info("PAINEL_HUTS ATUAL 4 tabuas (1 tora) depositadas voltaram como " + soma(dono.mochila, Material.OAK_LOG) + " toras");
-        dono.mochila.clear();
-        dono.mochila.addItem(new ItemStack(Material.WHEAT, 3));
-        dono.reino("depositar");
-        dono.reino("retirar", "comida", "3");
-        getLogger().info("PAINEL_HUTS ATUAL 3 trigos (1 pao) depositados voltaram como " + soma(dono.mochila, Material.BREAD) + " paes");
-        try {
-            dono.reino("retirar", "madeira", "abc");
-            getLogger().info("PAINEL_HUTS ATUAL quantidade em texto: " + dono.aviso);
-        } catch (NumberFormatException e) {
-            getLogger().info("PAINEL_HUTS ATUAL quantidade em texto lanca NumberFormatException no comando");
+    private boolean temArte() throws Exception {
+        try (var zip = new java.util.zip.ZipInputStream(plugin.getResource("REINOS-pack.zip"))) {
+            for (var e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) if (e.getName().equals("assets/reinos/items/interface/coroa.json")) return true;
+            return false;
         }
     }
 

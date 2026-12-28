@@ -56,4 +56,18 @@ class ResumoHutsTest {
         assertEquals(ResumoHuts.Estado.EM_ORDEM, estado(equipe, 0, 0, true, false));
         assertEquals(ResumoHuts.Estado.EM_ORDEM, estado(hut(3, Hut.Tipo.SEDE, List.of(), List.of()), 0, 0, false, false));
     }
+
+    @Test void textoDosBeneficiosVemDoContrato() {
+        assertEquals("Tempo de corte normal", ResumoHuts.beneficio(Hut.Tipo.LENHADOR, ProgressoHut.Beneficios.de(Hut.Tipo.LENHADOR, 1)));
+        assertEquals("20% menos tempo de corte", ResumoHuts.beneficio(Hut.Tipo.LENHADOR, ProgressoHut.Beneficios.de(Hut.Tipo.LENHADOR, 5)));
+        assertEquals("Até 1 baú em anexo", ResumoHuts.beneficio(Hut.Tipo.ARMAZEM, ProgressoHut.Beneficios.de(Hut.Tipo.ARMAZEM, 2)));
+        assertEquals("Sem ganho por nível ainda", ResumoHuts.beneficio(Hut.Tipo.SEDE, ProgressoHut.Beneficios.de(Hut.Tipo.SEDE, 3)));
+    }
+
+    @Test void faltasConcordamComODisponivelDoContrato() {
+        for (int madeira : new int[]{0, 31, 32}) for (int nivel : new int[]{2, 3}) for (boolean pendente : new boolean[]{false, true}) {
+            var m = new ProgressoHut.Melhoria(ProgressoHut.Beneficios.de(Hut.Tipo.LENHADOR, 3), "madeira", 32, madeira, 3, nivel, pendente);
+            assertEquals(m.disponivel(), ResumoHuts.faltas(m).isEmpty(), m.toString());
+        }
+    }
 }

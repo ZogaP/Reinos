@@ -26,11 +26,13 @@ add('02-construcoes','Construções (piloto)','obra','Construções · Todas',
  [LI,('10','Mostrar todas'),('12 a 16','Filtro: Sede, Residência, Lenhador, Armazém, Construtor'),('18 a 44','27 construções por página, com selo de estado no canto'),('46','Estoque do reino (tela atual do atril)'),('48 e 50','Página anterior e próxima, só quando existem'),('49','Página atual, clique atualiza'),('53','Fechar')],
  'Comportamento já programado. No piloto os ícones são itens do jogo; esta arte entra quando o pack for liberado. Só consulta.',faixas=FX,cont=CT,
  tip=(300,470,[('Lenhador · Nível 2',(250,170,60)),('Falta escolher um cidadão',G),('Clique para ver.',Y)]))
-add('03-hut','Detalhe da construção (piloto)','obra','Lenhador · Nível 2',
- {13:('machado','on'),29:('povo','on'),31:('alerta','warn'),33:('atril','on'),45:('voltar','info'),53:('fechar','info')},
- [('13','Tipo, nível e tamanho do terreno'),('22','Depósitos ao alcance (só no Armazém)'),('29','Equipe vinculada'),('31','Situação. Clique relê o estado'),('33','Onde fica o atril, que é quem administra'),('45 e 53','Voltar para a mesma página, Fechar')],
- 'Menu secundário: baú do pack, sem molduras nem indicadores. Custos e bônus entram quando o Miguel publicar as regras.',simples=True,cont={13:2},
- tip=(350,470,[('Falta escolher um cidadão',(250,170,60)),('Clique para atualizar.',G)]))
+add('03-hut','Detalhe da construção (piloto)','obra','Armazém · Nível 2',
+ {13:('bau','on'),20:('perg','on'),22:('barril','on'),24:('estrela','on'),29:('coroa','ok'),31:('madeira','warn'),33:('cadeado','on'),
+  38:('povo','on'),40:('ok','on'),42:('atril','on'),45:('voltar','info'),53:('fechar','info')},
+ [('13','Tipo, nível e terreno'),('20','Benefício de agora'),('22','Capacidade: espaços livres, baús ao alcance e anexos. Só no Armazém'),('24','Benefício do próximo nível, ou nível máximo'),
+  ('29','Nível exigido do reino e o atual'),('31','Custo e o que há no estoque'),('33','Pronta para melhorar, ou a lista do que falta'),('38','Equipe'),('40','Situação. Clique relê tudo'),('42','Atril, onde o soberano melhora')],
+ 'Todos os números vêm de HutsJogo.progresso (R0.5). A tela não calcula custo nem benefício e não cobra nada.',simples=True,cont={13:2,24:3,29:3,31:32},
+ tip=(330,430,[('Custa 32 de madeira',(250,170,60)),('No estoque: 20',G)]))
 
 SIMPLES.add('04-cidadaos');add('04-cidadaos','Cidadãos e profissões','povo','Cidadãos · 14',
  {1:('filtro','sel'),3:('ok','info'),5:('cama','info'),7:('alerta','info'),
@@ -62,13 +64,6 @@ add('07-arvore','Árvore de habilidades','arvore','Árvore · Classe',
  links=[(13,21,1),(13,23,1),(21,29,1),(23,31,0),(23,33,0),(31,40,0)],
  tip=(330,520,[('Guarda firme [1/3]',Y),('+1 de armadura por nível',G),('Custo: 1 ponto',G),('Clique para evoluir',Gn)]))
 
-SIMPLES.add('08-evolucao');add('08-evolucao','Progressão das construções','obra','Evolução · Lenhador',
- {4:('machado','info'),20:('ok','ok'),21:('ok','ok'),22:('estrela','sel'),23:('cadeado','off'),24:('cadeado','off'),30:('coroa','ok'),32:('madeira','warn'),40:('martelo','off'),**NAV()},
- [('20 a 24','Níveis 1 a 5: concluído, próximo, bloqueado'),('30','Exigência: nível do reino'),('32','Exigência: madeira (16 × nível atual), com o que há disponível'),('40','Melhorar. Só acende quando tudo foi cumprido; confirma em diálogo com o custo')],
- 'Hoje a melhoria não dá bônus de produção. A tela não promete benefício que o código não entrega.',
- links=[(20,21,1),(21,22,1),(22,23,0),(23,24,0)],
- tip=(240,480,[('Falta madeira',(250,170,60)),('Custo: 32',G),('Disponível: 20',Rd)]))
-
 SIMPLES.add('09-diplomacia');add('09-diplomacia','Diplomacia','dip','Diplomacia',
  {4:('perg','sel'),10:('bandeira','warn'),11:('bandeira','ok'),12:('bandeira','bad'),13:('bandeira','info'),
   28:('pomba','info'),30:('ok','on'),32:('presente','on'),34:('espadas','bad'),**NAV()},
@@ -79,6 +74,17 @@ SIMPLES.add('10-economia');add('10-economia','Economia','eco','Economia do reino
  {4:('moeda','sel'),11:('moeda','on'),13:('bau','on'),15:('perg','on'),29:('presente','on'),31:('povo','on'),33:('espadas','off'),**NAV()},
  [('4','Suas coroas e o tesouro do reino'),('11','Mercado entre jogadores'),('13','Mercador da vila'),('15','Cota e impostos (só soberano)'),('29','Depositar no tesouro: valor digitado em diálogo'),('31','Pagar um jogador: nome e valor em diálogo'),('33','Retirar do tesouro, bloqueado para membro')],
  'Toda cobrança revalida saldo no clique, debita antes de entregar e bloqueia clique duplo.')
+
+add('08-autorizacoes','Autorizações de retirada (futuro)','estoque','Quem pode retirar',
+ {4:('chave','on'),10:('povo','ok'),11:('povo','ok'),12:('povo','on'),13:('povo','on'),29:('perg','on'),31:('bau','on'),33:('coroa','on'),45:('voltar','info'),53:('fechar','info')},
+ [('4','Regra atual do reino'),('10 a 25','Membros. Ponto verde: autorizado'),('clique','Soberano autoriza ou remove, com confirmação'),('29','Regra: todos os membros'),('31','Regra: só autorizados'),('33','Regra: só o soberano')],
+ 'Só desenho. Não há comando, dado ou permissão nova. Depende da Issue #54 e da sua decisão sobre a regra.',simples=True,
+ tip=(300,560,[('Membro',Y),('Não autorizado',G),('Clique para autorizar',Gn)]))
+add('11-historico','Movimentações (futuro)','estoque','Movimentações',
+ {1:('filtro','on'),3:('entrada','on'),5:('saida','on'),7:('povo','on'),**{18+i:(k,'on') for i,k in enumerate(['saida','entrada','entrada','saida','entrada','saida','entrada','entrada','saida','entrada','entrada'])},45:('voltar','info'),48:('voltar','info'),50:('prox','info'),53:('fechar','info')},
+ [('1','Todas'),('3 e 5','Só entradas, só saídas'),('7','Por membro'),('18 a 44','Uma movimentação por slot, da mais nova para a mais antiga'),('48 e 50','Páginas')],
+ 'Só desenho. O registro precisa nascer no serviço de estoque, junto da baixa, para nunca divergir do saldo.',simples=True,
+ tip=(120,400,[('Saída: 16 toras',(250,170,60)),('Membro, hoje às 10h12',G),('Baú: armazém',G)]))
 
 for k,v in boards.items():v.save(OUT/'pranchas'/f'{k}.png')
 # design system
@@ -91,10 +97,10 @@ t(32,262,'Estados de slot (cor + ícone ou texto, nunca só cor)',24,CREAM,True)
 for i,(st,n,ic) in enumerate([('pri','Principal','martelo'),('on','Disponível','martelo'),('sel','Selecionado','martelo'),('ok','Em ordem','bau'),('warn','Pendência','machado'),('bad','Perigo','fechar'),('off','Bloqueado','martelo'),('info','Informação','perg')]):
     s=screen('reino','',{10:(ic,st)});x,y=xy(10);b.paste(s.crop((x*4-4,y*4-4,x*4+68,y*4+68)),(32+i*172,306));t(32+i*172,390,n,17)
 t(32,436,'Ícones autorais 16 × 16',24,CREAM,True)
-names='coroa casa povo bau martelo espadas moeda perg voltar prox inicio fechar mapa machado cama sino tijolo livro estrela cadeado ok alerta mais bandeira pomba presente madeira pedra ferro ouro diamante esmeralda couro pao olho filtro escudo gota bota atril relogio barril'.split()
+names='coroa casa povo bau martelo espadas moeda perg voltar prox inicio fechar mapa machado cama sino tijolo livro estrela cadeado ok alerta mais bandeira pomba presente madeira pedra ferro ouro diamante esmeralda couro pao olho filtro escudo gota bota atril relogio barril chave entrada saida'.split()
 for i,n in enumerate(names):
-    x=32+(i%14)*98;y=482+(i//14)*122;D.rectangle([x-4,y-4,x+68,y+68],SLOT,GOLD,2);ic=icon(n).resize((64,64),0);b.paste(ic,(x,y),ic);t(x-4,y+76,n,15)
-t(32,866,'Anatomia da tela (54 slots)',24,CREAM,True)
+    x=32+(i%14)*98;y=476+(i//14)*98;D.rectangle([x-4,y-4,x+68,y+68],SLOT,GOLD,2);ic=icon(n).resize((64,64),0);b.paste(ic,(x,y),ic);t(x-4,y+76,n,15)
+t(32,866,'Regras de tela',24,CREAM,True)
 for i,s in enumerate(['Linha 0: indicadores fixos em 1, 3, 5 e 7 (nível, população, tesouro, construções). Na árvore, abas.','Telas principais: Carvalho e Ouro. Telas secundárias: baú do pack, sem moldura e sem indicadores.','Linha 5: 45 Voltar · 48 Anterior · 49 Painel · 50 Próxima · 53 Fechar.','Dica de item: nome, estado, custo ou exigência, e por último o que o clique faz.','Confirmação de ação sem volta (guerra, apagar, gastar): diálogo nativo, nunca um clique.']):
     t(32,912+i*32,s)
 b.save(OUT/'pranchas/00-design-system.png')
@@ -106,5 +112,7 @@ def fundo(nome,slots,principal=()):
         x,y=xy(i)
         if i in principal:d.rectangle([x-2,y-2,x+17,y+17],PRI,(150,104,46))
         d.rectangle([x-1,y-1,x+16,y+16],PRI if i in principal else SLOT,FRAME['pri'] if i in principal else FRAME['num'] if i<9 else GOLD)
+    for i in (*range(18,45),48,50):
+        x,y=xy(i);d.rectangle([x-1,y-1,x+16,y+16],SLOT,(70,52,38))
     s.save(OUT/'fundos'/f'{nome}.png')
-fundo('huts_lista',[1,3,5,7,10,*range(12,17),*range(18,45),46,48,49,50,53])
+fundo('huts_lista',[1,3,5,7,10,*range(12,17),46,49,53])

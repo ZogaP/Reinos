@@ -7,6 +7,8 @@ on:
       - 'testes/paper/*ainel-huts*'
       - 'testes/paper/PainelHuts*'
       - 'testes/paper/rodar-sonda.sh'
+      - 'scripts/interface_a06.py'
+      - 'arte/renaissance-a06/**'
       - '.github/workflows/homologacao-a06.yml'
 permissions:
   contents: read
@@ -21,6 +23,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '25', cache: maven }
+      - name: Montar o pack candidato só neste build
+        run: python3 scripts/interface_a06.py --aplicar
       - run: mvn --batch-mode --no-transfer-progress verify
       - uses: actions/upload-artifact@v4
         with: { name: reinos-homologacao, path: target/Reinos-*.jar, if-no-files-found: error }
@@ -49,7 +53,7 @@ jobs:
         run: |
           bash testes/paper/rodar-sonda.sh runtime/paper.jar "$(ls "$PWD"/jar/Reinos-*.jar | head -1)" "$RUNNER_TEMP/cenario" "$CENARIO"
       - name: Mostrar telas e comportamento atual
-        run: grep -hE 'TELA\||PAINEL_HUTS ATUAL' "$RUNNER_TEMP"/cenario/partida-*.log
+        run: grep -hE 'TELA\||PAINEL_HUTS ARTE' "$RUNNER_TEMP"/cenario/partida-*.log
       - name: Mostrar o log em caso de falha
         if: failure()
         run: tail -n 120 "$RUNNER_TEMP"/cenario/*.log || true

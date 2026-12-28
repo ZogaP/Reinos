@@ -2,6 +2,13 @@
 
 [Continuação da Renaissance R0.3.1](MIGUEL_R031.md)
 
+## Renaissance R0.4 — 28/12/2026, 10h14 BRT (UTC−03)
+
+- Miguel, [Issue #45](https://github.com/ZogaP/Reinos/issues/45), base `main` em `71af3d07d80a747d4f3a7aa9007dcfb244e0f9e4`.
+- `fix/miguel-r04-piso-tritao`, [PR #47](https://github.com/ZogaP/Reinos/pull/47), [SHA de código](https://github.com/ZogaP/Reinos/commit/8d7a56e287258c1dc225df17e42c984b857753cc). `NavegacaoTritao.java` e sonda Paper. A regressão falhou na base e passou na candidata. JUnit 144/144 nas duas árvores.
+- `docs/miguel-r04-auditoria`, [SHA da sonda](https://github.com/ZogaP/Reinos/commit/5324972ad028f1b2e5aaa3d9eb332c4917117194), sonda `CargaCoreHomologacao.java` e [auditoria R0.4](../RENAISSANCE_R04_REINOS_VIVOS.md). Paper 26.3-273 descartável confirmou conservação da colheita, madeira e minério com baú cheio, pedreira protegida e descarregada, entrega física de madeira, reinício e recarga do UUID em cenários distintos.
+- CI das branches registrado nos PRs. O próximo passo é alinhar com Felipe o recorte de retomada das entregas terrestres e da carga persistente da pedreira, com o teste agrícola em cúpula e reinício como critério. A preparação dos níveis ficou documentada para a R0.5.
+
 ## Validação em Paper do PR #15 — 24/12/2026, 09h37 BRT
 
 - **Responsável e base** — Miguel. [PR #15](https://github.com/ZogaP/Reinos/pull/15), branch `fix/miguel-orcamento-rota`, base da documentação `db556087cfee3414f37b652db56462d07a1e1ae6`. Nenhuma Issue associada. Paper `26.3-273`, mundo novo descartável, Java 25. [JAR do Actions](https://github.com/ZogaP/Reinos/actions/runs/51441938249/artifacts/17707308588) do código `e1e53e860782995e2f8a6208ddbb732b497efdcc`, SHA-256 `4a99d8712c7e50398f644ddb944b353705bccabbb3d2376c7110d7a0008c8f0c`. O CI desse código passou com 109 testes JUnit na sessão anterior.

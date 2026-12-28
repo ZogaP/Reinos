@@ -374,6 +374,17 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
             throw new IllegalStateException("a pedreira rompeu proteção, deixou de produzir ou divergiu do saldo de ferro");
          }
          getLogger().info("PEDREIRA_SEGURA_PASS quatro proteções iniciais, uma durante tarefa, esgotamento e chunk descarregado. Ferro=" + ferro);
+         if (this.cheio) {
+            if (colhidas == 0 || saldo != colhidas || fisico != 0) {
+               throw new IllegalStateException("colheita com baú cheio: replantadas=" + colhidas
+                  + ", saldo=" + saldo + ", comida no baú=" + fisico);
+            }
+            if (torasRemovidas == 0 || madeira != torasRemovidas) {
+               throw new IllegalStateException("lenhador com baú cheio: toras=" + torasRemovidas + ", madeira=" + madeira);
+            }
+            getLogger().info("PROFISSOES_PASS replantadas=" + colhidas + ", comida=" + saldo
+               + ", madeira=" + madeira + ", ferro=" + ferro + ", comida em trânsito=" + transito);
+         }
       }
       var novosMotivos = new java.util.EnumMap<Trabalho.Motivo, Long>(Trabalho.Motivo.class);
       this.plugin.trabalho.diagnostico().forEach((motivo, total) -> novosMotivos.put(motivo, total - this.motivosInicio.getOrDefault(motivo, 0L)));

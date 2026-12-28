@@ -149,7 +149,9 @@ public final class MundoPlugin extends JavaPlugin {
                     } else if (filtro.equals("moveis") || filtro.equals("movel") || filtro.equals("decoracao")) {
                         for (var e : catalogo.itens.entrySet())
                             if ("movel".equals(Catalogo.txt(e.getValue(), "tipo", ""))) ids.add(e.getKey());
-                        titulo = "Móveis (" + ids.size() + ")";
+                        int paginas = Math.max(1, (ids.size() + 53) / 54);
+                        try { pagina = a.length > 2 ? Math.clamp(Integer.parseInt(a[2]), 1, paginas) : 1; } catch (NumberFormatException ignored) { pagina = 1; }
+                        titulo = "Móveis " + pagina + "/" + paginas + " (" + ids.size() + ")";
                     } else {
                         ids.addAll(catalogo.itens.keySet());
                         try { pagina = Math.max(1, Integer.parseInt(filtro)); } catch (NumberFormatException ignored) { pagina = 1; }

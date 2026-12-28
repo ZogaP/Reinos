@@ -33,6 +33,8 @@ public final class Itens implements Listener {
     private final MundoPlugin p;
     public final NamespacedKey chave;
     private final List<NamespacedKey> receitas = new ArrayList<>();
+    private final Map<Material, List<NamespacedKey>> pistas = new EnumMap<>(Material.class);
+    private int total;
     private static final Set<String> SEM_BLOCO = Set.of("movel", "semente", "material", "bloco");
 
     public Itens(MundoPlugin p) {
@@ -165,21 +167,46 @@ public final class Itens implements Listener {
                 String v = l.getValue().getAsString();
                 char c = l.getKey().charAt(0);
                 if (!forma.stream().anyMatch(s -> s.indexOf(c) >= 0)) continue;
-                if (v.equals(v.toLowerCase(Locale.ROOT))) sr.setIngredient(c, new RecipeChoice.ExactChoice(criar(v, 1)));
+                if (v.startsWith("#")) sr.setIngredient(c, new RecipeChoice.MaterialChoice(grupo(v)));
+                else if (v.equals(v.toLowerCase(Locale.ROOT))) sr.setIngredient(c, new RecipeChoice.ExactChoice(criar(v, 1)));
                 else sr.setIngredient(c, new RecipeChoice.MaterialChoice(Objects.requireNonNull(Material.matchMaterial(v), v)));
             }
+            if (r.has("grupo")) { sr.setGroup("reinos_mundo_" + Catalogo.txt(r, "grupo", "")); sr.setCategory(org.bukkit.inventory.recipe.CraftingBookCategory.BUILDING); }
             Bukkit.removeRecipe(k);
-            if (Bukkit.addRecipe(sr)) receitas.add(k);
+            if (!Bukkit.addRecipe(sr)) continue;
+            String pista = Catalogo.txt(r, "descoberta", "");
+            total++;
+            if (pista.isEmpty()) receitas.add(k);
+            else for (Material m : pista.startsWith("#") ? grupo(pista).getValues() : Set.of(Objects.requireNonNull(Material.matchMaterial(pista), pista))) pistas.computeIfAbsent(m, x -> new ArrayList<>()).add(k);
           } catch (RuntimeException ex) {
             p.getLogger().warning("Receita " + e.getKey() + " ignorada: " + ex.getMessage());
           }
         }
     }
 
-    public int totalReceitas() { return receitas.size(); }
+    /** "#PLANKS" aceita qualquer tábua: o jogador usa a madeira que tem. */
+    private static Tag<Material> grupo(String nome) {
+        return Objects.requireNonNull(Bukkit.getTag(Tag.REGISTRY_ITEMS, NamespacedKey.minecraft(nome.substring(1).toLowerCase(Locale.ROOT)), Material.class), nome);
+    }
+
+    public int totalReceitas() { return total; }
+
+    /** Receitas que o livro mostra quando a pessoa consegue este item, como no jogo. */
+    public List<NamespacedKey> reveladasPor(Material m) { return List.copyOf(pistas.getOrDefault(m, List.of())); }
 
     @EventHandler
-    public void entrou(PlayerJoinEvent e) { e.getPlayer().discoverRecipes(receitas); }
+    public void conseguiu(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent e) {
+        List<NamespacedKey> novas = pistas.get(e.getNewItemStack().getType());
+        if (novas != null && id(e.getNewItemStack()) == null) e.getPlayer().discoverRecipes(novas);
+    }
+
+    @EventHandler
+    public void entrou(PlayerJoinEvent e) {
+        e.getPlayer().discoverRecipes(receitas);
+        // quem já tinha o item antes da atualização
+        for (ItemStack it : e.getPlayer().getInventory().getContents())
+            if (it != null && pistas.containsKey(it.getType()) && id(it) == null) e.getPlayer().discoverRecipes(pistas.get(it.getType()));
+    }
 
     /** Item do REINOS Mundo não serve de ingrediente em receita vanilla (ex.: papel virando livro). */
     @EventHandler

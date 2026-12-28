@@ -16,10 +16,14 @@ ic = lambda n: np.array(Image.open(ICONES / f'{n}.png').convert('RGBA'))
 PLACAS = {'taverna': ('Taverna', 'caneca'), 'padaria': ('Padaria', 'pao'), 'biblioteca': ('Biblioteca', 'livro'), 'estabulo': ('Estábulo', 'ferradura'),
           'correio': ('Correio', 'carta'), 'botica': ('Botica', 'frasco'), 'ferraria': ('Ferraria', 'ferro'), 'mercado': ('Mercado', 'moeda')}
 CAIXOTES = {'tabuas': 'Caixote', 'reforcado': 'Caixote Reforçado', 'macas': 'Caixote de Maçãs', 'peixes': 'Caixote de Peixes'}
-# raça: nome, pano, detalhe, símbolo. As outras 11 raças entram com uma linha cada.
+# raça: nome, pano, detalhe, símbolo. As 20 raças do plugin; as 9 primeiras são as da A07 e não mudam.
 RACAS = {'humano': ('dos Humanos', 'pano_azul', 'ouro', 'coroa'), 'orc': ('dos Orcs', 'pano_verm', 'ferro', 'espadas'), 'elfo': ('dos Elfos', 'folha', 'prata', 'folha'),
          'anao': ('dos Anões', 'pedra', 'bronze', 'martelo'), 'tritao': ('dos Tritões', 'mare', 'perola', 'gota'), 'vampiro': ('dos Vampiros', 'pano_negro', 'sangue', 'morcego'),
-         'kitsune': ('dos Kitsunes', 'pano_cru', 'laca', 'chama'), 'fada': ('das Fadas', 'petala', 'ouro', 'estrela'), 'licantropo': ('dos Licantropos', 'pelo', 'osso', 'pata')}
+         'kitsune': ('dos Kitsunes', 'pano_cru', 'laca', 'chama'), 'fada': ('das Fadas', 'petala', 'ouro', 'estrela'), 'licantropo': ('dos Licantropos', 'pelo', 'osso', 'pata'),
+         'gnomo': ('dos Gnomos', 'couro_verde', 'cobre', 'engrenagem'), 'elfo_sombrio': ('dos Elfos Sombrios', 'crepusculo', 'prata', 'lua'), 'goblin': ('dos Goblins', 'musgo', 'sucata', 'bomba'),
+         'meio_gigante': ('dos Meio-Gigantes', 'freixo', 'pedra', 'montanha'), 'draconiano': ('dos Draconianos', 'basalto', 'brasa', 'dragao'), 'morto_vivo': ('dos Mortos-Vivos', 'sepulcro', 'osso', 'caveira'),
+         'mumia': ('das Múmias', 'linho', 'lapis', 'escaravelho'), 'saci': ('dos Sacis', 'turquesa', 'laca', 'redemoinho'), 'anansi': ('dos Anansis', 'quitina', 'violeta', 'aranha'),
+         'valhalla': ('de Valhalla', 'lapis', 'latao', 'elmo'), 'arboreo': ('dos Arbóreos', 'casca', 'folha', 'arvore')}
 
 
 def pintar(m, nome, faces, icone, dy=0):
@@ -143,8 +147,8 @@ def previa(pasta):
             q = R.carregar(A / f'models/{tipo}_{k}.json', A / f'textures/{tipo}_{k}.png')
             f = R.desenhar(q, (W, H), R.camera(-26, 14), ss=2, foco=(8, {'placa': 5, 'caixote': 8, 'bandeira': 15, 'brasao': 12}[tipo], 8), escala={'placa': 6.2, 'caixote': 6.2, 'bandeira': 5.2, 'brasao': 5.6}[tipo], fundo=('7d9a6b', '5a7350')).convert('RGB')
             s = Image.open(A / f'icons/{tipo}_{k}.png').convert('RGBA').resize((32, 32), 0); f.paste((139, 139, 139), (4, 4, 38, 38)); f.paste(s, (5, 5), s); ImageDraw.Draw(f).text((W // 2, H - 10), {**PLACAS, **RACAS}.get(k, (CAIXOTES.get(k),))[0], font=F(10), fill='white', anchor='mm'); l.append(np.array(f))
-        l += [np.full((H, W, 3), (38, 32, 28), np.uint8)] * (9 - len(l)); linhas.append(np.hstack(l))
-    c = np.vstack(linhas); im = Image.new('RGB', (c.shape[1], c.shape[0] + 48), (38, 32, 28)); im.paste(Image.fromarray(c), (0, 48)); d = ImageDraw.Draw(im); d.text((12, 6), 'Decoração A07', font=F(18), fill=(240, 206, 130)); d.text((12, 30), 'Renderização dos modelos e, no canto, o ícone de inventário. Não é captura do Minecraft.', font=F(11), fill=(190, 178, 160)); pasta.mkdir(parents=True, exist_ok=True); im.save(pasta / 'decoracao.png')
+        linhas += [np.hstack((l[i:i + 10] + [np.full((H, W, 3), (38, 32, 28), np.uint8)] * 10)[:10]) for i in range(0, len(l), 10)]
+    c = np.vstack(linhas); im = Image.new('RGB', (c.shape[1], c.shape[0] + 48), (38, 32, 28)); im.paste(Image.fromarray(c), (0, 48)); d = ImageDraw.Draw(im); d.text((12, 6), 'Decoração A07 e A08', font=F(18), fill=(240, 206, 130)); d.text((12, 30), 'Renderização dos modelos e, no canto, o ícone de inventário. Não é captura do Minecraft.', font=F(11), fill=(190, 178, 160)); pasta.mkdir(parents=True, exist_ok=True); im.save(pasta / 'decoracao.png')
     ex = [('placa', 'padaria', 5, 5.4), ('caixote', 'peixes', 6, 6), ('bandeira', 'elfo', 15, 4.6), ('brasao', 'tritao', 12, 5)]; L = []
     for tipo, k, fy, esc in ex:
         q = R.carregar(A / f'models/{tipo}_{k}.json', A / f'textures/{tipo}_{k}.png')

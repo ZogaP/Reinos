@@ -11,7 +11,7 @@ Segue a [identidade Vanilla+](RENAISSANCE_IDENTIDADE.md). Pranchas em `arte/rena
 | Construções | Nível, população, tesouro e total. Filtro por tipo, 27 por página, situação de cada uma |
 | Detalhe | Benefício de agora e do próximo nível, nível exigido do reino, custo e saldo, o que falta, equipe, situação e atril. No Armazém, espaços livres, baús ao alcance e anexos |
 
-* Só lê. Registrar, vincular, melhorar e apagar continuam no atril até a Issue #54 ser homologada.
+* Só lê. Registrar, vincular, melhorar e apagar continuam no atril.
 * Benefícios, requisitos, custo e capacidade vêm de `HutsJogo.progresso` (R0.5, PR #53). O painel não repete nenhuma conta. Tipo sem ganho definido mostra "Sem ganho por nível ainda".
 * `MenuHuts` não mudou.
 * "População" é a quantidade de vagas do nível. A dica mostra quantos cidadãos estão na vila.
@@ -20,7 +20,7 @@ Segue a [identidade Vanilla+](RENAISSANCE_IDENTIDADE.md). Pranchas em `arte/rena
 
 `scripts/interface_a06.py` põe 45 ícones e o fundo da lista no pack. `--saida` cria um candidato e `--aplicar` grava no arquivo do projeto. Os 3.090 arquivos atuais ficam como estão, menos `font/gui.json`, que ganha o glifo `U+E008`.
 
-O pack do projeto ainda não foi alterado: falta o acordo com Miguel. O CI da A06 monta o candidato só dentro do teste.
+Aplicado em 28/12/2026, com autorização de Felipe. SHA-1 do pack: `ad5eeef6f2fe4cf48cd147302168c3e7d9abcce0`. O script pode rodar de novo: o resultado é o mesmo arquivo.
 
 O plugin escolhe sozinho. Se o cliente recebe o pack do próprio JAR e a arte está nele, mostra os ícones novos. Se não, mostra itens do jogo e o fundo antigo. Nenhum caso exige mod.
 

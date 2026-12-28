@@ -1,8 +1,8 @@
 # Mudanças
 
-## Renaissance R0.5 + A06, em homologação
+## Renaissance R0.5 + A06, 28/12/2026
 
-Ainda não instalada. O número do plugin continua 0.5.0, porque a migração de dados usa esse texto. A versão instalada se confere pelo SHA-256.
+Tag `renaissance-r0.5-a06`. A publicação não instala nada. O registro da instalação fica em `docs/handoff`. O número do plugin continua 0.5.0, porque a migração de dados usa esse texto. A versão instalada se confere pelo SHA-256.
 
 ### Para os jogadores
 
@@ -12,6 +12,8 @@ Ainda não instalada. O número do plugin continua 0.5.0, porque a migração de
 - **Painel de poderes** ao lado da barra de itens. `/reino poderes` liga e desliga.
 - **Painel de construções.** `/reino hut painel` mostra benefício, capacidade, exigência e custo. Só consulta, e nasce desligado no servidor.
 - **Contratos.** A Caçada Imperial saiu. Quem estava nela começa o Grande Celeiro do zero.
+
+- **Ícones e fundo novos** no painel de construções, em Minecraft Vanilla+. Quem estiver sem o pack vê itens do jogo.
 
 ### Correções
 

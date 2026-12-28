@@ -14,7 +14,7 @@ PACK = RAIZ / 'src/main/resources/REINOS-pack.zip'
 ARTE = RAIZ / 'arte/renaissance/A07/marcadores'
 ATRIL = 'assets/minecraft/items/lectern.json'  # só o item; o bloco do jogo não muda
 MEUS = (ATRIL, *(f'assets/reinos/{p}/' for p in ('items/huts', 'items/placas', 'models/item/huts', 'models/item/placas', 'textures/item/huts', 'textures/item/placas')))
-FUNCOES = ('sede', 'residencia', 'lenhador', 'armazem', 'construtor')
+FUNCOES = ('sede', 'residencia', 'lenhador', 'armazem', 'construtor', 'agricultor', 'minerador', 'ferreiro')
 js = lambda o: json.dumps(o, separators=(',', ':')).encode()
 modelo = lambda m: {'type': 'minecraft:model', 'model': f'reinos:item/{m}'}
 

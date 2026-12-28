@@ -66,6 +66,15 @@ class PackTest {
             String atril = ler(z, "assets/minecraft/items/lectern.json");
             for (var tipo : br.reinos.colonia.Hut.Tipo.values()) assertTrue(atril.contains("\"reinos:marcador_" + tipo.name().toLowerCase(Locale.ROOT) + "\""), tipo.name());
             assertTrue(atril.contains("minecraft:block/lectern"), "atril comum");
+            // Postos da A08: arte pronta antes de Hut.Tipo ter estes valores.
+            for (String posto : List.of("agricultor", "minerador", "ferreiro")) {
+                assertTrue(atril.contains("\"reinos:marcador_" + posto + "\""), posto);
+                for (int nivel = 1; nivel <= 5; nivel++) {
+                    String m = "huts/hut_" + posto + "_" + nivel;
+                    assertTrue(ler(z, "assets/reinos/items/" + m + ".json").contains("reinos:item/" + m + "\""), m);
+                    assertNotNull(ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/item/" + m + ".png"))), m);
+                }
+            }
         }
     }
 

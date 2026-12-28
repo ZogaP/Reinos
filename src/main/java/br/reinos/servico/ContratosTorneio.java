@@ -11,12 +11,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Queue;
-import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.logging.Level;
@@ -36,7 +34,6 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -45,7 +42,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 public final class ContratosTorneio implements Listener, CommandExecutor, TabCompleter {
@@ -53,10 +49,9 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    private static final int PREMIO_CONTRATO = 1500;
    private final ReinosPlugin p;
    private final File arquivo;
-   public ContratosTorneio.TipoContrato contratoAtual = ContratosTorneio.TipoContrato.CACADA;
+   public ContratosTorneio.TipoContrato contratoAtual = ContratosTorneio.TipoContrato.COLHEITA;
    public long inicioContratoMs = System.currentTimeMillis();
    public final Map<String, Integer> pontosReino = new HashMap<>();
-   private final Set<String> abatesDaSemana = new HashSet<>();
    private PremioContrato premioPendente;
    private boolean pendenciaConfirmada;
    private boolean dadosCarregados;
@@ -91,7 +86,7 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    }
 
    public void registrarProgresso(Player pl, ContratosTorneio.TipoContrato tipo, int qtd) {
-      if (pl != null && tipo == this.contratoAtual && qtd > 0) {
+      if (this.dadosCarregados && pl != null && tipo == this.contratoAtual && qtd > 0) {
          Dados.Reino r = this.p.armazem.reinoDe(pl.getUniqueId());
          if (r != null && !r.npc) {
             this.pontosReino.merge(r.id, qtd, Integer::sum);
@@ -141,7 +136,6 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
       long inicioAnterior = this.inicioContratoMs;
       String campeaoAnterior = this.reinoCampeaoId;
       Map<String, Integer> pontosAnteriores = new HashMap<>(this.pontosReino);
-      Set<String> abatesAnteriores = new HashSet<>(this.abatesDaSemana);
       TipoContrato[] vals = TipoContrato.values();
       this.contratoAtual = vals[(anterior.ordinal() + 1) % vals.length];
       this.inicioContratoMs = System.currentTimeMillis();
@@ -152,7 +146,6 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
          this.pendenciaConfirmada = false;
       }
       this.pontosReino.clear();
-      this.abatesDaSemana.clear();
       try {
          this.gravarEstado(this.premioPendente != null);
          this.pendenciaConfirmada = this.premioPendente != null;
@@ -164,7 +157,6 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
          this.inicioContratoMs = inicioAnterior;
          this.reinoCampeaoId = campeaoAnterior;
          this.pontosReino.putAll(pontosAnteriores);
-         this.abatesDaSemana.addAll(abatesAnteriores);
          this.premioPendente = null;
          this.p.getLogger().log(Level.WARNING, "Falha ao salvar o fechamento do contrato", erro);
          return;
@@ -190,7 +182,7 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
 
    private void recuperarPagamento() {
       PremioContrato premio = this.premioPendente;
-      if (premio == null) {
+      if (!this.dadosCarregados || premio == null) {
          return;
       }
       try {
@@ -211,33 +203,6 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
             + premio.coroas() + " coroas no tesouro).", NamedTextColor.YELLOW));
       } catch (IOException erro) {
          this.p.getLogger().log(Level.WARNING, "Prêmio do contrato pendente: " + premio.id(), erro);
-      }
-   }
-
-   @EventHandler(
-      priority = EventPriority.MONITOR,
-      ignoreCancelled = true
-   )
-   public void abateMonstro(EntityDeathEvent e) {
-      if (!this.dadosCarregados || this.contratoAtual != TipoContrato.CACADA || System.currentTimeMillis() - this.inicioContratoMs >= DURACAO_SEMANA_MS
-         || !(e.getEntity() instanceof Monster monstro) || !(e.getDamageSource().getCausingEntity() instanceof Player jogador)
-         || jogador.getGameMode() != GameMode.SURVIVAL && jogador.getGameMode() != GameMode.ADVENTURE) {
-         return;
-      }
-      Dados.Reino reino = this.p.armazem.reinoDe(jogador.getUniqueId());
-      String abate = monstro.getUniqueId().toString();
-      if (reino == null || reino.npc || !this.abatesDaSemana.add(abate)) {
-         return;
-      }
-      Integer anterior = this.pontosReino.get(reino.id);
-      this.pontosReino.merge(reino.id, 1, Integer::sum);
-      if (!this.gravar()) {
-         this.abatesDaSemana.remove(abate);
-         if (anterior == null) {
-            this.pontosReino.remove(reino.id);
-         } else {
-            this.pontosReino.put(reino.id, anterior);
-         }
       }
    }
 
@@ -480,6 +445,7 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    }
 
    private void carregar() {
+      boolean migrarCacada = false;
       if (this.arquivo.exists()) {
          YamlConfiguration y = new YamlConfiguration();
          try {
@@ -488,32 +454,41 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
             if (y.contains("premioPendente")) {
                this.premioPendente = PremioContrato.ler(UUID.fromString(id), y.getConfigurationSection("premioPendente"));
             }
+
+            String atual = y.getString("atual", "COLHEITA");
+            migrarCacada = "CACADA".equals(atual);
+            this.contratoAtual = migrarCacada ? TipoContrato.COLHEITA : TipoContrato.valueOf(atual);
          } catch (IOException | InvalidConfigurationException | IllegalArgumentException | NullPointerException erro) {
             this.p.getLogger().log(Level.SEVERE, "Falha ao carregar contratos.yml. Fechamento e gravação suspensos.", erro);
             return;
          }
 
-         try {
-            this.contratoAtual = ContratosTorneio.TipoContrato.valueOf(y.getString("atual", "CACADA"));
-         } catch (Exception var5) {
-            this.contratoAtual = ContratosTorneio.TipoContrato.CACADA;
-         }
-
-         this.inicioContratoMs = y.getLong("inicioMs", System.currentTimeMillis());
+         this.inicioContratoMs = migrarCacada ? System.currentTimeMillis() : y.getLong("inicioMs", System.currentTimeMillis());
          this.reinoCampeaoId = y.getString("campeao", null);
-         this.abatesDaSemana.clear();
-         if (this.contratoAtual == TipoContrato.CACADA) {
-            this.abatesDaSemana.addAll(y.getStringList("abates"));
-         }
          this.pontosReino.clear();
-         ConfigurationSection sec = y.getConfigurationSection("pontos");
-         if (sec != null) {
-            for (String k : sec.getKeys(false)) {
-               this.pontosReino.put(k, sec.getInt(k));
+         // Pontos da rodada de caçada cancelada não pertencem à nova rodada de colheita.
+         if (!migrarCacada) {
+            ConfigurationSection sec = y.getConfigurationSection("pontos");
+            if (sec != null) {
+               for (String k : sec.getKeys(false)) {
+                  this.pontosReino.put(k, sec.getInt(k));
+               }
             }
          }
       }
       this.dadosCarregados = true;
+
+      if (migrarCacada) {
+         try {
+            // Preserva ordens de pagamento já registradas, mas não cria prêmio da rodada cancelada.
+            this.gravarEstado(true);
+            this.pendenciaConfirmada = this.premioPendente != null;
+            this.p.getLogger().info("Caçada Imperial descontinuada; nova rodada de Grande Celeiro iniciada sem pontos legados.");
+         } catch (IOException erro) {
+            this.dadosCarregados = false;
+            this.p.getLogger().log(Level.SEVERE, "Migração de Caçada Imperial suspensa; confira contratos.yml e reinicie.", erro);
+         }
+      }
    }
 
    public void salvar() {
@@ -543,10 +518,6 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
          pendente.set("id", this.premioPendente.id().toString());
          this.premioPendente.gravar(pendente);
       }
-      if (!this.abatesDaSemana.isEmpty()) {
-         y.set("abates", this.abatesDaSemana.stream().sorted().toList());
-      }
-
       for (Entry<String, Integer> e : this.pontosReino.entrySet()) {
          y.set("pontos." + e.getKey(), e.getValue());
       }
@@ -561,6 +532,10 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    @Override
    public boolean onCommand(CommandSender s, Command cmd, String label, String[] args) {
       if (cmd.getName().equalsIgnoreCase("contrato")) {
+         if (!this.dadosCarregados) {
+            s.sendMessage(Component.text("Contratos semanais indisponíveis; avise a administração.", NamedTextColor.RED));
+            return true;
+         }
          if (args.length < 1 || !args[0].equalsIgnoreCase("girar")) {
             long faltaH = Math.max(0L, (604800000L - (System.currentTimeMillis() - this.inicioContratoMs)) / 3600000L);
             s.sendMessage(Component.text("━━━━ \ud83d\udcdc Contrato Semanal: " + this.contratoAtual.titulo + " ━━━━", NamedTextColor.GOLD));
@@ -667,7 +642,6 @@ public final class ContratosTorneio implements Listener, CommandExecutor, TabCom
    }
 
    public static enum TipoContrato {
-      CACADA("Caçada Imperial", "Abater o maior número de monstros hostis"),
       COLHEITA("Grande Celeiro", "Colher o maior número de plantações maduras"),
       DUELOS("Lâminas da Glória", "Vencer o maior número de duelos e partidas de torneio"),
       MINERACAO("Forja dos Reis", "Minerar o maior número de minérios");

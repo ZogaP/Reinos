@@ -1,0 +1,55 @@
+name: Homologação A06 (painel das Huts)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/main/java/br/reinos/colonia/**'
+      - 'testes/paper/*ainel-huts*'
+      - 'testes/paper/PainelHuts*'
+      - 'testes/paper/rodar-sonda.sh'
+      - '.github/workflows/homologacao-a06.yml'
+permissions:
+  contents: read
+env:
+  PAPER_URL: https://fill-data.papermc.io/v1/objects/2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364/paper-26.3-273.jar
+  PAPER_SHA256: 2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - run: mvn --batch-mode --no-transfer-progress verify
+      - uses: actions/upload-artifact@v4
+        with: { name: reinos-homologacao, path: target/Reinos-*.jar, if-no-files-found: error }
+  sonda:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cenario: [painel-huts]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: actions/download-artifact@v4
+        with: { name: reinos-homologacao, path: jar }
+      - name: Preparar o Paper
+        run: |
+          sudo apt-get install -y -qq ripgrep > /dev/null
+          mkdir -p runtime && curl -fsSL "$PAPER_URL" -o runtime/paper.jar
+          echo "$PAPER_SHA256  runtime/paper.jar" | sha256sum -c
+      - name: Rodar o cenário
+        env:
+          CENARIO: ${{ matrix.cenario }}
+        run: |
+          bash testes/paper/rodar-sonda.sh runtime/paper.jar "$(ls "$PWD"/jar/Reinos-*.jar | head -1)" "$RUNNER_TEMP/cenario" "$CENARIO"
+      - name: Mostrar telas e comportamento atual
+        run: grep -hE 'TELA\||PAINEL_HUTS ATUAL' "$RUNNER_TEMP"/cenario/partida-*.log
+      - name: Mostrar o log em caso de falha
+        if: failure()
+        run: tail -n 120 "$RUNNER_TEMP"/cenario/*.log || true

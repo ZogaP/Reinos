@@ -163,6 +163,7 @@ public final class HutsJogo {
         }
         String op = a[1].toLowerCase(Locale.ROOT);
         if (op.equals("cronicas")) { cronicas(p); return; }
+        if (op.equals("painel")) { plugin.painelHuts.abrir(p); return; }
         if (op.equals("listar")) {
             for (Hut h : listar(r)) p.sendMessage(h.id() + " " + h.tipo() + " nível " + h.nivel() + " trabalhadores " + h.trabalhadores());
             return;

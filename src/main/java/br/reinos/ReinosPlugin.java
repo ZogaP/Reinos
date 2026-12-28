@@ -1,5 +1,6 @@
 package br.reinos;
 
+import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent;
 import br.reinos.dados.Armazem;
 import br.reinos.dados.Migracao;
 import br.reinos.menu.Menus;
@@ -82,6 +83,7 @@ import br.reinos.servico.Trabalho;
 import br.reinos.servico.TritaoBlocos;
 import br.reinos.servico.Utilidades;
 import br.reinos.servico.Vida;
+import br.reinos.servico.Visuais;
 import br.reinos.servico.VooFada;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.io.IOException;
@@ -118,6 +120,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ReinosPlugin extends JavaPlugin implements Listener {
+   public br.reinos.colonia.HutsJogo huts;
    public Armazem armazem;
    public Reinos reinos;
    public Painel painel;
@@ -189,6 +192,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public PixQr pixQr;
    public Utilidades utilidades;
    public final Set<UUID> aguardandoPack = ConcurrentHashMap.newKeySet();
+   /** Pack enviado e ainda sem nenhuma resposta do cliente. */
+   private final Set<UUID> packSemResposta = ConcurrentHashMap.newKeySet();
 
    @Override
    public void onEnable() {
@@ -269,6 +274,10 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.armas = new ArmasRaciais(this);
       Bukkit.getPluginManager().registerEvents(this.armas, this);
       this.getCommand("arma").setExecutor(this.armas);
+      Visuais visuais = new Visuais(this);
+      Bukkit.getPluginManager().registerEvents(visuais, this);
+      this.getCommand("visual").setExecutor(visuais);
+      this.getCommand("visual").setTabCompleter(visuais);
       this.passivasArmas = new PassivasArmas(this);
       Bukkit.getPluginManager().registerEvents(this.passivasArmas, this);
       this.tritaoBlocos = new TritaoBlocos(this);
@@ -371,14 +380,6 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.necessidades.iniciar();
       this.portasRaciais = new PortasRaciais(this);
       this.portasRaciais.iniciar();
-      Bukkit.getScheduler().runTaskLater(this, () -> {
-         for (Dados.Reino var2 : this.armazem.reinos.values()) {
-            if (!var2.npc && this.vida.racaDo(var2) == Raca.TRITAO) {
-               int var3x = this.vida.reunirNoCentro(var2);
-               this.getLogger().info("REINOS: Trabalhadores do reino Tritão " + var2.nome + " reunidos no centro (" + var3x + " moradores).");
-            }
-         }
-      }, 80L);
       if (this.getCommand("estacao") != null) {
          this.getCommand("estacao").setExecutor(this.estacoes);
          this.getCommand("estacao").setTabCompleter(this.estacoes);
@@ -514,6 +515,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
          }
       }
 
+      this.huts = new br.reinos.colonia.HutsJogo(this);
+      Bukkit.getPluginManager().registerEvents(this.huts, this);
       Comandos var18 = new Comandos(this);
 
       for (String var22 : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo", "pix", "acelerar"}) {
@@ -533,6 +536,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Bukkit.getScheduler().runTaskTimer(this, this.vida::passear, 120L, 120L);
       if (this.getConfig().getBoolean("cidadaos.trabalho-real", true)) {
          Bukkit.getScheduler().runTaskTimer(this, this.trabalho::tique, 30L, 20L);
+         Bukkit.getScheduler().runTaskTimer(this, this.trabalho::tiqueRotasTerrestres, 30L, 1L);
       }
 
       Bukkit.getScheduler().runTaskTimer(this, () -> {
@@ -738,12 +742,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       boolean var2 = !var6.isBlank();
       if (var2) {
          this.aguardandoPack.add(var3.getUniqueId());
-         var3.setResourcePack(
-            var6,
-            this.servidorPack.sha1(),
-            this.getConfig().getBoolean("pack.obrigatorio", true),
-            Component.text("O REINOS usa um pacote de texturas próprio (acessórios e menus).", NamedTextColor.GOLD)
-         );
+         this.packSemResposta.add(var3.getUniqueId());
+         this.pedirPack(var3, var6);
       }
 
       if (!var5.escolheuOrigem()) {
@@ -777,9 +777,34 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       }
    }
 
+   private void pedirPack(Player pl, String url) {
+      pl.setResourcePack(
+         url,
+         this.servidorPack.sha1(),
+         this.getConfig().getBoolean("pack.obrigatorio", true),
+         Component.text("O REINOS usa um pacote de texturas próprio (acessórios e menus).", NamedTextColor.GOLD)
+      );
+   }
+
+   /**
+    * Na primeira entrada, o cliente 26.3 abre a confirmação do pack junto com a tela de carregamento e a descarta quando o mundo aparece.
+    * Sem resposta até aqui, a janela se perdeu: pede de novo.
+    */
+   @EventHandler
+   public void mundoCarregado(PlayerClientLoadedWorldEvent evento) {
+      Player pl = evento.getPlayer();
+      if (this.packSemResposta.contains(pl.getUniqueId())) {
+         String url = this.servidorPack.url(pl);
+         if (!url.isBlank()) {
+            this.pedirPack(pl, url);
+         }
+      }
+   }
+
    @EventHandler
    public void statusPack(PlayerResourcePackStatusEvent var1) {
       Player var4 = var1.getPlayer();
+      this.packSemResposta.remove(var4.getUniqueId());
       Status var5 = var1.getStatus();
       this.getLogger().info("Pack de " + var4.getName() + ": " + var5);
 
@@ -811,6 +836,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    @EventHandler
    public void saiu(PlayerQuitEvent var1) {
       this.aguardandoPack.remove(var1.getPlayer().getUniqueId());
+      this.packSemResposta.remove(var1.getPlayer().getUniqueId());
       Dados.Jogador var2 = this.armazem.jogadores.get(var1.getPlayer().getUniqueId());
       if (var2 != null) {
          var2.ultimoLogin = this.armazem.agora();

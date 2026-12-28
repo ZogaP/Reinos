@@ -1,0 +1,135 @@
+{
+ "id": "vagalume_arcano",
+ "nome": "Vaga-lume Arcano",
+ "familia": "criatura",
+ "versao": "A03",
+ "dimensoes_px": [
+  26.0,
+  11.1,
+  20.4
+ ],
+ "escala_no_catalogo": 0.6,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 29,
+  "ossos": 6,
+  "textura": 64
+ },
+ "animacoes": [
+  "idle",
+  "andar",
+  "recolher"
+ ],
+ "ossos": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    8.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    8.0,
+    4.0
+   ],
+   "pai": null,
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "asa_e",
+   "pivo": [
+    -1.4,
+    10.8,
+    1.0
+   ],
+   "pai": null,
+   "papel": "asa_e",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "elitro_e",
+   "pivo": [
+    -1.4,
+    10.8,
+    1.4
+   ],
+   "pai": null,
+   "papel": "",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "asa_d",
+   "pivo": [
+    1.4,
+    10.8,
+    1.0
+   ],
+   "pai": null,
+   "papel": "asa_d",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "elitro_d",
+   "pivo": [
+    1.4,
+    10.8,
+    1.4
+   ],
+   "pai": null,
+   "papel": "",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "arquivos": {
+  "sources/vagalume_arcano.bbmodel": "b8da87207f243109aaaf17cae193b3d721f6175247f6062f67321864b01ea6e9",
+  "textures/vagalume_arcano.png": "6e81fcca231ad6e8b3599b5a7799ef0336fbaba1a6eea247834c507e07cc8dc9",
+  "models/vagalume_arcano/corpo.json": "1e701a95e87ac5cbe59038c76584157d3f1da2852db651b8d3bcf46037bc5193",
+  "models/vagalume_arcano/cabeca.json": "903b851f38ac9bd0795c31e7b475a7adb429b99375f22636b11fdde6e48a0e5e",
+  "models/vagalume_arcano/asa_e.json": "779d8a058d6a7c2dffd39dffacaa132ba8b188833df514bfd358926473f740ea",
+  "models/vagalume_arcano/elitro_e.json": "1d1be4fa1287c62ce8c71553e08dfbef5096e6746aecbb5d25aa5d6585503594",
+  "models/vagalume_arcano/asa_d.json": "cd9f8a53ebe77182c90f7bd2fbb1ad01068c270bf2d9c8df71f709717dd4e72f",
+  "models/vagalume_arcano/elitro_d.json": "1a325b3054e40c3f6c4c04025e25d52e0cc4dd8cdeaf5f68d2e17e8a2b3fab2a"
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A03)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

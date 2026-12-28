@@ -1,0 +1,819 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "free",
+    "box_uv": false
+  },
+  "name": "citizen_builder",
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "citizen_builder_0",
+      "type": "cube",
+      "uuid": "c20c1d96-5f3f-5dea-b70b-7b2ea361ca80",
+      "from": [
+        4,
+        12,
+        4
+      ],
+      "to": [
+        12,
+        24,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            16,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_1",
+      "type": "cube",
+      "uuid": "ac59b1b5-4ea7-540f-90a3-366d47cd5a05",
+      "from": [
+        5,
+        24,
+        5
+      ],
+      "to": [
+        11,
+        32,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_2",
+      "type": "cube",
+      "uuid": "f61a07b0-40d0-5f1e-866e-25090f9f1c0c",
+      "from": [
+        4,
+        0,
+        5
+      ],
+      "to": [
+        7,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_3",
+      "type": "cube",
+      "uuid": "1d1507e4-74c6-5db0-87da-cc3e583005e8",
+      "from": [
+        9,
+        0,
+        5
+      ],
+      "to": [
+        12,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            16,
+            16,
+            32
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_4",
+      "type": "cube",
+      "uuid": "c9eecbb9-70c9-5649-bcfe-f7fe0710ee34",
+      "from": [
+        1,
+        12,
+        5
+      ],
+      "to": [
+        4,
+        23,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_5",
+      "type": "cube",
+      "uuid": "3a3cbb58-44a0-5dfc-8b8a-f9dfd12e76a3",
+      "from": [
+        12,
+        12,
+        5
+      ],
+      "to": [
+        15,
+        23,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            48,
+            0,
+            64,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_6",
+      "type": "cube",
+      "uuid": "ae6964f7-0de5-5cd0-9e12-076525f6c3b0",
+      "from": [
+        6,
+        27,
+        4
+      ],
+      "to": [
+        7,
+        29,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_7",
+      "type": "cube",
+      "uuid": "6317c430-d8d5-5755-9ce0-98b120546184",
+      "from": [
+        9,
+        27,
+        4
+      ],
+      "to": [
+        10,
+        29,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_8",
+      "type": "cube",
+      "uuid": "d851bd5a-977d-576e-88b4-5e7f4b18e694",
+      "from": [
+        3,
+        18,
+        3
+      ],
+      "to": [
+        13,
+        22,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            32,
+            48,
+            48,
+            64
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            32,
+            48,
+            48,
+            64
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            32,
+            48,
+            48,
+            64
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            32,
+            48,
+            48,
+            64
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            32,
+            48,
+            48,
+            64
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            32,
+            48,
+            48,
+            64
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_9",
+      "type": "cube",
+      "uuid": "9877ad00-171f-50ee-a74e-c50c755c8364",
+      "from": [
+        5,
+        29,
+        4
+      ],
+      "to": [
+        11,
+        31,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            16,
+            32,
+            32
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            16,
+            16,
+            32,
+            32
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            16,
+            16,
+            32,
+            32
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            16,
+            16,
+            32,
+            32
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            16,
+            16,
+            32,
+            32
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            16,
+            16,
+            32,
+            32
+          ],
+          "texture": 0
+        }
+      }
+    },
+    {
+      "name": "citizen_builder_10",
+      "type": "cube",
+      "uuid": "75e749f5-8469-5ed6-9b28-0aafca403355",
+      "from": [
+        5,
+        14,
+        12
+      ],
+      "to": [
+        11,
+        21,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            48,
+            16,
+            64
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            48,
+            16,
+            64
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            48,
+            16,
+            64
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            48,
+            16,
+            64
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            48,
+            16,
+            64
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            48,
+            16,
+            64
+          ],
+          "texture": 0
+        }
+      }
+    }
+  ],
+  "outliner": [
+    "c20c1d96-5f3f-5dea-b70b-7b2ea361ca80",
+    "ac59b1b5-4ea7-540f-90a3-366d47cd5a05",
+    "f61a07b0-40d0-5f1e-866e-25090f9f1c0c",
+    "1d1507e4-74c6-5db0-87da-cc3e583005e8",
+    "c9eecbb9-70c9-5649-bcfe-f7fe0710ee34",
+    "3a3cbb58-44a0-5dfc-8b8a-f9dfd12e76a3",
+    "ae6964f7-0de5-5cd0-9e12-076525f6c3b0",
+    "6317c430-d8d5-5755-9ce0-98b120546184",
+    "d851bd5a-977d-576e-88b4-5e7f4b18e694",
+    "9877ad00-171f-50ee-a74e-c50c755c8364",
+    "75e749f5-8469-5ed6-9b28-0aafca403355"
+  ],
+  "textures": [
+    {
+      "name": "citizen_builder.png",
+      "folder": "",
+      "namespace": "",
+      "id": "0",
+      "relative_path": "../textures/citizen_builder.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB3klEQVR42u2WvSsEcBzG/R+KEsprXiOvEbrr1B3iKC8DBlFeBtwgNn8A090N7k6400kSg267RRKDCCkmNpv1rPc823f+PcNn+yzPZ3oKemuKc/l4m8qBQHsNwP56oAXYCnYBy946gP3k9ggQWe0H4puDAPu3RwvAY3oFeLncANgvUAAFcDyAdTD71sHsWwezbx3MvgIogOsBrIPZtw5m3zqYfetg9hVAAVwPoCeoAArgdoCSsqpcPhXVDUBhUSnA/sTsEuAbnQaGJ+cB9qOHSSBxeg6kLq4B9r+eLoGf9xvg7T4NsK8ACuB6AOtg9q2D2bcOZt86mH0FUADXA1gHs28dzL51MPvWwewrgAK4HkBPUAEUwO0ArUF/Lp9Kbw9QH/AA7HtCi4B/Zw0Y2w0B7CcyESCVjQPRq32A/cWeDmCqsRaYa2sG2FcABXA9gHUw+9bB7FsHs28dzL4CKIDrAayD2bcOZt86mH3rYPYVQAFcD6AnqAAK4HaAg2BrLp/j6W7gbH4AYP85PA58xGaAh70hgP27Ex+QCXcC2VgfwP7PawT4/YwDf99JgH0FUADXA1gHs28dzL51MPvWwewrgAK4HsA6mH3rYPatg9m3DmZfARTA9QB6ggqgAE4H+AfyKc3rxTwZtgAAAABJRU5ErkJggg==",
+      "uuid": "f63ee32b-e906-5262-834e-33cd70bb8884"
+    }
+  ]
+}

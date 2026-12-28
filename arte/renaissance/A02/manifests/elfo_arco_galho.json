@@ -1,0 +1,169 @@
+{
+ "id": "reinos_a02:elfo_arco_galho",
+ "nome": "Arco do Galho Novo",
+ "raca": "elfo",
+ "familia": "arco",
+ "raridade": "comum",
+ "item_base": "minecraft:bow",
+ "arma_racial_do_plugin": null,
+ "versao": "A02",
+ "estados": [
+  "elfo_arco_galho_puxando_0",
+  "elfo_arco_galho_puxando_1",
+  "elfo_arco_galho_puxando_2"
+ ],
+ "dimensoes": [
+  8.4,
+  39.0,
+  2.6
+ ],
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 14,
+  "faces": 66,
+  "rotacionados": 12,
+  "textura": 32,
+  "coplanares": 0,
+  "cores": 17
+ },
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    -80,
+    260,
+    -85
+   ],
+   "translation": [
+    -0.928,
+    -2.215,
+    1.377
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    -80,
+    -260,
+    85
+   ],
+   "translation": [
+    -0.856,
+    -2.215,
+    1.377
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    -90,
+    -20
+   ],
+   "translation": [
+    1.13,
+    3.386,
+    -0.084
+   ],
+   "scale": [
+    0.36,
+    0.36,
+    0.36
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    90,
+    20
+   ],
+   "translation": [
+    1.13,
+    3.386,
+    -0.084
+   ],
+   "scale": [
+    0.36,
+    0.36,
+    0.36
+   ]
+  },
+  "gui": {
+   "rotation": [
+    0,
+    0,
+    -45
+   ],
+   "translation": [
+    0.84,
+    -0.84,
+    -0.0
+   ],
+   "scale": [
+    0.499,
+    0.499,
+    0.499
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    -45
+   ],
+   "translation": [
+    -0.84,
+    -0.84,
+    -0.0
+   ],
+   "scale": [
+    0.499,
+    0.499,
+    0.499
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    -45
+   ],
+   "translation": [
+    0.572,
+    2.428,
+    0.0
+   ],
+   "scale": [
+    0.34,
+    0.34,
+    0.34
+   ]
+  }
+ },
+ "arquivos": {
+  "sources/elfo_arco_galho.bbmodel": "71fefd1e24cfa03d651a14b3f44b86a814bdca8d75630c64a793438305879302",
+  "models/elfo_arco_galho.json": "9ef6ede10aee80806e7a610075851e5596534a78eb93f725c5d330737bdbf3b2",
+  "textures/elfo_arco_galho.png": "fe3bcf79a7668da14d60c5754a9f57d1776029855f3325750c6b23946f5a705b",
+  "icons/elfo_arco_galho.png": "e75b7664237a613d91992fb171cffef7fce385f685a4f093ea8f252fd5afae43",
+  "models/elfo_arco_galho_puxando_0.json": "3a2b41b45e490b75722b14eb0b36d65a96a6d56c1f233700f956ac901f5dda8b",
+  "models/elfo_arco_galho_puxando_1.json": "b9686bea53111695bb47145be3a96a6588d6e0b019feef5857b7c712add61043",
+  "models/elfo_arco_galho_puxando_2.json": "485b900577fe2cbcbfbcfb47f88d641877dfa27e560e732ebae899a344bd2f67"
+ },
+ "previas": [
+  "previews/elfo_arco_galho_frente.png",
+  "previews/elfo_arco_galho_lado.png",
+  "previews/elfo_arco_galho_perspectiva.png",
+  "previews/elfo_arco_galho_mao.png"
+ ],
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

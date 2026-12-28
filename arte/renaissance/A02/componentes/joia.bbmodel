@@ -1,0 +1,244 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "comp_joia",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": true,
+ "java_block_version": "26.3",
+ "credit": "REINOS Renaissance A02",
+ "visible_box": [
+  3,
+  3,
+  1
+ ],
+ "resolution": {
+  "width": 32,
+  "height": 32
+ },
+ "elements": [
+  {
+   "name": "joia_aro",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    5.5,
+    5.5,
+    6.0
+   ],
+   "to": [
+    10.5,
+    10.5,
+    10.0
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8.0,
+    8.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      5.0,
+      5.0
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      5,
+      0,
+      10.0,
+      5.0
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      10,
+      0,
+      14.0,
+      5.0
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      14,
+      0,
+      18.0,
+      5.0
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      26,
+      0,
+      31.0,
+      4.0
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      0,
+      5,
+      5.0,
+      9.0
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "65c8e7ea-abe6-5de4-96ca-2483cef0a254",
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ]
+  },
+  {
+   "name": "joia_gema",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    6.2,
+    6.2,
+    5.6
+   ],
+   "to": [
+    9.8,
+    9.8,
+    10.4
+   ],
+   "autouv": 0,
+   "color": 1,
+   "origin": [
+    8.0,
+    8.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      15,
+      5,
+      18.6,
+      8.6
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      15,
+      5,
+      18.6,
+      8.6
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      5,
+      5,
+      9.8,
+      8.6
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      10,
+      5,
+      14.8,
+      8.6
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      18,
+      0,
+      21.6,
+      4.8
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      22,
+      0,
+      25.6,
+      4.8
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "7c5857fc-6c3d-5bf3-b0ad-8ec184a40b90",
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ]
+  }
+ ],
+ "outliner": [
+  {
+   "name": "joia",
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "color": 0,
+   "uuid": "460fd7a8-4374-5d00-b073-dff7acb46f0b",
+   "export": true,
+   "mirror_uv": false,
+   "isOpen": false,
+   "locked": false,
+   "visibility": true,
+   "autouv": 0,
+   "children": [
+    "65c8e7ea-abe6-5de4-96ca-2483cef0a254",
+    "7c5857fc-6c3d-5bf3-b0ad-8ec184a40b90"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "comp_joia.png",
+   "folder": "item/a02",
+   "namespace": "reinos_a02",
+   "id": "0",
+   "particle": true,
+   "width": 32,
+   "height": 32,
+   "uv_width": 32,
+   "uv_height": 32,
+   "render_mode": "default",
+   "visible": true,
+   "internal": true,
+   "saved": false,
+   "uuid": "dec4317f-0cc4-5a82-b87b-13aa9a155428",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABQklEQVR42u2SsUvDQBSHv5Rz61AHoaBDIaDZLLRTxi5ude/s5Ozm4P8g6J/QVSrO2QwEW8hmKpRMhQyKHbKIgTrES3JtWltdHO7b7nG57/1envH5cj6PAx+AqtUkDnyqVhOJ2D+ljGQ6UM5vjRsA+sNEqTvuDIC77pVSjwOf3a5rCFmQ0skowiRvKJkOlpqSDyg0VGnHrtFrCxwXQm8M3dIcCPlQHPhMRhGPTx9AhNmqZzWAY4sf6Q+TLDHA2fVrKl9DpZhcYrbqS7Vt5KE3xnFnmXz27K78TpSJ8klQaMpfuqNwQiYvIuU7h7dGWQPG+709X3z44HKiJFtEJu3YNeX8cLFnsCWVTcYqBelSpaOVSXttUZp8U8QqcTFZ6I1xOMo3+nu0jpvX1v3nX02gKJeULdVf5BqNRqPRaDQajeZf8AXPs7X8Ab6ngwAAAABJRU5ErkJggg=="
+  }
+ ]
+}

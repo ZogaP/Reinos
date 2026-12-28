@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
 import org.bukkit.HeightMap;
@@ -63,6 +64,21 @@ public final class Rotina {
       return this.habitat.localSubmerso(r, perto);
    }
 
+   boolean recuperarProfundidade(Dados.Reino r, Mob morador) {
+      return this.habitat.recuperarProfundidade(r, morador);
+   }
+
+   void recuperarMercador(Dados.Reino r, Mob mercador, Location centro) {
+      if (!HabitatCidadao.agua(mercador.getLocation().getBlock())) {
+         mercador.setGravity(true);
+      } else if (mercador.getLocation().getBlockY() < r.y - 12) {
+         Location posto = this.habitat.postoNoNivelDaVila(r, mercador, centro, false);
+         if (posto != null && mercador.teleport(posto)) {
+            mercador.setGravity(!HabitatCidadao.submerso(posto));
+         }
+      }
+   }
+
    public Location nascimento(Dados.Reino r, Location normal) {
       Raca raça = this.p.vida.racaDo(r);
       if (raça == Raca.TRITAO) {
@@ -74,6 +90,14 @@ public final class Rotina {
 
    public boolean moverNaAgua(Mob m, Location alvo) {
       return this.habitat.irNaAgua(m, alvo);
+   }
+
+   public boolean moverParaPostoSubmerso(Mob m, Location alvo, Predicate<Location> posto) {
+      return this.habitat.irParaPosto(m, alvo, posto);
+   }
+
+   boolean moverTritao(Dados.Reino reino, Mob m, Location alvo, int margem, Predicate<Location> posto) {
+      return this.habitat.irParaTritao(m, reino, alvo, margem, posto);
    }
 
    public boolean moverEmObra(Dados.Reino r, Mob m, Location alvo) {
@@ -232,6 +256,10 @@ public final class Rotina {
                   vistos.add(v.getUniqueId());
                   if (this.habitat.priorizar(r, v, raca)) {
                      this.estados.remove(v.getUniqueId());
+                  } else if (raca == Raca.TRITAO && !this.p.construtor.ocupadoEmObra(v.getUniqueId())
+                     && !this.p.trabalho.ocupado(v.getUniqueId()) && !this.p.trabalho.temCargaColheita(v)
+                     && this.recuperarProfundidade(r, v)) {
+                     this.estados.remove(v.getUniqueId());
                   } else if (this.ativa()) {
                      if (this.p.construtor.ocupadoEmObra(v.getUniqueId())) {
                         this.devolverIA(v);
@@ -284,7 +312,8 @@ public final class Rotina {
       int indice = v.getPersistentDataContainer().getOrDefault(this.p.vida.kIndice, PersistentDataType.INTEGER, 0);
       if (raca == Raca.TRITAO) {
          s.atividade = Rotina.Atividade.NADAR;
-         s.alvo = this.habitat.localSubmerso(r, v.getLocation().clone().add(this.rnd.nextInt(13) - 6, -2.0, this.rnd.nextInt(13) - 6));
+         Location perto = v.getLocation().clone().add(this.rnd.nextInt(13) - 6, 0.0, this.rnd.nextInt(13) - 6);
+         s.alvo = this.habitat.postoNoNivelDaVila(r, v, perto, true);
          s.permanencia = 15000L;
          return s;
       } else {
@@ -566,8 +595,8 @@ public final class Rotina {
                s.ultimoProgresso = agora;
             }
 
-            if (s.atividade == Rotina.Atividade.NADAR && v.isInWater()) {
-               this.habitat.irNaAgua(v, s.alvo);
+            if (s.atividade == Rotina.Atividade.NADAR && raca == Raca.TRITAO) {
+               this.moverTritao(r, v, s.alvo, 0, HabitatCidadao::submerso);
             } else {
                v.getPathfinder().moveTo(s.alvo, s.atividade == Rotina.Atividade.CONVERSAR ? 0.55 : 0.5);
             }

@@ -1,0 +1,169 @@
+{
+ "id": "reinos_a02:elfo_arco_luar",
+ "nome": "Arco do Luar Prateado",
+ "raca": "elfo",
+ "familia": "arco",
+ "raridade": "raro",
+ "item_base": "minecraft:bow",
+ "arma_racial_do_plugin": null,
+ "versao": "A02",
+ "estados": [
+  "elfo_arco_luar_puxando_0",
+  "elfo_arco_luar_puxando_1",
+  "elfo_arco_luar_puxando_2"
+ ],
+ "dimensoes": [
+  10.1,
+  43.9,
+  4.2
+ ],
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 22,
+  "faces": 111,
+  "rotacionados": 19,
+  "textura": 64,
+  "coplanares": 0,
+  "cores": 21
+ },
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    -80,
+    260,
+    -85
+   ],
+   "translation": [
+    -0.928,
+    -2.215,
+    1.377
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    -80,
+    -260,
+    85
+   ],
+   "translation": [
+    -0.856,
+    -2.215,
+    1.377
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    -90,
+    -20
+   ],
+   "translation": [
+    1.13,
+    3.386,
+    -0.084
+   ],
+   "scale": [
+    0.36,
+    0.36,
+    0.36
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    90,
+    20
+   ],
+   "translation": [
+    1.13,
+    3.386,
+    -0.084
+   ],
+   "scale": [
+    0.36,
+    0.36,
+    0.36
+   ]
+  },
+  "gui": {
+   "rotation": [
+    0,
+    0,
+    -45
+   ],
+   "translation": [
+    0.878,
+    -0.878,
+    -0.0
+   ],
+   "scale": [
+    0.443,
+    0.443,
+    0.443
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    -45
+   ],
+   "translation": [
+    -0.878,
+    -0.878,
+    -0.0
+   ],
+   "scale": [
+    0.443,
+    0.443,
+    0.443
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    -45
+   ],
+   "translation": [
+    0.674,
+    2.326,
+    0.0
+   ],
+   "scale": [
+    0.34,
+    0.34,
+    0.34
+   ]
+  }
+ },
+ "arquivos": {
+  "sources/elfo_arco_luar.bbmodel": "a20f19d736915495b10eb7e78c5155d52decb96c53cf16f61b667cb5bfdbaeb8",
+  "models/elfo_arco_luar.json": "15b6d64663f7400dd9778ecff9766985ccf32141f7f742582b3d588a4e92c62e",
+  "textures/elfo_arco_luar.png": "47d4d409026b820ab9ee50d228f00431fc5488944f2bdb71fcdc50854c9c4b8f",
+  "icons/elfo_arco_luar.png": "de437a0e75b5d290d79fa2ffb7bbfb3a7b5998ac3f73eb55d01263913911abb2",
+  "models/elfo_arco_luar_puxando_0.json": "3fb7dad2be967186cb7222bc1e8cadb0bd5be11c122a97c55e29ac4854521cdf",
+  "models/elfo_arco_luar_puxando_1.json": "1b8bdebd29404c5a522a9ba9bfdebdc79a43a74db9630fa03c4cc5dc6581e4b0",
+  "models/elfo_arco_luar_puxando_2.json": "f47a7e62bb18d86acbd573f3b65bf685382d663497673217749c2dd66bab8304"
+ },
+ "previas": [
+  "previews/elfo_arco_luar_frente.png",
+  "previews/elfo_arco_luar_lado.png",
+  "previews/elfo_arco_luar_perspectiva.png",
+  "previews/elfo_arco_luar_mao.png"
+ ],
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

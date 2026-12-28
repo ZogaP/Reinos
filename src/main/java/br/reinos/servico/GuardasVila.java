@@ -206,6 +206,10 @@ public final class GuardasVila implements Listener {
                         }
                      } else {
                         this.alvoAtual.remove(gid);
+                        if (tritao && this.p.rotina != null && this.p.rotina.recuperarProfundidade(r, m)) {
+                           this.pontoPatrulha.remove(gid);
+                           continue;
+                        }
                         AttributeInstance maxHp = m.getAttribute(Attribute.MAX_HEALTH);
                         if (maxHp != null && m.getHealth() < maxHp.getValue() && agora % 3000L < 350L) {
                            m.setHealth(Math.min(maxHp.getValue(), m.getHealth() + 1.0));

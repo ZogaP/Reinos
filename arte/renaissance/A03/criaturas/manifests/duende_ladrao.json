@@ -1,0 +1,152 @@
+{
+ "id": "duende_ladrao",
+ "nome": "Duende Ladrão",
+ "familia": "criatura",
+ "versao": "A03",
+ "dimensoes_px": [
+  20.9,
+  19.7,
+  19.1
+ ],
+ "escala_no_catalogo": 1.0,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 49,
+  "ossos": 7,
+  "textura": 64
+ },
+ "animacoes": [
+  "idle",
+  "andar",
+  "atacar"
+ ],
+ "ossos": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "saco",
+   "pivo": [
+    0.0,
+    10.0,
+    -3.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    11.6,
+    1.0
+   ],
+   "pai": null,
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "braco_e",
+   "pivo": [
+    -4.0,
+    10.8,
+    0.4
+   ],
+   "pai": null,
+   "papel": "braco_e",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_fe",
+   "pivo": [
+    -1.8,
+    5.6,
+    0.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "braco_d",
+   "pivo": [
+    4.0,
+    10.8,
+    0.4
+   ],
+   "pai": null,
+   "papel": "braco_d",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_fd",
+   "pivo": [
+    1.8,
+    5.6,
+    0.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "arquivos": {
+  "sources/duende_ladrao.bbmodel": "a9a73ee6a5fb3940c870d2a8bf6610dd014f1b5c96af1407ad43c73cca988700",
+  "textures/duende_ladrao.png": "31f8bf9acde0a08dfb1f6f4d813889aee01c8631110a1f8b92970dfa863d2e07",
+  "models/duende_ladrao/corpo.json": "96f7416cfd81ff3066cd2b92f76afaf00722a6739a712de0f636b00839104158",
+  "models/duende_ladrao/saco.json": "e0fcc056a4b3c04ab33966f54e063c0c9b8ed62779759b94ac03223e088a6198",
+  "models/duende_ladrao/cabeca.json": "4fc920193912cb2ea2d495c31cda07ac72ce98d5d579e8a055abb930f26c568f",
+  "models/duende_ladrao/braco_e.json": "c36f01d27cdd5426d7c99346ba7102083adfcf68022dc3f5046e221395703565",
+  "models/duende_ladrao/perna_fe.json": "07877f4916106d2cf2046f43cfe4e30e4e33257799b9cbea3af1a297cac8c21d",
+  "models/duende_ladrao/braco_d.json": "4f506a58f3ca6673a2f30a61eedf9c058f4eb1bb3d3634ad2973df559f07c25e",
+  "models/duende_ladrao/perna_fd.json": "07877f4916106d2cf2046f43cfe4e30e4e33257799b9cbea3af1a297cac8c21d"
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A03)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

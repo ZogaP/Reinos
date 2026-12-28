@@ -1,0 +1,21 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:display_context",
+  "cases": [
+   {
+    "when": [
+     "gui"
+    ],
+    "model": {
+     "type": "minecraft:model",
+     "model": "reinos_a02:item/humano_espada_milicia_gui"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "reinos_a02:item/humano_espada_milicia"
+  }
+ }
+}

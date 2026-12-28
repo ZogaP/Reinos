@@ -1,0 +1,167 @@
+{
+ "id": "reinos_a02:anao_escudo_bastiao",
+ "nome": "Escudo do Bastião",
+ "raca": "anao",
+ "familia": "escudo",
+ "raridade": "raro",
+ "item_base": "minecraft:shield",
+ "arma_racial_do_plugin": null,
+ "versao": "A02",
+ "estados": [
+  "anao_escudo_bastiao_bloqueando"
+ ],
+ "dimensoes": [
+  14.0,
+  21.0,
+  7.4
+ ],
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [
+   "densidade de texel 0.98..1.00"
+  ],
+  "elementos": 15,
+  "faces": 69,
+  "rotacionados": 4,
+  "textura": 32,
+  "coplanares": 0,
+  "cores": 21
+ },
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "translation": [
+    2.0,
+    -2.0,
+    4.0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "translation": [
+    2.0,
+    -2.0,
+    4.0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    180,
+    5
+   ],
+   "translation": [
+    -1.437,
+    -5.157,
+    -3.44
+   ],
+   "scale": [
+    0.82,
+    0.82,
+    0.82
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    180,
+    5
+   ],
+   "translation": [
+    0.293,
+    -5.763,
+    -3.44
+   ],
+   "scale": [
+    0.82,
+    0.82,
+    0.82
+   ]
+  },
+  "gui": {
+   "rotation": [
+    12,
+    -20,
+    0
+   ],
+   "translation": [
+    -0.296,
+    -0.234,
+    0.782
+   ],
+   "scale": [
+    0.666,
+    0.666,
+    0.666
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.067,
+    -0.866
+   ],
+   "scale": [
+    0.666,
+    0.666,
+    0.666
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.966,
+    0.442
+   ],
+   "scale": [
+    0.34,
+    0.34,
+    0.34
+   ]
+  }
+ },
+ "arquivos": {
+  "sources/anao_escudo_bastiao.bbmodel": "fd006122403eb21010fb54a0c59fc00e095f11bba6f4deb611b47fac78d1ddd3",
+  "models/anao_escudo_bastiao.json": "2e5830d5287f4a737c48d808eaa59c0e7ed71f03c6f5ecd8e72f26e3af0c5af4",
+  "textures/anao_escudo_bastiao.png": "1287a9bc2ce999400609463e779381f9cf0cd763c38b00a4372ad2c58dbf1445",
+  "icons/anao_escudo_bastiao.png": "fbbc8fdba6b8427a062834fedf0ad28d9461b2b1e8beab4f67b6ecc1b028f820",
+  "models/anao_escudo_bastiao_bloqueando.json": "44ed53e6bb2bc4dbeead0ffa411cba03ebe2b9078bf7de38167a2e977e66e958"
+ },
+ "previas": [
+  "previews/anao_escudo_bastiao_frente.png",
+  "previews/anao_escudo_bastiao_lado.png",
+  "previews/anao_escudo_bastiao_perspectiva.png",
+  "previews/anao_escudo_bastiao_mao.png"
+ ],
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

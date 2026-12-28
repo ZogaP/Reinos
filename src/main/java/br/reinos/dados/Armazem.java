@@ -10,6 +10,7 @@ import br.reinos.servico.AmbienteBase;
 import br.reinos.servico.VariacaoBase;
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Logger;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 public final class Armazem {
@@ -28,6 +30,12 @@ public final class Armazem {
    public final List<Dados.Espiao> espioes = new ArrayList<>();
    private final File pasta;
    private final Logger log;
+   private final Map<UUID, PremioContrato> recibosContratos = new LinkedHashMap<>();
+   private final Map<String, Long> recibosCargas = new LinkedHashMap<>();
+   private final Map<String, Integer> restosCargas = new LinkedHashMap<>();
+   private TransferenciaEstoque depositoPendente;
+   private boolean pendenciaConfirmada;
+   private boolean dadosCarregados = true;
    public long deslocamento;
    public double coroasIniciais = 300.0;
 
@@ -106,14 +114,53 @@ public final class Armazem {
       return this.reinos.values().stream().filter(r -> !r.npc).mapToInt(r -> r.nivel).max().orElse(1);
    }
 
-   public void carregar() {
+   public synchronized void carregar() {
+      this.dadosCarregados = false;
       this.pasta.mkdirs();
+      File arquivo = new File(this.pasta, "dados.yml");
+      YamlConfiguration y = new YamlConfiguration();
+      if (arquivo.exists()) {
+         try {
+            y.load(arquivo);
+         } catch (IOException erro) {
+            throw new UncheckedIOException("Falha ao carregar dados.yml", erro);
+         } catch (InvalidConfigurationException erro) {
+            throw new IllegalStateException("dados.yml inválido", erro);
+         }
+      }
+      this.recibosCargas.clear();
+      ConfigurationSection cargas = y.getConfigurationSection("recibosCargas");
+      if (cargas != null) {
+         cargas.getKeys(false).forEach(k -> this.recibosCargas.put(k, cargas.getLong(k)));
+      } else if (y.contains("recibosCargas")) {
+         throw new IllegalStateException("Recibos de cargas inválidos em dados.yml");
+      }
+      this.restosCargas.clear();
+      ConfigurationSection restos = y.getConfigurationSection("restosCargas");
+      if (restos != null) {
+         restos.getKeys(false).forEach(k -> this.restosCargas.put(k, restos.getInt(k)));
+      }
+      ConfigurationSection pendente = y.getConfigurationSection("depositoPendente");
+      this.depositoPendente = pendente == null ? null : TransferenciaEstoque.ler(pendente);
+      if (pendente == null && y.contains("depositoPendente")) {
+         throw new IllegalStateException("Transferência pendente inválida em dados.yml");
+      }
+      this.pendenciaConfirmada = this.depositoPendente != null;
+      this.recibosContratos.clear();
+      ConfigurationSection recibos = y.getConfigurationSection("recibosContratos");
+      if (recibos != null) {
+         for (String id : recibos.getKeys(false)) {
+            UUID uuid = UUID.fromString(id);
+            this.recibosContratos.put(uuid, PremioContrato.ler(uuid, recibos.getConfigurationSection(id)));
+         }
+      } else if (y.contains("recibosContratos")) {
+         throw new IllegalStateException("Recibos de contratos inválidos em dados.yml");
+      }
       this.jogadores.clear();
       this.reinos.clear();
       this.casamentos.clear();
       this.tratados.clear();
       this.espioes.clear();
-      YamlConfiguration y = YamlConfiguration.loadConfiguration(new File(this.pasta, "dados.yml"));
       this.deslocamento = y.getLong("relogio.deslocamento", 0L);
       ConfigurationSection js = y.getConfigurationSection("jogadores");
       if (js != null) {
@@ -331,13 +378,192 @@ public final class Armazem {
          this.espioes.add(ex);
       }
 
+      this.dadosCarregados = true;
       this.log
          .info("REINOS: " + this.jogadores.size() + " jogadores, " + this.reinos.size() + " reinos, " + this.casamentos.size() + " casamentos carregados.");
    }
 
-   public void salvar() {
+   public synchronized void salvar() {
+      try {
+         this.gravarDados();
+      } catch (IOException erro) {
+         this.log.severe("REINOS: falha ao salvar dados: " + erro.getMessage());
+      }
+   }
+
+   /** Chamado na thread principal, em ordem com os demais débitos e créditos do tesouro. */
+   public synchronized void creditarPremioContrato(PremioContrato premio) throws IOException {
+      PremioContrato recibo = this.recibosContratos.get(premio.id());
+      if (recibo != null) {
+         if (!recibo.equals(premio)) {
+            throw new IOException("Recibo divergente para o prêmio " + premio.id());
+         }
+         // Confirma também a substituição anterior que pode ter falhado ao sincronizar o diretório.
+         this.gravarDados();
+         return;
+      }
+
+      Dados.Reino reino = this.reinos.get(premio.reino());
+      if (reino == null || reino.npc || reino.fundadoEm != premio.fundadoEm()) {
+         throw new IOException("Reino original indisponível para o prêmio " + premio.id());
+      }
+
+      double antes = reino.tesouro;
+      reino.tesouro += premio.coroas();
+      this.recibosContratos.put(premio.id(), premio);
+      try {
+         this.gravarDados();
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         // O arquivo novo já está visível. Preserva o par saldo/recibo para a próxima tentativa.
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         reino.tesouro = antes;
+         this.recibosContratos.remove(premio.id());
+         throw erro;
+      }
+   }
+
+   private static String chaveCarga(UUID trabalhador, String categoria) {
+      return trabalhador.toString() + "_" + categoria;
+   }
+
+   public synchronized long ultimaCarga(UUID trabalhador, String categoria) {
+      return this.recibosCargas.getOrDefault(chaveCarga(trabalhador, categoria), -1L);
+   }
+
+   public synchronized int receberCarga(Dados.Reino reino, UUID trabalhador, String categoria, long sequencia, int quantidade)
+      throws IOException {
+      if (quantidade <= 0 || sequencia < 0 || this.reinos.get(reino.id) != reino) {
+         throw new IOException("Carga sem reino ou identificação válidos");
+      }
+      String chave = chaveCarga(trabalhador, categoria);
+      long ultima = this.ultimaCarga(trabalhador, categoria);
+      if (sequencia <= ultima) {
+         this.gravarDados();
+         return 0;
+      }
+
+      String chaveCota = reino.id + "_" + reino.fundadoEm + "_" + categoria;
+      int restoAnterior = this.restosCargas.getOrDefault(chaveCota, 0);
+      int cota = reino.npc ? 100 : EconomiaVila.limitarCota(reino.cotaVila);
+      long rateio = (long)cota * quantidade + restoAnterior;
+      int vila = (int)(rateio / 100);
+      Integer estoqueAnterior = reino.estoque.get(categoria);
+      Integer reservaAnterior = reino.reservaCidadaos.get(categoria);
+      this.recibosCargas.put(chave, sequencia);
+      restaurar(this.restosCargas, chaveCota, rateio % 100 == 0 ? null : (int)(rateio % 100));
+      if (vila > 0) {
+         reino.estoque.merge(categoria, vila, Integer::sum);
+      }
+      if (quantidade > vila) {
+         reino.reservaCidadaos.merge(categoria, quantidade - vila, Integer::sum);
+      }
+      try {
+         this.gravarDados();
+         return vila;
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         restaurar(reino.estoque, categoria, estoqueAnterior);
+         restaurar(reino.reservaCidadaos, categoria, reservaAnterior);
+         restaurar(this.recibosCargas, chave, ultima < 0 ? null : ultima);
+         restaurar(this.restosCargas, chaveCota, restoAnterior == 0 ? null : restoAnterior);
+         throw erro;
+      }
+   }
+
+   private static <V> void restaurar(Map<String, V> mapa, String chave, V anterior) {
+      if (anterior == null) {
+         mapa.remove(chave);
+      } else {
+         mapa.put(chave, anterior);
+      }
+   }
+
+   public synchronized TransferenciaEstoque depositoPendente() {
+      return this.depositoPendente;
+   }
+
+   public synchronized void reservarDeposito(TransferenciaEstoque ordem) throws IOException {
+      Dados.Reino r = this.reinos.get(ordem.reino());
+      if (this.depositoPendente != null || r == null || r.fundadoEm != ordem.fundadoEm()) {
+         throw new IOException("Depósito já pendente ou reino indisponível");
+      }
+      int antes = r.estoque.getOrDefault(ordem.categoria(), 0);
+      int saldo = antes - ordem.quantidade();
+      if (saldo < 0) {
+         throw new IOException("Estoque insuficiente para reservar o depósito");
+      }
+      restaurar(r.estoque, ordem.categoria(), saldo == 0 ? null : saldo);
+      this.depositoPendente = ordem;
+      this.pendenciaConfirmada = false;
+      try {
+         this.confirmarReservaDeposito();
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         r.estoque.put(ordem.categoria(), antes);
+         this.depositoPendente = null;
+         throw erro;
+      }
+   }
+
+   public synchronized void confirmarReservaDeposito() throws IOException {
+      if (this.depositoPendente != null && !this.pendenciaConfirmada) {
+         this.gravarDados(true);
+         this.pendenciaConfirmada = true;
+      }
+   }
+
+   public synchronized void encerrarDeposito(TransferenciaEstoque ordem, boolean devolverAoVirtual) throws IOException {
+      if (!ordem.equals(this.depositoPendente)) {
+         throw new IOException("Depósito pendente divergente");
+      }
+      Dados.Reino r = this.reinos.get(ordem.reino());
+      if (devolverAoVirtual && (r == null || r.fundadoEm != ordem.fundadoEm())) {
+         throw new IOException("Reino original indisponível para devolver o depósito");
+      }
+      Integer antes = devolverAoVirtual ? r.estoque.get(ordem.categoria()) : null;
+      if (devolverAoVirtual) {
+         r.estoque.merge(ordem.categoria(), ordem.quantidade(), Integer::sum);
+      }
+      this.depositoPendente = null;
+      try {
+         this.gravarDados(true);
+         this.pendenciaConfirmada = false;
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         // O estado novo já é visível. Mantém a devolução junto da retirada da ordem.
+         this.pendenciaConfirmada = false;
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         this.depositoPendente = ordem;
+         if (devolverAoVirtual) {
+            restaurar(r.estoque, ordem.categoria(), antes);
+         }
+         throw erro;
+      }
+   }
+
+   private void gravarDados() throws IOException {
+      this.gravarDados(false);
+   }
+
+   private void gravarDados(boolean duravel) throws IOException {
+      if (!this.dadosCarregados) {
+         throw new IOException("dados.yml precisa ser carregado antes de gravar");
+      }
       YamlConfiguration y = new YamlConfiguration();
       y.set("relogio.deslocamento", this.deslocamento);
+      this.recibosContratos.forEach((id, premio) -> premio.gravar(y.createSection("recibosContratos." + id)));
+      if (!this.recibosCargas.isEmpty()) {
+         y.createSection("recibosCargas", this.recibosCargas);
+      }
+      if (!this.restosCargas.isEmpty()) {
+         y.createSection("restosCargas", this.restosCargas);
+      }
+      if (this.depositoPendente != null) {
+         this.depositoPendente.gravar(y.createSection("depositoPendente"));
+      }
 
       for (Dados.Jogador jogador : this.jogadores.values()) {
          String string = "jogadores." + jogador.id + ".";
@@ -527,10 +753,11 @@ public final class Armazem {
 
       y.set("espioes", arrayList);
 
-      try {
-         ArquivoAtomico.salvar(y, new File(this.pasta, "dados.yml"));
-      } catch (IOException var10) {
-         this.log.severe("REINOS: falha ao salvar dados: " + var10.getMessage());
+      File arquivo = new File(this.pasta, "dados.yml");
+      if (!duravel && this.recibosContratos.isEmpty() && this.recibosCargas.isEmpty() && this.depositoPendente == null) {
+         ArquivoAtomico.salvar(y, arquivo);
+      } else {
+         ArquivoDuravel.salvar(y, arquivo);
       }
    }
 

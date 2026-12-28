@@ -1,0 +1,186 @@
+{
+ "id": "caranguejo_coral",
+ "nome": "Caranguejo de Coral",
+ "familia": "criatura",
+ "versao": "A03",
+ "dimensoes_px": [
+  25.0,
+  18.4,
+  22.0
+ ],
+ "escala_no_catalogo": 1.0,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 47,
+  "ossos": 9,
+  "textura": 64
+ },
+ "animacoes": [
+  "idle",
+  "andar",
+  "atacar"
+ ],
+ "ossos": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "braco_e",
+   "pivo": [
+    -6.0,
+    6.4,
+    3.6
+   ],
+   "pai": null,
+   "papel": "braco_e",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata0e",
+   "pivo": [
+    -5.8,
+    5.6,
+    2.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata1e",
+   "pivo": [
+    -5.8,
+    5.6,
+    -0.6
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata2e",
+   "pivo": [
+    -5.8,
+    5.6,
+    -3.2
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "braco_d",
+   "pivo": [
+    6.0,
+    6.4,
+    3.6
+   ],
+   "pai": null,
+   "papel": "braco_d",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata0d",
+   "pivo": [
+    5.8,
+    5.6,
+    2.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata1d",
+   "pivo": [
+    5.8,
+    5.6,
+    -0.6
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata2d",
+   "pivo": [
+    5.8,
+    5.6,
+    -3.2
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "arquivos": {
+  "sources/caranguejo_coral.bbmodel": "67b914d18e5493ce102167b1f30145999e7440a199f203ea00c3cc0c851bf499",
+  "textures/caranguejo_coral.png": "3f1267ec491b880cb93d9a2ddfb8be49645da7a1f822884e2cd9517290c66fcf",
+  "models/caranguejo_coral/corpo.json": "4ea17b28a65876698e6810f3d405a657ce2895bea68daf321670a727e1cd5f50",
+  "models/caranguejo_coral/braco_e.json": "62e3185baf3fd56c680c47e2ebdfcca0e75dc04f02be126369d920a9b28221d2",
+  "models/caranguejo_coral/pata0e.json": "13710eaa96807baa8ac8db2981c688624c805cfbd18d0ab5d928b0c221c10e91",
+  "models/caranguejo_coral/pata1e.json": "42e1aa34e00e3986f8954eeeb73f4ef663e0cb365922518890b5354e9b4e1dcb",
+  "models/caranguejo_coral/pata2e.json": "0a545ad047ecc2367cbfd4ff0e6183b6e445a4523d7779088897c662048c6a4c",
+  "models/caranguejo_coral/braco_d.json": "eeb33f83640bb02c08eef119ea6c2f0a5b9927c80312d668445983a55805190d",
+  "models/caranguejo_coral/pata0d.json": "16a5541b61a049e67f263eb29f0f9fc7ab187a00b3a74331c4339a4a41ccadce",
+  "models/caranguejo_coral/pata1d.json": "206266feb33ad11a070c9fadda61650f508c221b806b04457bed36b27488cd4e",
+  "models/caranguejo_coral/pata2d.json": "e2ac58b56b39f05b8ebe1daf17a4decc17897af547a6d0d2db926850c1eea576"
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A03)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

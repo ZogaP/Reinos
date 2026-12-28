@@ -1,0 +1,10 @@
+clear @s
+give @s minecraft:bow[item_model="reinos_a02:elfo_arco_galho",custom_name={text:"Arco do Galho Novo",italic:false}]
+give @s minecraft:bow[item_model="reinos_a02:elfo_arco_luar",custom_name={text:"Arco do Luar Prateado",italic:false}]
+give @s minecraft:bow[item_model="reinos_a02:elfo_arco_madeira_viva",custom_name={text:"Arco da Madeira Viva",italic:false}]
+give @s minecraft:iron_sword[item_model="reinos_a02:elfo_adaga_espinho",custom_name={text:"Adaga de Espinho",italic:false}]
+give @s minecraft:diamond_sword[item_model="reinos_a02:elfo_espada_folha_prata",custom_name={text:"Lâmina Folha-de-Prata",italic:false}]
+give @s minecraft:diamond_spear[item_model="reinos_a02:elfo_lanca_alvorada",custom_name={text:"Lança da Clareira",italic:false}]
+give @s minecraft:blaze_rod[item_model="reinos_a02:elfo_cajado_raiz",custom_name={text:"Cajado da Raiz Antiga",italic:false}]
+give @s minecraft:iron_helmet[item_model="reinos_a02:elfo_elmo_sentinela",custom_name={text:"Diadema da Sentinela",italic:false},equippable={slot:"head"}]
+give @s minecraft:leather_helmet[item_model="reinos_a02:oficio_cacador",custom_name={text:"Capuz do Caçador",italic:false},equippable={slot:"head"}]

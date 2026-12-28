@@ -1,0 +1,169 @@
+{
+ "id": "cervo_astral",
+ "nome": "Cervo Astral",
+ "familia": "criatura",
+ "versao": "A03",
+ "dimensoes_px": [
+  23.2,
+  42.6,
+  30.7
+ ],
+ "escala_no_catalogo": 1.0,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 65,
+  "ossos": 8,
+  "textura": 64
+ },
+ "animacoes": [
+  "idle",
+  "andar",
+  "atacar"
+ ],
+ "ossos": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    15.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    18.0,
+    6.0
+   ],
+   "pai": null,
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0296
+  },
+  {
+   "nome": "astro",
+   "pivo": [
+    0.0,
+    37.0,
+    9.0
+   ],
+   "pai": "cabeca",
+   "papel": "segmento",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_fe",
+   "pivo": [
+    -2.7,
+    12.6,
+    4.6
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_te",
+   "pivo": [
+    -2.7,
+    12.6,
+    -7.0
+   ],
+   "pai": null,
+   "papel": "perna_te",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_fd",
+   "pivo": [
+    2.7,
+    12.6,
+    4.6
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_td",
+   "pivo": [
+    2.7,
+    12.6,
+    -7.0
+   ],
+   "pai": null,
+   "papel": "perna_td",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cauda",
+   "pivo": [
+    0.0,
+    18.0,
+    -9.4
+   ],
+   "pai": null,
+   "papel": "cauda",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "arquivos": {
+  "sources/cervo_astral.bbmodel": "bf722fd9f515e19899e137f5448ddcfff62825202ae603ae234c15b54da21c68",
+  "textures/cervo_astral.png": "427fdae0753f3345ea83bff23635146b0fe24ca8ce61e4015bfeb5ffe6209a98",
+  "models/cervo_astral/corpo.json": "7bfc38dbf56a85b55f503dd463880bff6693271885ef967f01e43a7556355ba4",
+  "models/cervo_astral/cabeca.json": "c2dbbce82bd6410ee8d84061bfe0be9a03b79c85e27b09c87a2138315dacec52",
+  "models/cervo_astral/astro.json": "47e0365a62b11cde45b462a59438b3d387aa50308546f9356745deee682dcd24",
+  "models/cervo_astral/perna_fe.json": "f854273e57a76974d44919338d40bcae2b0e0be658a3dc7e8e423219ed1e81e0",
+  "models/cervo_astral/perna_te.json": "f854273e57a76974d44919338d40bcae2b0e0be658a3dc7e8e423219ed1e81e0",
+  "models/cervo_astral/perna_fd.json": "f854273e57a76974d44919338d40bcae2b0e0be658a3dc7e8e423219ed1e81e0",
+  "models/cervo_astral/perna_td.json": "f854273e57a76974d44919338d40bcae2b0e0be658a3dc7e8e423219ed1e81e0",
+  "models/cervo_astral/cauda.json": "d5a09dc3fad62630ddd7cc66e6bc2c8bbab4db6ae53e05d02625cd9a25400c33"
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A03)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

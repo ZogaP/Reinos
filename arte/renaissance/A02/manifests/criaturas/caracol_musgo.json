@@ -1,0 +1,127 @@
+{
+ "id": "caracol_musgo",
+ "nome": "Caracol Gigante de Musgo",
+ "familia": "criatura",
+ "raca": "mundo",
+ "versao": "A02",
+ "conceito": "Caracol dócil de concha em espiral quadrada, musgo escorrendo e cogumelos que justificam a tosquia.",
+ "base_vanilla_no_catalogo": "ARMADILLO",
+ "dimensoes_px": [
+  14.4,
+  26.4,
+  29.2
+ ],
+ "escala_base": 1.5,
+ "altura_blocos": 2.47,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [
+   "corpo: densidade de texel 0.98..1.00"
+  ],
+  "elementos": 41,
+  "faces": 198,
+  "textura": 128,
+  "ossos": 3
+ },
+ "animacoes": {
+  "idle": {
+   "duracao_s": 2.6,
+   "ossos": [
+    "cabeca"
+   ]
+  },
+  "andar": {
+   "duracao_s": 0.9,
+   "ossos": [
+    "cabeca"
+   ]
+  },
+  "recolher": {
+   "duracao_s": 2.4,
+   "ossos": [
+    "cabeca"
+   ]
+  }
+ },
+ "arquivos": {
+  "sources/criaturas/caracol_musgo.bbmodel": "29c2651adb66ee322b375c1cd20fc28ee7afda500119856cdffab3c4548d24e6",
+  "textures/criaturas/caracol_musgo.png": "5513b31740a4816be10a6dbec693a94943afca26b13f01cf97948e3dc60a6d2b",
+  "models/criaturas/caracol_musgo/corpo.json": "0d133ddabd307117a24608cd0936abd528f7bdc5535a1f5b5cad2919143cf26f",
+  "models/criaturas/caracol_musgo/concha.json": "0d870a524fa80785c3a7659d1b58b4ab42feec16839545624df50bb45f7e1f8c",
+  "models/criaturas/caracol_musgo/cabeca.json": "f5a66f8506e32cc43d5ca8b1d817eb490c17000a75cfb798253b109fdcda129b"
+ },
+ "previas": [
+  "previews/criaturas/caracol_musgo_frente.png",
+  "previews/criaturas/caracol_musgo_lado.png",
+  "previews/criaturas/caracol_musgo_costas.png",
+  "previews/criaturas/caracol_musgo_perspectiva.png",
+  "animations/caracol_musgo_idle.gif",
+  "animations/caracol_musgo_andar.gif",
+  "animations/caracol_musgo_recolher.gif"
+ ],
+ "folha": "concepts/caracol_musgo.png",
+ "integracao_servidor": {
+  "estado": "NÃO integrado; arte e dados apenas",
+  "fragmento_catalogo": {
+   "caracol_musgo": {
+    "rig": "caracol_musgo",
+    "escala_base": 1.5,
+    "ossos": [
+     {
+      "nome": "corpo",
+      "pivo": [
+       0.0,
+       4.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "corpo",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "concha",
+      "pivo": [
+       0.0,
+       11.0,
+       -3.0
+      ],
+      "pai": null,
+      "papel": "corpo",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "cabeca",
+      "pivo": [
+       0.0,
+       4.0,
+       6.0
+      ],
+      "pai": null,
+      "papel": "cabeca",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     }
+    ]
+   }
+  },
+  "chave_modelo": "reinos_mundo:rig_caracol_musgo_<osso>",
+  "observacao": "Papéis já existentes em Esqueleto.java; sem código Java novo; a animação recolher é só arte e exigiria um papel novo no servidor. Comportamento, atributos e IA não foram tocados."
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

@@ -1,0 +1,57 @@
+{
+ "credit": "REINOS Renaissance A02",
+ "texture_size": [
+  16,
+  16
+ ],
+ "gui_light": "front",
+ "textures": {
+  "0": "reinos_a02:componente/folha",
+  "particle": "reinos_a02:componente/folha"
+ },
+ "elements": [
+  {
+   "name": "folha",
+   "from": [
+    5.6965,
+    5.3492,
+    8.2924
+   ],
+   "to": [
+    8.6965,
+    11.3492,
+    8.2924
+   ],
+   "rotation": {
+    "x": 7.096,
+    "y": 18.7472,
+    "z": 21.1728,
+    "origin": [
+     7.1965,
+     8.3492,
+     8.2924
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      0.0,
+      3.0,
+      6.0
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

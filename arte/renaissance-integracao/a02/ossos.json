@@ -1,0 +1,458 @@
+{
+ "javali": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    11.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    12.0,
+    8.0
+   ],
+   "pai": null,
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "focinho",
+   "pivo": [
+    0.0,
+    9.6,
+    13.0
+   ],
+   "pai": "cabeca",
+   "papel": "mandibula",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_fe",
+   "pivo": [
+    -3.4,
+    8.0,
+    5.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_te",
+   "pivo": [
+    -3.4,
+    8.0,
+    -7.0
+   ],
+   "pai": null,
+   "papel": "perna_te",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_fd",
+   "pivo": [
+    3.4,
+    8.0,
+    5.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_td",
+   "pivo": [
+    3.4,
+    8.0,
+    -7.0
+   ],
+   "pai": null,
+   "papel": "perna_td",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cauda",
+   "pivo": [
+    0.0,
+    14.0,
+    -10.0
+   ],
+   "pai": null,
+   "papel": "cauda",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "caracol_musgo": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    4.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "concha",
+   "pivo": [
+    0.0,
+    11.0,
+    -3.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    4.0,
+    6.0
+   ],
+   "pai": null,
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "ent_guardiao": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    25.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    28.0,
+    5.0
+   ],
+   "pai": null,
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "braco_e",
+   "pivo": [
+    -11.0,
+    30.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "braco_e",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.1667
+  },
+  {
+   "nome": "perna_fe",
+   "pivo": [
+    -4.0,
+    14.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "braco_d",
+   "pivo": [
+    11.0,
+    30.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "braco_d",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.1667
+  },
+  {
+   "nome": "perna_fd",
+   "pivo": [
+    4.0,
+    14.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "rastejador_cristal": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    6.0,
+    1.0
+   ],
+   "pai": null,
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "queliceras",
+   "pivo": [
+    0.0,
+    5.0,
+    8.4
+   ],
+   "pai": "cabeca",
+   "papel": "mandibula",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata0e",
+   "pivo": [
+    -5.0,
+    6.0,
+    2.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata0d",
+   "pivo": [
+    5.0,
+    6.0,
+    2.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata1e",
+   "pivo": [
+    -5.0,
+    6.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata1d",
+   "pivo": [
+    5.0,
+    6.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata2e",
+   "pivo": [
+    -5.0,
+    6.0,
+    -2.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata2d",
+   "pivo": [
+    5.0,
+    6.0,
+    -2.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata3e",
+   "pivo": [
+    -5.0,
+    6.0,
+    -4.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "pata3d",
+   "pivo": [
+    5.0,
+    6.0,
+    -4.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ]
+}

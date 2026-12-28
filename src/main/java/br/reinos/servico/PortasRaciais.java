@@ -29,6 +29,7 @@ import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Openable;
 import org.bukkit.block.data.Bisected.Half;
@@ -214,6 +215,74 @@ public final class PortasRaciais implements Listener, CommandExecutor {
       }
    }
 
+   private PortaInstancia portaRacialNoBloco(Block bloco) {
+      if (bloco.getType() != Material.BARRIER) {
+         return null;
+      }
+      for (PortaInstancia porta : this.portas.values()) {
+         if (porta.aberta || !porta.mundo.equals(bloco.getWorld().getName())) {
+            continue;
+         }
+         BlockFace lateral = direcaoLateral(porta.face);
+         int altura = porta.tipo == TipoPorta.COMPACTA ? 1 : porta.tipo.alturaBlocos;
+         if (bloco.getY() >= porta.y && bloco.getY() < porta.y + altura) {
+            for (int dx = 0; dx < porta.tipo.largura; dx++) {
+               if (bloco.getX() == porta.x + lateral.getModX() * dx && bloco.getZ() == porta.z + lateral.getModZ() * dx) {
+                  return porta;
+               }
+            }
+         }
+      }
+      return null;
+   }
+
+   boolean podeAbrirNoPercursoTritao(Block bloco) {
+      return Tag.WOODEN_DOORS.isTagged(bloco.getType()) || bloco.getType().name().endsWith("_FENCE_GATE")
+         || this.portaRacialNoBloco(bloco) != null;
+   }
+
+   boolean abrirNoPercursoTritao(Block bloco) {
+      long fecharApos = System.currentTimeMillis() + FECHAMENTO_AUTO_MS;
+      PortaInstancia porta = this.portaRacialNoBloco(bloco);
+      if (porta != null) {
+         this.definirEstadoAutomatico(porta, true);
+         this.abertasAutoRaciais.put(porta.id, fecharApos);
+         return true;
+      }
+      if (!this.podeAbrirNoPercursoTritao(bloco)) {
+         return false;
+      }
+      if (bloco.getBlockData() instanceof Door d && d.getHalf() == Bisected.Half.TOP) {
+         bloco = bloco.getRelative(BlockFace.DOWN);
+      }
+      if (!(bloco.getBlockData() instanceof Openable abertura)) {
+         return false;
+      }
+      if (!abertura.isOpen()) {
+         definirAbertura(bloco, abertura, true);
+         this.abertasAutoBlocos.put(
+            bloco.getWorld().getName() + ":" + bloco.getX() + "," + bloco.getY() + "," + bloco.getZ(),
+            new AberturaBloco(bloco.getLocation(), fecharApos)
+         );
+      }
+      return true;
+   }
+
+   private static void definirAbertura(Block bloco, Openable abertura, boolean aberta) {
+      abertura.setOpen(aberta);
+      if (abertura instanceof Door) {
+         Block cima = bloco.getRelative(BlockFace.UP);
+         if (cima.getType() == bloco.getType() && cima.getBlockData() instanceof Door portaCima
+            && portaCima.getHalf() == Bisected.Half.TOP) {
+            portaCima.setOpen(aberta);
+            cima.setBlockData(portaCima, false);
+         }
+         bloco.setBlockData(abertura, false);
+      } else {
+         bloco.setBlockData(abertura, true);
+      }
+   }
+
    private void fecharBlocoAutomatico(Location loc) {
       if (loc == null || loc.getWorld() == null) {
          return;
@@ -225,9 +294,9 @@ public final class PortasRaciais implements Listener, CommandExecutor {
       Block b = loc.getBlock();
       BlockData bd = b.getBlockData();
       if (bd instanceof Openable op && op.isOpen()) {
-         op.setOpen(false);
-         b.setBlockData(op, true);
-         Sound som = b.getType().name().endsWith("_FENCE_GATE") ? Sound.BLOCK_FENCE_GATE_CLOSE : Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE;
+         definirAbertura(b, op, false);
+         Sound som = bd instanceof Door ? Sound.BLOCK_WOODEN_DOOR_CLOSE
+            : b.getType().name().endsWith("_FENCE_GATE") ? Sound.BLOCK_FENCE_GATE_CLOSE : Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE;
          w.playSound(loc.clone().add(0.5, 0.5, 0.5), som, 0.65F, 1.0F);
       }
    }

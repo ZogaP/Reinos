@@ -1,0 +1,135 @@
+{
+ "id": "raia_lunar",
+ "nome": "Raia Lunar",
+ "familia": "criatura",
+ "versao": "A03",
+ "dimensoes_px": [
+  36.0,
+  5.2,
+  39.1
+ ],
+ "escala_no_catalogo": 1.0,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 34,
+  "ossos": 6,
+  "textura": 64
+ },
+ "animacoes": [
+  "idle",
+  "andar",
+  "recolher"
+ ],
+ "ossos": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    5.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "nadadeira_e",
+   "pivo": [
+    -4.0,
+    5.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "nadadeira_e",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "nadadeira_d",
+   "pivo": [
+    4.0,
+    5.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "nadadeira_d",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cauda1",
+   "pivo": [
+    0.0,
+    5.0,
+    -7.6
+   ],
+   "pai": "corpo",
+   "papel": "segmento",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cauda2",
+   "pivo": [
+    0.0,
+    5.0,
+    -13.0
+   ],
+   "pai": "cauda1",
+   "papel": "segmento",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cauda3",
+   "pivo": [
+    0.0,
+    5.0,
+    -18.4
+   ],
+   "pai": "cauda2",
+   "papel": "segmento",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "arquivos": {
+  "sources/raia_lunar.bbmodel": "9f0dc888c716f008b6301c536a8165ac4fcb1928b3b261c2763cced6bef6251b",
+  "textures/raia_lunar.png": "d31218e33bcb53496f43def56037a99e4dae37dd8e27f359de44971b047acdd6",
+  "models/raia_lunar/corpo.json": "a44be9ba0e5b813ba36252a3545702b93fab37a0376a3ab3ca13b1ce6ca6daa0",
+  "models/raia_lunar/nadadeira_e.json": "f04464af7eb3f2c531669f2a53065a659f80bea699bf16131ac9f92c7a056bd9",
+  "models/raia_lunar/nadadeira_d.json": "d25b4163a3368a26779c974a2e593b3cd095c7120d775b1f8dfe8e519cffa620",
+  "models/raia_lunar/cauda1.json": "4266f9c6dae1fd205fe069626340285319b7435e4fbd40db2281da559d66aa6d",
+  "models/raia_lunar/cauda2.json": "ac7f8a5804d6d89c6fa62b2e4a792340e7297033f276d8a45b8eddaa80701cc7",
+  "models/raia_lunar/cauda3.json": "995c60b5c106875c649c6b22319218c613e27752f64c837c41a8d87c4fb3b98b"
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A03)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

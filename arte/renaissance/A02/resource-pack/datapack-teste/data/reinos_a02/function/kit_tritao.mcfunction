@@ -1,0 +1,10 @@
+clear @s
+give @s minecraft:trident[item_model="reinos_a02:tritao_tridente_pescador",custom_name={text:"Tridente do Pescador",italic:false}]
+give @s minecraft:trident[item_model="reinos_a02:tritao_tridente_coral",custom_name={text:"Tridente do Recife",italic:false}]
+give @s minecraft:trident[item_model="reinos_a02:tritao_tridente_mares",custom_name={text:"Tridente das Marés",italic:false}]
+give @s minecraft:iron_spear[item_model="reinos_a02:tritao_lanca_baixio",custom_name={text:"Lança do Baixio",italic:false}]
+give @s minecraft:diamond_sword[item_model="reinos_a02:tritao_espada_coral",custom_name={text:"Espada do Recife Vivo",italic:false}]
+give @s minecraft:blaze_rod[item_model="reinos_a02:tritao_cajado_correnteza",custom_name={text:"Cajado da Correnteza",italic:false}]
+give @s minecraft:shield[item_model="reinos_a02:tritao_escudo_concha",custom_name={text:"Escudo da Grande Concha",italic:false}]
+give @s minecraft:iron_helmet[item_model="reinos_a02:tritao_elmo_mares",custom_name={text:"Elmo do Guardião das Marés",italic:false},equippable={slot:"head"}]
+give @s minecraft:leather_helmet[item_model="reinos_a02:oficio_cultivador_mares",custom_name={text:"Chapéu de Concha",italic:false},equippable={slot:"head"}]

@@ -43,6 +43,7 @@ import org.bukkit.entity.Vindicator;
 import org.bukkit.entity.Villager.Profession;
 import org.bukkit.entity.Villager.Type;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -388,6 +389,10 @@ public final class Vida implements Listener {
                String pa = this.papel(ex);
                if (ex instanceof Mob mob && ("cidadao".equals(pa) || "rei".equals(pa) || "mercador".equals(pa) || "guarda".equals(pa))) {
                   this.p.corpos.vestir(mob, r, pa, ex.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, 0));
+                  if ("mercador".equals(pa) && this.racaDo(r) == Raca.TRITAO && this.p.rotina != null
+                     && (r.mercadorPos == null || r.mercadorPos.isBlank())) {
+                     this.p.rotina.recuperarMercador(r, mob, c);
+                  }
                }
             }
 
@@ -665,7 +670,10 @@ public final class Vida implements Listener {
             existentes.get(i).remove();
          }
 
-         existentes.get(0).teleport(destino);
+         Entity mercador = existentes.get(0);
+         if (mercador.teleport(destino) && this.racaDo(r) == Raca.TRITAO) {
+            mercador.setGravity(true);
+         }
       }
 
       this.p.armazem.salvar();
@@ -1023,6 +1031,21 @@ public final class Vida implements Listener {
       }
 
       return s;
+   }
+
+   // Guardas nao participam da rotina de respiracao dos trabalhadores.
+   @EventHandler(ignoreCancelled = true)
+   public void protegerGuardaTritao(EntityDamageEvent evento) {
+      if (evento.getCause() != EntityDamageEvent.DamageCause.DROWNING
+         || !(evento.getEntity() instanceof Mob guarda) || !"guarda".equals(this.papel(guarda))) {
+         return;
+      }
+      String id = this.reinoDe(guarda);
+      Dados.Reino reino = id == null ? null : this.p.armazem.reinos.get(id);
+      if (reino != null && this.racaDo(reino) == Raca.TRITAO) {
+         evento.setCancelled(true);
+         guarda.setRemainingAir(guarda.getMaximumAir());
+      }
    }
 
    @EventHandler

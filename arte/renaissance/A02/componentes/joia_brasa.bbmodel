@@ -1,0 +1,245 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "comp_joia_brasa",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": true,
+ "java_block_version": "26.3",
+ "credit": "REINOS Renaissance A02",
+ "visible_box": [
+  3,
+  3,
+  1
+ ],
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "joia_aro",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    5.5,
+    5.5,
+    6.0
+   ],
+   "to": [
+    10.5,
+    10.5,
+    10.0
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8.0,
+    8.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      5.0,
+      5.0
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      5,
+      0,
+      10.0,
+      5.0
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      10,
+      0,
+      14.0,
+      5.0
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      0,
+      5,
+      4.0,
+      10.0
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      8,
+      5,
+      13.0,
+      9.0
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      0,
+      10,
+      5.0,
+      14.0
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "773aec89-ad5e-5201-81e2-1d7835ffb6bb",
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ]
+  },
+  {
+   "name": "joia_gema",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 8,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    6.2,
+    6.2,
+    5.6
+   ],
+   "to": [
+    9.8,
+    9.8,
+    10.4
+   ],
+   "autouv": 0,
+   "color": 1,
+   "origin": [
+    8.0,
+    8.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10,
+      10,
+      13.6,
+      13.6
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      10,
+      10,
+      13.6,
+      13.6
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      5,
+      10,
+      9.8,
+      13.6
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      5,
+      10,
+      9.8,
+      13.6
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      4,
+      5,
+      7.6,
+      9.8
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      4,
+      5,
+      7.6,
+      9.8
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "537b2236-2fdd-5922-93fa-cf08657ce339",
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "shade": false
+  }
+ ],
+ "outliner": [
+  {
+   "name": "joia_brasa",
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "color": 0,
+   "uuid": "7b2edf26-4352-594c-b5d6-2a0869418bf8",
+   "export": true,
+   "mirror_uv": false,
+   "isOpen": false,
+   "locked": false,
+   "visibility": true,
+   "autouv": 0,
+   "children": [
+    "773aec89-ad5e-5201-81e2-1d7835ffb6bb",
+    "537b2236-2fdd-5922-93fa-cf08657ce339"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "comp_joia_brasa.png",
+   "folder": "item/a02",
+   "namespace": "reinos_a02",
+   "id": "0",
+   "particle": true,
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "render_mode": "default",
+   "visible": true,
+   "internal": true,
+   "saved": false,
+   "uuid": "5dac25b1-372c-5cf2-92ce-e77bf1546042",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABA0lEQVR42mN8sirq/4MLdxkYGBgYFAyUGR5cuMugYKDMAAMiRk4M2ACHSgojAwMDAwtMAKbpyrUPDAwMCAPfnNuHYSgyYIHZ/uDCXYYr1z4wnH/wg4GB4QODjpYAXAxiGFb9DEyoNkOAjpYAhhguwIJNIcIlCKADdSk6YHyyKuo/soC0VzKEcXspAwMDA8PT2z8wNMmELWPECAOEAQj2nxOnGBiE9fB6gQmr6O2lEM1EACZ8mp8ffk84ENED0BpKwzQj+xdrIB6pMv+PLmhd1YbiIgYGBgYG1WgUPqPhPEbcYYDmHfTwQOaz4NKIrPD54fcMshYIMeSwwekCbAGJrnlwAAD6r30hNn2jsgAAAABJRU5ErkJggg=="
+  }
+ ]
+}

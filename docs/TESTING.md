@@ -41,3 +41,15 @@ No [PR #10](https://github.com/ZogaP/Reinos/pull/10), foi executado um cenário 
 4. Para estender a validação ao ciclo completo, atribua uma profissão real, confirme a colheita do bloco maduro e compare o inventário de estoque antes e depois.
 
 A execução verificou a escolha entre postos, o bloqueio durante a rota e a chegada depois de reabrir. O resultado local consta no [handoff](handoff/MIGUEL.md).
+
+## Homologação da agricultura e dos serviços dos tritões
+
+A preparação da build combinou o PR #10 com o estado `2969dd1` do PR #8 numa árvore isolada. Use Java 25 e Paper 26.3 build 273. Instale os JARs de Reinos e ReinosMundo somente no servidor descartável.
+
+- Crie um corredor com dois blocos de altura ligando um trecho inundado e um recinto coberto com piso seco. Use primeiro uma porta de ferro fechada. Após constatar que uma tarefa de colheita não atravessa essa porta, substitua por uma de madeira e confirme retomada, abertura e retorno do mesmo cidadão.
+- Prepare quatro canteiros maduros e mantenha o baú do reino no trecho inundado. Com cota de 100% e sem geração passiva durante a medição, acompanhe o agricultor levando a carga. Valide idade zero nas quatro culturas e sete unidades de comida no baú. Depois habilite um cultivo marinho de dois blocos, confirme a base preservada e a oitava unidade.
+- Abra uma ampliação já paga em 0/60 com uma moradia detectada para vistoria, população e lealdade suficientes. A primeira vistoria deve mostrar 1/60 com as mesmas oito unidades no baú. No cenário automatizado, aplicou-se a aceleração administrativa só após a primeira unidade, para completar a transição ao nível 2 em menos ciclos.
+- Após alcançar Vila, reinicie com encerramento limpo e confira o nível 2, os oito itens da categoria comida e o UUID do mesmo agricultor. O ensaio descartável confirmou os três.
+- Na homologação do Bila, use os requisitos reais de construções, missão e lealdade, além do baú, dos cidadãos e da ampliação já paga que constarem na cópia. Anote os valores e a mensagem diagnóstica de `/reino requisitos` antes e depois do primeiro serviço. Use uma cópia independente de mundo e de `plugins/Reinos` e `plugins/ReinosMundo`.
+
+[Handoff da revisão testada](handoff/MIGUEL.md)

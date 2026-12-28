@@ -1,0 +1,48 @@
+{
+ "id": "reinos_a02:anao_forjador",
+ "nome": "Mestre Forjador",
+ "raca": "anao",
+ "familia": "armadura",
+ "raridade": "raro",
+ "versao": "A02",
+ "tecnica": "Textura de equipamento vanilla 64x32 (EQUIPPABLE asset_id) + elmo 3D como item de cabeça",
+ "limite": "Peitoral, calças e botas usam a geometria vanilla; volume 3D nessas peças não é suportado só por resource pack",
+ "elmo": "reinos_a02:anao_elmo_forjador",
+ "pecas": {
+  "peitoral": {
+   "id": "reinos_a02:anao_forjador_peitoral",
+   "nome": "Peitoral · Mestre Forjador",
+   "slot": "chest",
+   "item_base": "minecraft:iron_chestplate",
+   "icone": "icons/anao_forjador_peitoral.png"
+  },
+  "calcas": {
+   "id": "reinos_a02:anao_forjador_calcas",
+   "nome": "Calças · Mestre Forjador",
+   "slot": "legs",
+   "item_base": "minecraft:iron_leggings",
+   "icone": "icons/anao_forjador_calcas.png"
+  },
+  "botas": {
+   "id": "reinos_a02:anao_forjador_botas",
+   "nome": "Botas · Mestre Forjador",
+   "slot": "feet",
+   "item_base": "minecraft:iron_boots",
+   "icone": "icons/anao_forjador_botas.png"
+  }
+ },
+ "arquivos": {
+  "textures/equipment/humanoid/anao_forjador.png": "b88878818c89af3d5a6871eb401022066f02731d77730467abae6743a5161a5f",
+  "textures/equipment/humanoid_leggings/anao_forjador.png": "285020f08f55786216242e4e4230fe305e7423d5c9324991a14b621b0c0a7aa5",
+  "sources/anao_forjador.bbmodel": "f089d3649c27505701b2bcc87fae584de17750da009aff058f2fcdf7cddaf694",
+  "icons/anao_forjador_peitoral.png": "13dc376007549fe92365137a6435b723021c602a77c8a396260a55f950dec939",
+  "icons/anao_forjador_calcas.png": "f12d80837a9ecf11330c7f9cfff0ecb421e1c44407b84bf4dc2f09ba773bc56d",
+  "icons/anao_forjador_botas.png": "3556f870e809be77e5f43ced84f6ae8c2498e459f4af0612856cf518fa9719b9"
+ },
+ "previas": [
+  "previews/anao_forjador_frente.png",
+  "previews/anao_forjador_costas.png"
+ ],
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

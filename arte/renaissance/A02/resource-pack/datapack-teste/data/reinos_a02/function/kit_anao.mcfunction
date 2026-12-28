@@ -1,0 +1,11 @@
+clear @s
+give @s minecraft:iron_pickaxe[item_model="reinos_a02:anao_picareta_martelo_aprendiz",custom_name={text:"Picareta-Martelo do Aprendiz",italic:false}]
+give @s minecraft:diamond_pickaxe[item_model="reinos_a02:anao_picareta_martelo_veio",custom_name={text:"Picareta-Martelo do Veio Profundo",italic:false}]
+give @s minecraft:netherite_pickaxe[item_model="reinos_a02:anao_picareta_martelo_forja",custom_name={text:"Picareta-Martelo da Forja",italic:false}]
+give @s minecraft:iron_pickaxe[item_model="reinos_a02:anao_picareta_mineiro",custom_name={text:"Picareta do Mineiro",italic:false}]
+give @s minecraft:iron_axe[item_model="reinos_a02:anao_machado_quebra_rocha",custom_name={text:"Machado Quebra-Rocha",italic:false}]
+give @s minecraft:mace[item_model="reinos_a02:anao_martelo_salao",custom_name={text:"Martelo do Salão Profundo",italic:false}]
+give @s minecraft:shield[item_model="reinos_a02:anao_escudo_bastiao",custom_name={text:"Escudo do Bastião",italic:false}]
+give @s minecraft:iron_helmet[item_model="reinos_a02:anao_elmo_forjador",custom_name={text:"Elmo do Mestre Forjador",italic:false},equippable={slot:"head"}]
+give @s minecraft:leather_helmet[item_model="reinos_a02:oficio_minerador",custom_name={text:"Capacete com Lamparina",italic:false},equippable={slot:"head"}]
+give @s minecraft:leather_helmet[item_model="reinos_a02:oficio_ferreiro",custom_name={text:"Óculos da Forja",italic:false},equippable={slot:"head"}]

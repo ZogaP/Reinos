@@ -1,0 +1,48 @@
+{
+ "id": "reinos_a02:tritao_mares",
+ "nome": "Guardião das Marés",
+ "raca": "tritao",
+ "familia": "armadura",
+ "raridade": "raro",
+ "versao": "A02",
+ "tecnica": "Textura de equipamento vanilla 64x32 (EQUIPPABLE asset_id) + elmo 3D como item de cabeça",
+ "limite": "Peitoral, calças e botas usam a geometria vanilla; volume 3D nessas peças não é suportado só por resource pack",
+ "elmo": "reinos_a02:tritao_elmo_mares",
+ "pecas": {
+  "peitoral": {
+   "id": "reinos_a02:tritao_mares_peitoral",
+   "nome": "Peitoral · Guardião das Marés",
+   "slot": "chest",
+   "item_base": "minecraft:iron_chestplate",
+   "icone": "icons/tritao_mares_peitoral.png"
+  },
+  "calcas": {
+   "id": "reinos_a02:tritao_mares_calcas",
+   "nome": "Calças · Guardião das Marés",
+   "slot": "legs",
+   "item_base": "minecraft:iron_leggings",
+   "icone": "icons/tritao_mares_calcas.png"
+  },
+  "botas": {
+   "id": "reinos_a02:tritao_mares_botas",
+   "nome": "Botas · Guardião das Marés",
+   "slot": "feet",
+   "item_base": "minecraft:iron_boots",
+   "icone": "icons/tritao_mares_botas.png"
+  }
+ },
+ "arquivos": {
+  "textures/equipment/humanoid/tritao_mares.png": "d0cc3a5e31f40d805da2da42583af6dd329db83f3c4460b3f8f9d9f8e0479570",
+  "textures/equipment/humanoid_leggings/tritao_mares.png": "a461c01ec80d218c7ed7b36c7575b2292a768b303b55126cab230eb94158c1aa",
+  "sources/tritao_mares.bbmodel": "510d3e3f1b5cc17bd7cd1fc84041dba11df637aa46dfc9d98a9e253844d4bff2",
+  "icons/tritao_mares_peitoral.png": "2ffaaf1706d04bddddba6a3a1b692698f5eaf13df9e2abbcc367ffb86db1684d",
+  "icons/tritao_mares_calcas.png": "9136a2c90c30675d1356f9250b5771d9a0dce4c5c1efd90882367a6f1452949e",
+  "icons/tritao_mares_botas.png": "d7e74d81ca6c25c6d18a0dfb17f7e87ae941946f8dd80a022249334fc3a297e2"
+ },
+ "previas": [
+  "previews/tritao_mares_frente.png",
+  "previews/tritao_mares_costas.png"
+ ],
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

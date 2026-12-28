@@ -37,7 +37,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -70,7 +69,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
    private final Map<UUID, BukkitTask> teleportando = new HashMap<>();
    private final Map<UUID, Long> combatePvp = new HashMap<>();
    private final Set<UUID> cortando = new HashSet<>();
-   private final Set<UUID> minerandoVeio = new HashSet<>();
+   private final VeinMiner veinMiner;
    private final NamespacedKey modoVeio;
    private final NamespacedKey modoEscavar;
    private final Map<UUID, Location> selPos1 = new HashMap<>();
@@ -82,6 +81,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
       this.p = var1;
       this.modoVeio = new NamespacedKey(var1, "veinminer_ativo");
       this.modoEscavar = new NamespacedKey(var1, "escavar_ativo");
+      this.veinMiner = new VeinMiner(var1, jogador -> this.modoMineracaoAtivo(jogador, true)
+         && !this.escavando.containsKey(jogador.getUniqueId()));
       Bukkit.getScheduler().runTaskTimer(var1, this::tiqueCombate, 20L, 20L);
       Bukkit.getScheduler().runTaskTimer(var1, this::lembrarEchestTodos, 1200L, 1200L);
    }
@@ -319,6 +320,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
       Player var2 = var1.getPlayer();
       this.cancelarTeleporte(var2, null);
       this.cancelarEscavacao(var2, null);
+      this.veinMiner.cancelar(var2);
       if (this.p.getConfig().getBoolean("utilidades.anti-combat-log", true)) {
          if (this.emCombatePvp(var2) && !var2.isDead()) {
             this.combatePvp.remove(var2.getUniqueId());
@@ -463,6 +465,9 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
       if (var3 != ModoMineracao.Acao.STATUS) {
          boolean var5 = ModoMineracao.proximo(var3, this.preferenciaMineracao(var1, var2));
          var1.getPersistentDataContainer().set(var2 ? this.modoVeio : this.modoEscavar, PersistentDataType.BYTE, (byte)(var5 ? 1 : 0));
+         if (var2 && !var5) {
+            this.veinMiner.cancelar(var1);
+         }
          if (!var2 && !var5) {
             this.cancelarEscavacao(var1, "Escavação interrompida.");
             this.selPos1.remove(var1.getUniqueId());
@@ -482,123 +487,6 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             var6 ? NamedTextColor.GREEN : NamedTextColor.YELLOW
          )
       );
-   }
-
-   private static boolean ehMinerio(Material var0) {
-      String var1 = var0.name();
-      return var1.endsWith("_ORE") || var1.equals("ANCIENT_DEBRIS");
-   }
-
-   private static boolean mesmoMinerio(Material var0, Material var1) {
-      return var0 == var1 ? true : var0.name().replace("DEEPSLATE_", "").equals(var1.name().replace("DEEPSLATE_", ""));
-   }
-
-   @EventHandler(
-      priority = EventPriority.HIGHEST,
-      ignoreCancelled = true
-   )
-   public void minerarVeio(BlockBreakEvent var1) {
-      Player var2 = var1.getPlayer();
-      if (this.modoMineracaoAtivo(var2, true)) {
-         if (!var2.isSneaking() && var2.getGameMode() != GameMode.CREATIVE && !this.minerandoVeio.contains(var2.getUniqueId())) {
-            Block var3 = var1.getBlock();
-            Material var4 = var3.getType();
-            if (ehMinerio(var4)) {
-               ItemStack var5 = var2.getInventory().getItemInMainHand();
-               if (var5 != null && var5.getType().name().endsWith("_PICKAXE")) {
-                  if (this.p.trabalho == null || !this.p.trabalho.colocadoPorJogador(var3)) {
-                     if (!var3.getDrops(var5).isEmpty()) {
-                        int var6 = Math.max(4, Math.min(64, this.p.getConfig().getInt("utilidades.veinminer-limite", 32)));
-                        ArrayList<Block> var7 = new ArrayList<>();
-                        HashSet<Block> var8 = new HashSet<>();
-                        ArrayDeque<Block> var9 = new ArrayDeque<>();
-                        var9.add(var3);
-                        var8.add(var3);
-
-                        while (!var9.isEmpty() && var7.size() < var6) {
-                           Block var10 = (Block)var9.poll();
-                           if (!var10.equals(var3)) {
-                              var7.add(var10);
-                           }
-
-                           for (int var11 = -1; var11 <= 1; var11++) {
-                              for (int var12 = -1; var12 <= 1; var12++) {
-                                 for (int var13 = -1; var13 <= 1; var13++) {
-                                    if (var11 != 0 || var12 != 0 || var13 != 0) {
-                                       Block var14 = var10.getRelative(var11, var12, var13);
-                                       if (ehMinerio(var14.getType())
-                                          && mesmoMinerio(var4, var14.getType())
-                                          && var8.add(var14)
-                                          && (this.p.trabalho == null || !this.p.trabalho.colocadoPorJogador(var14))
-                                          && !this.p.bloqueadoNoSpawn(var2, var14.getLocation())) {
-                                          Dados.Reino var15 = this.p.reinos.reinoEm(var14.getWorld().getName(), var14.getX(), var14.getZ());
-                                          if (var15 == null
-                                             || this.p.reinos.temAcesso(var2.getUniqueId(), var15)
-                                             || var2.hasPermission("reinos.admin.territorio")) {
-                                             var9.add(var14);
-                                          }
-                                       }
-                                    }
-                                 }
-                              }
-                           }
-                        }
-
-                        if (!var7.isEmpty()) {
-                           this.minerandoVeio.add(var2.getUniqueId());
-
-                           try {
-                              int var21 = var1.getExpToDrop();
-                              int var22 = 0;
-                              ItemMeta var23 = var5.getItemMeta();
-                              boolean var24 = var23 != null && var23.isUnbreakable();
-                              short var25 = var5.getType().getMaxDurability();
-                              int var26 = var23 instanceof Damageable var16 ? var16.getDamage() : 0;
-
-                              for (Block var17 : var7) {
-                                 if (ehMinerio(var17.getType())) {
-                                    if (!var24 && var25 > 0 && var26 + var22 + 1 >= var25) {
-                                       break;
-                                    }
-
-                                    // Os blocos vizinhos são consumidos, mas seus drops saem
-                                    // do minério que o jogador quebrou, como um ímã.
-                                    java.util.Collection<ItemStack> drops = var17.getDrops(var5);
-                                    var17.setType(Material.AIR, false);
-                                    for (ItemStack drop : drops) {
-                                       var3.getWorld().dropItemNaturally(var3.getLocation().add(0.5, 0.5, 0.5), drop);
-                                    }
-                                    var22++;
-                                 }
-                              }
-
-                              if (var22 > 0) {
-                                 if (var21 > 0) {
-                                    int var28 = var21 * var22;
-                                    var3.getWorld().spawn(var3.getLocation().add(0.5, 0.5, 0.5), ExperienceOrb.class, var1x -> var1x.setExperience(var28));
-                                 }
-
-                                 if (!var24 && var23 instanceof Damageable var29) {
-                                    int var30 = var26 + var22;
-                                    if (var30 >= var25) {
-                                       var2.getInventory().setItemInMainHand(null);
-                                       var2.playSound(var2.getLocation(), Sound.ENTITY_ITEM_BREAK, 1.0F, 1.0F);
-                                    } else {
-                                       var29.setDamage(var30);
-                                       var5.setItemMeta(var23);
-                                    }
-                                 }
-                              }
-                           } finally {
-                              this.minerandoVeio.remove(var2.getUniqueId());
-                           }
-                        }
-                     }
-                  }
-               }
-            }
-         }
-      }
    }
 
    private void cancelarTeleporte(Player var1, String var2) {
@@ -766,6 +654,13 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
       }
    }
 
+   private static boolean pisoDeCaminho(Material material) {
+      return switch (material) {
+         case GRASS_BLOCK, DIRT, PODZOL, COARSE_DIRT, MYCELIUM, ROOTED_DIRT, DIRT_PATH -> true;
+         default -> false;
+      };
+   }
+
    @EventHandler(
       priority = EventPriority.HIGH
    )
@@ -783,7 +678,8 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                      Action var7 = var1.getAction();
                      if (var5) {
                         if (var7 == Action.RIGHT_CLICK_BLOCK && var1.getClickedBlock() != null) {
-                           if (blocoInterativo(var1.getClickedBlock())) {
+                           if (blocoInterativo(var1.getClickedBlock())
+                              || var4.endsWith("_SHOVEL") && pisoDeCaminho(var1.getClickedBlock().getType())) {
                               return;
                            }
 
@@ -1072,6 +968,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                         NamedTextColor.GREEN
                      )
                   );
+                  this.veinMiner.cancelar(var1);
                   BukkitTask var25 = Bukkit.getScheduler()
                      .runTaskTimer(
                         this.p,

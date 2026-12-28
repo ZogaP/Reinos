@@ -1,0 +1,143 @@
+{
+ "credit": "REINOS Renaissance A02",
+ "texture_size": [
+  16,
+  16
+ ],
+ "gui_light": "front",
+ "textures": {
+  "0": "reinos_a02:componente/pomo_disco",
+  "particle": "reinos_a02:componente/pomo_disco"
+ },
+ "elements": [
+  {
+   "name": "pomo",
+   "from": [
+    6.0,
+    7.0,
+    6.5
+   ],
+   "to": [
+    10.0,
+    10.0,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      4.0,
+      3.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      0.0,
+      4.0,
+      3.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      12.0,
+      0.0,
+      15.0,
+      3.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      12.0,
+      0.0,
+      15.0,
+      3.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      0.0,
+      8.0,
+      3.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      8.0,
+      0.0,
+      12.0,
+      3.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "pomo_rebite",
+   "from": [
+    7.0,
+    6.0,
+    7.0
+   ],
+   "to": [
+    9.0,
+    7.2,
+    9.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      3.0,
+      2.0,
+      4.2
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      3.0,
+      2.0,
+      4.2
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      2.0,
+      3.0,
+      4.0,
+      4.2
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      2.0,
+      3.0,
+      4.0,
+      4.2
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      4.0,
+      3.0,
+      6.0,
+      5.0
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

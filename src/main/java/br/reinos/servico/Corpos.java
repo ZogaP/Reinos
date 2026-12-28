@@ -3,11 +3,15 @@ package br.reinos.servico;
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.kyori.adventure.key.Key;
@@ -28,6 +32,8 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -57,9 +63,76 @@ public final class Corpos implements Listener {
       return "reinos_" + r.chave() + "_" + (mulher ? "f" : "m") + "_v0" + (1 + Math.floorMod(variacao, 4));
    }
 
+   private static final Set<String> COM_ROUPA = Set.of("LENHADOR", "FAZENDEIRO", "MINERADOR", "CACADOR", "FERREIRO", "COLETOR", "MERCADOR");
+
+   /** Textura com a roupa do ofício por cima da skin da raça; devolve a própria skin quando não há roupa. */
+   public static String comRoupa(String skin, String profissao) {
+      return profissao != null && COM_ROUPA.contains(profissao) && skin.matches("reinos_.+_[mf]_v0[1-4]")
+         ? "oficio/" + skin + "_" + profissao.toLowerCase(Locale.ROOT) : "raca/" + skin;
+   }
+
+   private boolean roupas() {
+      return this.p.getConfig().getBoolean("renaissance.roupas-de-oficio", true) && this.p.servidorPack.renaissance();
+   }
+
+   private String textura(Mob aldeao, String papel, String skin) {
+      if (!this.roupas()) {
+         return "raca/" + skin;
+      }
+      return "mercador".equals(papel) ? comRoupa(skin, "MERCADOR") : "cidadao".equals(papel) ? comRoupa(skin, this.p.vida.profissao(aldeao)) : "raca/" + skin;
+   }
+
+   private void aparencia(Mannequin m, Raca raca, String papel, String textura, boolean slim) {
+      m.setProfile(perfilTextura(textura, slim));
+      m.getPersistentDataContainer().set(this.kSkin, PersistentDataType.STRING, textura);
+      // Chapéu só onde a cabeça está livre: as outras raças têm acessório ou rosto próprio.
+      if (("cidadao".equals(papel) || "mercador".equals(papel)) && raca == Raca.HUMANO) {
+         m.getEquipment().setHelmet(textura.startsWith("oficio/") ? this.chapeu("oficio/" + textura.substring(textura.lastIndexOf('_') + 1)) : null);
+      }
+   }
+
+   /** Modelo 3D usado na cabeça. */
+   private ItemStack chapeu(String modelo) {
+      ItemStack it = new ItemStack(Material.PAPER);
+      it.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", modelo));
+      it.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(EquipmentSlot.HEAD).build());
+      return it;
+   }
+
+   /** Escudo da raça na coleção Renaissance. */
+   public static String escudo(Raca raca) {
+      return "visual/" + switch (raca) {
+         case HUMANO -> "humano_escudo_guarnicao";
+         case ANAO -> "anao_escudo_bastiao";
+         case TRITAO -> "tritao_escudo_concha";
+         default -> raca.chave() + "_escudo";
+      };
+   }
+
+   /** Troca só a aparência da armadura e do escudo do guarda; os itens e atributos continuam os mesmos. */
+   private void fardar(Mannequin m, Raca raca, boolean elite) {
+      var eq = m.getEquipment();
+      for (EquipmentSlot s : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+         ItemStack it = eq.getItem(s);
+         it.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(s).assetId(Key.key("reinos", elite ? "guarda_elite" : "guarda")).build());
+         eq.setItem(s, it);
+      }
+
+      ItemStack escudo = eq.getItemInOffHand();
+      escudo.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", escudo(raca)));
+      eq.setItemInOffHand(escudo);
+      if (raca == Raca.HUMANO) {
+         eq.setHelmet(this.chapeu(elite ? "visual/humano_elmo_guarda_real" : "oficio/guarda"));
+      }
+   }
+
    public static ResolvableProfile perfil(String skin, boolean slim) {
+      return perfilTextura("raca/" + skin, slim);
+   }
+
+   private static ResolvableProfile perfilTextura(String textura, boolean slim) {
       return ResolvableProfile.resolvableProfile()
-         .skinPatch(b -> b.body(Key.key("reinos", "entity/raca/" + skin)).model(slim ? SkinModel.SLIM : SkinModel.CLASSIC))
+         .skinPatch(b -> b.body(Key.key("reinos", "entity/" + textura)).model(slim ? SkinModel.SLIM : SkinModel.CLASSIC))
          .build();
    }
 
@@ -75,7 +148,15 @@ public final class Corpos implements Listener {
    public void vestir(Mob aldeao, Dados.Reino r, String papel, int indice) {
       if (this.ativo()) {
          UUID atual = this.pares.get(aldeao.getUniqueId());
-         if (atual == null || Bukkit.getEntity(atual) == null) {
+         if (atual != null) {
+            if (Bukkit.getEntity(atual) instanceof Mannequin corpo) {
+               String skin = aldeao.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING);
+               String textura = skin == null ? null : this.textura(aldeao, papel, skin);
+               if (textura != null && !textura.equals(corpo.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING))) {
+                  this.aparencia(corpo, r.npc ? r.racaNpc : this.p.vida.racaDo(r), papel, textura, skin.contains("_f_"));
+               }
+            }
+         } else {
             Raca raca = r.npc ? r.racaNpc : this.p.vida.racaDo(r);
             PersistentDataContainer pdc = aldeao.getPersistentDataContainer();
             String skin = pdc.get(this.kSkin, PersistentDataType.STRING);
@@ -85,20 +166,29 @@ public final class Corpos implements Listener {
             }
 
             boolean slim = skin.contains("_f_");
-            String sk = skin;
+            String textura = this.textura(aldeao, papel, skin);
             Location l = aldeao.getLocation();
+            String dono = aldeao.getUniqueId().toString();
+            // O chunk anterior pode devolver um corpo antigo depois que o aldeão voltou.
+            for (Entity entidade : aldeao.getNearbyEntities(3.0, 3.0, 3.0)) {
+               if (entidade instanceof Mannequin anterior
+                  && dono.equals(anterior.getPersistentDataContainer().get(this.kDono, PersistentDataType.STRING))) {
+                  anterior.remove();
+               }
+            }
             Mannequin m = aldeao.getWorld().spawn(l, Mannequin.class, mm -> {
-               mm.setProfile(perfil(sk, slim));
+               this.aparencia(mm, raca, papel, textura, slim);
                mm.setPersistent(false);
                mm.setImmovable(true);
                mm.setGravity(false);
+               mm.setRemainingAir(mm.getMaximumAir());
                mm.setSilent(true);
                mm.setCollidable(false);
                mm.setInvulnerable(false);
                mm.customName(aldeao.customName());
                mm.setCustomNameVisible(true);
                mm.setDescription(Component.empty());
-               mm.getPersistentDataContainer().set(this.kDono, PersistentDataType.STRING, aldeao.getUniqueId().toString());
+               mm.getPersistentDataContainer().set(this.kDono, PersistentDataType.STRING, dono);
                this.p.vida.escalar(mm, raca.escala);
                String acessorio = "rei".equals(papel) ? "coroa_real" : raca.acessorio;
                if (acessorio != null) {
@@ -113,6 +203,9 @@ public final class Corpos implements Listener {
                   mm.getEquipment().setLeggings(new ItemStack(elite ? Material.DIAMOND_LEGGINGS : Material.IRON_LEGGINGS));
                   mm.getEquipment().setBoots(new ItemStack(elite ? Material.DIAMOND_BOOTS : Material.IRON_BOOTS));
                   mm.getEquipment().setItemInOffHand(new ItemStack(Material.SHIELD));
+                  if (this.roupas()) {
+                     this.fardar(mm, raca, elite);
+                  }
                }
             });
             aldeao.setInvisible(true);
@@ -148,6 +241,9 @@ public final class Corpos implements Listener {
             }
 
             if (a instanceof LivingEntity viva && c instanceof Mannequin m) {
+               if (m.getRemainingAir() <= 0 && m.isInWater()) {
+                  m.setRemainingAir(m.getMaximumAir());
+               }
                float yaw = aproximar(lc.getYaw(), ((Location)la).getYaw(), 30.0F);
                float pitch = aproximar(lc.getPitch(), ((Location)la).getPitch(), 15.0F);
                if (Math.abs(yaw - lc.getYaw()) > 0.5F || Math.abs(pitch - lc.getPitch()) > 0.5F) {
@@ -184,16 +280,50 @@ public final class Corpos implements Listener {
                c.remove();
             }
 
-            if (a instanceof LivingEntity) {
-               Object lax = (LivingEntity)a;
-               if (a.isValid()) {
-                  ((LivingEntity)lax).setInvisible(false);
-                  ((LivingEntity)lax).setCustomNameVisible(true);
-               }
+            if (a instanceof LivingEntity morador && a.isValid()) {
+               this.revelar(morador);
             }
 
             this.donos.remove(par.getValue());
             it.remove();
+         }
+      }
+   }
+
+   private void revelar(LivingEntity morador) {
+      morador.setInvisible(false);
+      morador.setCustomNameVisible(true);
+      morador.getPersistentDataContainer().remove(this.kCorpo);
+   }
+
+   @EventHandler
+   public void carregar(EntitiesLoadEvent evento) {
+      for (Entity entidade : evento.getEntities()) {
+         if (entidade instanceof Mannequin modelo && modelo.getPersistentDataContainer().has(this.kDono)
+            && !this.donos.containsKey(modelo.getUniqueId())) {
+            modelo.remove();
+         } else if (entidade instanceof Mob morador && morador.getPersistentDataContainer().has(this.kCorpo)
+            && !this.pares.containsKey(morador.getUniqueId())) {
+            this.revelar(morador);
+         }
+      }
+   }
+
+   @EventHandler
+   public void descarregar(EntitiesUnloadEvent evento) {
+      for (Entity entidade : evento.getEntities()) {
+         if (entidade instanceof Mannequin modelo && modelo.getPersistentDataContainer().has(this.kDono)) {
+            modelo.remove();
+         } else if (entidade instanceof Mob morador && morador.getPersistentDataContainer().has(this.kCorpo)) {
+            UUID visual = this.pares.remove(morador.getUniqueId());
+            if (visual != null) {
+               this.donos.remove(visual);
+               Entity corpo = Bukkit.getEntity(visual);
+               if (corpo instanceof Mannequin) {
+                  corpo.remove();
+               }
+            }
+            this.revelar(morador);
          }
       }
    }
@@ -222,8 +352,7 @@ public final class Corpos implements Listener {
 
       for (UUID ux : this.pares.keySet()) {
          if (Bukkit.getEntity(ux) instanceof LivingEntity le) {
-            le.setInvisible(false);
-            le.setCustomNameVisible(true);
+            this.revelar(le);
          }
       }
 
@@ -257,13 +386,12 @@ public final class Corpos implements Listener {
       ignoreCancelled = true
    )
    public void dano(EntityDamageEvent e) {
-      if (e.getEntity() instanceof Mannequin) {
+      if (e.getEntity() instanceof Mannequin modelo && modelo.getPersistentDataContainer().has(this.kDono)) {
+         // O corpo visual pode continuar ativo enquanto o aldeão cruza um limite de chunk.
+         e.setCancelled(true);
          Entity dono = this.donoDe(e.getEntity());
-         if (dono != null) {
-            e.setCancelled(true);
-            if (dono instanceof LivingEntity le && e instanceof EntityDamageByEntityEvent ed) {
-               le.damage(e.getDamage(), ed.getDamager());
-            }
+         if (dono instanceof LivingEntity le && e instanceof EntityDamageByEntityEvent ed) {
+            le.damage(e.getDamage(), ed.getDamager());
          }
       }
    }

@@ -23,6 +23,15 @@ pack:
   sha1: ""
   obrigatorio: true
 
+# Coleção Renaissance: arte nova, sem mudar atributos nem comportamento
+renaissance:
+  # auto: liga roupas e /visual só quando os jogadores recebem o pack deste JAR (confere o SHA-1).
+  # sim: use com um pack mais novo que o JAR.  nao: desliga e devolve os itens com /visual ao modelo normal.
+  ativo: auto
+  roupas-de-oficio: true
+  visuais: true
+  visuais-de-qualquer-raca: false
+
 skins:
   # As skins das raças já vêm assinadas dentro do plugin: não precisa de SkinsRestorer.
   # Cada jogador pode voltar para a própria skin com /origem skin propria (e /origem skin raca).

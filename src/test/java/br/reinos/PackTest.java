@@ -113,7 +113,17 @@ class PackTest {
                     assertTrue(item.contains("reinos:item/armas/" + chave), "definição do item " + chave);
                     String modelo = ler(z, "assets/reinos/models/item/armas/" + chave + ".json");
                     assertTrue(modelo.contains("\"elements\""), "geometria do item " + chave);
-                    assertTrue(modelo.contains("minecraft:block/"), "texturas vanilla do item " + chave);
+                    var jsonModelo = com.google.gson.JsonParser.parseString(modelo).getAsJsonObject();
+                    var texturas = jsonModelo.getAsJsonObject("textures");
+                    assertNotNull(texturas, "texturas do item " + chave);
+                    assertFalse(texturas.isEmpty(), "modelo sem texturas " + chave);
+                    for (var entrada : texturas.entrySet()) {
+                        String textura = entrada.getValue().getAsString();
+                        if (textura.startsWith("reinos:")) {
+                            String caminho = "assets/reinos/textures/" + textura.substring("reinos:".length()) + ".png";
+                            assertNotNull(z.getEntry(caminho), "textura ausente: " + caminho);
+                        }
+                    }
                 }
             }
             for (Raca r : Raca.values()) for (int t = 1; t <= 3; t++)

@@ -1,0 +1,48 @@
+{
+ "id": "reinos_a02:elfo_sentinela",
+ "nome": "Sentinela da Clareira",
+ "raca": "elfo",
+ "familia": "armadura",
+ "raridade": "raro",
+ "versao": "A02",
+ "tecnica": "Textura de equipamento vanilla 64x32 (EQUIPPABLE asset_id) + elmo 3D como item de cabeça",
+ "limite": "Peitoral, calças e botas usam a geometria vanilla; volume 3D nessas peças não é suportado só por resource pack",
+ "elmo": "reinos_a02:elfo_elmo_sentinela",
+ "pecas": {
+  "peitoral": {
+   "id": "reinos_a02:elfo_sentinela_peitoral",
+   "nome": "Peitoral · Sentinela da Clareira",
+   "slot": "chest",
+   "item_base": "minecraft:iron_chestplate",
+   "icone": "icons/elfo_sentinela_peitoral.png"
+  },
+  "calcas": {
+   "id": "reinos_a02:elfo_sentinela_calcas",
+   "nome": "Calças · Sentinela da Clareira",
+   "slot": "legs",
+   "item_base": "minecraft:iron_leggings",
+   "icone": "icons/elfo_sentinela_calcas.png"
+  },
+  "botas": {
+   "id": "reinos_a02:elfo_sentinela_botas",
+   "nome": "Botas · Sentinela da Clareira",
+   "slot": "feet",
+   "item_base": "minecraft:iron_boots",
+   "icone": "icons/elfo_sentinela_botas.png"
+  }
+ },
+ "arquivos": {
+  "textures/equipment/humanoid/elfo_sentinela.png": "c5e6ff917033bc50fa6031ef49057ee4290b5692e8643666b2b749d846f5dc40",
+  "textures/equipment/humanoid_leggings/elfo_sentinela.png": "0c1f2c8f4ffd241901d1463f6b0f8d6bdbcde48b2befb752f26278e63ff7eb66",
+  "sources/elfo_sentinela.bbmodel": "2215daf53fd93889a741f51553518a0a78ede33816fa32ab1dfb1f459fff318b",
+  "icons/elfo_sentinela_peitoral.png": "46fc0e74147c86a87a3124dab6392565f30b5d8633fe5ca74f22805fa878ecb3",
+  "icons/elfo_sentinela_calcas.png": "eab451cae181b73479e52e2038397bc76b3ab24bbc5e342aee0ee77cc268a3a5",
+  "icons/elfo_sentinela_botas.png": "0414e087369ac33f6312b309b16f178165ea1998881548490fdb78853f612047"
+ },
+ "previas": [
+  "previews/elfo_sentinela_frente.png",
+  "previews/elfo_sentinela_costas.png"
+ ],
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

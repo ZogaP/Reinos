@@ -13,11 +13,16 @@ case "$cenario" in
   veinminer) classe=VeinMinerHomologacao; yml=veinminer; espera=VEIN_PASS; total=6 ;;
   corpos) classe=CorposCicloHomologacao; yml=corpos-ciclo; espera='CORPOS_CICLO PASS'; total=1 ;;
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
+  menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=3; proibido="$proibido|MENU_HUTS FAIL" ;;
   *) echo "Cenário desconhecido: $cenario"; exit 2 ;;
 esac
 [ ! -e "$destino" ] || { echo "Escolha uma pasta que ainda não existe."; exit 2; }
 mkdir -p "$destino"/{classes,plugins/{Reinos,bStats}}
 cd "$destino"
+if [ "$cenario" = menu-huts ]; then
+  # Sem cliente conectado, mantenha os aldeões ativos para verificar a caminhada.
+  printf '%s\n' 'world-settings:' '  default:' '    entity-activation-range:' '      villagers: 0' > spigot.yml
+fi
 java -Dpaperclip.patchonly=true -jar "$paper" > preparo.log 2>&1
 cp_api=$(find libraries versions -name '*.jar' -printf "$destino/%p:")
 javac --release 21 -cp "$cp_api$reinos" -d classes "$fontes/$classe.java"

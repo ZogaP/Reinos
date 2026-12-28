@@ -1586,7 +1586,11 @@ public final class Trabalho implements Listener {
       Long inicio = this.retomarEntrega.get(id);
       String categoria = madeira ? "madeira" : "comida";
       Block bau = this.p.estoqueBau.destino(reino, categoria, mob.getLocation());
-      if (bau != null && (inicio == null || agora - inicio < 15000L)) {
+      // Uma carga de lenhador da hut continua com o cidadão até alcançar um depósito.
+      boolean entregaFisica = madeira && this.p.huts != null
+         && this.p.huts.posto(reino, mob, br.reinos.colonia.Hut.Tipo.LENHADOR) != null;
+      if (entregaFisica && bau == null) return;
+      if (bau != null && (entregaFisica || inicio == null || agora - inicio < 15000L)) {
          Location destino = bau.getLocation();
          Location centro = destino.clone().add(0.5, 0, 0.5);
          if (mob.getLocation().distanceSquared(centro) > 4.0 || !acessoAoAlvo(mob.getEyeLocation(), destino)) {
@@ -1612,6 +1616,7 @@ public final class Trabalho implements Listener {
          }
       }
 
+      if (entregaFisica && !this.p.estoqueBau.temEspaco(reino, categoria, bau)) return;
       if (this.orcamentoEntregas <= 0) {
          return;
       }

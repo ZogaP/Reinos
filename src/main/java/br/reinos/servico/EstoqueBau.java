@@ -122,6 +122,12 @@ public final class EstoqueBau implements Listener {
       return new ResumoArmazem(depositos, livres, slots);
    }
 
+   boolean temEspaco(Dados.Reino reino, String categoria, Block destino) {
+      ItemStack item = new ItemStack(materialDaCategoria(categoria));
+      return this.paraCategoria(reino, categoria).stream().anyMatch(d -> d.entrada().equals(destino)
+         && InventariosArmazem.capacidade(d.inventario(), item) > 0);
+   }
+
    public Block destino(Dados.Reino r, String categoria, Location local) {
       Material material = materialDaCategoria(categoria);
       if (material == null) {

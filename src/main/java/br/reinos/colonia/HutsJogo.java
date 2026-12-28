@@ -76,7 +76,7 @@ public final class HutsJogo {
         try {
             ArquivoHuts.salvar(plugin.getDataFolder().toPath().resolve("huts.yml"), copia);
         } catch (IOException erro) {
-            plugin.getLogger().severe("Falha ao salvar huts.yml: " + erro);
+            plugin.getLogger().severe("Falha ao salvar huts.yml: " + erro.getMessage());
             throw new IllegalStateException("Não foi possível salvar a construção.", erro);
         }
         registro.registrar(novo);

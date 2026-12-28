@@ -99,13 +99,19 @@ public final class MenuHuts implements Listener {
         p.closeInventory();
         selecoes.put(p.getUniqueId(), s);
         avisar(p, instrucao);
-        p.sendMessage("Use a mão vazia. Agache e clique em um bloco para cancelar.");
+        p.sendMessage("Use a mão vazia. Agache para cancelar.");
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (selecoes.get(p.getUniqueId()) == s) {
                 selecoes.remove(p.getUniqueId());
                 avisar(p, "Seleção expirada. Volte ao atril.");
             }
         }, 2400L);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void cancelar(PlayerToggleSneakEvent e) {
+        if (e.isSneaking() && selecoes.remove(e.getPlayer().getUniqueId()) != null)
+            avisar(e.getPlayer(), "Seleção cancelada.");
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -199,7 +205,7 @@ public final class MenuHuts implements Listener {
         Tela t = new Tela(p, r, nome(tipo) + " • Área", 3);
         t.botao(11, Material.LIME_CONCRETE, "Confirmar construção", () -> {
             Hut h = jogo.registrar(p, r, b, tipo, a);
-            avisar(p, nome(tipo) + " registrado no atril.");
+            avisar(p, "Construção registrada no atril.");
             painel(p, r, h);
         }, dimensoes(a), "De " + a.minX() + ", " + a.minY() + ", " + a.minZ(),
             "Até " + a.maxX() + ", " + a.maxY() + ", " + a.maxZ(), "Preserva os blocos existentes.");

@@ -50,3 +50,37 @@ Pranchas `08-autorizacoes` e `11-historico`, com os ícones `chave`, `entrada` e
 | Movimentações, por página | hora, autor (jogador ou cidadão), item exato, quantidade, entrada ou saída, depósito |
 
 O registro deve ser gravado junto da baixa. Se a tela montar o histórico por conta própria, ele vai divergir do saldo.
+
+## A07: cidadãos e residências
+
+Duas telas novas no painel de construções, atrás da mesma chave (`interface.painel-huts`, desligada). Só consulta: não vinculam, não cobram e não movem ninguém.
+
+| Tela | Como chegar | O que mostra | De onde lê |
+| --- | --- | --- | --- |
+| Cidadãos | Ícone de população | Nome, ofício e posto de quem está na vila. Clicar em quem tem posto abre a construção | `Vida`, `RegistroHuts` |
+| Residências | Cidadãos, ou o detalhe de uma residência | Camas prontas, moradores, limite do nível, cada motivo de recusa com o conserto | `Evolucao.resumoMoradias` do PR #62 |
+
+O detalhe da construção passou a mostrar o nome dos trabalhadores no lugar do número. Quem está longe continua como "Cidadão #n", porque o nome fica no morador e não no cadastro.
+
+Depende do PR #62. Entra depois dele.
+
+## A08: estoque, produção, histórico e permissões
+
+Quatro telas de consulta no mesmo painel e na mesma chave (`interface.painel-huts`, desligada).
+
+| Tela | Como chegar | O que mostra |
+| --- | --- | --- |
+| Estoque | Barril na linha de baixo | Cada material, separando o que está nos baús do que espera espaço; espaço livre nos armazéns |
+| Produção | Ícone do tesouro | Quanto rende por hora, quanto fica com a vila e com os cidadãos, quanto falta recolher e onde cada atividade trabalha |
+| Histórico | Aba na linha de baixo | A crônica do reino, do fato mais novo para o mais antigo, com ícone por assunto |
+| Permissões | Ícone do nível | O que soberano, membro e aliado podem fazer hoje, e a lista de membros |
+
+As quatro têm as mesmas abas na linha de baixo.
+
+- **Produção não produz.** Abrir a tela só projeta a conta. Um teste compara o resultado com o que `/reino recolher` traria.
+- **Permissões não mudaram.** A tela mostra as regras atuais. Hoje qualquer membro retira do estoque, sem limite e sem registro. A proposta de mudança continua em `A06_PERMISSOES_ESTOQUE.md`, à espera de decisão.
+- **Histórico** usa a crônica que já existe, que guarda os anúncios do servidor com o nome do reino. Entrada e retirada de material ainda não são registradas.
+- O atalho do estoque abria direto a tela de administração. Ela continua a um clique, em "Administrar".
+
+![Telas da A08](../arte/renaissance/A08/menus/previa.png)
+_Montagem com os ícones e textos do código. Não é captura do Minecraft._

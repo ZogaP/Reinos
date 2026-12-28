@@ -52,6 +52,49 @@ class PackTest {
     }
 
     @Test
+    void cadaConstrucaoTemMarcadorNosCincoNiveis() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
+            var area = br.reinos.colonia.Area.entre(0, 0, 0, 4, 4, 4);
+            for (var tipo : br.reinos.colonia.Hut.Tipo.values()) for (int nivel = 1; nivel <= 5; nivel++) {
+                var hut = new br.reinos.colonia.Hut("h", "r", "m", tipo, 1, 1, 1, nivel, area, List.of(), List.of());
+                String m = br.reinos.colonia.SimbolosHuts.modelo(hut);
+                assertTrue(ler(z, "assets/reinos/items/" + m + ".json").contains("reinos:item/" + m + "\""), m);
+                ler(z, "assets/reinos/models/item/" + m + ".json");
+                assertNotNull(ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/item/" + m + ".png"))), m);
+            }
+            // Contrato com os marcadores fabricáveis (PR #61). Atril sem marca continua com o modelo do jogo.
+            String atril = ler(z, "assets/minecraft/items/lectern.json");
+            for (var tipo : br.reinos.colonia.Hut.Tipo.values()) assertTrue(atril.contains("\"reinos:marcador_" + tipo.name().toLowerCase(Locale.ROOT) + "\""), tipo.name());
+            assertTrue(atril.contains("minecraft:block/lectern"), "atril comum");
+            // Postos da A08: arte pronta antes de Hut.Tipo ter estes valores.
+            for (String posto : List.of("agricultor", "minerador", "ferreiro")) {
+                assertTrue(atril.contains("\"reinos:marcador_" + posto + "\""), posto);
+                for (int nivel = 1; nivel <= 5; nivel++) {
+                    String m = "huts/hut_" + posto + "_" + nivel;
+                    assertTrue(ler(z, "assets/reinos/items/" + m + ".json").contains("reinos:item/" + m + "\""), m);
+                    assertNotNull(ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/item/" + m + ".png"))), m);
+                }
+            }
+        }
+    }
+
+    @Test
+    void equipamentosDeOficioProntosParaUso() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
+            for (String n : List.of("caixa_carga", "saco_carga", "vara_pesca", "sambura", "trolha", "prancheta", "concha", "cajado_pastor")) {
+                assertTrue(ler(z, "assets/reinos/items/oficios/" + n + ".json").contains("reinos:item/oficios/" + n + "\""), n);
+                assertTrue(ler(z, "assets/reinos/models/item/oficios/" + n + ".json").contains("thirdperson_righthand"), n);
+                assertNotNull(ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/item/oficios/" + n + ".png"))), n);
+            }
+            for (String k : List.of("mochila_vazia", "mochila_cheia", "cinto_obra", "insignia_aprendiz", "insignia_oficial", "insignia_mestre")) {
+                assertTrue(ler(z, "assets/reinos/equipment/" + k + ".json").contains("reinos:" + k + "\""), k);
+                BufferedImage im = ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/entity/equipment/humanoid/" + k + ".png")));
+                assertEquals("64x32", im.getWidth() + "x" + im.getHeight(), k);
+            }
+        }
+    }
+
+    @Test
     void cadaAcessorioTemModeloTexturaENome() throws Exception {
         try (ZipFile z = new ZipFile(PACK.toFile())) {
             String pt = ler(z, "assets/reinos/lang/pt_br.json"), en = ler(z, "assets/reinos/lang/en_us.json");

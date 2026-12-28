@@ -183,6 +183,19 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         registro.registrar(new Hut(id, ID, mundo.getName(), tipo, x, 64, 520, nivel, Area.entre(x, 64, 520, x + 2, 70, 522), equipe, baus));
     }
 
+    private void cidadao(int indice, String nome, String oficio) {
+        mundo.spawn(bloco(6 + indice, 1, 6).getLocation(), org.bukkit.entity.Villager.class, v -> {
+            v.setAI(false);
+            v.setGravity(false);
+            v.customName(Component.text(nome));
+            var pdc = v.getPersistentDataContainer();
+            pdc.set(new NamespacedKey(plugin, "reino"), org.bukkit.persistence.PersistentDataType.STRING, ID);
+            pdc.set(new NamespacedKey(plugin, "papel"), org.bukkit.persistence.PersistentDataType.STRING, "cidadao");
+            pdc.set(plugin.vida.kIndice, org.bukkit.persistence.PersistentDataType.INTEGER, indice);
+            pdc.set(new NamespacedKey(plugin, "profissao"), org.bukkit.persistence.PersistentDataType.STRING, oficio);
+        });
+    }
+
     private void primeira() {
         passos.add(() -> {
             dono.reino("hut", "painel");
@@ -205,8 +218,8 @@ public final class PainelHutsHomologacao extends JavaPlugin {
             String antes = retrato();
             ItemStack icone = dono.tela.getItem(18).clone();
             for (ClickType tipo : ClickType.values())
-                for (int slot : new int[]{0, 5, 18, 53, 60}) {
-                    if (tipo == ClickType.LEFT || tipo == ClickType.RIGHT) { if (slot != 0 && slot != 5 && slot != 60) continue; }
+                for (int slot : new int[]{0, 2, 18, 53, 60}) {
+                    if (tipo == ClickType.LEFT || tipo == ClickType.RIGHT) { if (slot != 0 && slot != 2 && slot != 60) continue; }
                     exigir(dono.clique(slot, tipo), "não cancelou " + tipo + " no slot " + slot);
                 }
             for (Set<Integer> slots : List.of(Set.of(0, 1, 18), Set.of(60, 61))) {
@@ -296,11 +309,82 @@ public final class PainelHutsHomologacao extends JavaPlugin {
             reino.nivel = 2;
             ok("melhoria pelo servico relida e arte so com o pack certo");
         });
+        // Cidadãos e residências: três moradores de verdade, um deles com posto.
+        passos.add(() -> {
+            for (int i = 0; i < 3; i++) cidadao(i, new String[]{"Bruna · Lenhador", "Caio · Fazendeiro", "Davi · Minerador"}[i], new String[]{"LENHADOR", "FAZENDEIRO", "MINERADOR"}[i]);
+            hut("hut-posto", Hut.Tipo.LENHADOR, 40, 2, List.of(0), List.of());
+            membro.reino("hut", "painel");
+            membro.clicar(3);
+        });
+        passos.add(() -> {
+            exigir(membro.item(4).equals("Na vila agora: 3") && membro.item(9).equals("Bruna") && membro.item(11).equals("Davi") && membro.item(12).isEmpty(),
+                "cidadãos: " + membro.item(4) + "|" + membro.item(9) + "|" + membro.item(11) + "|" + membro.item(12));
+            exigir(membro.lore(9).equals("Ofício: Lenhador~Posto: Lenhador · Nível 2~Número 0. Clique para ver o posto."), "posto: " + membro.lore(9));
+            exigir(membro.lore(10).contains("Sem posto fixo") && membro.lore(11).startsWith("Ofício: Minerador"), "sem posto: " + membro.lore(10) + "|" + membro.lore(11));
+            despejar("cidadaos", membro.tela);
+            membro.clicar(9);
+        });
+        passos.add(() -> {
+            exigir(membro.item(13).equals("Lenhador · Nível 2 de 5") && membro.lore(38).equals("Cidadãos: Bruna"), "posto aberto: " + membro.item(13) + membro.lore(38));
+            membro.clicar(45);
+        });
+        passos.add(() -> membro.clicar(3));
+        passos.add(() -> membro.clicar(47));
+        passos.add(() -> {
+            exigir(membro.item(11).startsWith("Camas prontas: ") && membro.item(13).equals("Moradores: 3 de 6") && membro.item(15).equals("Residências registradas: 30"),
+                "residências: " + membro.item(11) + "|" + membro.item(13) + "|" + membro.item(15));
+            String antes = retrato();
+            for (int slot : new int[]{11, 13}) membro.clicar(slot);
+            exigir(antes.equals(retrato()), "a tela de residências mudou algo");
+            despejar("residencias", membro.tela);
+            plugin.vida.entidades(reino, "cidadao").forEach(org.bukkit.entity.Entity::remove);
+            registro.apagar("hut-posto");
+            ok("cidadaos com posto e residencias, so consulta");
+        });
         passos.add(() -> { membro.reino("hut", "painel"); membro.clicar(46); });
+        passos.add(() -> {
+            exigir(membro.item(4).isEmpty() && membro.item(3).startsWith("Armazéns: 1") && membro.item(14).startsWith("Madeira: ") && membro.lore(14).contains("Nos baús ao alcance: "), "estoque: " + membro.item(3) + "|" + membro.item(14) + "|" + membro.lore(14));
+            despejar("estoque", membro.tela);
+            membro.clicar(40);
+        });
         passos.add(() -> {
             exigir(membro.item(9).contains("•") && membro.item(20).isEmpty() && membro.item(24).isEmpty(), "estoque do membro: " + membro.item(9) + membro.item(20));
             membro.tela = null;
-            ok("atalho do estoque abre sem botoes de soberano para o membro");
+            ok("estoque novo e atalho sem botoes de soberano para o membro");
+            membro.reino("hut", "painel");
+            membro.clicar(5);
+        });
+        passos.add(() -> {
+            exigir(membro.item(4).startsWith("Lealdade: ") && membro.item(6).startsWith("Cota da vila: ") && membro.item(9).contains(" por hora") && membro.lore(9).contains("A recolher: ") && membro.item(28).startsWith("Lenhador"), "produção: " + membro.item(9) + "|" + membro.lore(9) + "|" + membro.item(28));
+            despejar("producao", membro.tela);
+            String antes = reino.producao + "|" + reino.reservaCidadaos + "|" + reino.ultimaProducao;
+            for (int s : new int[]{4, 6, 9, 22, 28}) membro.clicar(s);
+            exigir(antes.equals(reino.producao + "|" + reino.reservaCidadaos + "|" + reino.ultimaProducao), "a tela produziu ou recolheu");
+            for (int i = 0; i < 40; i++) plugin.eventos.registrar(reino, System.currentTimeMillis(), i == 39 ? "Vila da Sonda declarou guerra a Valdoria!" : "Fato número " + i + " de Vila da Sonda.");
+            membro.clicar(48);
+        });
+        passos.add(() -> {
+            exigir(membro.item(4).equals("Fatos: 41") && membro.lore(9).contains("declarou guerra") && membro.item(35).length() > 0 && !membro.item(42).isEmpty() && membro.item(38).isEmpty(), "histórico: " + membro.item(4) + "|" + membro.lore(9));
+            despejar("historico", membro.tela);
+            membro.clicar(42);
+        });
+        passos.add(() -> {
+            exigir(membro.item(40).equals("Página 2 de 2") && membro.item(42).isEmpty() && !membro.item(38).isEmpty(), "página do histórico: " + membro.item(40));
+            membro.clicar(49);
+        });
+        passos.add(() -> {
+            exigir(membro.item(4).equals("Você é membro") && membro.lore(12).startsWith("Você pode.") && membro.lore(14).startsWith("Você não pode.") && membro.item(27).equals("SondaDono") && membro.lore(27).equals("Soberano"), "permissões: " + membro.lore(12) + "|" + membro.lore(14) + "|" + membro.item(27));
+            despejar("permissoes", membro.tela);
+            exigir(membro.item(28).equals("SondaMembro"), "membros: " + membro.item(28));
+            dono.reino("hut", "painel");
+            dono.clicar(1);
+            membro.clicar(45);
+        });
+        passos.add(() -> {
+            exigir(dono.item(4).equals("Você é o soberano") && dono.lore(14).startsWith("Você pode.") && membro.item(49).startsWith("Página 1"), "soberano: " + dono.item(4) + dono.lore(14) + membro.item(49));
+            dono.tela = null;
+            membro.tela = null;
+            ok("producao, historico e permissoes, so consulta");
         });
         passos.add(() -> {
             plugin.armazem.salvar();

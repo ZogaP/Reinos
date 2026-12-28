@@ -33,6 +33,10 @@ public final class AtualizacaoHomologacao extends JavaPlugin {
 
     @Override public void onEnable() {
         Bukkit.getWorlds().getFirst().getChunkAt(32, 32).addPluginChunkTicket(this);
+        // O mundo de teste não tem casas nem expediente.
+        var config = JavaPlugin.getPlugin(ReinosPlugin.class).getConfig();
+        config.set("cidadaos.exigir-casa", false);
+        config.set("cidadaos.rotina", "desligada");
         Bukkit.getScheduler().runTaskLater(this, () -> passo(this::preparar), 40);
         Bukkit.getScheduler().runTaskLater(this, () -> passo(this::conferir), 260);
     }

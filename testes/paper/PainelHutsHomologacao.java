@@ -343,9 +343,45 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         });
         passos.add(() -> { membro.reino("hut", "painel"); membro.clicar(46); });
         passos.add(() -> {
+            exigir(membro.item(4).isEmpty() && membro.item(3).startsWith("Armazéns: 1") && membro.item(14).startsWith("Madeira: ") && membro.lore(14).contains("Nos baús ao alcance: "), "estoque: " + membro.item(3) + "|" + membro.item(14) + "|" + membro.lore(14));
+            despejar("estoque", membro.tela);
+            membro.clicar(40);
+        });
+        passos.add(() -> {
             exigir(membro.item(9).contains("•") && membro.item(20).isEmpty() && membro.item(24).isEmpty(), "estoque do membro: " + membro.item(9) + membro.item(20));
             membro.tela = null;
-            ok("atalho do estoque abre sem botoes de soberano para o membro");
+            ok("estoque novo e atalho sem botoes de soberano para o membro");
+            membro.reino("hut", "painel");
+            membro.clicar(5);
+        });
+        passos.add(() -> {
+            exigir(membro.item(4).startsWith("Lealdade: ") && membro.item(6).startsWith("Cota da vila: ") && membro.item(9).contains(" por hora") && membro.lore(9).contains("A recolher: ") && membro.item(28).startsWith("Lenhador"), "produção: " + membro.item(9) + "|" + membro.lore(9) + "|" + membro.item(28));
+            String antes = reino.producao + "|" + reino.reservaCidadaos + "|" + reino.ultimaProducao;
+            for (int s : new int[]{4, 6, 9, 22, 28}) membro.clicar(s);
+            exigir(antes.equals(reino.producao + "|" + reino.reservaCidadaos + "|" + reino.ultimaProducao), "a tela produziu ou recolheu");
+            for (int i = 0; i < 40; i++) plugin.eventos.registrar(reino, System.currentTimeMillis(), i == 39 ? "Vila da Sonda declarou guerra a Valdoria!" : "Fato número " + i + " de Vila da Sonda.");
+            membro.clicar(48);
+        });
+        passos.add(() -> {
+            exigir(membro.item(4).equals("Fatos: 41") && membro.lore(9).contains("guerra a Valdoria") && membro.item(35).length() > 0 && !membro.item(42).isEmpty() && membro.item(38).isEmpty(), "histórico: " + membro.item(4) + "|" + membro.lore(9));
+            membro.clicar(42);
+        });
+        passos.add(() -> {
+            exigir(membro.item(40).equals("Página 2 de 2") && membro.item(42).isEmpty() && !membro.item(38).isEmpty(), "página do histórico: " + membro.item(40));
+            membro.clicar(49);
+        });
+        passos.add(() -> {
+            exigir(membro.item(4).equals("Você é membro") && membro.lore(12).startsWith("Você pode.") && membro.lore(14).startsWith("Você não pode.") && membro.item(27).equals("SondaDono") && membro.lore(27).equals("Soberano"), "permissões: " + membro.lore(12) + "|" + membro.lore(14) + "|" + membro.item(27));
+            exigir(membro.item(28).equals("SondaMembro"), "membros: " + membro.item(28));
+            dono.reino("hut", "painel");
+            dono.clicar(1);
+            membro.clicar(45);
+        });
+        passos.add(() -> {
+            exigir(dono.item(4).equals("Você é o soberano") && dono.lore(14).startsWith("Você pode.") && membro.item(49).startsWith("Página 1"), "soberano: " + dono.item(4) + dono.lore(14) + membro.item(49));
+            dono.tela = null;
+            membro.tela = null;
+            ok("producao, historico e permissoes, so consulta");
         });
         passos.add(() -> {
             plugin.armazem.salvar();

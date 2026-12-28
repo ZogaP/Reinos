@@ -80,6 +80,7 @@ def exibicao(m, uso=None):
             if uso == 'carregando': r = [0, 90, 145] if modo == 'tp' else [0, 90, 25]
             if uso == 'carregando' and modo == 'fp': r, h = _carga_1p(g, s)
             if m.meta.get('virada') in (True, modo): r = [r[0], r[1] + 180, -r[2]]  # meia-volta em torno do cabo: o fio olha para baixo, como nos machados do jogo
+            if modo == 'fp': r[2] += m.meta.get('inclina1', 0)  # lâmina curva virada: inclina para a frente, senão a ponta sai da tela
             nome = {'tp': 'thirdperson', 'fp': 'firstperson'}[modo]
             d[nome + '_righthand'] = _pose(r, s, g, h)
             l = [r[0], -r[1], -r[2]]

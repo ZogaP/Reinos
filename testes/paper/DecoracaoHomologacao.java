@@ -32,7 +32,7 @@ public final class DecoracaoHomologacao extends JavaPlugin {
             float[] giros = {0, 90, 180, 270};
             for (int i = 0; i < ids.size(); i++) {
                 ItemStack it = (ItemStack)criar.invoke(itens, ids.get(i), 1);
-                exigir(it.getData(DataComponentTypes.ITEM_MODEL).asString().equals("reinos_mundo:" + ids.get(i)), "item " + ids.get(i));
+                exigir(it.getType() == Material.PAPER && texto(it).equals("reinos_mundo:" + ids.get(i)) && !it.isDataOverridden(DataComponentTypes.ITEM_MODEL), "item " + ids.get(i));
                 receita(w, itens, catalogo, ids.get(i));
                 if (!segunda) colocar.invoke(moveis, w.getBlockAt(2 + i * 4, 120, 8), ids.get(i), todos.get(ids.get(i)), giros[i % 4]);
             }
@@ -58,6 +58,38 @@ public final class DecoracaoHomologacao extends JavaPlugin {
         exigir(pista.stream().anyMatch(k -> k.getKey().equals(id)), id + " não aparece no livro com " + r.get("descoberta"));
     }
 
+    private static String texto(ItemStack it) {
+        var d = it.getData(DataComponentTypes.CUSTOM_MODEL_DATA);
+        return d == null || d.strings().isEmpty() ? "" : d.strings().getFirst();
+    }
+
+    /** Peça e item feitos antes desta versão ganham a reserva; com o pack de outra versão, tudo volta ao formato que ele entende. */
+    private void antigos(World w, String id) throws Exception {
+        var plugin = (JavaPlugin)Bukkit.getPluginManager().getPlugin("ReinosMundo");
+        Object itens = plugin.getClass().getField("itens").get(plugin), moveis = plugin.getClass().getField("moveis").get(plugin);
+        Method criar = itens.getClass().getMethod("criar", String.class, int.class);
+        Method atualizar = itens.getClass().getDeclaredMethod("atualizar", ItemStack.class);
+        atualizar.setAccessible(true);
+        ItemStack novo = (ItemStack)criar.invoke(itens, id, 3);
+        plugin.getConfig().set("pack.url", "http://localhost/outro.zip");
+        plugin.getConfig().set("pack.sha1", "0000");
+        ItemStack antigo = (ItemStack)criar.invoke(itens, id, 3);
+        exigir(texto(antigo).isEmpty() && antigo.getData(DataComponentTypes.ITEM_MODEL).asString().equals("reinos_mundo:" + id), "pack de outra versão: " + antigo);
+        plugin.getConfig().set("pack.url", "");
+        plugin.getConfig().set("pack.sha1", "");
+        exigir((boolean)atualizar.invoke(itens, antigo) && antigo.equals(novo) && !(boolean)atualizar.invoke(itens, antigo), "item antigo não virou o novo");
+        ItemStack comum = new ItemStack(Material.PAPER);
+        exigir(!(boolean)atualizar.invoke(itens, comum) && comum.equals(new ItemStack(Material.PAPER)), "papel comum mudou");
+        Block b = w.getBlockAt(2, 120, 8);
+        var d = w.getNearbyEntities(b.getLocation().add(.5, .5, .5), .9, .9, .9).stream().filter(ItemDisplay.class::isInstance).map(ItemDisplay.class::cast).findFirst().orElseThrow();
+        ItemStack certo = d.getItemStack(), velho = new ItemStack(Material.PAPER);
+        velho.setData(DataComponentTypes.ITEM_MODEL, net.kyori.adventure.key.Key.key("reinos_mundo", "movel/" + id));
+        d.setItemStack(velho);
+        moveis.getClass().getMethod("varrerMundos").invoke(moveis);
+        exigir(d.getItemStack().equals(certo), "peça antiga no mundo não ganhou reserva");
+        getLogger().info("DECORACAO RESERVA itens e peças antigas atualizados");
+    }
+
     private static Material material(String nome) {
         if (!nome.startsWith("#")) return Material.valueOf(nome);
         return Bukkit.getTag(Tag.REGISTRY_ITEMS, NamespacedKey.minecraft(nome.substring(1).toLowerCase()), Material.class).getValues().stream().sorted().skip(1).findFirst().orElseThrow();
@@ -70,10 +102,12 @@ public final class DecoracaoHomologacao extends JavaPlugin {
                 var perto = w.getNearbyEntities(b.getLocation().add(.5, .5, .5), .9, .9, .9);
                 var d = perto.stream().filter(ItemDisplay.class::isInstance).map(ItemDisplay.class::cast).toList();
                 exigir(d.size() == 1 && perto.stream().filter(Interaction.class::isInstance).count() == 1, ids.get(i) + " com " + perto.size() + " entidades");
-                exigir(d.getFirst().getItemStack().getData(DataComponentTypes.ITEM_MODEL).asString().equals("reinos_mundo:movel/" + ids.get(i)), "modelo de " + ids.get(i));
+                ItemStack visto = d.getFirst().getItemStack();
+                exigir(texto(visto).equals("reinos_mundo:movel/" + ids.get(i)) && visto.getType() != Material.PAPER && !visto.isDataOverridden(DataComponentTypes.ITEM_MODEL), "modelo de " + ids.get(i) + ": " + visto);
                 float dif = Math.abs(d.getFirst().getYaw() - giros[i % 4]) % 360;
                 exigir(Math.min(dif, 360 - dif) < 1, "giro de " + ids.get(i) + ": " + d.getFirst().getYaw());
             }
+            if (!segunda) antigos(w, ids.getFirst());
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "mundo verificar");
             getLogger().info("DECORACAO PASS " + (segunda ? "reinicio" : "novo") + " " + ids.stream().map(s -> s.split("_")[0]).collect(Collectors.groupingBy(s -> s, TreeMap::new, Collectors.counting())));
             w.save();

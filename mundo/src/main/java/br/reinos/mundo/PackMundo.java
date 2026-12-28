@@ -36,7 +36,19 @@ public final class PackMundo implements Listener {
     /** Jogadores que já estão com o nosso pack carregado (evita reenviar em laço). */
     private final java.util.Set<UUID> carregado = new java.util.HashSet<>();
 
-    public PackMundo(MundoPlugin p) { this.p = p; }
+    public PackMundo(MundoPlugin p) {
+        this.p = p;
+        try (InputStream in = p.getResource("mundo-pack.zip")) {
+            pack = Objects.requireNonNull(in).readAllBytes();
+            sha1 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(pack));
+        } catch (Exception e) {
+            pack = null;
+            p.getLogger().warning("Pack do REINOS Mundo não encontrado no .jar: " + e.getMessage());
+        }
+    }
+
+    /** O jogador recebe o pack que veio neste JAR? Com pack.url de outra versão, os visuais novos não existem para ele. */
+    public boolean doJar() { return pack != null && (!externo() || sha1.equalsIgnoreCase(sha1())); }
 
     public String sha1() { return externo() ? p.getConfig().getString("pack.sha1", "") : sha1; }
     public UUID id() { return id; }
@@ -45,13 +57,8 @@ public final class PackMundo implements Listener {
     public int tamanhoKb() { return pack == null ? 0 : pack.length / 1024; }
 
     public void iniciar() {
-        try (InputStream in = p.getResource("mundo-pack.zip")) {
-            pack = Objects.requireNonNull(in).readAllBytes();
-            sha1 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(pack));
-        } catch (Exception e) {
-            p.getLogger().warning("Pack do REINOS Mundo não encontrado no .jar: " + e.getMessage());
-            return;
-        }
+        if (pack == null) return;
+        if (!doJar()) p.getLogger().warning("O pack em pack.url não é o deste JAR (SHA-1 esperado " + sha1 + "). Móveis ficam com a aparência antiga.");
         id = UUID.nameUUIDFromBytes(("reinos_mundo:" + sha1()).getBytes());
         if (externo()) return;
         // 1) tenta o servidor de pack do REINOS (uma porta só para os amigos abrirem)

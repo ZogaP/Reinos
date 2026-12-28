@@ -3815,7 +3815,8 @@
         "pote",
         "#d8ff7a",
         "#e8f4ff"
-      ]
+      ],
+      "reserva": "LANTERN"
     },
     "varinha_faiscas": {
       "nome": "Varinha de Faíscas",
@@ -4092,7 +4093,8 @@
         "cadeira",
         "#b58a55",
         "#8b5a2b"
-      ]
+      ],
+      "reserva": "OAK_STAIRS"
     },
     "banco": {
       "nome": "Banco de Taverna",
@@ -4104,7 +4106,8 @@
         "banco",
         "#8b5a2b",
         "#5c3d22"
-      ]
+      ],
+      "reserva": "OAK_SLAB"
     },
     "mesa": {
       "nome": "Mesa",
@@ -4115,7 +4118,8 @@
         "mesa",
         "#b58a55",
         "#5c3d22"
-      ]
+      ],
+      "reserva": "OAK_PLANKS"
     },
     "barril_taverna": {
       "nome": "Barril de Taverna",
@@ -4126,7 +4130,8 @@
         "barril",
         "#8b5a2b",
         "#4a4a4a"
-      ]
+      ],
+      "reserva": "BARREL"
     },
     "lustre": {
       "nome": "Lustre de Velas",
@@ -4139,7 +4144,8 @@
         "lustre",
         "#4a4a4a",
         "#ffcf4a"
-      ]
+      ],
+      "reserva": "IRON_CHAIN"
     },
     "cristal_azul": {
       "nome": "Cristal Luminoso Azul",
@@ -4151,7 +4157,8 @@
         "cristal",
         "#5fd3ff",
         "#d8f6ff"
-      ]
+      ],
+      "reserva": "AMETHYST_CLUSTER"
     },
     "cristal_rosa": {
       "nome": "Cristal Luminoso Rosa",
@@ -4163,7 +4170,8 @@
         "cristal",
         "#ff7ad9",
         "#ffe0f6"
-      ]
+      ],
+      "reserva": "AMETHYST_CLUSTER"
     },
     "cristal_verde": {
       "nome": "Cristal Luminoso Verde",
@@ -4175,7 +4183,8 @@
         "cristal",
         "#6dff8f",
         "#e0ffe8"
-      ]
+      ],
+      "reserva": "AMETHYST_CLUSTER"
     },
     "runa_impulso": {
       "nome": "Runa de Impulso",
@@ -4188,7 +4197,8 @@
         "runa",
         "#3a3f52",
         "#7fe9ff"
-      ]
+      ],
+      "reserva": "POLISHED_ANDESITE_SLAB"
     },
     "runa_salto": {
       "nome": "Runa de Salto",
@@ -4201,7 +4211,8 @@
         "runa",
         "#3a3f52",
         "#ffd27f"
-      ]
+      ],
+      "reserva": "POLISHED_ANDESITE_SLAB"
     },
     "pena_fenix": {
       "nome": "Pena de Fênix",
@@ -4233,7 +4244,8 @@
         "cristal",
         "#dff4ff",
         "#9fe8ff"
-      ]
+      ],
+      "reserva": "LILY_OF_THE_VALLEY"
     },
     "capuz_sombrio": {
       "nome": "Capuz das Sombras",
@@ -4636,7 +4648,8 @@
       "tipo": "movel",
       "base": "DARK_OAK_PLANKS",
       "modelo": "caixao_vampiro",
-      "descricao": "Decoração 3D · Vampiro"
+      "descricao": "Decoração 3D · Vampiro",
+      "reserva": "DARK_OAK_PLANKS"
     },
     "candelabro_gotico": {
       "nome": "Candelabro Gótico",
@@ -4644,7 +4657,8 @@
       "base": "IRON_INGOT",
       "modelo": "candelabro_gotico",
       "luz": 14,
-      "descricao": "Decoração 3D · Vampiro · luz 14"
+      "descricao": "Decoração 3D · Vampiro · luz 14",
+      "reserva": "CANDLE"
     },
     "trono_gotico": {
       "nome": "Trono Gótico Vampírico",
@@ -4652,14 +4666,16 @@
       "base": "DARK_OAK_STAIRS",
       "modelo": "trono_gotico",
       "sentar": 0.5,
-      "descricao": "Decoração 3D · Vampiro (sentável)"
+      "descricao": "Decoração 3D · Vampiro (sentável)",
+      "reserva": "DARK_OAK_STAIRS"
     },
     "estandarte_real": {
       "nome": "Brasão Real de Pedestal",
       "tipo": "movel",
       "base": "GOLD_INGOT",
       "modelo": "estandarte_real",
-      "descricao": "Decoração 3D · Humano"
+      "descricao": "Decoração 3D · Humano",
+      "reserva": "BLUE_BANNER"
     },
     "forja_ana": {
       "nome": "Braseiro Rúnico Anão",
@@ -4667,7 +4683,8 @@
       "base": "IRON_BLOCK",
       "modelo": "forja_ana",
       "luz": 14,
-      "descricao": "Decoração 3D · Anão · luz 14"
+      "descricao": "Decoração 3D · Anão · luz 14",
+      "reserva": "ANVIL"
     },
     "relogio_gnomico": {
       "nome": "Relógio Mecânico Gnômico",
@@ -4675,14 +4692,16 @@
       "base": "COPPER_INGOT",
       "modelo": "relogio_gnomico",
       "luz": 8,
-      "descricao": "Decoração 3D · Gnomo · luz 8"
+      "descricao": "Decoração 3D · Gnomo · luz 8",
+      "reserva": "COPPER_BLOCK"
     },
     "harpa_elfica": {
       "nome": "Harpa Élfica Dourada",
       "tipo": "movel",
       "base": "GOLD_INGOT",
       "modelo": "harpa_elfica",
-      "descricao": "Decoração 3D · Elfo"
+      "descricao": "Decoração 3D · Elfo",
+      "reserva": "JUKEBOX"
     },
     "braseiro_umbral": {
       "nome": "Braseiro Umbral",
@@ -4690,7 +4709,8 @@
       "base": "OBSIDIAN",
       "modelo": "braseiro_umbral",
       "luz": 13,
-      "descricao": "Decoração 3D · Elfo Sombrio · luz 13"
+      "descricao": "Decoração 3D · Elfo Sombrio · luz 13",
+      "reserva": "SOUL_CAMPFIRE"
     },
     "bau_tesouro_goblin": {
       "nome": "Pilha de Tesouro Goblin",
@@ -4698,14 +4718,16 @@
       "base": "GOLD_INGOT",
       "modelo": "bau_tesouro_goblin",
       "luz": 6,
-      "descricao": "Decoração 3D · Goblin · luz 6"
+      "descricao": "Decoração 3D · Goblin · luz 6",
+      "reserva": "BARREL"
     },
     "totem_guerra_orc": {
       "nome": "Totem de Guerra Orc",
       "tipo": "movel",
       "base": "DARK_OAK_LOG",
       "modelo": "totem_guerra_orc",
-      "descricao": "Decoração 3D · Orc"
+      "descricao": "Decoração 3D · Orc",
+      "reserva": "DARK_OAK_LOG"
     },
     "pedra_runica_gigante": {
       "nome": "Monólito dos Gigantes",
@@ -4713,7 +4735,8 @@
       "base": "SMOOTH_STONE",
       "modelo": "pedra_runica_gigante",
       "luz": 10,
-      "descricao": "Decoração 3D · Meio-Gigante · luz 10"
+      "descricao": "Decoração 3D · Meio-Gigante · luz 10",
+      "reserva": "SMOOTH_STONE"
     },
     "altar_chama_dragao": {
       "nome": "Pedestal de Chama Dracônica",
@@ -4721,7 +4744,8 @@
       "base": "BASALT",
       "modelo": "altar_chama_dragao",
       "luz": 15,
-      "descricao": "Decoração 3D · Draconiano · luz 15"
+      "descricao": "Decoração 3D · Draconiano · luz 15",
+      "reserva": "BASALT"
     },
     "lapide_cripta": {
       "nome": "Lápide de Cripta",
@@ -4729,7 +4753,8 @@
       "base": "COBBLESTONE",
       "modelo": "lapide_cripta",
       "luz": 8,
-      "descricao": "Decoração 3D · Morto-vivo · luz 8"
+      "descricao": "Decoração 3D · Morto-vivo · luz 8",
+      "reserva": "COBBLESTONE_WALL"
     },
     "concha_atlante": {
       "nome": "Concha Pérola Atlante",
@@ -4737,7 +4762,8 @@
       "base": "PRISMARINE",
       "modelo": "concha_atlante",
       "luz": 14,
-      "descricao": "Decoração 3D · Tritão · luz 14"
+      "descricao": "Decoração 3D · Tritão · luz 14",
+      "reserva": "PRISMARINE"
     },
     "totem_lua_lobo": {
       "nome": "Totem da Lua Cheia",
@@ -4745,7 +4771,8 @@
       "base": "SPRUCE_LOG",
       "modelo": "totem_lua_lobo",
       "luz": 11,
-      "descricao": "Decoração 3D · Licantropo · luz 11"
+      "descricao": "Decoração 3D · Licantropo · luz 11",
+      "reserva": "SPRUCE_LOG"
     },
     "lanterna_feica": {
       "nome": "Lanterna Feérica Suspensa",
@@ -4754,7 +4781,8 @@
       "modelo": "lanterna_feica",
       "luz": 15,
       "teto": true,
-      "descricao": "Decoração 3D · Fada · luz 15"
+      "descricao": "Decoração 3D · Fada · luz 15",
+      "reserva": "LANTERN"
     },
     "altar_faraonico": {
       "nome": "Altar Faraônico",
@@ -4762,7 +4790,8 @@
       "base": "SANDSTONE",
       "modelo": "altar_faraonico",
       "luz": 10,
-      "descricao": "Decoração 3D · Múmia · luz 10"
+      "descricao": "Decoração 3D · Múmia · luz 10",
+      "reserva": "SANDSTONE"
     },
     "braseiro_saci": {
       "nome": "Braseiro da Mata do Saci",
@@ -4770,7 +4799,8 @@
       "base": "BAMBOO",
       "modelo": "braseiro_saci",
       "luz": 12,
-      "descricao": "Decoração 3D · Saci · luz 12"
+      "descricao": "Decoração 3D · Saci · luz 12",
+      "reserva": "CAMPFIRE"
     },
     "tear_anansi": {
       "nome": "Tear Sagrado de Anansi",
@@ -4778,7 +4808,8 @@
       "base": "DARK_OAK_PLANKS",
       "modelo": "tear_anansi",
       "luz": 9,
-      "descricao": "Decoração 3D · Aracnídeo de Anansi · luz 9"
+      "descricao": "Decoração 3D · Aracnídeo de Anansi · luz 9",
+      "reserva": "LOOM"
     },
     "lanterna_torii": {
       "nome": "Lanterna de Pedra Kitsune",
@@ -4786,7 +4817,8 @@
       "base": "STONE",
       "modelo": "lanterna_torii",
       "luz": 15,
-      "descricao": "Decoração 3D · Kitsune · luz 15"
+      "descricao": "Decoração 3D · Kitsune · luz 15",
+      "reserva": "SOUL_LANTERN"
     },
     "trono_valhalla": {
       "nome": "Trono Dourado de Valhalla",
@@ -4795,7 +4827,8 @@
       "modelo": "trono_valhalla",
       "luz": 10,
       "sentar": 0.5,
-      "descricao": "Decoração 3D · Escolhidos de Valhalla (sentável) · luz 10"
+      "descricao": "Decoração 3D · Escolhidos de Valhalla (sentável) · luz 10",
+      "reserva": "QUARTZ_STAIRS"
     },
     "fonte_seiva": {
       "nome": "Santuário de Seiva Viva",
@@ -4803,7 +4836,8 @@
       "base": "OAK_LOG",
       "modelo": "fonte_seiva",
       "luz": 14,
-      "descricao": "Decoração 3D · Arbóreo · luz 14"
+      "descricao": "Decoração 3D · Arbóreo · luz 14",
+      "reserva": "OAK_LOG"
     },
     "placa_taverna": {
       "nome": "Placa de Taverna",
@@ -4811,7 +4845,8 @@
       "base": "OAK_SIGN",
       "modelo": "placa_taverna",
       "colecao": "A07",
-      "teto": true
+      "teto": true,
+      "reserva": "OAK_SIGN"
     },
     "placa_padaria": {
       "nome": "Placa de Padaria",
@@ -4819,7 +4854,8 @@
       "base": "OAK_SIGN",
       "modelo": "placa_padaria",
       "colecao": "A07",
-      "teto": true
+      "teto": true,
+      "reserva": "OAK_SIGN"
     },
     "placa_biblioteca": {
       "nome": "Placa de Biblioteca",
@@ -4827,7 +4863,8 @@
       "base": "OAK_SIGN",
       "modelo": "placa_biblioteca",
       "colecao": "A07",
-      "teto": true
+      "teto": true,
+      "reserva": "OAK_SIGN"
     },
     "placa_estabulo": {
       "nome": "Placa de Estábulo",
@@ -4835,7 +4872,8 @@
       "base": "OAK_SIGN",
       "modelo": "placa_estabulo",
       "colecao": "A07",
-      "teto": true
+      "teto": true,
+      "reserva": "OAK_SIGN"
     },
     "placa_correio": {
       "nome": "Placa de Correio",
@@ -4843,7 +4881,8 @@
       "base": "OAK_SIGN",
       "modelo": "placa_correio",
       "colecao": "A07",
-      "teto": true
+      "teto": true,
+      "reserva": "OAK_SIGN"
     },
     "placa_botica": {
       "nome": "Placa de Botica",
@@ -4851,7 +4890,8 @@
       "base": "OAK_SIGN",
       "modelo": "placa_botica",
       "colecao": "A07",
-      "teto": true
+      "teto": true,
+      "reserva": "OAK_SIGN"
     },
     "placa_ferraria": {
       "nome": "Placa de Ferraria",
@@ -4859,7 +4899,8 @@
       "base": "OAK_SIGN",
       "modelo": "placa_ferraria",
       "colecao": "A07",
-      "teto": true
+      "teto": true,
+      "reserva": "OAK_SIGN"
     },
     "placa_mercado": {
       "nome": "Placa de Mercado",
@@ -4867,315 +4908,360 @@
       "base": "OAK_SIGN",
       "modelo": "placa_mercado",
       "colecao": "A07",
-      "teto": true
+      "teto": true,
+      "reserva": "OAK_SIGN"
     },
     "caixote_tabuas": {
       "nome": "Caixote",
       "tipo": "movel",
       "base": "BARREL",
       "modelo": "caixote_tabuas",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BARREL"
     },
     "caixote_reforcado": {
       "nome": "Caixote Reforçado",
       "tipo": "movel",
       "base": "BARREL",
       "modelo": "caixote_reforcado",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BARREL"
     },
     "caixote_macas": {
       "nome": "Caixote de Maçãs",
       "tipo": "movel",
       "base": "BARREL",
       "modelo": "caixote_macas",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BARREL"
     },
     "caixote_peixes": {
       "nome": "Caixote de Peixes",
       "tipo": "movel",
       "base": "BARREL",
       "modelo": "caixote_peixes",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BARREL"
     },
     "bandeira_humano": {
       "nome": "Bandeira dos Humanos",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_humano",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BLUE_BANNER"
     },
     "bandeira_orc": {
       "nome": "Bandeira dos Orcs",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_orc",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "RED_BANNER"
     },
     "bandeira_elfo": {
       "nome": "Bandeira dos Elfos",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_elfo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "GREEN_BANNER"
     },
     "bandeira_anao": {
       "nome": "Bandeira dos Anões",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_anao",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "GRAY_BANNER"
     },
     "bandeira_tritao": {
       "nome": "Bandeira dos Tritões",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_tritao",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "CYAN_BANNER"
     },
     "bandeira_vampiro": {
       "nome": "Bandeira dos Vampiros",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_vampiro",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BLACK_BANNER"
     },
     "bandeira_kitsune": {
       "nome": "Bandeira dos Kitsunes",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_kitsune",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "ORANGE_BANNER"
     },
     "bandeira_fada": {
       "nome": "Bandeira das Fadas",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_fada",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "PINK_BANNER"
     },
     "bandeira_licantropo": {
       "nome": "Bandeira dos Licantropos",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_licantropo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BROWN_BANNER"
     },
     "bandeira_gnomo": {
       "nome": "Bandeira dos Gnomos",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_gnomo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "YELLOW_BANNER"
     },
     "bandeira_elfo_sombrio": {
       "nome": "Bandeira dos Elfos Sombrios",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_elfo_sombrio",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "PURPLE_BANNER"
     },
     "bandeira_goblin": {
       "nome": "Bandeira dos Goblins",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_goblin",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "LIME_BANNER"
     },
     "bandeira_meio_gigante": {
       "nome": "Bandeira dos Meio-Gigantes",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_meio_gigante",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "LIGHT_GRAY_BANNER"
     },
     "bandeira_draconiano": {
       "nome": "Bandeira dos Draconianos",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_draconiano",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "ORANGE_BANNER"
     },
     "bandeira_morto_vivo": {
       "nome": "Bandeira dos Mortos-Vivos",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_morto_vivo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "LIGHT_GRAY_BANNER"
     },
     "bandeira_mumia": {
       "nome": "Bandeira das Múmias",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_mumia",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "WHITE_BANNER"
     },
     "bandeira_saci": {
       "nome": "Bandeira dos Sacis",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_saci",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "LIGHT_BLUE_BANNER"
     },
     "bandeira_anansi": {
       "nome": "Bandeira dos Anansis",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_anansi",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "MAGENTA_BANNER"
     },
     "bandeira_valhalla": {
       "nome": "Bandeira de Valhalla",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_valhalla",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BLUE_BANNER"
     },
     "bandeira_arboreo": {
       "nome": "Bandeira dos Arbóreos",
       "tipo": "movel",
       "base": "WHITE_BANNER",
       "modelo": "bandeira_arboreo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "GREEN_BANNER"
     },
     "brasao_humano": {
       "nome": "Brasão dos Humanos",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_humano",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BLUE_WOOL"
     },
     "brasao_orc": {
       "nome": "Brasão dos Orcs",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_orc",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "RED_WOOL"
     },
     "brasao_elfo": {
       "nome": "Brasão dos Elfos",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_elfo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "GREEN_WOOL"
     },
     "brasao_anao": {
       "nome": "Brasão dos Anões",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_anao",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "GRAY_WOOL"
     },
     "brasao_tritao": {
       "nome": "Brasão dos Tritões",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_tritao",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "CYAN_WOOL"
     },
     "brasao_vampiro": {
       "nome": "Brasão dos Vampiros",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_vampiro",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BLACK_WOOL"
     },
     "brasao_kitsune": {
       "nome": "Brasão dos Kitsunes",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_kitsune",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "ORANGE_WOOL"
     },
     "brasao_fada": {
       "nome": "Brasão das Fadas",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_fada",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "PINK_WOOL"
     },
     "brasao_licantropo": {
       "nome": "Brasão dos Licantropos",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_licantropo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BROWN_WOOL"
     },
     "brasao_gnomo": {
       "nome": "Brasão dos Gnomos",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_gnomo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "YELLOW_WOOL"
     },
     "brasao_elfo_sombrio": {
       "nome": "Brasão dos Elfos Sombrios",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_elfo_sombrio",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "PURPLE_WOOL"
     },
     "brasao_goblin": {
       "nome": "Brasão dos Goblins",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_goblin",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "LIME_WOOL"
     },
     "brasao_meio_gigante": {
       "nome": "Brasão dos Meio-Gigantes",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_meio_gigante",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "LIGHT_GRAY_WOOL"
     },
     "brasao_draconiano": {
       "nome": "Brasão dos Draconianos",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_draconiano",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "ORANGE_WOOL"
     },
     "brasao_morto_vivo": {
       "nome": "Brasão dos Mortos-Vivos",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_morto_vivo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "LIGHT_GRAY_WOOL"
     },
     "brasao_mumia": {
       "nome": "Brasão das Múmias",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_mumia",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "WHITE_WOOL"
     },
     "brasao_saci": {
       "nome": "Brasão dos Sacis",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_saci",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "LIGHT_BLUE_WOOL"
     },
     "brasao_anansi": {
       "nome": "Brasão dos Anansis",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_anansi",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "MAGENTA_WOOL"
     },
     "brasao_valhalla": {
       "nome": "Brasão de Valhalla",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_valhalla",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "BLUE_WOOL"
     },
     "brasao_arboreo": {
       "nome": "Brasão dos Arbóreos",
       "tipo": "movel",
       "base": "SHIELD",
       "modelo": "brasao_arboreo",
-      "colecao": "A07"
+      "colecao": "A07",
+      "reserva": "GREEN_WOOL"
     }
   },
   "plantas": {

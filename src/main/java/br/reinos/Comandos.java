@@ -37,7 +37,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 public final class Comandos implements CommandExecutor, TabCompleter {
    private final ReinosPlugin p;
@@ -430,62 +429,34 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             );
             break;
          case "depositar":
-            if (r == null) {
-               info(pl, "Você não tem reino.");
+            if (a.length != 1) {
+               info(pl, "Use /reino depositar sem argumentos.");
                return;
             }
-
-            LinkedHashMap<String, Integer> entrouDep = new LinkedHashMap<>();
-
-            for (ItemStack it : pl.getInventory().getStorageContents()) {
-               String cat;
-               if (it != null && (cat = Regras.categoria(it.getType().name())) != null) {
-                  if (this.p.estoqueBau != null && this.p.estoqueBau.temBau(r)) {
-                     this.p.estoqueBau.depositar(r, cat, it.getAmount());
-                  } else {
-                     this.p.reinos.depositar(r, cat, it.getAmount());
-                  }
-
-                  entrouDep.merge(cat, it.getAmount(), Integer::sum);
-                  it.setAmount(0);
-               }
+            if (r == null || this.p.estoqueBau == null) {
+               info(pl, r == null ? "Você não tem reino." : "O estoque está indisponível.");
+               return;
             }
-
-            msg(
-               pl,
-               new Reinos.R(
-                  !entrouDep.isEmpty(),
-                  entrouDep.isEmpty()
-                     ? "Nada no inventário serve ao reino (madeira, pedra, comida, ferro, ouro...)."
-                     : "Depositado" + (r.bauEstoque != null ? " no Baú de Estoque: " : ": ") + entrouDep
-               )
-            );
+            msg(pl, this.p.estoqueBau.depositarDoJogador(pl, r));
             break;
          case "retirar":
-            if (r == null || a.length < 3) {
-               info(pl, "Use /reino retirar <categoria> <quantidade>");
+            if (r == null || this.p.estoqueBau == null || a.length != 3) {
+               info(pl, "Use /reino retirar <categoria> <quantidade> em um reino com estoque disponível.");
                return;
             }
-
             String cat = a[1].toLowerCase(Locale.ROOT);
-            String mat = Regras.ITEM_DA_CATEGORIA.get(cat);
-            if (mat == null) {
+            if (!Regras.ITEM_DA_CATEGORIA.containsKey(cat)) {
                info(pl, "Categorias: " + Regras.ITEM_DA_CATEGORIA.keySet());
                return;
             }
-
-            int pedidoQtd = Math.max(0, Integer.parseInt(a[2]));
-            int qtdRet = this.p.estoqueBau != null && this.p.estoqueBau.temBau(r)
-               ? this.p.estoqueBau.retirar(r, cat, pedidoQtd)
-               : this.p.reinos.retirar(r, cat, pedidoQtd);
-            if (qtdRet > 0) {
-               pl.getInventory()
-                  .addItem(new ItemStack[]{new ItemStack(Material.valueOf(mat), qtdRet)})
-                  .values()
-                  .forEach(sobra -> pl.getWorld().dropItem(pl.getLocation(), sobra));
+            int pedidoQtd;
+            try {
+               pedidoQtd = Integer.parseInt(a[2]);
+            } catch (NumberFormatException erro) {
+               info(pl, "Informe uma quantidade inteira positiva.");
+               return;
             }
-
-            msg(pl, new Reinos.R(qtdRet > 0, "Retirou " + qtdRet + " de " + cat + "."));
+            msg(pl, this.p.estoqueBau.retirarParaJogador(pl, r, cat, pedidoQtd));
             break;
          case "tesouro":
             if (r == null) {

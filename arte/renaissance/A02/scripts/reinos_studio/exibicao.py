@@ -79,6 +79,7 @@ def exibicao(m, uso=None):
             if fam in EM_PE: r[2] = GIRO_PE if modo == 'tp' else 6
             if uso == 'carregando': r = [0, 90, 145] if modo == 'tp' else [0, 90, 25]
             if uso == 'carregando' and modo == 'fp': r, h = _carga_1p(g, s)
+            if m.meta.get('virada') in (True, modo): r = [r[0], r[1] + 180, -r[2]]  # meia-volta em torno do cabo: o fio olha para baixo, como nos machados do jogo
             nome = {'tp': 'thirdperson', 'fp': 'firstperson'}[modo]
             d[nome + '_righthand'] = _pose(r, s, g, h)
             l = [r[0], -r[1], -r[2]]

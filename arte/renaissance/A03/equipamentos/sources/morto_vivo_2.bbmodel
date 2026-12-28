@@ -2841,23 +2841,6 @@
   "thirdperson_righthand": {
    "rotation": [
     0,
-    -90,
-    10
-   ],
-   "translation": [
-    -0.0,
-    5.646,
-    0.21
-   ],
-   "scale": [
-    0.54,
-    0.54,
-    0.54
-   ]
-  },
-  "thirdperson_lefthand": {
-   "rotation": [
-    0,
     90,
     -10
    ],
@@ -2872,11 +2855,28 @@
     0.54
    ]
   },
-  "firstperson_righthand": {
+  "thirdperson_lefthand": {
    "rotation": [
     0,
     -90,
-    -20
+    10
+   ],
+   "translation": [
+    -0.0,
+    5.646,
+    0.21
+   ],
+   "scale": [
+    0.54,
+    0.54,
+    0.54
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    90,
+    20
    ],
    "translation": [
     1.13,
@@ -2892,8 +2892,8 @@
   "firstperson_lefthand": {
    "rotation": [
     0,
-    90,
-    20
+    -90,
+    -20
    ],
    "translation": [
     1.13,

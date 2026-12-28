@@ -363,7 +363,7 @@ public final class PainelHutsHomologacao extends JavaPlugin {
             membro.clicar(48);
         });
         passos.add(() -> {
-            exigir(membro.item(4).equals("Fatos: 41") && membro.lore(9).contains("guerra a Valdoria") && membro.item(35).length() > 0 && !membro.item(42).isEmpty() && membro.item(38).isEmpty(), "histórico: " + membro.item(4) + "|" + membro.lore(9));
+            exigir(membro.item(4).equals("Fatos: 41") && membro.lore(9).contains("declarou guerra") && membro.item(35).length() > 0 && !membro.item(42).isEmpty() && membro.item(38).isEmpty(), "histórico: " + membro.item(4) + "|" + membro.lore(9));
             membro.clicar(42);
         });
         passos.add(() -> {

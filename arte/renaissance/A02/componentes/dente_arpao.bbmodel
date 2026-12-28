@@ -1,0 +1,239 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "comp_dente_arpao",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": true,
+ "java_block_version": "26.3",
+ "credit": "REINOS Renaissance A02",
+ "visible_box": [
+  3,
+  3,
+  1
+ ],
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "dente",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    6.8,
+    0.0,
+    7.0
+   ],
+   "to": [
+    9.2,
+    11.0,
+    9.0
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8.0,
+    5.5,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      2.4,
+      11.0
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      2.4,
+      11.0
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      3,
+      0,
+      5.0,
+      11.0
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      3,
+      0,
+      5.0,
+      11.0
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "down": {
+     "uv": [
+      5,
+      0,
+      7.4,
+      2.0
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "5c7ec7d6-e9f3-5d77-b7b0-6448bc55b094"
+  },
+  {
+   "name": "dente_ponta",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    7.1515,
+    10.1515,
+    7.04
+   ],
+   "to": [
+    8.8485,
+    11.8485,
+    8.96
+   ],
+   "autouv": 0,
+   "color": 1,
+   "origin": [
+    8.0,
+    11.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8,
+      0,
+      9.6971,
+      1.6971
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      10,
+      0,
+      11.6971,
+      1.6971
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      12,
+      0,
+      13.92,
+      1.6971
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "up": {
+     "uv": [
+      12,
+      0,
+      13.6971,
+      1.92
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    }
+   },
+   "type": "cube",
+   "uuid": "b07c9fe6-aa3e-55f6-9c5e-b72b4fe56199",
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ]
+  }
+ ],
+ "outliner": [
+  {
+   "name": "dente_arpao",
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "color": 0,
+   "uuid": "d38d9b11-74d6-54ba-8fa6-c70220c50ef0",
+   "export": true,
+   "mirror_uv": false,
+   "isOpen": false,
+   "locked": false,
+   "visibility": true,
+   "autouv": 0,
+   "children": [
+    "5c7ec7d6-e9f3-5d77-b7b0-6448bc55b094",
+    "b07c9fe6-aa3e-55f6-9c5e-b72b4fe56199"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "comp_dente_arpao.png",
+   "folder": "item/a02",
+   "namespace": "reinos_a02",
+   "id": "0",
+   "particle": true,
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "render_mode": "default",
+   "visible": true,
+   "internal": true,
+   "saved": false,
+   "uuid": "9fbc9166-9fde-5e01-9d3a-432d47e10d4f",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcklEQVR42mNMOrHh/5kLDxjeXnjEIGwgx8DAwMDw9sIjBhiY15nMULp8N0N3pCsDMnDn12ZkYGBgYGIgAsA0ly7fjSHHgk3D0xl9jHCbZvSh2pyBqpYoF+ADTGcuPKDMAIpdMPQNQIlG5ARENxeMAioAAFmmHF2bFJvPAAAAAElFTkSuQmCC"
+  }
+ ]
+}

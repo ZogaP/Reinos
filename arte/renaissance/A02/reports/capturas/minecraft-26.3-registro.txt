@@ -1,0 +1,144 @@
+[17:41:37] [main/WARN]: Invalid registry value type detected for PerfOS counters. Should be REG_DWORD. Ignoring: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfOS\Performance\Disable Performance Counters.
+[17:41:37] [Datafixer Bootstrap #0/INFO]: 307 Datafixer optimizations took 424 milliseconds
+[17:41:38] [main/ERROR]: Unable to locate English counter names in registry Perflib 009. Counters may need to be rebuilt: 
+com.sun.jna.platform.win32.Win32Exception: The parameter is incorrect.
+	at com.sun.jna.platform.win32.Advapi32Util.registryGetStringArray(Advapi32Util.java:921)
+	at com.sun.jna.platform.win32.Advapi32Util.registryGetStringArray(Advapi32Util.java:898)
+	at oshi.driver.windows.registry.HkeyPerformanceDataUtil.mapCounterIndicesFromRegistry(HkeyPerformanceDataUtil.java:274)
+	at oshi.driver.windows.registry.HkeyPerformanceDataUtil.<clinit>(HkeyPerformanceDataUtil.java:51)
+	at oshi.driver.windows.registry.ProcessPerformanceData.buildProcessMapFromRegistry(ProcessPerformanceData.java:45)
+	at oshi.software.os.windows.WindowsOperatingSystem.queryProcessMapFromRegistry(WindowsOperatingSystem.java:328)
+	at oshi.util.Memoizer$1.get(Memoizer.java:65)
+	at oshi.software.os.windows.WindowsOperatingSystem.processMapToList(WindowsOperatingSystem.java:298)
+	at oshi.software.os.windows.WindowsOperatingSystem.getProcess(WindowsOperatingSystem.java:292)
+	at oshi.software.os.OperatingSystem.getCurrentProcess(OperatingSystem.java:246)
+	at net.minecraft.SystemReport.lambda$putSoftware$0(SystemReport.java:116)
+	at net.minecraft.SystemReport.ignoreErrors(SystemReport.java:121)
+	at net.minecraft.SystemReport.putSoftware(SystemReport.java:116)
+	at net.minecraft.SystemReport.lambda$new$7(SystemReport.java:68)
+	at net.minecraft.SystemReport.ignoreErrors(SystemReport.java:121)
+	at net.minecraft.SystemReport.<init>(SystemReport.java:68)
+	at net.minecraft.CrashReport.<init>(CrashReport.java:35)
+	at net.minecraft.CrashReport.preload(CrashReport.java:252)
+	at net.minecraft.client.main.Main.main(Main.java:172)
+[17:41:38] [main/WARN]: Unable to locate English counter names in registry Perflib 009. Assuming English counters. Error 0x80070057. See https://support.microsoft.com/en-us/help/300956/how-to-manually-rebuild-performance-counter-library-values
+[17:41:42] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[17:41:42] [Render thread/INFO]: Setting user: TesteA02
+[17:41:42] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
+[17:41:42] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[17:41:42] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.3
+[17:41:42] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[17:41:42] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14-62f10da
+[17:41:43] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:70)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:168)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:451)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:118)
+	... 5 more
+[17:41:43] [Render thread/INFO]: Using graphics backend OpenGL, using drivers: 3.3.0 Core Profile Context 24.9.1.240813
+[17:41:43] [Render thread/INFO]: Using graphics device: AMD Radeon(TM) Graphics (ATI Technologies Inc.)
+[17:41:43] [Render thread/INFO]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[17:41:43] [Render thread/INFO]: Created window using SDL video driver: windows
+[17:41:44] [Render thread/INFO]: Reloading ResourceManager: vanilla, vanilla, file/REINOS-A02-experimental.zip
+[17:41:44] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[17:41:44] [Download-2/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:625)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:204)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[17:41:44] [Worker-Main-7/INFO]: Found unifont_pua-17.0.01.hex, loading
+[17:41:44] [Worker-Main-8/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[17:41:44] [Worker-Main-2/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[17:41:45] [Render thread/INFO]: OpenAL initialized on device OpenAL Soft on Headset Earphone (G435 Wireless Gaming Headset)
+[17:41:45] [Render thread/INFO]: Sound engine started
+[17:41:45] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[17:41:45] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[17:41:45] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[17:41:45] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[17:41:45] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[17:41:45] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[17:41:45] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[17:41:45] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/items.png-atlas
+[17:41:46] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[17:41:46] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[17:41:46] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[17:41:46] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[17:41:47] [Worker-Main-11/INFO]: Loaded 1866 advancements
+[17:41:47] [Server thread/INFO]: Starting integrated minecraft server version 26.3
+[17:41:47] [Server thread/INFO]: Generating keypair
+[17:41:47] [Server thread/INFO]: Loading 0 persistent chunks...
+[17:41:47] [Server thread/INFO]: Preparando área de nascimento: 16%
+[17:41:48] [Server thread/INFO]: Saving chunks for level 'ServerLevel[teste-a02]'/minecraft:overworld
+[17:41:48] [Server thread/INFO]: Saving chunks for level 'ServerLevel[teste-a02]'/minecraft:the_nether
+[17:41:48] [Server thread/INFO]: Saving chunks for level 'ServerLevel[teste-a02]'/minecraft:the_end
+[17:41:48] [Server thread/INFO]: Loading 49 chunks for player spawn...
+[17:41:48] [Server thread/INFO]: Preparando área de nascimento: 16%
+[17:41:48] [Server thread/INFO]: Time elapsed: 966 ms
+[17:41:49] [Server thread/INFO]: TesteA02[local:E:9807abf6] logged in with entity id 40 at (140.5, -60.0, 100.5)
+[17:41:49] [Server thread/INFO]: System chat: TesteA02 entrou no jogo
+[17:41:49] [Render thread/INFO]: Loaded 29 advancements
+[17:41:49] [Server thread/INFO]: Changing view distance to 6, from 10
+[17:41:49] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[17:41:49] [Render thread/WARN]: Requested post effect does not exist: minecraft:end_of_frame
+[17:41:49] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[17:41:49] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[17:41:49] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[17:41:49] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[17:41:49] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[17:41:49] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[17:41:49] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[17:41:49] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[17:41:49] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[17:41:49] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[17:41:50] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[17:41:50] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[17:41:50] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[17:41:50] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[17:41:55] [Server thread/INFO]: System chat: [TesteA02: Você teletransportou TesteA02 para 100.500000, -60.000000, 100.500000]
+[17:41:55] [Render thread/INFO]: [System] [CHAT] Você teletransportou TesteA02 para 100.500000, -60.000000, 100.500000
+[17:41:55] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[17:41:58] [Render thread/INFO]: [System] [CHAT] Captura de tela salva como 2026-12-24_17.41.57.png
+[17:42:16] [Server thread/INFO]: System chat: [TesteA02: Você teletransportou TesteA02 para 160.500000, -60.000000, 100.500000]
+[17:42:16] [Render thread/INFO]: [System] [CHAT] Você teletransportou TesteA02 para 160.500000, -60.000000, 100.500000
+[17:42:18] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:kit_elfo]
+[17:42:18] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:kit_elfo
+[17:42:22] [Render thread/INFO]: [System] [CHAT] Captura de tela salva como 2026-12-24_17.42.22.png
+[17:42:27] [Render thread/INFO]: [System] [CHAT] Captura de tela salva como 2026-12-24_17.42.27.png
+[17:42:29] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:kit_humano]
+[17:42:29] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:kit_humano
+[17:42:33] [Render thread/INFO]: [System] [CHAT] Captura de tela salva como 2026-12-24_17.42.33.png
+[17:42:49] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:kit_anao]
+[17:42:49] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:kit_anao
+[17:42:58] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:kit_elfo]
+[17:42:58] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:kit_elfo
+[17:43:03] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:kit_tritao]
+[17:43:03] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:kit_tritao
+[17:43:18] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:kit_humano]
+[17:43:18] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:kit_humano
+[17:43:36] [Server thread/INFO]: System chat: [TesteA02: Você removeu 13 itens de TesteA02]
+[17:43:36] [Render thread/INFO]: [System] [CHAT] Você removeu 13 itens de TesteA02
+[17:43:38] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:maos_humano]
+[17:43:38] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:maos_humano
+[17:43:42] [Render thread/INFO]: [System] [CHAT] Captura de tela salva como 2026-12-24_17.43.42.png
+[17:43:43] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:maos_anao]
+[17:43:43] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:maos_anao
+[17:43:46] [Render thread/INFO]: [System] [CHAT] Captura de tela salva como 2026-12-24_17.43.46.png
+[17:43:47] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:maos_elfo]
+[17:43:47] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:maos_elfo
+[17:43:51] [Render thread/INFO]: [System] [CHAT] Captura de tela salva como 2026-12-24_17.43.51.png
+[17:43:52] [Server thread/INFO]: System chat: [TesteA02: Executando a função reinos_a02:maos_tritao]
+[17:43:52] [Render thread/INFO]: [System] [CHAT] Executando a função reinos_a02:maos_tritao
+[17:43:55] [Render thread/INFO]: [System] [CHAT] Captura de tela salva como 2026-12-24_17.43.55.png

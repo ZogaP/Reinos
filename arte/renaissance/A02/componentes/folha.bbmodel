@@ -1,0 +1,154 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "comp_folha",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": true,
+ "java_block_version": "26.3",
+ "credit": "REINOS Renaissance A02",
+ "visible_box": [
+  3,
+  3,
+  1
+ ],
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "folha",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    5.6965,
+    5.3492,
+    8.2924
+   ],
+   "to": [
+    8.6965,
+    11.3492,
+    8.2924
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    7.1965,
+    8.3492,
+    8.2924
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      3.0,
+      6.0
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      3.0,
+      6.0
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    }
+   },
+   "type": "cube",
+   "uuid": "58a2a5f6-73ca-5b1e-9d87-a603fc34a9ee",
+   "rotation": [
+    7.096,
+    18.7472,
+    21.1728
+   ]
+  }
+ ],
+ "outliner": [
+  {
+   "name": "folha",
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "color": 0,
+   "uuid": "0955718b-c737-5faf-8c97-cd04db608b33",
+   "export": true,
+   "mirror_uv": false,
+   "isOpen": false,
+   "locked": false,
+   "visibility": true,
+   "autouv": 0,
+   "children": [
+    "58a2a5f6-73ca-5b1e-9d87-a603fc34a9ee"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "comp_folha.png",
+   "folder": "item/a02",
+   "namespace": "reinos_a02",
+   "id": "0",
+   "particle": true,
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "render_mode": "default",
+   "visible": true,
+   "internal": true,
+   "saved": false,
+   "uuid": "9e5e75a9-cc82-58ba-a239-6794bd2308f6",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgYGBgmHE0/D8DmYAJxoiZ706WIUyU2A53wZFbHxiuXvtJmRcoAoalDv8ZRsEoGNIAAE8nDseUi810AAAAAElFTkSuQmCC"
+  }
+ ]
+}

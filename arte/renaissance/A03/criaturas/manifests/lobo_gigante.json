@@ -1,0 +1,169 @@
+{
+ "id": "lobo_gigante",
+ "nome": "Lobo Gigante",
+ "familia": "criatura",
+ "versao": "A03",
+ "dimensoes_px": [
+  13.9,
+  26.7,
+  39.8
+ ],
+ "escala_no_catalogo": 1.4,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 59,
+  "ossos": 8,
+  "textura": 64
+ },
+ "animacoes": [
+  "idle",
+  "andar",
+  "atacar"
+ ],
+ "ossos": [
+  {
+   "nome": "corpo",
+   "pivo": [
+    0.0,
+    13.0,
+    0.0
+   ],
+   "pai": null,
+   "papel": "corpo",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cabeca",
+   "pivo": [
+    0.0,
+    16.0,
+    7.0
+   ],
+   "pai": null,
+   "papel": "cabeca",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "mandibula",
+   "pivo": [
+    0.0,
+    16.6,
+    14.6
+   ],
+   "pai": "cabeca",
+   "papel": "mandibula",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_fe",
+   "pivo": [
+    -3.4,
+    11.0,
+    5.0
+   ],
+   "pai": null,
+   "papel": "perna_fe",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_te",
+   "pivo": [
+    -3.4,
+    11.0,
+    -8.0
+   ],
+   "pai": null,
+   "papel": "perna_te",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_fd",
+   "pivo": [
+    3.4,
+    11.0,
+    5.0
+   ],
+   "pai": null,
+   "papel": "perna_fd",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "perna_td",
+   "pivo": [
+    3.4,
+    11.0,
+    -8.0
+   ],
+   "pai": null,
+   "papel": "perna_td",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  },
+  {
+   "nome": "cauda",
+   "pivo": [
+    0.0,
+    16.0,
+    -10.0
+   ],
+   "pai": null,
+   "papel": "cauda",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fator": 1.0
+  }
+ ],
+ "arquivos": {
+  "sources/lobo_gigante.bbmodel": "decf060ae8fd6d599165d07b60e86f68e8fe6fe4c4b917a090bbc7f7e13343fe",
+  "textures/lobo_gigante.png": "c6bfea49b01f401ac1d58f2e63a95f8749c4ada7b599aaa99407957fda24d7b2",
+  "models/lobo_gigante/corpo.json": "457061e8fc2178c910e36e0395e565d19b971737db9df020ccd6e26d0b367ec5",
+  "models/lobo_gigante/cabeca.json": "5b644c93dc02b3b9a9b743361cbf8f43ca209eb245784eef5dfb74864f67c13f",
+  "models/lobo_gigante/mandibula.json": "13615dd658d9ffc2ac623f4b046c1f2a07b2ef8d180177d48e391a8beca6691d",
+  "models/lobo_gigante/perna_fe.json": "0e29771dc86051e20dc0e93e1afe0109de30dbbe2d5804516d748485b30b1ce1",
+  "models/lobo_gigante/perna_te.json": "eb39533f08e595f3c261e7a01e64dcef6404b685568cf757effe10f464fec2d7",
+  "models/lobo_gigante/perna_fd.json": "0e29771dc86051e20dc0e93e1afe0109de30dbbe2d5804516d748485b30b1ce1",
+  "models/lobo_gigante/perna_td.json": "eb39533f08e595f3c261e7a01e64dcef6404b685568cf757effe10f464fec2d7",
+  "models/lobo_gigante/cauda.json": "0901427bc682ce38b328fa2822c0ffa6b03dd54cafb3428c10bb39461a69ef87"
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A03)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

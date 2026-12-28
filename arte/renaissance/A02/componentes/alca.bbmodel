@@ -1,0 +1,319 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "comp_alca",
+ "parent": "",
+ "ambientocclusion": true,
+ "front_gui_light": true,
+ "java_block_version": "26.3",
+ "credit": "REINOS Renaissance A02",
+ "visible_box": [
+  3,
+  3,
+  1
+ ],
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "alca",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    7.0,
+    5.0,
+    3.0
+   ],
+   "to": [
+    9.0,
+    11.0,
+    4.4
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8.0,
+    8.0,
+    3.7
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      2.0,
+      6.0
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      2.0,
+      6.0
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      2,
+      0,
+      3.4,
+      6.0
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      2,
+      0,
+      3.4,
+      6.0
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      12,
+      0,
+      14.0,
+      1.4
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      14,
+      0,
+      16.0,
+      1.4
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "bc6e5862-317c-51af-a20b-1c91ac43a6d5"
+  },
+  {
+   "name": "alca_pe",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    6.985,
+    4.985,
+    3.6
+   ],
+   "to": [
+    9.015,
+    6.215,
+    7.5
+   ],
+   "autouv": 0,
+   "color": 1,
+   "origin": [
+    8.0,
+    5.6,
+    5.55
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "south": {
+     "uv": [
+      0,
+      6,
+      2.0,
+      7.2
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      8,
+      0,
+      11.9,
+      1.2
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      8,
+      0,
+      11.9,
+      1.2
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      4,
+      0,
+      6.0,
+      3.9
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      6,
+      0,
+      8.0,
+      3.9
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "996a89e6-7c29-5e61-b4b0-37e69f0002a9"
+  },
+  {
+   "name": "alca_pe",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    6.985,
+    9.785,
+    3.6
+   ],
+   "to": [
+    9.015,
+    11.015,
+    7.5
+   ],
+   "autouv": 0,
+   "color": 1,
+   "origin": [
+    8.0,
+    10.4,
+    5.55
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "south": {
+     "uv": [
+      0,
+      6,
+      2.0,
+      7.2
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      8,
+      0,
+      11.9,
+      1.2
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      8,
+      0,
+      11.9,
+      1.2
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      4,
+      0,
+      6.0,
+      3.9
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      6,
+      0,
+      8.0,
+      3.9
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "1dc00aee-6e45-5aea-b869-438fe937c4da"
+  }
+ ],
+ "outliner": [
+  {
+   "name": "alca",
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "color": 0,
+   "uuid": "da84998a-9358-5ab2-90f5-e46bcf015444",
+   "export": true,
+   "mirror_uv": false,
+   "isOpen": false,
+   "locked": false,
+   "visibility": true,
+   "autouv": 0,
+   "children": [
+    "bc6e5862-317c-51af-a20b-1c91ac43a6d5",
+    "996a89e6-7c29-5e61-b4b0-37e69f0002a9",
+    "1dc00aee-6e45-5aea-b869-438fe937c4da"
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "comp_alca.png",
+   "folder": "item/a02",
+   "namespace": "reinos_a02",
+   "id": "0",
+   "particle": true,
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "render_mode": "default",
+   "visible": true,
+   "internal": true,
+   "saved": false,
+   "uuid": "25a8bfd9-c500-56af-a96b-38c9171e5049",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAjklEQVR42mNcW+j6n4GBgeHuvTcMDAwMDE6ehgwMDAwM+7afZ0AGd559Y2BgYGBIS7ZGkWeBaYQpUL75GIUPA/fe/mBgYGBgeIgmzwJjwBTADITx99x7yIhs0J7+hygGs7jbyDFg8wIDw3mYAQz4AIYXyjLmMTKQADC8QCqAeyG4fzcjWQbAvDAKRgElAAB+qEhNi9CdagAAAABJRU5ErkJggg=="
+  }
+ ]
+}

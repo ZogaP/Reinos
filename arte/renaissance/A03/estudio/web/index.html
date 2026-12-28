@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estúdio REINOS</title><link rel="icon" href="data:,"><link rel="stylesheet" href="estudio.css"></head><body>
+<nav class="estante" aria-label="Itens"><header><h1>Estúdio REINOS</h1><button class="bt forte" id="b-importar" type="button">Importar</button></header>
+<input id="busca" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="lista"></div>
+<footer><button class="bt" id="b-conflitos" type="button">Conferir conflitos</button><button class="bt" id="b-pacote" type="button">Montar pacote</button></footer></nav>
+<main class="palco"><canvas id="c" tabindex="0" aria-label="Modelo em 3D. Arraste para girar, use a roda para aproximar. No teclado: setas giram, mais e menos aproximam."></canvas><i class="mira" id="mira" hidden></i>
+<div class="nome"><h2 id="nome"></h2><p id="sub"></p></div><div class="rotulos" id="rotulos" hidden></div><p class="vazio" id="vazio" hidden></p>
+<div class="barra"><span id="cenas"></span><span class="vao"></span><span id="vistas"></span></div></main>
+<aside class="bancada" id="bancada" aria-label="Ferramentas"></aside>
+<dialog id="dlg"></dialog><div id="aviso" role="status" hidden></div>
+<script type="module" src="app.js"></script></body></html>

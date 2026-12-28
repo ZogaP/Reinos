@@ -1,0 +1,182 @@
+{
+ "id": "ent_guardiao",
+ "nome": "Ent Guardião",
+ "familia": "criatura",
+ "raca": "mundo",
+ "versao": "A02",
+ "conceito": "Guardião de casca viva: tronco largo, punhos de pedra, copa viva nos ombros. Direção do golem de musgo pedida no briefing, com rosto, raízes e coração de cristal próprios de REINOS.",
+ "base_vanilla_no_catalogo": "IRON_GOLEM",
+ "dimensoes_px": [
+  36.4,
+  45.9,
+  23.2
+ ],
+ "escala_base": 1.15,
+ "altura_blocos": 3.29,
+ "tecnico": {
+  "ok": true,
+  "erros": [],
+  "avisos": [],
+  "elementos": 61,
+  "faces": 293,
+  "textura": 128,
+  "ossos": 6
+ },
+ "animacoes": {
+  "idle": {
+   "duracao_s": 2.6,
+   "ossos": [
+    "cabeca"
+   ]
+  },
+  "andar": {
+   "duracao_s": 0.9,
+   "ossos": [
+    "cabeca",
+    "braco_e",
+    "perna_fe",
+    "braco_d",
+    "perna_fd"
+   ]
+  },
+  "atacar": {
+   "duracao_s": 0.63,
+   "ossos": [
+    "cabeca",
+    "braco_e",
+    "braco_d"
+   ]
+  }
+ },
+ "arquivos": {
+  "sources/criaturas/ent_guardiao.bbmodel": "b566ea9f3940e07f5dc2e27f4be677e0fef8f0a43d63cd9ed629bb2441fdbe98",
+  "textures/criaturas/ent_guardiao.png": "20d014b3af54c19d9d920536e0c442d500d27633d0f4b3d772c2843ca42bcffd",
+  "models/criaturas/ent_guardiao/corpo.json": "96474a2cd51ee17fec6e9e209da7fd2d7f3323dbcdd82bd3096923b693d105a2",
+  "models/criaturas/ent_guardiao/cabeca.json": "b124e8dfff2b98e460469ebe36024ff4dd1d1247d84d360e4c7cb64fcda5451e",
+  "models/criaturas/ent_guardiao/braco_e.json": "75ef18f8c2a94e734ea4bd1390887c660d085fd8eab9ca90fb7abf2a0009d428",
+  "models/criaturas/ent_guardiao/perna_fe.json": "bb4cafa27cf69c86921166c3de69f90ceb661d78d08cff13e3d84b957885d321",
+  "models/criaturas/ent_guardiao/braco_d.json": "d0c220eee3d208ec8b99401a8c39a9b7d271d6240988f896d30d9e7a955728b6",
+  "models/criaturas/ent_guardiao/perna_fd.json": "bb4cafa27cf69c86921166c3de69f90ceb661d78d08cff13e3d84b957885d321"
+ },
+ "previas": [
+  "previews/criaturas/ent_guardiao_frente.png",
+  "previews/criaturas/ent_guardiao_lado.png",
+  "previews/criaturas/ent_guardiao_costas.png",
+  "previews/criaturas/ent_guardiao_perspectiva.png",
+  "animations/ent_guardiao_idle.gif",
+  "animations/ent_guardiao_andar.gif",
+  "animations/ent_guardiao_atacar.gif"
+ ],
+ "folha": "concepts/ent_guardiao.png",
+ "integracao_servidor": {
+  "estado": "NÃO integrado; arte e dados apenas",
+  "fragmento_catalogo": {
+   "ent_guardiao": {
+    "rig": "ent_guardiao",
+    "escala_base": 1.15,
+    "ossos": [
+     {
+      "nome": "corpo",
+      "pivo": [
+       0.0,
+       25.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "corpo",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "cabeca",
+      "pivo": [
+       0.0,
+       28.0,
+       5.0
+      ],
+      "pai": null,
+      "papel": "cabeca",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "braco_e",
+      "pivo": [
+       -11.0,
+       30.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "braco_e",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.1667
+     },
+     {
+      "nome": "perna_fe",
+      "pivo": [
+       -4.0,
+       14.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "perna_fe",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     },
+     {
+      "nome": "braco_d",
+      "pivo": [
+       11.0,
+       30.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "braco_d",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.1667
+     },
+     {
+      "nome": "perna_fd",
+      "pivo": [
+       4.0,
+       14.0,
+       0.0
+      ],
+      "pai": null,
+      "papel": "perna_fd",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "fator": 1.0
+     }
+    ]
+   }
+  },
+  "chave_modelo": "reinos_mundo:rig_ent_guardiao_<osso>",
+  "observacao": "Papéis já existentes em Esqueleto.java; sem código Java novo. Comportamento, atributos e IA não foram tocados."
+ },
+ "autoria": "REINOS Renaissance, produzido com Claude (Asset Studio A02)",
+ "licenca": "Propriedade do projeto REINOS; criação original, sem geometria ou textura de terceiros"
+}

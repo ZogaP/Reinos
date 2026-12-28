@@ -107,6 +107,21 @@ public final class EstoqueBau implements Listener {
          .sorted(Comparator.comparing(d -> d.categoria().isEmpty())).toList();
    }
 
+   public record ResumoArmazem(int depositos, int livres, int slots) {}
+
+   public ResumoArmazem resumo(Dados.Reino reino, Hut hut) {
+      int depositos = 0, livres = 0, slots = 0;
+      for (Deposito d : this.armazens.listar(reino, null)) {
+         if (!hut.inventarios().contains(this.coordenadasHut(d.entrada()))) continue;
+         depositos++;
+         for (ItemStack item : d.inventario().getStorageContents()) {
+            slots++;
+            if (item == null || item.isEmpty()) livres++;
+         }
+      }
+      return new ResumoArmazem(depositos, livres, slots);
+   }
+
    public Block destino(Dados.Reino r, String categoria, Location local) {
       Material material = materialDaCategoria(categoria);
       if (material == null) {

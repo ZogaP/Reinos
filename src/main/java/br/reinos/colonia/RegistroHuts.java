@@ -2,6 +2,11 @@ package br.reinos.colonia;
 import java.util.*;
 public final class RegistroHuts {
  private final Map<String,Hut> huts=new LinkedHashMap<>();
+ RegistroHuts copia(){
+  RegistroHuts copia=new RegistroHuts();
+  copia.huts.putAll(huts);
+  return copia;
+ }
  public Collection<Hut> todas(){return List.copyOf(huts.values());}
  public Optional<Hut> obter(String id){return Optional.ofNullable(huts.get(id));}
  public List<Hut> doReino(String reino){return huts.values().stream().filter(h->h.reinoId().equals(reino)).toList();}

@@ -1183,7 +1183,10 @@ public final class Trabalho implements Listener {
       }
 
       String nome = m.customName() == null ? "" : PlainTextComponentSerializer.plainText().serialize(m.customName());
-      String prof = resolverProfissao(this.p.vida.profissao(m), nome);
+      // O posto substitui o ofício durante o vínculo, preservando a profissão original.
+      boolean lenhador = !this.tritao(r) && this.p.huts != null
+         && this.p.huts.posto(r, m, br.reinos.colonia.Hut.Tipo.LENHADOR) != null;
+      String prof = lenhador ? "LENHADOR" : resolverProfissao(this.p.vida.profissao(m), nome);
       if (prof == null) {
          return null;
       }

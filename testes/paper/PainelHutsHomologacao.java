@@ -215,7 +215,7 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         passos.add(() -> { dono.abertas = 0; for (int i = 0; i < 5; i++) dono.clicar(50); });
         passos.add(() -> {
             exigir(dono.abertas == 1 && dono.item(49).equals("Página 2 de 2") && dono.item(50).isEmpty(), "clique repetido: " + dono.abertas + " " + dono.item(49));
-            dono.clicar(13);
+            dono.clicar(14);
         });
         passos.add(() -> { exigir(dono.item(18).startsWith("Lenhador") && dono.item(19).isEmpty(), "filtro"); dono.clicar(18); });
         passos.add(() -> {

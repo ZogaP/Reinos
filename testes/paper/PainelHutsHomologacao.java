@@ -219,19 +219,19 @@ public final class PainelHutsHomologacao extends JavaPlugin {
         });
         passos.add(() -> { exigir(dono.item(18).startsWith("Lenhador") && dono.item(19).isEmpty(), "filtro"); dono.clicar(18); });
         passos.add(() -> {
-            exigir(dono.item(13).equals("Lenhador") && dono.item(20).equals("Equipe: 1") && dono.item(40).equals("Em ordem"), "detalhe: " + dono.item(40));
+            exigir(dono.item(13).equals("Lenhador · Nível 2 de 5") && dono.item(29).equals("Equipe: 1") && dono.item(31).equals("Em ordem") && dono.item(1).isEmpty(), "detalhe: " + dono.item(31));
             despejar("detalhe", dono.tela);
             ok("clique repetido, paginas, filtro e detalhe");
             // Outra tela muda a construção enquanto esta está aberta.
             plugin.huts.comando(dono.jogador, new String[]{"hut", "melhorar", "hut-lenhador"});
             exigir(dono.aviso.contains("recusada"), "nível do reino deveria impedir: " + dono.aviso);
             plugin.huts.comando(dono.jogador, new String[]{"hut", "remover", "hut-lenhador", "0"});
-            dono.clicar(40);
+            dono.clicar(31);
         });
         passos.add(() -> {
-            exigir(dono.item(20).equals("Equipe: 0") && dono.item(40).contains("Falta escolher"), "detalhe não releu: " + dono.item(20));
+            exigir(dono.item(29).equals("Equipe: 0") && dono.item(31).contains("Falta escolher"), "detalhe não releu: " + dono.item(29));
             plugin.huts.comando(dono.jogador, new String[]{"hut", "apagar", "hut-lenhador"});
-            dono.clicar(40);
+            dono.clicar(31);
         });
         passos.add(() -> {
             exigir(dono.aviso.contains("não existe mais") && dono.item(7).equals("Construções: 32"), "construção apagada: " + dono.aviso + " " + dono.item(7));
@@ -247,6 +247,12 @@ public final class PainelHutsHomologacao extends JavaPlugin {
             plugin.painelHuts.fechar(List.of(dono.jogador, membro.jogador, fora.jogador));
             exigir(dono.tela == null && membro.tela == null, "tela aberta ao desligar o plugin");
             ok("saida do reino e desligamento fecham a tela");
+        });
+        passos.add(() -> { membro.reino("hut", "painel"); membro.clicar(46); });
+        passos.add(() -> {
+            exigir(membro.item(9).contains("•") && membro.item(20).isEmpty() && membro.item(24).isEmpty(), "estoque do membro: " + membro.item(9) + membro.item(20));
+            membro.tela = null;
+            ok("atalho do estoque abre sem botoes de soberano para o membro");
         });
         passos.add(this::retiradas);
         passos.add(() -> {

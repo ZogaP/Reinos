@@ -56,10 +56,10 @@ public final class PainelHuts implements Listener {
         final Map<Integer, Runnable> acoes = new HashMap<>();
         boolean usada;
 
-        Tela(Player jogador, Dados.Reino reino, String titulo) {
+        Tela(Player jogador, Dados.Reino reino, Component titulo) {
             this.jogador = jogador;
             this.reino = reino;
-            inventario = Bukkit.createInventory(this, 54, Menus.titulo(FUNDO, titulo));
+            inventario = Bukkit.createInventory(this, 54, titulo);
         }
 
         @Override public Inventory getInventory() { return inventario; }
@@ -144,7 +144,7 @@ public final class PainelHuts implements Listener {
         };
     }
 
-    /** Linha 0, igual em todas as telas: nível, população, tesouro e construções. */
+    /** Linha 0 da tela principal: nível, população, tesouro e construções. Telas secundárias não repetem. */
     private void indicadores(Tela t, List<Hut> huts) {
         Dados.Reino r = t.reino;
         t.item(1, Material.GOLD_BLOCK, r.nivel, "Nível " + r.nivel + " · " + Regras.nomeNivel(r.nivel), OURO, null,
@@ -182,7 +182,7 @@ public final class PainelHuts implements Listener {
     private void lista(Player p, Dados.Reino r, Hut.Tipo filtro, int pedida) {
         List<Hut> todas = jogo.listar(r), huts = ResumoHuts.filtrar(todas, filtro);
         int pagina = ResumoHuts.ajustarPagina(pedida, huts.size());
-        Tela t = new Tela(p, r, "Construções · " + (filtro == null ? "Todas" : nome(filtro)));
+        Tela t = new Tela(p, r, Menus.titulo(FUNDO, "Construções · " + (filtro == null ? "Todas" : nome(filtro))));
         indicadores(t, todas);
         t.item(10, Material.HOPPER, 1, "Todas", filtro == null ? NamedTextColor.WHITE : OURO,
             filtro == null ? null : () -> lista(p, r, null, 0), filtro == null ? "Filtro atual." : "Clique para mostrar todas.");
@@ -197,8 +197,7 @@ public final class PainelHuts implements Listener {
         for (Hut h : ResumoHuts.pagina(huts, pagina)) {
             ResumoHuts.Situacao s = situacao(r, h);
             t.item(slot++, icone(h.tipo()), h.nivel(), nome(h.tipo()) + " · Nível " + h.nivel(), cor(s.estado()),
-                () -> detalhe(p, r, h.id(), filtro, pagina), s.texto(), "Equipe: " + h.trabalhadores().size(),
-                "Atril em " + h.x() + ", " + h.y() + ", " + h.z(), "Clique para ver.");
+                () -> detalhe(p, r, h.id(), filtro, pagina), s.texto(), "Clique para ver.");
         }
         if (huts.isEmpty()) t.item(31, Material.PAPER, 1, "Nenhuma construção aqui", NamedTextColor.WHITE, null,
             "O soberano registra uma clicando", "num atril vazio com a mão vazia.");
@@ -223,30 +222,25 @@ public final class PainelHuts implements Listener {
             return;
         }
         ResumoHuts.Situacao s = situacao(r, h);
-        Tela t = new Tela(p, r, nome(h.tipo()) + " · Nível " + h.nivel() + "/5");
-        indicadores(t, todas);
-        t.item(13, icone(h.tipo()), 1, nome(h.tipo()), OURO, null,
-            (h.area().maxX() - h.area().minX() + 1) + " × " + (h.area().maxZ() - h.area().minZ() + 1) + " blocos de terreno", h.id());
-        t.item(20, Material.PLAYER_HEAD, Math.max(1, h.trabalhadores().size()), "Equipe: " + h.trabalhadores().size(), OURO, null,
+        // Tela secundária: baú comum do pack, sem fundo próprio, molduras ou indicadores.
+        Tela t = new Tela(p, r, Component.text(nome(h.tipo()) + " · Nível " + h.nivel()));
+        t.item(13, icone(h.tipo()), h.nivel(), nome(h.tipo()) + " · Nível " + h.nivel() + " de 5", OURO, null,
+            (h.area().maxX() - h.area().minX() + 1) + " × " + (h.area().maxZ() - h.area().minZ() + 1) + " blocos de terreno");
+        t.item(29, Material.PLAYER_HEAD, h.trabalhadores().size(), "Equipe: " + h.trabalhadores().size(), OURO, null,
             h.trabalhadores().isEmpty() ? "Ninguém vinculado." : "Cidadãos: " + String.join(", ",
                 h.trabalhadores().stream().map(i -> "#" + i).toList()));
-        t.item(22, Material.LECTERN, 1, "Atril em " + h.x() + ", " + h.y() + ", " + h.z(), OURO, null, "Mundo: " + h.mundo(),
-            "Equipe, baús e melhorias são", "administrados neste atril.");
+        t.item(31, switch (s.estado()) {
+            case EM_ORDEM -> Material.LIME_DYE;
+            case PENDENTE -> Material.ORANGE_DYE;
+            case FORA_DE_ALCANCE -> Material.GRAY_DYE;
+        }, 1, s.texto(), cor(s.estado()), () -> detalhe(p, r, id, filtro, pagina), "Clique para atualizar.");
+        t.item(33, Material.LECTERN, 1, "Atril em " + h.x() + ", " + h.y() + ", " + h.z(), OURO, null,
+            "Administre a construção por ele.");
         if (h.tipo() == Hut.Tipo.ARMAZEM) {
             var resumo = plugin.estoqueBau.resumo(r, h);
-            t.item(24, Material.CHEST, 1, "Depósitos ao alcance: " + resumo.depositos(), OURO, null,
+            t.item(22, Material.CHEST, 1, "Depósitos ao alcance: " + resumo.depositos(), OURO, null,
                 "Espaços vazios: " + resumo.livres() + " de " + resumo.slots());
         }
-        for (int nivel = 1; nivel <= 5; nivel++) {
-            boolean feito = nivel <= h.nivel();
-            t.item(28 + nivel, feito ? Material.LIME_DYE : Material.GRAY_DYE, nivel, "Nível " + nivel,
-                feito ? VERDE : NamedTextColor.GRAY, null, feito ? "Concluído." : "As exigências aparecem no atril.");
-        }
-        t.item(40, switch (s.estado()) {
-            case EM_ORDEM -> Material.LIME_CONCRETE;
-            case PENDENTE -> Material.ORANGE_CONCRETE;
-            case FORA_DE_ALCANCE -> Material.LIGHT_GRAY_CONCRETE;
-        }, 1, s.texto(), cor(s.estado()), () -> detalhe(p, r, id, filtro, pagina), "Clique para atualizar.");
         t.item(45, Material.ARROW, 1, "Voltar", NamedTextColor.WHITE, () -> lista(p, r, filtro, pagina));
         t.item(53, Material.BARRIER, 1, "Fechar", NamedTextColor.RED, p::closeInventory);
         p.openInventory(t.inventario);

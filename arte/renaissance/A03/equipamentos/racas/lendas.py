@@ -3,14 +3,14 @@ from base import *
 
 # ------------------------------------------------------------ draconiano: cimitarra de escama e brasa
 def draconiano_1():
-    m = modelo('draconiano', 1, 'Cimitarra da Brasa Ancestral', 'espada', 'stone_sword', virada='tp')
+    m = modelo('draconiano', 1, 'Cimitarra da Brasa Ancestral', 'espada', 'stone_sword', virada=True, inclina1=-35)
     m.grupo('cabo'); m.curva('cabo', [(6.8, -9), (7.6, -4), (8, 1)], 2.2, 2.2, 'couro', sobra=.4); espinho(m, 'pomo', (6.8, -9), (4.6, -11.6), 2.6, 2.2, 'escama:metal@3')
     m.grupo('guarda'); m.segmento('guarda', (4, .6), (12, 2.4), 2, 3, 'escama:metal@2.6'); m.segmento('guarda_ponta', (12, 2.4), (13.4, -.6), 1.6, 2.2, 'escama:metal@3', sobra=.3)
     m.grupo('lamina'); lamina_curva(m, 'lamina', [(8, 2), (8.6, 8), (8, 14), (5.4, 19.4), (1.6, 23)], [3.4, 4, 4.2, 3], 'ferro', prof=1.6); m.segmento('nervura', (7.4, 3), (7.6, 12), 1, 2, 'cobre:chapado@2')
     return m
 
 def draconiano_2():
-    m = modelo('draconiano', 2, 'Cimitarra da Brasa Ancestral II', 'espada', 'iron_sword', virada='tp')
+    m = modelo('draconiano', 2, 'Cimitarra da Brasa Ancestral II', 'espada', 'iron_sword', virada=True, inclina1=-35)
     m.grupo('cabo'); m.curva('cabo', [(6.6, -10), (7.6, -4), (8, 1)], 2.2, 2.2, 'pano_negro:cinta', sobra=.4); m.curva('garra_pomo', [(6.6, -10), (4, -11.6), (2.6, -9.6)], [2.4, 1.4], [2.4, 1.4], 'osso', sobra=.35); anel(m, -5, 3.4, 3.4, 'ouro')
     m.grupo('guarda'); m.caixa('escamas', (4.8, .4, 6), (11.2, 4, 10), 'escama')
     for l, q in ((-1, (1.4, 6)), (1, (14.6, 1))): espinho(m, 'chifre', (8 + l * 2.8, 2.4), q, 2.2, 2.4, 'osso', sem_id=f'ch{l}')
@@ -20,7 +20,7 @@ def draconiano_2():
     return m
 
 def draconiano_3():
-    m = modelo('draconiano', 3, 'Cimitarra da Brasa Ancestral III', 'espada', 'diamond_sword', esc3=.54, virada='tp')
+    m = modelo('draconiano', 3, 'Cimitarra da Brasa Ancestral III', 'espada', 'diamond_sword', esc3=.54, virada=True, inclina1=-35)
     m.grupo('cabo'); m.curva('cauda', [(8, 1), (7.4, -5), (5.4, -9.6), (2, -11), (.4, -8.4)], [2.4, 2.4, 2, 1.4], [2.4, 2.4, 2, 1.4], 'escama', sobra=.45); corda(m, -4, 0, 3, 'ouro:cinta')
     m.grupo('dragao'); m.caixa('cranio', (5, .6, 5.4), (11.4, 6, 10.6), 'escama'); m.caixa('focinho', (10.6, .8, 6), (15.4, 4.2, 10), 'escama', px={'lados': (['....', 'v..v', '....'], {'v': ('vazio', 0)})}); m.caixa('queixo', (9.6, -1, 6.4), (14, .4, 9.6), 'escama:metal@1.8')
     for x in (11.4, 13.4): m.caixa('dente', (x, -.2, 9.4), (x + .9, 1.4, 10.2), 'osso', sem_id='de')
@@ -37,7 +37,7 @@ def _khopesh(m, mat, fio, k=1.0, brilho=0, prof=1.6):
     lamina_curva(m, 'lamina', [(8, 9.6), (10.6 * k, 12.4), (12.4 * k, 16.6), (11.6 * k, 21), (8.4, 24)], [3.4, 4, 3.8, 2.8], mat, fio, prof=prof, brilho_fio=brilho)
 
 def mumia_1():
-    m = modelo('mumia', 1, 'Khopesh dos Selos Antigos', 'espada', 'stone_sword', virada='tp')
+    m = modelo('mumia', 1, 'Khopesh dos Selos Antigos', 'espada', 'stone_sword', virada=True, inclina1=-20)
     m.grupo('cabo'); cabo(m, -9, 1.6, 'linho'); m.caixa('pomo', (6, -11, 6.4), (10, -8.6, 9.6), 'bronze'); m.segmento('tira', (9, -3), (12, -7.6), 1.4, .8, 'linho'); m.segmento('tira2', (12, -7.4), (11.4, -10.4), 1.2, .7, 'linho')
     m.grupo('guarda'); m.caixa('guarda', (5.4, 1, 6.4), (10.6, 3, 9.6), 'bronze')
     m.grupo('lamina'); _khopesh(m, 'bronze', 'bronze:metal@4.6')
@@ -45,7 +45,7 @@ def mumia_1():
     return m
 
 def mumia_2():
-    m = modelo('mumia', 2, 'Khopesh dos Selos Antigos II', 'espada', 'iron_sword', virada='tp')
+    m = modelo('mumia', 2, 'Khopesh dos Selos Antigos II', 'espada', 'iron_sword', virada=True, inclina1=-20)
     m.grupo('cabo'); cabo(m, -8, 1.6, 'lapis:cinta@2.6', aneis=(-7.6, -3.4), mat_anel='ouro')
     m.grupo('ankh'); m.segmento('ankh_haste', (8, -11), (8, -7.6), 1.6, 1.8, 'ouro'); roda(m, 'ankh', 8, -12.6, 2.2, 1.3, 1.8, 'ouro', 6, 30); m.caixa('ankh_braco', (5.4, -10.4, 7.2), (10.6, -9, 8.8), 'ouro')
     m.grupo('guarda')
@@ -55,7 +55,7 @@ def mumia_2():
     return m
 
 def mumia_3():
-    m = modelo('mumia', 3, 'Khopesh dos Selos Antigos III', 'espada', 'golden_sword', esc3=.54, virada='tp')
+    m = modelo('mumia', 3, 'Khopesh dos Selos Antigos III', 'espada', 'golden_sword', esc3=.54, virada=True, inclina1=-32)
     m.grupo('cabo'); cabo(m, -10, 1.6, 'lapis:cinta@2.6', aneis=(-9.6, -5.4, -1), mat_anel='ouro'); m.losango('pomo', (8, -11.4, 8), 3.4, 3, 'ouro'); m.losango('pomo_gema', (8, -11.4, 8), 2, 3.8, 'turquesa', brilho=8)
     m.grupo('naja'); m.curva('corpo', [(6, 1), (2.4, 1.6), (-.6, 4.4), (.4, 8)], [2, 1.8, 1.8], [2.2, 2, 2], 'ouro', z=8, sobra=.4); m.caixa('capelo', (-3, 7.4, 7.2), (3.8, 13.4, 8.8), 'ouro', px={'frente': (['aa.o.aa', 'ata.ata', 'aa.o.aa', ' aa.aa ', '  a.a  ', '  a.a  '], {'a': ('lapis', 2), 'o': ('laca', 4), 't': ('turquesa', 4)})}, vazado=True); m.caixa('cabeca', (-1, 12.4, 7.6), (1.8, 15, 11.4), 'ouro', px={'south': (['r.r', '...'], {'r': ('laca', 4)})}); m.segmento('lingua', (.4, 13), (.4, 11.6), .8, .6, 'laca:chapado@3', z=11.4)
     m.grupo('escaravelho'); m.caixa('corpo_e', (5.4, .4, 8.4), (10.6, 5, 10.8), 'turquesa', brilho=6); m.caixa('divisa', (7.6, .2, 8.8), (8.4, 4, 11.1), 'ouro'); m.caixa('testa', (6.2, 4.6, 8.4), (9.8, 6.4, 10.4), 'lapis')

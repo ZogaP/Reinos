@@ -38,7 +38,7 @@ def gnomo_3():
 
 # ------------------------------------------------------------ goblin: sucata amarrada, dentes de serra e veneno
 def goblin_1():
-    m = modelo('goblin', 1, 'Faca do Trapaceiro', 'adaga', 'stone_sword', virada='tp')
+    m = modelo('goblin', 1, 'Faca do Trapaceiro', 'adaga', 'stone_sword', virada=True, inclina1=-30)
     m.grupo('cabo'); m.segmento('osso', (7.4, -6), (8, 4.4), 2.4, 2.4, 'osso'); m.cx('no_osso', (6.6, -6.6, 8), (2.2, 2, 2.4), 'osso'); m.cx('no_osso2', (8.6, -6.8, 8), (2, 2, 2.2), 'osso'); corda(m, -2, 3, 3)
     m.grupo('lamina'); m.caixa('chapa', (6.4, 4, 7.3), (11.6, 14.6, 8.7), 'sucata'); m.caixa('fio', (11.4, 4.6, 7.6), (12.6, 14, 8.4), 'aco_velho:metal@4')
     m.cx('canto', (8.4, 15.2, 8), (4, 2.2, 1.3), 'sucata', (0, 0, 14)); m.cx('mordida', (12.2, 10, 8), (1.5, 1.5, 1.7), 'sucata:metal@1', (0, 0, 45))
@@ -47,7 +47,7 @@ def goblin_1():
     return m
 
 def goblin_2():
-    m = modelo('goblin', 2, 'Faca do Trapaceiro II', 'adaga', 'iron_sword', virada='tp')
+    m = modelo('goblin', 2, 'Faca do Trapaceiro II', 'adaga', 'iron_sword', virada=True, inclina1=-30)
     m.grupo('cabo'); cabo(m, -6, 4, 'carvalho'); corda(m, -5, 1, 2.8, 'couro_verde:cinta'); m.cx('argola', (8, -7, 8), (3, 2, 1.6), 'sucata')
     m.grupo('guarda'); m.segmento('garfo', (3.6, 5.6), (11.4, 3.6), 2, 2.8, 'sucata'); m.segmento('garfo_dente', (4, 5.4), (3, 8.4), 1.4, 1.8, 'aco_velho')
     m.grupo('lamina'); P = [(8, 4), (8.6, 10), (8, 15), (6.4, 19)]; lamina_curva(m, 'serra', P, [4, 4, 3], 'aco_velho', prof=1.5)
@@ -56,7 +56,7 @@ def goblin_2():
     return m
 
 def goblin_3():
-    m = modelo('goblin', 3, 'Faca do Trapaceiro III', 'adaga', 'diamond_sword', virada='tp')
+    m = modelo('goblin', 3, 'Faca do Trapaceiro III', 'adaga', 'diamond_sword', virada=True, inclina1=-30)
     m.grupo('cabo'); cabo(m, -7, 4, 'couro_verde:cinta', aneis=(-6.4, -1), mat_anel='ouro'); m.cx('moeda', (8, -8.6, 8), (4, 4, 1.2), 'ouro', (0, 0, 45), px={'frente': (['4554', '5335', '5335', '4554'], {})})
     m.grupo('guarda'); m.caixa('caixa', (5, 3.6, 5.8), (11, 7.4, 10.2), 'sucata'); m.caixa('chapa', (5.8, 4.4, 5.4), (10.2, 6.6, 10.6), 'ouro')
     espinho(m, 'chifre_e', (5.6, 5), (1, 9), 2, 2.2, 'osso'); espinho(m, 'chifre_d', (10.4, 5), (14.4, 2.6), 2, 2.2, 'osso')

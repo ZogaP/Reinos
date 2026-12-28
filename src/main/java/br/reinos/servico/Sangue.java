@@ -96,8 +96,7 @@ public final class Sangue implements Listener {
             }
 
             if (this.segundo % 2 == 0) {
-               pl.sendActionBar(
-                  Component.text(
+               BarraAcao.enviar(pl, Component.text(
                      "\ud83e\ude78 Sangue "
                         + (int)Math.ceil(j.sangue)
                         + "%"
@@ -172,7 +171,7 @@ public final class Sangue implements Listener {
          if (agachado || !(this.nivel(pl) >= 98.0)) {
             if (!this.fonte(alvo)) {
                if (agachado) {
-                  pl.sendActionBar(Component.text("\ud83e\ude78 Esta criatura não possui sangue vivo.", NamedTextColor.GRAY));
+                  BarraAcao.enviar(pl, Component.text("\ud83e\ude78 Esta criatura não possui sangue vivo.", NamedTextColor.GRAY));
                }
             } else {
                int espaco = recipiente ? capacidade - conteudo : (int)Math.ceil(100.0 - this.nivel(pl));
@@ -186,7 +185,7 @@ public final class Sangue implements Listener {
                   int quantidade = SangueRegras.extrair(e.getFinalDamage(), alvo.getHealth(), disponivel, espaco);
                   if (quantidade <= 0) {
                      if (agachado) {
-                        pl.sendActionBar(Component.text("\ud83e\ude78 Sangue desta criatura esgotado no momento.", NamedTextColor.GRAY));
+                        BarraAcao.enviar(pl, Component.text("\ud83e\ude78 Sangue desta criatura esgotado no momento.", NamedTextColor.GRAY));
                      }
                   } else {
                      dados.set(this.reserva, PersistentDataType.DOUBLE, disponivel - quantidade);
@@ -201,12 +200,11 @@ public final class Sangue implements Listener {
                            pl.getInventory().setItemInOffHand(cheio);
                         }
 
-                        pl.sendActionBar(Component.text("\ud83e\ude78 +" + quantidade + " sangue coletado no recipiente!", NamedTextColor.DARK_RED));
+                        BarraAcao.enviar(pl, Component.text("\ud83e\ude78 +" + quantidade + " sangue coletado no recipiente!", NamedTextColor.DARK_RED));
                      } else {
                         double novo = SangueRegras.limitar(this.nivel(pl) + quantidade);
                         this.p.armazem.jogadores.get(pl.getUniqueId()).sangue = novo;
-                        pl.sendActionBar(
-                           Component.text("\ud83e\ude78 +" + quantidade + "% sangue (agora " + (int)Math.ceil(novo) + "%)", NamedTextColor.DARK_RED)
+                        BarraAcao.enviar(pl, Component.text("\ud83e\ude78 +" + quantidade + "% sangue (agora " + (int)Math.ceil(novo) + "%)", NamedTextColor.DARK_RED)
                         );
                      }
 
@@ -250,7 +248,7 @@ public final class Sangue implements Listener {
 
             this.p.armazem.salvar();
             pl.playSound(pl.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0F, 0.8F);
-            pl.sendActionBar(Component.text("\ud83e\ude78 Bebeu +" + beber + "% sangue (agora " + (int)Math.ceil(novo) + "%)", NamedTextColor.DARK_RED));
+            BarraAcao.enviar(pl, Component.text("\ud83e\ude78 Bebeu +" + beber + "% sangue (agora " + (int)Math.ceil(novo) + "%)", NamedTextColor.DARK_RED));
             return true;
          }
       }

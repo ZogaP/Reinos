@@ -128,7 +128,7 @@ public final class BauInicial implements Listener {
         guardar(pl, inv); // marca como recebido já ao abrir: não dá para pegar o kit duas vezes
         pl.openInventory(inv);
         pl.playSound(pl.getLocation(), Sound.BLOCK_CHEST_OPEN, 0.6f, 1f);
-        if (inv.isEmpty()) pl.sendActionBar(Component.text("Seu baú já está vazio. Boa jornada!", NamedTextColor.GRAY));
+        if (inv.isEmpty()) Avisos.enviar(pl, Component.text("Seu baú já está vazio. Boa jornada!", NamedTextColor.GRAY));
     }
 
     // ------------------------------------------------------------ eventos
@@ -137,7 +137,7 @@ public final class BauInicial implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null || !eBau(e.getClickedBlock())) return;
         e.setCancelled(true);
         if (e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
-        if (!ativo()) { e.getPlayer().sendActionBar(Component.text("O baú de boas-vindas está desligado.", NamedTextColor.GRAY)); return; }
+        if (!ativo()) { Avisos.enviar(e.getPlayer(), Component.text("O baú de boas-vindas está desligado.", NamedTextColor.GRAY)); return; }
         abrir(e.getPlayer());
     }
 
@@ -156,7 +156,7 @@ public final class BauInicial implements Listener {
         };
         if (poe) {
             e.setCancelled(true);
-            if (e.getWhoClicked() instanceof Player pl) pl.sendActionBar(Component.text("Esse baú só entrega itens; não guarda.", NamedTextColor.YELLOW));
+            if (e.getWhoClicked() instanceof Player pl) Avisos.enviar(pl, Component.text("Esse baú só entrega itens; não guarda.", NamedTextColor.YELLOW));
         }
     }
 

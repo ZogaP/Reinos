@@ -233,7 +233,7 @@ public final class PostosAvancados implements CommandExecutor, TabCompleter {
                      int pct = Math.min(100, po.progressoSeg * 100 / 60);
 
                      for (Player plx : naArea) {
-                        plx.sendActionBar(Component.text("⚑ Capturando " + po.nome + ": " + pct + "%", NamedTextColor.GREEN));
+                        BarraAcao.enviar(plx, Component.text("⚑ Capturando " + po.nome + ": " + pct + "%", NamedTextColor.GREEN));
                      }
 
                      if (po.progressoSeg >= 60) {
@@ -260,7 +260,7 @@ public final class PostosAvancados implements CommandExecutor, TabCompleter {
                   }
                } else if (reinosPresentes.size() > 1) {
                   for (Player plx : naArea) {
-                     plx.sendActionBar(Component.text("⚔ Posto contestado! Expulse os rivais para capturar.", NamedTextColor.RED));
+                     BarraAcao.enviar(plx, Component.text("⚔ Posto contestado! Expulse os rivais para capturar.", NamedTextColor.RED));
                   }
                } else if (po.progressoSeg > 0) {
                   po.progressoSeg = Math.max(0, po.progressoSeg - 2);

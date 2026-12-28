@@ -383,7 +383,7 @@ public final class PreviaBase implements Listener {
                if (v.sessao == null) {
                   this.vistas.remove(id);
                } else if (enviando) {
-                  pl.sendActionBar(Component.text("Prévia pronta. Escolha outra variação ou confirme pelo chat.", NamedTextColor.GREEN));
+                  BarraAcao.enviar(pl, Component.text("Prévia pronta. Escolha outra variação ou confirme pelo chat.", NamedTextColor.GREEN));
                }
             }
          } else {

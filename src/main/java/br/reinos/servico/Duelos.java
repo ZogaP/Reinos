@@ -138,7 +138,7 @@ public final class Duelos implements CommandExecutor, Listener {
                Player atk = autor(ed);
                if (atk != null && !d.tem(atk.getUniqueId())) {
                   e.setCancelled(true);
-                  atk.sendActionBar(Component.text("Não atrapalhe o duelo.", NamedTextColor.RED));
+                  BarraAcao.enviar(atk, Component.text("Não atrapalhe o duelo.", NamedTextColor.RED));
                   return;
                }
             }

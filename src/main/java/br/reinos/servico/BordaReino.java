@@ -144,7 +144,7 @@ public final class BordaReino implements Listener {
             String txt = dentro == maisPerto
                ? "Borda de " + maisPerto.nome + " a " + (int)Math.round(distBorda) + " blocos"
                : maisPerto.nome + " começa a " + (int)Math.round(distBorda) + " blocos";
-            pl.sendActionBar(Component.text(txt, NamedTextColor.GOLD));
+            BarraAcao.enviar(pl, Component.text(txt, NamedTextColor.GOLD));
          }
       }
    }

@@ -83,17 +83,16 @@ public final class Lockpick implements Listener {
             e.setCancelled(true);
             Dados.Reino r = this.p.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ());
             if (r == null) {
-               pl.sendActionBar(Component.text("Área protegida do Spawn — não é possível roubar aqui.", NamedTextColor.RED));
+               BarraAcao.enviar(pl, Component.text("Área protegida do Spawn — não é possível roubar aqui.", NamedTextColor.RED));
             } else if (r.npc) {
-               pl.sendActionBar(Component.text("Baú de reino NPC protegido.", NamedTextColor.RED));
+               BarraAcao.enviar(pl, Component.text("Baú de reino NPC protegido.", NamedTextColor.RED));
             } else if (!alguemOnline(r)) {
-               pl.sendActionBar(
-                  Component.text("\ud83d\udd12 Ninguém de " + r.nome + " está online! Só dá para roubar enquanto estiverem no servidor.", NamedTextColor.RED)
+               BarraAcao.enviar(pl, Component.text("\ud83d\udd12 Ninguém de " + r.nome + " está online! Só dá para roubar enquanto estiverem no servidor.", NamedTextColor.RED)
                );
             } else {
                long faltaCd = this.recargaFalha.getOrDefault(pl.getUniqueId(), 0L) - System.currentTimeMillis();
                if (faltaCd > 0L) {
-                  pl.sendActionBar(Component.text("\ud83d\udd27 Gazua quebrada! Tente novamente em " + (faltaCd / 1000L + 1L) + "s.", NamedTextColor.YELLOW));
+                  BarraAcao.enviar(pl, Component.text("\ud83d\udd27 Gazua quebrada! Tente novamente em " + (faltaCd / 1000L + 1L) + "s.", NamedTextColor.YELLOW));
                } else if (pl.getGameMode() == GameMode.SURVIVAL) {
                   this.abrirMinigame(pl, r, b);
                }
@@ -250,7 +249,7 @@ public final class Lockpick implements Listener {
                      pl.sendMessage(Component.text("✖ A gazua quebrou (3 erros)! O alarme disparou!", NamedTextColor.RED));
                      this.dispararAlarme(s.reinoId, s.reinoNome, false);
                   } else {
-                     pl.sendActionBar(Component.text("⚠ Pino escapou! (" + s.erros + "/3 erros — o roubo já não será silencioso!)", NamedTextColor.RED));
+                     BarraAcao.enviar(pl, Component.text("⚠ Pino escapou! (" + s.erros + "/3 erros — o roubo já não será silencioso!)", NamedTextColor.RED));
                      this.desenhar(s);
                   }
                }

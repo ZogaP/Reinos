@@ -102,14 +102,14 @@ public final class Moveis implements Listener {
         Block clicado = e.getClickedBlock();
         BlockFace face = e.getBlockFace();
         if (tipo.equals("semente")) {
-            if (clicado.getType() != Material.FARMLAND || face != BlockFace.UP) { pl.sendActionBar(Component.text("Plante em terra arada (use a enxada).", NamedTextColor.GRAY)); return; }
+            if (clicado.getType() != Material.FARMLAND || face != BlockFace.UP) { Avisos.enviar(pl, Component.text("Plante em terra arada (use a enxada).", NamedTextColor.GRAY)); return; }
             Block alvo = clicado.getRelative(BlockFace.UP);
             if (!alvo.getType().isAir() || ocupado(alvo)) return;
             plantar(alvo, Catalogo.txt(d, "planta", ""));
         } else {
             boolean teto = d.has("teto");
-            if (teto && face != BlockFace.DOWN) { pl.sendActionBar(Component.text("Clique na parte de baixo de um bloco para pendurar.", NamedTextColor.GRAY)); return; }
-            if (!teto && face != BlockFace.UP) { pl.sendActionBar(Component.text("Clique em cima de um bloco para colocar.", NamedTextColor.GRAY)); return; }
+            if (teto && face != BlockFace.DOWN) { Avisos.enviar(pl, Component.text("Clique na parte de baixo de um bloco para pendurar.", NamedTextColor.GRAY)); return; }
+            if (!teto && face != BlockFace.UP) { Avisos.enviar(pl, Component.text("Clique em cima de um bloco para colocar.", NamedTextColor.GRAY)); return; }
             Block alvo = clicado.getRelative(face);
             if (!(alvo.getType().isAir() || alvo.getType() == Material.LIGHT) || ocupado(alvo)) return;
             float yaw = Math.round((pl.getLocation().getYaw() + 180) / 90f) * 90f;
@@ -202,7 +202,7 @@ public final class Moveis implements Listener {
         }
         if (est < n - 1) {
             long falta = (long) (Catalogo.num(pd, "minutos", 20) * 60_000) - (System.currentTimeMillis() - i.getPersistentDataContainer().getOrDefault(kPlantado, PersistentDataType.LONG, 0L));
-            pl.sendActionBar(Component.text("Ainda crescendo · pronto em ~" + Math.max(1, falta / 60_000) + " min", NamedTextColor.GREEN));
+            Avisos.enviar(pl, Component.text("Ainda crescendo · pronto em ~" + Math.max(1, falta / 60_000) + " min", NamedTextColor.GREEN));
             return;
         }
         colher(i, pd, false);

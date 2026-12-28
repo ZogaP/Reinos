@@ -257,7 +257,7 @@ public final class Aventura implements Listener, CommandExecutor, TabCompleter {
 
                Aventura.Missao m = missao(a.acompanhada);
                if (m != null && !a.concluidas.contains(m.id()) && this.liberada(j, m) && this.pronta(pl, m)) {
-                  pl.sendActionBar(Component.text("Missão pronta: " + m.titulo() + " — /missoes", NamedTextColor.GOLD));
+                  BarraAcao.enviar(pl, Component.text("Missão pronta: " + m.titulo() + " — /missoes", NamedTextColor.GOLD));
                }
 
                Set<String> ja = this.avisadas.computeIfAbsent(pl.getUniqueId(), k -> new HashSet<>());

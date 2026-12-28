@@ -558,7 +558,7 @@ public final class Spawn implements Listener {
     }
 
     // ------------------------------------------------------------ proteção
-    private void negar(Player pl) { if (pl != null) pl.sendActionBar(Component.text("O spawn é protegido: nada pode ser quebrado ou construído aqui.", NamedTextColor.RED)); }
+    private void negar(Player pl) { if (pl != null) Avisos.enviar(pl, Component.text("O spawn é protegido: nada pode ser quebrado ou construído aqui.", NamedTextColor.RED)); }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void quebrar(BlockBreakEvent e) { if (protegido(e.getBlock()) && !livre(e.getPlayer())) { e.setCancelled(true); negar(e.getPlayer()); } }
@@ -661,7 +661,7 @@ public final class Spawn implements Listener {
         if (atacante == null && d instanceof AreaEffectCloud n && n.getSource() instanceof Player pl3) atacante = pl3;
         if (atacante == null || livre(atacante)) return;
         e.setCancelled(true);
-        atacante.sendActionBar(Component.text("Sem combate no spawn.", NamedTextColor.RED));
+        Avisos.enviar(atacante, Component.text("Sem combate no spawn.", NamedTextColor.RED));
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -705,10 +705,10 @@ public final class Spawn implements Listener {
         int z = d <= raioProtecao() ? 0 : d < raioSemReino() ? 1 : 2;
         Integer antes = zona.put(pl.getUniqueId(), z);
         if (antes == null || antes == z) return;
-        if (z == 0) pl.sendActionBar(Component.text("Você entrou no spawn protegido", NamedTextColor.GREEN));
-        else if (antes == 0) pl.sendActionBar(Component.text("Você saiu do spawn protegido. Reinos só a " + raioSemReino() + " blocos daqui.", NamedTextColor.YELLOW));
-        else if (z == 2) pl.sendActionBar(Component.text("Daqui em diante você pode fundar seu reino (/reino fundar)", NamedTextColor.GOLD));
-        else pl.sendActionBar(Component.text("Perto demais do spawn para fundar reino", NamedTextColor.YELLOW));
+        if (z == 0) Avisos.enviar(pl, Component.text("Você entrou no spawn protegido", NamedTextColor.GREEN));
+        else if (antes == 0) Avisos.enviar(pl, Component.text("Você saiu do spawn protegido. Reinos só a " + raioSemReino() + " blocos daqui.", NamedTextColor.YELLOW));
+        else if (z == 2) Avisos.enviar(pl, Component.text("Daqui em diante você pode fundar seu reino (/reino fundar)", NamedTextColor.GOLD));
+        else Avisos.enviar(pl, Component.text("Perto demais do spawn para fundar reino", NamedTextColor.YELLOW));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -752,7 +752,7 @@ public final class Spawn implements Listener {
         inicioViagem.remove(pl.getUniqueId());
         if (t == null) return;
         t.cancel();
-        if (motivo != null) pl.sendActionBar(Component.text("Viagem ao spawn cancelada: " + motivo, NamedTextColor.RED));
+        if (motivo != null) Avisos.enviar(pl, Component.text("Viagem ao spawn cancelada: " + motivo, NamedTextColor.RED));
     }
 
     void irAoSpawn(Player pl) {
@@ -772,7 +772,7 @@ public final class Spawn implements Listener {
                 inicioViagem.remove(pl.getUniqueId());
                 pl.teleport(pontoDeChegada());
                 pl.playSound(pl.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.6f, 1.2f);
-            } else pl.sendActionBar(Component.text("Spawn em " + n[0] + "…", NamedTextColor.YELLOW));
+            } else Avisos.enviar(pl, Component.text("Spawn em " + n[0] + "…", NamedTextColor.YELLOW));
         }, 20, 20));
     }
 

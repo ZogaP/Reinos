@@ -160,6 +160,9 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          case "painel":
             this.p.painel.alternar(pl);
             break;
+         case "poderes":
+            this.p.painelPoderes.alternar(pl);
+            break;
          case "ranking":
             this.p.painel.ranking(pl, a);
             break;
@@ -1990,6 +1993,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                "aliados",
                "expandir",
                "painel",
+               "poderes",
                "ranking",
                "casa",
                "requisitos",

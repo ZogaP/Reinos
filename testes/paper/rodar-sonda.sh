@@ -15,6 +15,7 @@ case "$cenario" in
   corpos) classe=CorposCicloHomologacao; yml=corpos-ciclo; espera='CORPOS_CICLO PASS'; total=1 ;;
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
   menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
+  hut-beneficios) classe=HutBeneficiosHomologacao; yml=hut-beneficios; partidas=3; corte=true; espera='HUT_BENEFICIOS PASS'; total=2; proibido="$proibido|HUT_BENEFICIOS FAIL" ;;
   *) echo "Cenário desconhecido: $cenario"; exit 2 ;;
 esac
 [ ! -e "$destino" ] || { echo "Escolha uma pasta que ainda não existe."; exit 2; }
@@ -26,7 +27,7 @@ if [ -n "${PAPER_TEST_RUNTIME:-}" ]; then
   ln -s "$runtime/libraries" libraries
   cp -a "$runtime/versions" versions
 fi
-if [ "$cenario" = menu-huts ]; then
+if [ "$cenario" = menu-huts ] || [ "$cenario" = hut-beneficios ]; then
   # Sem cliente conectado, mantenha os aldeões ativos para verificar a caminhada.
   printf '%s\n' 'world-settings:' '  default:' '    entity-activation-range:' '      villagers: 0' > spigot.yml
 fi

@@ -2,6 +2,10 @@ package br.reinos.colonia;
 
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Dados;
+import br.reinos.dados.PagamentoHut;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.bukkit.Bukkit;
 import java.io.IOException;
 import java.util.*;
 import net.kyori.adventure.text.Component;
@@ -17,11 +21,17 @@ import org.bukkit.inventory.meta.BookMeta;
 public final class HutsJogo {
     private final ReinosPlugin plugin;
     private final RegistroHuts registro;
+    private final Path arquivoHuts;
+    private final MelhoriasHut melhorias;
     private final Map<UUID, Location> primeira = new HashMap<>();
 
     public HutsJogo(ReinosPlugin plugin) {
         this.plugin = plugin;
-        registro = ArquivoHuts.carregar(plugin.getDataFolder().toPath().resolve("huts.yml"));
+        Path pasta = plugin.getDataFolder().toPath();
+        arquivoHuts = pasta.resolve("huts.yml");
+        registro = ArquivoHuts.carregar(arquivoHuts);
+        melhorias = new MelhoriasHut(pasta.resolve("melhoria-hut.yml"));
+        Bukkit.getScheduler().runTaskTimer(plugin, this::retomarMelhoriaPendente, 1L, 200L);
     }
 
  public Hut posto(Dados.Reino r, org.bukkit.entity.Mob m, Hut.Tipo tipo){
@@ -80,7 +90,7 @@ public final class HutsJogo {
 
     private void gravar(RegistroHuts copia) {
         try {
-            ArquivoHuts.salvar(plugin.getDataFolder().toPath().resolve("huts.yml"), copia);
+            ArquivoHuts.salvar(arquivoHuts, copia);
         } catch (IOException erro) {
             plugin.getLogger().severe("Falha ao salvar huts.yml: " + erro.getMessage());
             throw new IllegalStateException("Não foi possível salvar a construção.", erro);
@@ -90,12 +100,16 @@ public final class HutsJogo {
     /** Desfaz só o registro. Blocos, itens e moradores ficam, e a área pode ser registrada de novo. */
     void apagar(Player p, Dados.Reino r, Hut h) {
         exigirDono(p, r);
-        if (!r.id.equals(h.reinoId()) || registro.obter(h.id()).isEmpty())
-            throw new IllegalStateException("Essa construção não existe mais.");
+        Hut atual = registro.obter(h.id()).filter(hut -> hut.reinoId().equals(r.id))
+            .orElseThrow(() -> new IllegalStateException("Essa construção não existe mais."));
+        PagamentoHut ordem = melhorias.pendente();
+        if (ordem != null && ordem.reino().equals(r.id) && (ordem.hut().equals(atual.id())
+            || ordem.baixas().stream().anyMatch(baixa -> atual.inventarios().contains(baixa.posicao())))) {
+            throw new IllegalStateException("A construção participa de uma melhoria aguardando confirmação.");
+        }
         RegistroHuts copia = registro.copia();
         copia.apagar(h.id());
         gravar(copia);
-        Hut atual = registro.obter(h.id()).orElseThrow();
         registro.apagar(h.id());
         plugin.estoqueBau.liberarVinculos(r, atual);
     }
@@ -126,31 +140,135 @@ public final class HutsJogo {
             if (!equipe.contains(indice)) equipe.add(indice);
         } else equipe.remove(Integer.valueOf(indice));
         return salvar(p, r, h, new Hut(h.id(), h.reinoId(), h.mundo(), h.tipo(), h.x(), h.y(), h.z(),
-            h.nivel(), h.area(), equipe, h.inventarios()));
+            h.nivel(), h.area(), equipe, h.inventarios(), h.anexos()));
     }
 
     Hut vincular(Player p, Dados.Reino r, Hut h, Block b, String categoria) {
         exigirDono(p, r);
         var partes = plugin.estoqueBau.validarVinculo(r, h, b, categoria);
+        List<String> vinculo = partes.stream().map(plugin.estoqueBau::coordenadasHut).toList();
+        boolean externo = partes.stream().anyMatch(parte -> !h.area().contem(parte.getX(), parte.getY(), parte.getZ()));
+        List<List<String>> anexos = new ArrayList<>(h.anexos());
+        if (externo && !anexos.contains(vinculo)) {
+            if (anexos.size() >= ProgressoHut.Beneficios.de(h.tipo(), h.nivel()).limiteAnexos()) {
+                throw new IllegalArgumentException("O nível do armazém não libera outra vaga de anexo.");
+            }
+            anexos.add(vinculo);
+        }
         Set<String> chaves = new LinkedHashSet<>(h.inventarios());
-        for (Block parte : partes) chaves.add(plugin.estoqueBau.coordenadasHut(parte));
+        chaves.addAll(vinculo);
         Hut nova = salvar(p, r, h, new Hut(h.id(), h.reinoId(), h.mundo(), h.tipo(), h.x(), h.y(), h.z(),
-            h.nivel(), h.area(), h.trabalhadores(), List.copyOf(chaves)));
+            h.nivel(), h.area(), h.trabalhadores(), List.copyOf(chaves), anexos));
         plugin.estoqueBau.marcarVinculo(nova, partes, categoria);
         return nova;
     }
 
+    /** A quebra de uma metade libera a vaga do recipiente inteiro, sem mover seus itens. */
+    public void removerAnexoQuebrado(Dados.Reino reino, Block bloco) {
+        String chave = plugin.estoqueBau.coordenadasHut(bloco);
+        for (Hut h : armazens(reino)) {
+            var anexo = h.anexos().stream().filter(partes -> partes.contains(chave)).findFirst();
+            if (anexo.isEmpty()) continue;
+            var partes = anexo.orElseThrow();
+            var inventarios = h.inventarios().stream().filter(item -> !partes.contains(item)).toList();
+            var anexos = h.anexos().stream().filter(item -> !item.equals(partes)).toList();
+            var novo = new Hut(h.id(), h.reinoId(), h.mundo(), h.tipo(), h.x(), h.y(), h.z(),
+                h.nivel(), h.area(), h.trabalhadores(), inventarios, anexos);
+            RegistroHuts copia = registro.copia();
+            copia.registrar(novo);
+            try {
+                gravar(copia);
+                registro.registrar(novo);
+                plugin.estoqueBau.liberarAnexo(reino, h, partes);
+            } catch (IllegalStateException erro) {
+                plugin.getLogger().warning("A vaga do anexo de " + h.id() + " aguarda nova vinculação.");
+            }
+            return;
+        }
+    }
+
+    public ProgressoHut progresso(Dados.Reino reino, Hut hut) {
+        Hut atual = registro.obter(hut.id()).filter(h -> h.reinoId().equals(reino.id))
+            .orElseThrow(() -> new IllegalArgumentException("Hut não encontrada."));
+        var beneficios = ProgressoHut.Beneficios.de(atual.tipo(), atual.nivel());
+        var proxima = Optional.<ProgressoHut.Melhoria>empty();
+        if (atual.nivel() < 5) {
+            int nivel = atual.nivel() + 1;
+            proxima = Optional.of(new ProgressoHut.Melhoria(ProgressoHut.Beneficios.de(atual.tipo(), nivel),
+                "madeira", 16 * atual.nivel(), plugin.estoqueBau.totalDisponivel(reino, "madeira"), nivel,
+                reino.nivel, melhorias.temPendente()));
+        }
+        var estoque = atual.tipo() == Hut.Tipo.ARMAZEM ? plugin.estoqueBau.resumo(reino, atual)
+            : new br.reinos.servico.EstoqueBau.ResumoArmazem(0, 0, 0);
+        return new ProgressoHut(atual.id(), atual.tipo(), beneficios, proxima,
+            atual.anexos().size(), estoque.depositos(), estoque.slots(), estoque.livres());
+    }
+
     Hut melhorar(Player p, Dados.Reino r, Hut h) {
         exigirDono(p, r);
-        if (h.nivel() >= 5 || r.nivel <= h.nivel()) throw new IllegalArgumentException("Nível do reino insuficiente ou nível máximo.");
-        int custo = 16 * h.nivel();
-        if (plugin.estoqueBau.totalDisponivel(r, "madeira") < custo)
-            throw new IllegalArgumentException("Faltam " + custo + " madeiras no estoque");
-        // Como no PR #35, confirme o nível em disco antes de cobrar da mesma lista de depósitos.
-        Hut nova = salvar(p, r, h, h.evoluir());
-        plugin.estoqueBau.retirar(r, "madeira", custo);
-        plugin.armazem.salvar();
-        return nova;
+        if (registro.obter(h.id()).filter(h::equals).isEmpty()) {
+            throw new IllegalStateException("A construção mudou. Abra o atril novamente.");
+        }
+        ProgressoHut.Melhoria proxima = progresso(r, h).proxima()
+            .orElseThrow(() -> new IllegalArgumentException("Nível máximo."));
+        if (proxima.pagamentoPendente()) throw new IllegalStateException("Há uma melhoria aguardando confirmação.");
+        if (r.nivel < proxima.nivelReinoMinimo()) throw new IllegalArgumentException("Nível do reino insuficiente.");
+        if (proxima.madeiraDisponivel() < proxima.custo()) {
+            throw new IllegalArgumentException("A melhoria exige " + proxima.custo() + " madeiras no estoque.");
+        }
+        if (Files.isDirectory(arquivoHuts)) throw new IllegalStateException("Não foi possível salvar a construção.");
+        try {
+            PagamentoHut ordem = plugin.estoqueBau.planejarMelhoria(r, h, proxima.custo());
+            melhorias.gravar(ordem);
+            return concluirMelhoria(ordem);
+        } catch (IOException erro) {
+            throw new IllegalStateException(melhorias.temPendente()
+                ? "A melhoria aguarda a confirmação do pagamento." : "Não foi possível preparar a melhoria.", erro);
+        }
+    }
+
+    public boolean reinoEmPagamento(Dados.Reino reino) {
+        PagamentoHut ordem = melhorias.pendente();
+        return ordem != null && ordem.reino().equals(reino.id) && ordem.fundadoEm() == reino.fundadoEm;
+    }
+
+    public boolean depositoEmPagamento(Block bloco) {
+        PagamentoHut ordem = melhorias.pendente();
+        return ordem != null && ordem.mundo().equals(bloco.getWorld().getUID()) && ordem.baixas().stream()
+            .anyMatch(baixa -> baixa.posicao().equals(plugin.estoqueBau.coordenadasHut(bloco)));
+    }
+
+    private Hut concluirMelhoria(PagamentoHut ordem) throws IOException {
+        Hut atual = registro.obter(ordem.hut()).filter(h -> h.reinoId().equals(ordem.reino()))
+            .orElseThrow(() -> new IOException("Construção da ordem indisponível"));
+        if (atual.nivel() == ordem.nivelAnterior()) {
+            Dados.Reino reino = plugin.armazem.reinos.get(ordem.reino());
+            if (reino == null || reino.fundadoEm != ordem.fundadoEm()) {
+                throw new IOException("Reino da ordem indisponível");
+            }
+            melhorias.gravar(ordem);
+            plugin.estoqueBau.confirmarMelhoria(ordem, reino);
+            Hut melhorada = atual.evoluir();
+            RegistroHuts copia = registro.copia();
+            copia.registrar(melhorada);
+            ArquivoHuts.salvar(arquivoHuts, copia);
+            registro.registrar(melhorada);
+            atual = melhorada;
+        } else if (atual.nivel() != ordem.nivelAnterior() + 1) {
+            throw new IOException("Nível incompatível com a ordem de melhoria");
+        }
+        melhorias.gravar(null);
+        return atual;
+    }
+
+    private void retomarMelhoriaPendente() {
+        PagamentoHut ordem = melhorias.pendente();
+        if (ordem == null) return;
+        try {
+            concluirMelhoria(ordem);
+        } catch (IOException | IllegalStateException erro) {
+            plugin.getLogger().warning("Melhoria " + ordem.id() + " pendente: " + erro.getMessage());
+        }
     }
 
     public void comando(Player p, String[] a) {

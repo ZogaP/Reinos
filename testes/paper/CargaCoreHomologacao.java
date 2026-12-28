@@ -44,7 +44,8 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
    private static final int X = 512;
    private static final int Z = 512;
    private static final int Y = 136;
-   private static final int AMOSTRAS = 240;
+   private final int amostras = Integer.getInteger("reinos.teste.amostras", 240);
+   private final boolean beneficiosHut = Boolean.getBoolean("reinos.teste.beneficiosHut");
    private static final String REINO = "carga-core";
    private final List<Block> canteiros = new ArrayList<>();
    private final List<Double> tempos = new ArrayList<>();
@@ -68,7 +69,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
    private World mundo;
    private Dados.Reino reino;
    private Chest bau;
-   private final double[] heap = new double[AMOSTRAS];
+   private final double[] heap = new double[this.amostras];
    private boolean medindo;
    private int tentativasRota;
    private int picoTarefas;
@@ -116,6 +117,10 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
          this.reino.ultimoImposto = this.reino.ultimaProducao;
          this.plugin.armazem.reinos.put(this.reino.id, this.reino);
          this.fazenda();
+         if (this.beneficiosHut) {
+            this.cercarPlataforma();
+            this.prepararLenhadores();
+         }
          this.prepararCache();
          if (this.pedreiraSegura) this.prepararPedreiraSegura();
          if (this.mineracao) this.configurarMineracao();
@@ -143,6 +148,33 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       var campoTarefas = classe.getDeclaredField("tarefas");
       campoTarefas.setAccessible(true);
       this.tarefas = (Map<UUID, ?>)campoTarefas.get(this.plugin.trabalho);
+   }
+
+   private void cercarPlataforma() {
+      // A bancada fica suspensa. As paredes evitam quedas por passeio vanilla durante o ensaio longo.
+      for (int y = Y; y < Y + 3; y++) {
+         for (int x = X - 1; x <= X + 53; x++) {
+            this.mundo.getBlockAt(x, y, Z - 1).setType(Material.GLASS, false);
+            this.mundo.getBlockAt(x, y, Z + this.comprimento + 1).setType(Material.GLASS, false);
+         }
+         for (int z = Z; z <= Z + this.comprimento; z++) {
+            this.mundo.getBlockAt(X - 1, y, z).setType(Material.GLASS, false);
+            this.mundo.getBlockAt(X + 53, y, z).setType(Material.GLASS, false);
+         }
+      }
+   }
+
+   private void prepararLenhadores() throws ReflectiveOperationException {
+      if (!this.misto) throw new IllegalStateException("Os postos de lenhador exigem o cenário misto");
+      var campo = this.plugin.huts.getClass().getDeclaredField("registro");
+      campo.setAccessible(true);
+      RegistroHuts registro = (RegistroHuts) campo.get(this.plugin.huts);
+      for (int i = 0; i < this.quantidade; i += 6) {
+         int z = Z + 8 + 5 * (i / 6);
+         var area = Area.entre(X + 22, Y, z - 2, X + 27, Y + 4, z + 2);
+         registro.registrar(new Hut("lenhador-" + i, REINO, this.mundo.getName(), Hut.Tipo.LENHADOR,
+            X + 22, Y, z, 1 + (i / 6) % 5, area, List.of(i), List.of()));
+      }
    }
 
    private void prepararPedreiraSegura() throws ReflectiveOperationException {
@@ -319,7 +351,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       }
       if (!this.medindo) return;
       try {
-         if (this.obstaculo && !this.paredeFixa && this.tempos.size() == AMOSTRAS / 2) {
+         if (this.obstaculo && !this.paredeFixa && this.tempos.size() == this.amostras / 2) {
             for (Block bloco : this.parede) {
                if ((bloco.getZ() - Z) % 18 < 2) bloco.setType(Material.AIR, false);
             }
@@ -332,7 +364,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
          Runtime runtime = Runtime.getRuntime();
          this.heap[this.tempos.size()] = (runtime.totalMemory() - runtime.freeMemory()) / 1048576.0;
          this.tempos.add(evento.getTickDuration());
-         if (this.tempos.size() == AMOSTRAS) this.relatar();
+         if (this.tempos.size() == this.amostras) this.relatar();
       } catch (Exception erro) {
          this.falhar(erro);
       }
@@ -343,8 +375,8 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       double segundos = (System.nanoTime() - this.inicio) / 1.0e9;
       this.tempos.sort(Double::compare);
       double media = this.tempos.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
-      double p95 = this.tempos.get((int)Math.ceil(AMOSTRAS * 0.95) - 1);
-      double p99 = this.tempos.get((int)Math.ceil(AMOSTRAS * 0.99) - 1);
+      double p95 = this.tempos.get((int)Math.ceil(this.amostras * 0.95) - 1);
+      double p99 = this.tempos.get((int)Math.ceil(this.amostras * 0.99) - 1);
       long colhidas = this.canteiros.stream().filter(b -> b.getBlockData() instanceof Ageable a && a.getAge() == 0).count();
       int fisico = this.bau.getInventory().all(EstoqueBau.materialDaCategoria("comida")).values().stream().mapToInt(ItemStack::getAmount).sum();
       int virtual = this.reino.estoque.getOrDefault("comida", 0);
@@ -355,7 +387,11 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       var reserva = this.plugin.armazem.depositoPendente();
       int reservado = reserva != null && reserva.reino().equals(REINO) && reserva.categoria().equals("comida") ? reserva.quantidade() : 0;
       int saldo = fisico + virtual + this.reino.reservaCidadaos.getOrDefault("comida", 0) + transito + reservado;
-      int madeira = this.plugin.estoqueBau.totalDisponivel(this.reino, "madeira");
+      NamespacedKey cargaMadeira = new NamespacedKey(this.plugin, "carga_madeira");
+      int madeiraTransito = this.cidadaos.stream().map(Bukkit::getEntity).filter(e -> e instanceof Villager)
+         .mapToInt(e -> e.getPersistentDataContainer().getOrDefault(cargaMadeira, PersistentDataType.INTEGER, 0)).sum();
+      int madeira = this.plugin.estoqueBau.totalDisponivel(this.reino, "madeira")
+         + this.reino.reservaCidadaos.getOrDefault("madeira", 0) + madeiraTransito;
       int ferroEstoque = this.plugin.estoqueBau.totalDisponivel(this.reino, "ferro")
          + this.reino.reservaCidadaos.getOrDefault("ferro", 0);
       NamespacedKey cargaMinerio = new NamespacedKey(this.plugin, "carga_minerio");
@@ -371,7 +407,11 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
          if (this.protegidoDuranteTarefa == null || this.protegidoDuranteTarefa.getType() != Material.IRON_ORE
             || this.mineriosProtegidos.stream().anyMatch(b -> b.getType() != Material.IRON_ORE)
             || mineriosRemovidos == 0 || mineriosRemovidos != ferro) {
-            throw new IllegalStateException("a pedreira rompeu proteção, deixou de produzir ou divergiu do saldo de ferro");
+            throw new IllegalStateException("a pedreira rompeu proteção, deixou de produzir ou divergiu do saldo de ferro"
+               + ": removidos=" + mineriosRemovidos + ", ferro em estoque=" + ferroEstoque + ", ferro em trânsito="
+               + ferroTransito + ", cidadãos presentes=" + moradores + ", protegidos removidos="
+               + this.mineriosProtegidos.stream().filter(b -> b.getType() != Material.IRON_ORE).count()
+               + ", reserva protegida=" + (this.protegidoDuranteTarefa == null ? null : this.protegidoDuranteTarefa.getType()));
          }
          getLogger().info("PEDREIRA_SEGURA_PASS quatro proteções iniciais, uma durante tarefa, esgotamento e chunk descarregado. Ferro=" + ferro);
          if (this.cheio) {
@@ -391,11 +431,11 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       getLogger().info(String.format(Locale.ROOT,
          "CORE_CARGA npcs=%d presentes=%d obstaculo=%s cheio=%s mineracao=%s misto=%s paredeFixa=%s ticks=%d tps=%.2f mspt=%.2f p95=%.2f p99=%.2f somaMs=%.2f heapPicoMiB=%.2f"
             + " rotas=%d picoRotasTerrestres=%d picoTarefas=%d picoVeios=%d rodadasVeios=%d saidasComAlvoMaduro=%d colhidas=%d fisico=%d virtual=%d transito=%d reservado=%d saldo=%d diferenca=%d"
-            + " madeira=%d torasRemovidas=%d ferro=%d ferroEstoque=%d ferroTransito=%d mineriosRemovidos=%d motivos=%s",
-         this.quantidade, moradores, this.obstaculo, this.cheio, this.mineracao, this.misto, this.paredeFixa, AMOSTRAS, AMOSTRAS / segundos, media, p95, p99,
-         media * AMOSTRAS, java.util.Arrays.stream(this.heap).max().orElseThrow(), this.tentativasRota, this.plugin.trabalho.picoRotasTerrestres(), this.picoTarefas,
+            + " madeira=%d madeiraTransito=%d torasRemovidas=%d ferro=%d ferroEstoque=%d ferroTransito=%d mineriosRemovidos=%d motivos=%s",
+         this.quantidade, moradores, this.obstaculo, this.cheio, this.mineracao, this.misto, this.paredeFixa, this.amostras, this.amostras / segundos, media, p95, p99,
+         media * this.amostras, java.util.Arrays.stream(this.heap).max().orElseThrow(), this.tentativasRota, this.plugin.trabalho.picoRotasTerrestres(), this.picoTarefas,
          this.picoVeios, this.rodadasMineracao, this.saidasComAlvoMaduro, colhidas, fisico, virtual, transito, reservado, saldo, saldo - colhidas,
-         madeira, torasRemovidas, ferro, ferroEstoque, ferroTransito, mineriosRemovidos, novosMotivos));
+         madeira, madeiraTransito, torasRemovidas, ferro, ferroEstoque, ferroTransito, mineriosRemovidos, novosMotivos));
       Bukkit.shutdown();
    }
 

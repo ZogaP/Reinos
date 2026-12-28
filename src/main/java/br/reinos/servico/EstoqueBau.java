@@ -2,6 +2,7 @@ package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
 import br.reinos.colonia.Hut;
+import br.reinos.dados.PagamentoHut;
 import br.reinos.dados.TransferenciaEstoque;
 import br.reinos.servico.InventariosArmazem.Deposito;
 import br.reinos.modelo.Dados;
@@ -41,6 +42,7 @@ public final class EstoqueBau implements Listener {
    private final InventariosArmazem armazens;
    private final NamespacedKey identidade;
    private final NamespacedKey ultimoDeposito;
+   private final NamespacedKey ultimoPagamentoHut;
    private long ultimoAvisoPendente;
    private int cursorVilas;
 
@@ -49,6 +51,7 @@ public final class EstoqueBau implements Listener {
       this.armazens = new InventariosArmazem(p);
       this.identidade = new NamespacedKey(p, "deposito_identidade");
       this.ultimoDeposito = new NamespacedKey(p, "deposito_ultimo_recibo");
+      this.ultimoPagamentoHut = new NamespacedKey(p, "deposito_ultima_melhoria");
    }
 
    public void iniciar() {
@@ -100,6 +103,10 @@ public final class EstoqueBau implements Listener {
 
    public void liberarVinculos(Dados.Reino r, Hut h) {
       this.armazens.liberar(r, h, this.blocoBau(r, true));
+   }
+
+   public void liberarAnexo(Dados.Reino r, Hut h, List<String> partes) {
+      this.armazens.liberar(r, h, this.blocoBau(r), partes);
    }
 
    private List<Deposito> inventarios(Dados.Reino r, boolean forcarChunk) {
@@ -328,6 +335,90 @@ public final class EstoqueBau implements Listener {
          || this.p.huts != null && this.p.huts.armazens(r).stream().anyMatch(h -> !h.inventarios().isEmpty()));
    }
 
+   public PagamentoHut planejarMelhoria(Dados.Reino reino, Hut hut, int custo) throws IOException {
+      World mundo = Bukkit.getWorld(reino.mundo);
+      if (mundo == null) throw new IOException("Mundo do armazém indisponível");
+      var baixas = new ArrayList<PagamentoHut.Baixa>();
+      int falta = custo;
+      boolean identidadeNova = false;
+      for (Deposito deposito : this.inventarios(reino, false)) {
+         for (Block bloco : deposito.partes()) {
+            if (falta == 0) break;
+            Container estado = (Container) bloco.getState();
+            int quantidade = Math.min(falta, madeiraNoInventario(estado.getSnapshotInventory()));
+            if (quantidade == 0) continue;
+            String id = estado.getPersistentDataContainer().get(this.identidade, PersistentDataType.STRING);
+            if (id == null) {
+               id = UUID.randomUUID().toString();
+               estado.getPersistentDataContainer().set(this.identidade, PersistentDataType.STRING, id);
+               if (!estado.update(false, false)) throw new IOException("Não foi possível identificar um depósito");
+               identidadeNova = true;
+            }
+            baixas.add(new PagamentoHut.Baixa(InventariosArmazem.coordenadas(bloco), UUID.fromString(id), quantidade));
+            falta -= quantidade;
+         }
+      }
+      if (falta > reino.estoque.getOrDefault("madeira", 0)) throw new IOException("Madeira insuficiente");
+      if (identidadeNova) mundo.save(true);
+      return new PagamentoHut(UUID.randomUUID(), hut.id(), reino.id, reino.fundadoEm, mundo.getUID(),
+         hut.nivel(), falta, baixas);
+   }
+
+   public void confirmarMelhoria(PagamentoHut ordem, Dados.Reino reino) throws IOException {
+      World mundo = Bukkit.getWorld(ordem.mundo());
+      if (mundo == null || !reino.id.equals(ordem.reino()) || reino.fundadoEm != ordem.fundadoEm()
+         || !mundo.getName().equals(reino.mundo)) {
+         throw new IOException("O mundo ou o reino do pagamento está indisponível");
+      }
+      var pendentes = new LinkedHashMap<Container, Integer>();
+      String id = ordem.id().toString();
+      for (var baixa : ordem.baixas()) {
+         Block bloco = InventariosArmazem.localizar(mundo, baixa.posicao(), ":", false);
+         if (bloco == null || !(bloco.getState() instanceof Container estado)
+            || !baixa.identidade().toString().equals(estado.getPersistentDataContainer()
+               .get(this.identidade, PersistentDataType.STRING))) {
+            throw new IOException("Depósito do pagamento indisponível em " + baixa.posicao());
+         }
+         if (id.equals(estado.getPersistentDataContainer().get(this.ultimoPagamentoHut, PersistentDataType.STRING))) continue;
+         if (!this.armazens.permitido(reino, bloco) || !this.armazens.ehVinculado(reino, bloco, estado, this.blocoBau(reino))
+            || madeiraNoInventario(estado.getSnapshotInventory()) < baixa.quantidade()) {
+            throw new IOException("Madeira reservada indisponível em " + baixa.posicao());
+         }
+         pendentes.put(estado, baixa.quantidade());
+      }
+      this.p.armazem.debitarMadeiraHut(ordem, reino);
+      for (var baixa : pendentes.entrySet()) {
+         Container estado = baixa.getKey();
+         retirarMadeira(estado.getSnapshotInventory(), baixa.getValue());
+         estado.getPersistentDataContainer().set(this.ultimoPagamentoHut, PersistentDataType.STRING, id);
+         if (!estado.update(false, false)) throw new IOException("Não foi possível confirmar a baixa da madeira");
+      }
+      if (!ordem.baixas().isEmpty()) mundo.save(true);
+   }
+
+   private static int madeiraNoInventario(Inventory inventario) {
+      int madeira = 0;
+      for (ItemStack pilha : inventario.getStorageContents()) {
+         if (madeira(pilha)) madeira += pilha.getAmount();
+      }
+      return madeira;
+   }
+
+   private static boolean madeira(ItemStack pilha) {
+      return pilha != null && !pilha.isEmpty() && "madeira".equals(Regras.categoria(pilha.getType().name()));
+   }
+
+   private static void retirarMadeira(Inventory inventario, int quantidade) {
+      for (int slot = 0; quantidade > 0 && slot < inventario.getSize(); slot++) {
+         ItemStack pilha = inventario.getItem(slot);
+         if (!madeira(pilha)) continue;
+         int baixa = Math.min(quantidade, pilha.getAmount());
+         pilha.setAmount(pilha.getAmount() - baixa);
+         inventario.setItem(slot, pilha.isEmpty() ? null : pilha);
+         quantidade -= baixa;
+      }
+   }
+
    public int retirar(Dados.Reino r, String categoria, int qtd) {
       if (r == null || qtd <= 0) {
          return 0;
@@ -390,7 +481,8 @@ public final class EstoqueBau implements Listener {
          return;
       }
 
-      List<Dados.Reino> reinos = this.p.armazem.reinos.values().stream().filter(this::temBau).toList();
+      List<Dados.Reino> reinos = this.p.armazem.reinos.values().stream().filter(this::temBau)
+         .filter(reino -> this.p.huts == null || !this.p.huts.reinoEmPagamento(reino)).toList();
       if (reinos.isEmpty()) {
          return;
       }
@@ -497,6 +589,12 @@ public final class EstoqueBau implements Listener {
          return;
       }
       Dados.Reino r = this.p.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ());
+      if (this.p.huts != null && (this.p.huts.depositoEmPagamento(b)
+         || InventariosArmazem.partes(b).stream().anyMatch(this.p.huts::depositoEmPagamento))) {
+         e.setCancelled(true);
+         e.getPlayer().sendMessage(Component.text("Este depósito aguarda a confirmação de uma melhoria.", NamedTextColor.YELLOW));
+         return;
+      }
       if (r != null && this.armazens.ehVinculado(r, b, recipiente, this.blocoBau(r))
          && !e.getPlayer().getUniqueId().equals(r.dono) && !e.getPlayer().hasPermission("reinos.admin")) {
          e.setCancelled(true);
@@ -509,6 +607,9 @@ public final class EstoqueBau implements Listener {
       Block b = e.getBlock();
       if (b.getState() instanceof Container) {
          Dados.Reino r = this.p.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ());
+         if (r != null && this.p.huts != null) {
+            this.p.huts.removerAnexoQuebrado(r, b);
+         }
          if (r != null && b.equals(this.blocoBau(r))) {
             r.bauEstoque = null;
             this.p.armazem.salvar();

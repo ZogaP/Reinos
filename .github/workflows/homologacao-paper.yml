@@ -56,8 +56,11 @@ jobs:
               if [ "$CENARIO" = carga-mista ]; then
                 bash testes/paper/rodar-entregas-r04.sh runtime/paper.jar "$REINOS" "$RUNNER_TEMP/entregas-r04"
               fi ;;
+            hut-melhorar)
+              bash testes/paper/rodar-sonda.sh runtime/paper.jar "$REINOS" "$PASTA" "$CENARIO"
+              bash testes/paper/rodar-sonda.sh runtime/paper.jar "$REINOS" "$RUNNER_TEMP/hut-beneficios" hut-beneficios ;;
             *) bash testes/paper/rodar-sonda.sh runtime/paper.jar "$REINOS" "$PASTA" "$CENARIO" ;;
           esac
       - name: Mostrar o log em caso de falha
         if: failure()
-        run: tail -n 120 "$RUNNER_TEMP"/{cenario,entregas-r04}/*.log || true
+        run: tail -n 120 "$RUNNER_TEMP"/{cenario,entregas-r04,hut-beneficios}/*.log || true

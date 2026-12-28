@@ -1501,9 +1501,19 @@ public final class Trabalho implements Listener {
             m.lookAt(alvo.clone().add(0.5, 0.5, 0.5));
             if (t.inicio < 0L) {
                t.inicio = System.currentTimeMillis();
+               if (t.tipo == Tipo.ARVORE) {
+                  var posto = this.p.huts == null ? null : this.p.huts.posto(r, m, br.reinos.colonia.Hut.Tipo.LENHADOR);
+                  t.duracaoCorte = posto == null ? 5000L : br.reinos.colonia.ProgressoHut.Beneficios
+                     .de(posto.tipo(), posto.nivel()).tempoCorteMs(5000L);
+                  if (t.duracaoCorte < 5000L) {
+                     long inicioCorte = t.inicio;
+                     org.bukkit.Bukkit.getScheduler().runTaskLater(this.p,
+                        () -> this.conferirCorte(r, m, t, inicioCorte), (t.duracaoCorte + 49L) / 50L);
+                  }
+               }
             }
             long dur = switch (t.tipo) {
-               case ARVORE -> 5000L;
+               case ARVORE -> t.duracaoCorte;
                default -> 2000L;
                case PEDREIRA -> 3000L;
                case CACA -> 0L;
@@ -1538,6 +1548,20 @@ public final class Trabalho implements Listener {
       } else {
          this.abandonar(m, t, Motivo.ALVO_INVALIDO);
       }
+   }
+
+   private void conferirCorte(Dados.Reino reino, Mob morador, Tarefa tarefa, long inicio) {
+      Location centro = this.centro(reino);
+      if (this.tarefas.get(morador.getUniqueId()) != tarefa || tarefa.inicio != inicio || centro == null
+         || !centro.getWorld().isChunkLoaded(centro.getBlockX() >> 4, centro.getBlockZ() >> 4)
+         || !this.podeProcessarRota(reino, morador, tarefa.alvo)) {
+         return;
+      }
+      if (System.currentTimeMillis() - inicio < tarefa.duracaoCorte) {
+         org.bukkit.Bukkit.getScheduler().runTaskLater(this.p, () -> this.conferirCorte(reino, morador, tarefa, inicio), 1L);
+         return;
+      }
+      this.executar(reino, morador, tarefa);
    }
 
    private boolean alvoDisponivel(Dados.Reino reino, Mob morador, Tarefa t, Block alvo) {
@@ -1950,6 +1974,7 @@ public final class Trabalho implements Listener {
       long ultimoMovimento = System.currentTimeMillis();
       int saltos;
       int proximoPosto;
+      long duracaoCorte;
       long reavaliarRota;
       Location ultimoAlvo;
       boolean tentouRecuperar;

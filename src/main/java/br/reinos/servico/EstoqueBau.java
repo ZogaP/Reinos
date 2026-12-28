@@ -32,6 +32,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -43,6 +48,7 @@ public final class EstoqueBau implements Listener {
    private final NamespacedKey identidade;
    private final NamespacedKey ultimoDeposito;
    private final NamespacedKey ultimoPagamentoHut;
+   private final EstoqueManual manual;
    private long ultimoAvisoPendente;
    private int cursorVilas;
 
@@ -52,6 +58,7 @@ public final class EstoqueBau implements Listener {
       this.identidade = new NamespacedKey(p, "deposito_identidade");
       this.ultimoDeposito = new NamespacedKey(p, "deposito_ultimo_recibo");
       this.ultimoPagamentoHut = new NamespacedKey(p, "deposito_ultima_melhoria");
+      this.manual = new EstoqueManual(p, this, this.identidade);
    }
 
    public void iniciar() {
@@ -113,8 +120,25 @@ public final class EstoqueBau implements Listener {
       return r == null || r.npc ? List.of() : this.armazens.listar(r, this.blocoBau(r, forcarChunk));
    }
 
+   List<Deposito> depositosManuais(Dados.Reino reino) {
+      return this.inventarios(reino, false);
+   }
+
+   public Reinos.R depositarDoJogador(Player jogador, Dados.Reino reino) {
+      return this.manual.depositar(jogador, reino);
+   }
+
+   public Reinos.R retirarParaJogador(Player jogador, Dados.Reino reino, String categoria, int quantidade) {
+      return this.manual.retirar(jogador, reino, categoria, quantidade);
+   }
+
+   private boolean emMovimentoManual(Deposito deposito) {
+      return deposito.partes().stream().anyMatch(this.manual::bloqueado);
+   }
+
    private List<Deposito> paraCategoria(Dados.Reino r, String categoria) {
-      return this.inventarios(r, false).stream().filter(d -> d.categoria().isEmpty() || d.categoria().equals(categoria))
+      return this.inventarios(r, false).stream().filter(d -> !this.emMovimentoManual(d))
+         .filter(d -> d.categoria().isEmpty() || d.categoria().equals(categoria))
          .sorted(Comparator.comparing(d -> d.categoria().isEmpty())).toList();
    }
 
@@ -205,7 +229,7 @@ public final class EstoqueBau implements Listener {
    }
 
    public int despejarPendentes(Dados.Reino r) {
-      if (r == null || r.npc) {
+      if (r == null || r.npc || this.manual.reinoPendente(r)) {
          return 0;
       }
       try {
@@ -336,6 +360,7 @@ public final class EstoqueBau implements Listener {
    }
 
    public PagamentoHut planejarMelhoria(Dados.Reino reino, Hut hut, int custo) throws IOException {
+      if (this.manual.reinoPendente(reino)) throw new IOException("O estoque aguarda um movimento manual");
       World mundo = Bukkit.getWorld(reino.mundo);
       if (mundo == null) throw new IOException("Mundo do armazém indisponível");
       var baixas = new ArrayList<PagamentoHut.Baixa>();
@@ -425,6 +450,7 @@ public final class EstoqueBau implements Listener {
       }
       int falta = qtd;
       for (Deposito d : this.inventarios(r, false)) {
+         if (this.emMovimentoManual(d)) continue;
          Inventory inv = d.inventario();
          for (int i = 0; i < inv.getSize() && falta > 0; i++) {
             ItemStack item = inv.getItem(i);
@@ -471,6 +497,7 @@ public final class EstoqueBau implements Listener {
    }
 
    private void tique() {
+      this.manual.retomar();
       TransferenciaEstoque ordem = this.p.armazem.depositoPendente();
       if (ordem != null) {
          try {
@@ -580,6 +607,11 @@ public final class EstoqueBau implements Listener {
       if (!(b.getState() instanceof Container recipiente)) {
          return;
       }
+      if (this.manual.bloqueado(b) || InventariosArmazem.partes(b).stream().anyMatch(this.manual::bloqueado)) {
+         e.setCancelled(true);
+         e.getPlayer().sendMessage(Component.text("Este depósito aguarda um movimento de estoque.", NamedTextColor.YELLOW));
+         return;
+      }
       TransferenciaEstoque pendente = this.p.armazem.depositoPendente();
       if (pendente != null && pendente.mundo().equals(b.getWorld().getUID())
          && InventariosArmazem.partes(b).stream().anyMatch(parte ->
@@ -600,6 +632,35 @@ public final class EstoqueBau implements Listener {
          e.setCancelled(true);
          e.getPlayer().sendMessage(Component.text("Só o soberano pode quebrar um depósito vinculado.", NamedTextColor.RED));
       }
+   }
+
+   @EventHandler
+   public void retomarEstoqueManual(PlayerJoinEvent evento) {
+      this.manual.retomar(evento.getPlayer());
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   public void protegerAberturaManual(InventoryOpenEvent evento) {
+      if (this.manual.bloqueado(evento.getInventory())) evento.setCancelled(true);
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   public void protegerMovimentoManual(InventoryMoveItemEvent evento) {
+      if (this.manual.bloqueado(evento.getSource()) || this.manual.bloqueado(evento.getDestination())) {
+         evento.setCancelled(true);
+      }
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   public void protegerCliqueManual(InventoryClickEvent evento) {
+      if (this.manual.jogadorPendente(evento.getWhoClicked().getUniqueId())
+         || this.manual.bloqueado(evento.getView().getTopInventory())) evento.setCancelled(true);
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+   public void protegerArrasteManual(InventoryDragEvent evento) {
+      if (this.manual.jogadorPendente(evento.getWhoClicked().getUniqueId())
+         || this.manual.bloqueado(evento.getView().getTopInventory())) evento.setCancelled(true);
    }
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

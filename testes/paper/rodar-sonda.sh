@@ -17,6 +17,7 @@ case "$cenario" in
   menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
   painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=10; proibido="$proibido|PAINEL_HUTS FAIL" ;;
   hut-beneficios) classe=HutBeneficiosHomologacao; yml=hut-beneficios; partidas=3; corte=true; espera='HUT_BENEFICIOS PASS'; total=2; proibido="$proibido|HUT_BENEFICIOS FAIL" ;;
+  estoque-manual) classe=EstoqueManualHomologacao; yml=estoque-manual; partidas=4; corte=true; espera='ESTOQUE_MANUAL PASS'; total=3; proibido="$proibido|ESTOQUE_MANUAL FAIL" ;;
   *) echo "Cenário desconhecido: $cenario"; exit 2 ;;
 esac
 [ ! -e "$destino" ] || { echo "Escolha uma pasta que ainda não existe."; exit 2; }
@@ -55,6 +56,7 @@ for i in $(seq 1 "$partidas"); do
   timeout 180 java -Xms256m -Xmx1500m -Dterminal.jline=false -Dterminal.ansi=false -Dreinos.teste.depoisDoCredito="$depois" \
     -jar "$paper" --nogui < /dev/null > "partida-$i.log" 2>&1 || codigo=$?
   esperado=0; if [ "$corte" = true ] && [ "$i" = 1 ]; then esperado=71; fi
+  if [ "$cenario" = estoque-manual ] && [ "$i" = 3 ]; then esperado=71; fi
   echo "partida $i: código $codigo (esperado $esperado)"
   grep -hE 'PASS|FAIL|QUEDA' "partida-$i.log" | cut -c1-260 || true
   if [ "$codigo" != "$esperado" ]; then tail -80 "partida-$i.log"; exit 1; fi

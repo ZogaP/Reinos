@@ -358,6 +358,16 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       }
       if (!this.medindo) return;
       try {
+         if (this.tempos.size() == this.amostras) {
+            // A medição já acabou. Lavoura, árvore e minério são escolhidos por sorteio; espera o primeiro de cada um.
+            if (this.pedreiraSegura && this.faltaProducao() && this.espera < ESPERA_MAXIMA) {
+               this.espera++;
+               this.observarSaidas();
+            } else {
+               this.relatar();
+            }
+            return;
+         }
          if (this.rotinaCompleta) {
             this.mundo.setTime(this.tempos.size() * 24000L / this.amostras);
             if (this.tempos.size() % 20 == 0) {
@@ -367,14 +377,6 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
                   }
                }
             }
-         if (this.tempos.size() == this.amostras) {
-            // A medição já acabou. Lavoura, árvore e minério são escolhidos por sorteio; espera o primeiro de cada um.
-            if (this.pedreiraSegura && this.faltaProducao() && this.espera < ESPERA_MAXIMA) {
-               this.espera++;
-               this.observarSaidas();
-            } else {
-               this.relatar();
-            return;
          }
          if (this.obstaculo && !this.paredeFixa && this.tempos.size() == this.amostras / 2) {
             for (Block bloco : this.parede) {

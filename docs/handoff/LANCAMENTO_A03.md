@@ -27,10 +27,29 @@ Felipe, 27/12/2026. Branch `integracao/lancamento-a03`, partindo do PR #29. Feli
 ## Testes
 
 - No Windows, cinco testes de `EntregaEstoqueTest` e `PremioContratoTest` falham com `AccessDenied`: `ArquivoDuravel` abre a pasta como canal, o que o Windows não permite. O CI roda em Linux, como o servidor.
-- Não houve ensaio do conjunto em Paper nem em cópia do mundo. Continuam valendo as ressalvas dos handoffs `MIGUEL_R031.md`, `MIGUEL_R032.md` e `MIGUEL_R04_PEDREIRA.md`.
+- Não houve ensaio do conjunto em Paper nem em cópia do mundo antes da instalação. Continuam valendo as ressalvas dos handoffs `MIGUEL_R031.md`, `MIGUEL_R032.md` e `MIGUEL_R04_PEDREIRA.md`.
 
 ## Depois da instalação
 
 - Entradas antigas de `huts.yml` sem marcador pedem nova autorização: `/reino hut bau <id> [categoria]`.
 - Para usar as duas metades de um baú de estoque antigo, mirar nele e repetir `/reino estoque definir`.
 - A pedreira esgotada não se preenche mais sozinha.
+
+## Instalação no servidor oficial — 27/12/2026, 23h51 a 23h55 BRT
+
+- **Código** — [PR #30](https://github.com/ZogaP/Reinos/pull/30), `main` em `b5ebe18`. CI em Linux com 127/127 testes.
+- **JARs** — `Reinos-0.5.0.jar` é o artefato do CI, SHA-256 `26fc380473f480b981a0b2dfd3e57b916654300ac1ef7d6df5100a200d8d94d8`. `ReinosMundo-0.1.0.jar` saiu de `mundo/compilar.py`, SHA-256 `f42d997eb5782cf637d1d5cb37b0245975614447dc84ba7ac1ac7c43ef07642b`.
+- **Backup** — Com o servidor parado, `archive-2026-12-28T025215Z.tar.gz` (613,95 MB) na raiz: `world`, `plugins`, `config`, `bukkit.yml`, `spigot.yml` e `server.properties`. Os JARs anteriores também ficaram em `plugins` com o final `.pre-a03-20261227`.
+- **Pack** — A configuração apontava para a `main`. Agora os dois `config.yml` apontam para o commit `f4b1b91`, com o SHA-1 correspondente. Mudar o pack na `main` não afeta mais o servidor; cada pack novo exige trocar `url` e `sha1`.
+- **Resultado** — Início em 14,8 s, 11 reinos e 9 jogadores carregados, nenhum erro no log. Um jogador entrou e carregou os dois packs. TPS 18,5 logo após o início.
+- **Falta conferir** — Os moradores de Capotilvânia de dia, com um jogador por perto.
+
+### Voltar à versão anterior
+
+1. Desligar o servidor.
+2. Devolver os dois JARs `.pre-a03-20261227` ao nome original, ou restaurar o arquivo do backup. Restaurar o backup desfaz tudo o que foi jogado depois dele.
+3. Em `plugins/Reinos/config.yml` e `plugins/ReinosMundo/config.yml`, usar `url: https://raw.githubusercontent.com/ZogaP/Reinos/be5184c86ff369afff0dea08ab6d90675ffcebff/src/main/resources/REINOS-pack.zip` e `sha1: f4d14e2a99c22d4727e7b117aef1a76925d98e46`. A configuração antiga, que aponta para a `main`, não serve mais: o arquivo de lá mudou e o SHA-1 não bate.
+
+## Pendência de arte
+
+Na mão em terceira pessoa, a cimitarra dracônica (níveis I a III) e a khopesh da múmia (nível I) ficam com o lado curvo para cima e a ponta caída. É preciso girar 180° em torno do cabo.

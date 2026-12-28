@@ -288,8 +288,7 @@ public final class Vida implements Listener {
       reino.moradores.replaceAll((indice, vinculo) -> {
          var cama = vinculo.cama();
          if (cama == null) return vinculo;
-         if (mundo.isChunkLoaded(cama.x() >> 4, cama.z() >> 4)
-            && !(mundo.getBlockAt(cama.x(), cama.y(), cama.z()).getBlockData() instanceof Bed b && b.getPart() == Bed.Part.HEAD)) {
+         if (!this.camaPresenteOuDescarregada(reino, mundo, cama)) {
             return new Dados.VinculoMorador(vinculo.uuid(), null);
          }
          ocupadas.add(cama);
@@ -302,9 +301,7 @@ public final class Vida implements Listener {
          int[] pos = dados.get(this.kCama, PersistentDataType.INTEGER_ARRAY);
          if (indice < 0 || pos == null || pos.length != 3 || reino.moradores.containsKey(indice)) continue;
          var cama = new Moradias.Ponto(pos[0], pos[1], pos[2]);
-         boolean acessivel = this.p.evolucao.acessoAoLeito(reino, cama) != null;
-         boolean descarregada = !mundo.isChunkLoaded(cama.x() >> 4, cama.z() >> 4);
-         if ((acessivel || descarregada) && ocupadas.add(cama)) {
+         if (this.camaPresenteOuDescarregada(reino, mundo, cama) && ocupadas.add(cama)) {
             reino.moradores.put(indice, new Dados.VinculoMorador(residente.getUniqueId(), cama));
          }
       }
@@ -320,6 +317,13 @@ public final class Vida implements Listener {
          this.gravarCama(residente, cama);
          reino.moradores.put(indice, new Dados.VinculoMorador(residente.getUniqueId(), cama));
       }
+   }
+
+   private boolean camaPresenteOuDescarregada(Dados.Reino reino, World mundo, Moradias.Ponto cama) {
+      if (cama.y() < mundo.getMinHeight() || cama.y() >= mundo.getMaxHeight()
+         || Math.hypot(cama.x() - (double)reino.x, cama.z() - (double)reino.z) > reino.raio()) return false;
+      return !mundo.isChunkLoaded(cama.x() >> 4, cama.z() >> 4)
+         || mundo.getBlockAt(cama.x(), cama.y(), cama.z()).getBlockData() instanceof Bed b && b.getPart() == Bed.Part.HEAD;
    }
 
    private void gravarCama(Entity morador, Moradias.Ponto cama) {

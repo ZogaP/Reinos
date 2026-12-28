@@ -42,6 +42,12 @@ public final class MoradiasHomologacao extends JavaPlugin {
         var fase = getDataFolder().toPath().resolve("cidadao");
         if (reino != null) {
             UUID esperado = UUID.fromString(Files.readString(fase));
+            var salvo = reino.moradores.values().stream().filter(v -> v.uuid().equals(esperado)).findFirst().orElseThrow();
+            exigir(PRIMEIRA_CAMA.equals(salvo.cama()), "leito ausente no YAML");
+            reino.moradores.clear();
+            plugin.vida.sincronizar();
+            var recuperado = reino.moradores.values().stream().filter(v -> v.uuid().equals(esperado)).findFirst().orElseThrow();
+            exigir(PRIMEIRA_CAMA.equals(recuperado.cama()), "leito perdido sem YAML antes de examinar");
             aguardarExame(() -> {
                 verificarContagem(1, 3);
                 plugin.vida.sincronizar();
@@ -50,9 +56,6 @@ public final class MoradiasHomologacao extends JavaPlugin {
                 exigir(PRIMEIRA_CAMA.equals(plugin.vida.cama(reino, inicial)), "leito trocou após reinício");
                 exigir(moradores.size() == 3 && moradores.stream().map(e -> plugin.vida.cama(reino, e)).distinct().count() == 3,
                     "cidadãos compartilham cama ou foram duplicados");
-                reino.moradores.clear();
-                plugin.vida.sincronizar();
-                exigir(PRIMEIRA_CAMA.equals(plugin.vida.cama(reino, inicial)), "leito perdido sem a seção de YAML");
                 testarSono((Villager) inicial, esperado);
             });
             return;
@@ -109,14 +112,24 @@ public final class MoradiasHomologacao extends JavaPlugin {
         mundo.setTime(14000);
         inicial.teleport(plugin.evolucao.acessoAoLeito(reino, PRIMEIRA_CAMA));
         plugin.getConfig().set("cidadaos.rotina", "horario");
+        confirmarSono(inicial, esperado, 12);
+    }
+
+    private void confirmarSono(Villager inicial, UUID esperado, int tentativas) {
         Bukkit.getScheduler().runTaskLater(this, () -> executar(() -> {
-            exigir(inicial.isSleeping(), "descanso no leito ausente");
+            if (!inicial.isSleeping() && tentativas > 0) {
+                confirmarSono(inicial, esperado, tentativas - 1);
+                return;
+            }
+            exigir(inicial.isSleeping(), "descanso no leito ausente " + plugin.rotina.diagnostico(inicial));
+            exigir(inicial.getLocation().getBlockX() == PRIMEIRA_CAMA.x()
+                && inicial.getLocation().getBlockZ() == PRIMEIRA_CAMA.z(), "descanso em cama diferente da atribuída");
             mundo.setTime(2000);
             Bukkit.getScheduler().runTaskLater(this, () -> executar(() -> {
                 exigir(!inicial.isSleeping(), "cidadão não acordou no expediente");
                 fim("reinicio, camas exclusivas e descanso uuid=" + esperado);
-            }), 35);
-        }), 45);
+            }), 45);
+        }), 10);
     }
 
     private void aguardarExame(Acao acao) {

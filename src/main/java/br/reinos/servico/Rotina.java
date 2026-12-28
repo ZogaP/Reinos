@@ -27,6 +27,7 @@ import org.bukkit.block.data.type.Bed;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Villager;
+import org.bukkit.entity.memory.MemoryKey;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class Rotina {
@@ -315,6 +316,7 @@ public final class Rotina {
             s.atividade = Rotina.Atividade.DESCANSAR;
             s.alvo = acesso;
             s.cama = new Location(w, cama.x(), cama.y(), cama.z());
+            if (raca != Raca.TRITAO) v.setMemory(MemoryKey.HOME, s.cama);
             s.permanencia = 120000L;
             return s;
          }
@@ -569,18 +571,17 @@ public final class Rotina {
          double d = v.getLocation().distance(s.alvo);
          double chegada = s.cama != null ? 0.85 : s.atividade == Rotina.Atividade.CONVERSAR ? 2.2 : 1.6;
          if (d <= chegada) {
+            v.getPathfinder().stopPathfinding();
             if (!s.chegou) {
                if (s.cama != null && raca != Raca.TRITAO
                   && s.cama.getWorld().isChunkLoaded(s.cama.getBlockX() >> 4, s.cama.getBlockZ() >> 4)
-                  && s.cama.getBlock().getBlockData() instanceof Bed cama && !cama.isOccupied()
-                  && v.getLocation().distanceSquared(s.cama.clone().add(0.5, 0, 0.5)) <= 4.0) {
-                  v.sleep(s.cama);
+                  && s.cama.getBlock().getBlockData() instanceof Bed cama) {
+                  if (cama.isOccupied() || !v.sleep(s.cama)) return;
                }
                s.chegou = true;
                s.ate = agora + s.permanencia;
             }
 
-            v.getPathfinder().stopPathfinding();
             if (raca == Raca.TRITAO) {
                this.habitat.pararNado(v);
             }

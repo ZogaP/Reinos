@@ -99,6 +99,7 @@ public final class AtualizacaoHomologacao extends JavaPlugin {
         dono.reino = ID;
         dono.raca = Raca.ORC;
         dono.classe = br.reinos.modelo.Classe.values()[0];
+        dono.coroasIniciaisRecebidas = true;
         dono.coroas = 55.5;
         dono.aventura.xp = 321;
         plugin.armazem.jogadores.put(DONO, dono);
@@ -123,7 +124,8 @@ public final class AtualizacaoHomologacao extends JavaPlugin {
         } else {
             exigir(armas().equals(Files.readString(retrato)), "uma das 80 armas mudou");
             exigir(cidadaos().equals(Files.readString(gente)), "cidadãos trocados: " + cidadaos());
-            exigir(dono != null && dono.raca == Raca.ORC && dono.coroas == 55.5 && dono.aventura.xp == 321 && reino.tesouro >= 777.25, "jogador ou tesouro");
+            exigir(dono != null && dono.raca == Raca.ORC && dono.coroas == 55.5 && dono.aventura.xp == 321 && reino.tesouro >= 777.25,
+                "jogador ou tesouro: " + (dono == null ? null : dono.raca + " " + dono.coroas + " xp " + dono.aventura.xp) + " tesouro " + reino.tesouro);
             exigir(conta(Material.SPRUCE_PLANKS) == 7 && bau().contains(Material.DIAMOND_SWORD), "itens variados do baú");
             var lenhador = registro.obter("hut-lenhador").orElseThrow();
             exigir(lenhador.nivel() == 3 && lenhador.trabalhadores().equals(List.of(1)), "lenhador salvo pelo JAR antigo");

@@ -11,6 +11,7 @@ case "$cenario" in
   estoque-antes) classe=EstoqueR031Homologacao; yml=estoque-r031; partidas=3; corte=true; espera='ESTOQUE_R031 PASS'; total=2 ;;
   estoque-depois) classe=EstoqueR031Homologacao; yml=estoque-r031; partidas=3; corte=true; depois=true; espera='ESTOQUE_R031 PASS'; total=2 ;;
   veinminer) classe=VeinMinerHomologacao; yml=veinminer; espera=VEIN_PASS; total=6 ;;
+  rota-tritao) classe=RotaTritaoHomologacao; yml=rota-tritao; espera='ROTA_TRITAO PASS'; total=1; proibido="$proibido|ROTA_TRITAO FAIL" ;;
   corpos) classe=CorposCicloHomologacao; yml=corpos-ciclo; espera='CORPOS_CICLO PASS'; total=1 ;;
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
   menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
@@ -19,12 +20,18 @@ esac
 [ ! -e "$destino" ] || { echo "Escolha uma pasta que ainda não existe."; exit 2; }
 mkdir -p "$destino"/{classes,plugins/{Reinos,bStats}}
 cd "$destino"
+if [ -n "${PAPER_TEST_RUNTIME:-}" ]; then
+  runtime=$(realpath "$PAPER_TEST_RUNTIME")
+  ln -s "$runtime/cache" cache
+  ln -s "$runtime/libraries" libraries
+  cp -a "$runtime/versions" versions
+fi
 if [ "$cenario" = menu-huts ]; then
   # Sem cliente conectado, mantenha os aldeões ativos para verificar a caminhada.
   printf '%s\n' 'world-settings:' '  default:' '    entity-activation-range:' '      villagers: 0' > spigot.yml
 fi
 java -Dpaperclip.patchonly=true -jar "$paper" > preparo.log 2>&1
-cp_api=$(find libraries versions -name '*.jar' -printf "$destino/%p:")
+cp_api=$(find -H libraries versions -name '*.jar' -printf "$destino/%p:")
 javac --release 21 -cp "$cp_api$reinos" -d classes "$fontes/$classe.java"
 cp "$fontes/$yml-plugin.yml" classes/plugin.yml
 grep -q '^depend' classes/plugin.yml || printf '\ndepend: [Reinos]\n' >> classes/plugin.yml
@@ -39,7 +46,7 @@ sed -i '/^npc:/,/^[^ #]/s/^  gerar-automatico: true/  gerar-automatico: false/;
 if [ -n "$pontos" ]; then printf 'atual: CACADA\ninicioMs: %s000\npontos:\n  %s: 3\n' "$(date +%s)" "$pontos" > plugins/Reinos/contratos.yml; fi
 printf 'enabled: false\n' > plugins/bStats/config.yml
 printf 'eula=true\n' > eula.txt
-printf '%s\n' server-ip=127.0.0.1 server-port=25631 online-mode=false pause-when-empty-seconds=-1 view-distance=4 simulation-distance=4 \
+printf '%s\n' server-ip=127.0.0.1 server-port="${PAPER_TEST_PORT:-25631}" online-mode=false pause-when-empty-seconds=-1 view-distance=4 simulation-distance=4 \
   level-name=cenario level-type=minecraft:flat level-seed=20261224 > server.properties
 for i in $(seq 1 "$partidas"); do
   codigo=0
@@ -52,6 +59,6 @@ for i in $(seq 1 "$partidas"); do
 done
 if grep -hE -A15 "$proibido" partida-*.log; then exit 1; fi
 if grep -hE -A12 '\[Reinos\].*(Exception|SEVERE)|Error occurred while enabling|Could not pass event' partida-*.log; then exit 1; fi
-achados=$(grep -hcE "$espera" partida-*.log | paste -sd+ | bc)
+achados=$(awk "/$espera/ { print 1 }" partida-*.log | awk '{ total += $1 } END { print total + 0 }')
 echo "$cenario: $achados aprovações (mínimo $total)"
 [ "$achados" -ge "$total" ]

@@ -7,6 +7,7 @@ import br.reinos.modelo.Raca;
 import br.reinos.regras.Brasao;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -35,7 +36,6 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BannerMeta;
 
@@ -127,10 +127,8 @@ public final class Brasoes implements Listener {
     /** Estandarte do jogo com o brasão. Com o pack deste JAR, o ícone de menu mostra o símbolo desenhado. */
     public ItemStack item(Brasao b, boolean menu) {
         ItemStack i = new ItemStack(estandarte(b.pano()));
-        i.editMeta(BannerMeta.class, m -> {
-            m.setPatterns(padroes(b));
-            m.addItemFlags(ItemFlag.HIDE_BANNER_PATTERNS);
-        });
+        i.editMeta(BannerMeta.class, m -> m.setPatterns(padroes(b)));
+        i.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.BANNER_PATTERNS).build());
         if (menu && arte()) {
             i.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", "brasoes/" + b.simbolo()));
             i.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addColor(b.pano().getColor()).addColor(b.detalhe().getColor()).build());

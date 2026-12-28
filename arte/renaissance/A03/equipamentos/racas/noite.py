@@ -36,7 +36,7 @@ def elfo_sombrio_3():
 
 # ------------------------------------------------------------ morto-vivo: foice de coveiro, espinha e caveira
 def morto_vivo_1():
-    m = modelo('morto_vivo', 1, 'Foice das Criptas', 'machado', 'stone_hoe')
+    m = modelo('morto_vivo', 1, 'Foice das Criptas', 'machado', 'stone_hoe', virada=True)
     m.grupo('cabo'); m.curva('haste', [(9, -14), (8, -4), (7.4, 8), (8, 21)], 2.2, 2.2, 'ancestral', sobra=.5); m.segmento('pega', (8, 3), (4.6, 4), 1.8, 1.8, 'ancestral'); corda(m, -7, -1, 3, 'pano_negro:cinta')
     m.grupo('lamina'); m.caixa('encaixe', (6.2, 18.6, 6.2), (9.8, 22.4, 9.8), 'sepulcro'); lamina_curva(m, 'foice', [(8.6, 21), (13, 21.6), (17, 19.4), (19.8, 15.4)], [3.4, 3, 2], 'sucata', 'sepulcro:metal@4', prof=1.4)
     m.segmento('esporao', (7, 20.6), (4.4, 21.6), 2, 1.8, 'sepulcro')
@@ -48,7 +48,7 @@ def _espinha(m, pts):
         if i % 2: m.cx('apofise', (x - 2, y, 8), (1.8, 1, 1.2), 'osso', (0, 0, 20), sem_id='ap')
 
 def morto_vivo_2():
-    m = modelo('morto_vivo', 2, 'Foice das Criptas II', 'machado', 'iron_hoe')
+    m = modelo('morto_vivo', 2, 'Foice das Criptas II', 'machado', 'iron_hoe', virada=True)
     m.grupo('cabo'); m.segmento('medula', (8, -13), (8, 21), 1.6, 1.6, 'sepulcro'); _espinha(m, [(8, y) for y in range(5, 21, 3)]); m.caixa('punho', (6.6, -10, 6.6), (9.4, 2.4, 9.4), 'pano_negro:cinta'); m.cx('conteira', (8, -13, 8), (3.4, 3, 3.4), 'osso')
     m.grupo('costelas')
     for i, y in enumerate((10, 14, 18)): m.curva('costela', [(7, y), (4, y + .6), (3.4, y - 2.6 + i * .4)], [1.2, .9], [1.4, 1], 'osso', sobra=.2, sem_id=f'co{i}')
@@ -57,7 +57,7 @@ def morto_vivo_2():
     return m
 
 def morto_vivo_3():
-    m = modelo('morto_vivo', 3, 'Foice das Criptas III', 'machado', 'diamond_hoe', esc3=.58)
+    m = modelo('morto_vivo', 3, 'Foice das Criptas III', 'machado', 'diamond_hoe', esc3=.58, virada=True)
     m.grupo('cabo'); m.segmento('haste', (8, -14), (8, 19), 2.4, 2.4, 'sepulcro'); m.caixa('punho', (6.5, -9, 6.5), (9.5, 1, 9.5), 'pano_negro:cinta')
     for y in (-10, 1, 9): anel(m, y, 4, 4, 'osso', 1.4, nome='virola')
     espinho(m, 'conteira', (8, -13), (8, -15.6), 2.6, 2.4, 'osso')

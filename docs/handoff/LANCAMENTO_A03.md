@@ -27,10 +27,45 @@ Felipe, 27/12/2026. Branch `integracao/lancamento-a03`, partindo do PR #29. Feli
 ## Testes
 
 - No Windows, cinco testes de `EntregaEstoqueTest` e `PremioContratoTest` falham com `AccessDenied`: `ArquivoDuravel` abre a pasta como canal, o que o Windows não permite. O CI roda em Linux, como o servidor.
-- Não houve ensaio do conjunto em Paper nem em cópia do mundo. Continuam valendo as ressalvas dos handoffs `MIGUEL_R031.md`, `MIGUEL_R032.md` e `MIGUEL_R04_PEDREIRA.md`.
+- Não houve ensaio do conjunto em Paper nem em cópia do mundo antes da instalação. Continuam valendo as ressalvas dos handoffs `MIGUEL_R031.md`, `MIGUEL_R032.md` e `MIGUEL_R04_PEDREIRA.md`.
 
 ## Depois da instalação
 
 - Entradas antigas de `huts.yml` sem marcador pedem nova autorização: `/reino hut bau <id> [categoria]`.
 - Para usar as duas metades de um baú de estoque antigo, mirar nele e repetir `/reino estoque definir`.
 - A pedreira esgotada não se preenche mais sozinha.
+
+## Instalação no servidor oficial — 27/12/2026, 23h51 a 23h55 BRT
+
+- **Código** — [PR #30](https://github.com/ZogaP/Reinos/pull/30), `main` em `b5ebe18`. CI em Linux com 127/127 testes.
+- **JARs** — `Reinos-0.5.0.jar` é o artefato do CI, SHA-256 `26fc380473f480b981a0b2dfd3e57b916654300ac1ef7d6df5100a200d8d94d8`. `ReinosMundo-0.1.0.jar` saiu de `mundo/compilar.py`, SHA-256 `f42d997eb5782cf637d1d5cb37b0245975614447dc84ba7ac1ac7c43ef07642b`.
+- **Backup** — Com o servidor parado, `archive-2026-12-28T025215Z.tar.gz` (613,95 MB) na raiz: `world`, `plugins`, `config`, `bukkit.yml`, `spigot.yml` e `server.properties`. Os JARs anteriores também ficaram em `plugins` com o final `.pre-a03-20261227`.
+- **Pack** — A configuração apontava para a `main`. Agora os dois `config.yml` apontam para o commit `f4b1b91`, com o SHA-1 correspondente. Mudar o pack na `main` não afeta mais o servidor; cada pack novo exige trocar `url` e `sha1`.
+- **Resultado** — Início em 14,8 s, 11 reinos e 9 jogadores carregados, nenhum erro no log. Um jogador entrou e carregou os dois packs. TPS 18,5 logo após o início.
+- **Falta conferir** — Os moradores de Capotilvânia de dia, com um jogador por perto.
+
+### Voltar à versão anterior
+
+1. Desligar o servidor.
+2. Devolver os dois JARs `.pre-a03-20261227` ao nome original, ou restaurar o arquivo do backup. Restaurar o backup desfaz tudo o que foi jogado depois dele.
+3. Em `plugins/Reinos/config.yml` e `plugins/ReinosMundo/config.yml`, usar `url: https://raw.githubusercontent.com/ZogaP/Reinos/be5184c86ff369afff0dea08ab6d90675ffcebff/src/main/resources/REINOS-pack.zip` e `sha1: f4d14e2a99c22d4727e7b117aef1a76925d98e46`. A configuração antiga, que aponta para a `main`, não serve mais: o arquivo de lá mudou e o SHA-1 não bate.
+
+## Correção seguinte: armas com o fio para cima
+
+Felipe viu no servidor oficial que a cimitarra dracônica ficava com a ponta caída. A causa era o lado em que o modelo foi desenhado: o fio olhava para cima na mão. Outras armas tinham o mesmo defeito.
+
+- **Só vistas de fora** — cimitarra dracônica, khopesh da múmia e faca goblin, níveis I a III. Em primeira pessoa elas não mudam, porque viradas a ponta sairia da tela.
+- **Nas duas visões** — foice do morto-vivo, níveis I a III, e machado do orc, níveis I e II. O machado III tem fio dos dois lados e não precisou.
+
+Forma, textura e ícone não mudaram. A comparação está em `arte/renaissance-integracao/a03/evidencias/pose-armas-viradas.jpg`: é uma simulação, não uma captura do jogo. O pack novo do REINOS tem SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`; o do Mundo não mudou.
+
+### Instalação da correção — 28/12/2026, 0h11 a 0h15 BRT
+
+- **O que mudou** — Só `plugins/Reinos-0.5.0.jar` e as linhas `url` e `sha1` de `plugins/Reinos/config.yml`. O JAR difere do anterior apenas no pack que leva dentro. O ReinosMundo não foi tocado.
+- **JAR** — Artefato do CI para o commit `4715fe4`, SHA-256 `2002df093899edf6faa2376dd06b67f3e6ba30152b396539f7ddce735c1e9813`.
+- **Pack** — `https://raw.githubusercontent.com/ZogaP/Reinos/4715fe4f5f7b25ddcedebd1df63df7f48414b7ab/src/main/resources/REINOS-pack.zip`, SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`.
+- **Backup** — Com o servidor parado, `archive-2026-12-28T031207Z.tar.gz` (621,11 MB) na raiz, com os mesmos itens do anterior.
+- **Resultado** — Início em 16,6 s, 11 reinos e 9 jogadores carregados, nenhum erro no log.
+- **Falta conferir** — As armas na mão, dentro do jogo. Ninguém tinha entrado até este registro.
+
+**Voltar só esta correção:** desligar o servidor, devolver `Reinos-0.5.0.jar.pre-armas-20261228` ao nome original e, em `plugins/Reinos/config.yml`, usar o commit `f4b1b91267ee3cb54fe04c4a73618654291bd5be` na `url` e `sha1: 9b2e7fe30afda8b858f25bf1be1eb4e50dcfd53c`.

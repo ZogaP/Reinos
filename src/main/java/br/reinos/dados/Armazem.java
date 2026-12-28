@@ -34,6 +34,8 @@ public final class Armazem {
    private final Map<String, Long> recibosCargas = new LinkedHashMap<>();
    private final Map<String, Integer> restosCargas = new LinkedHashMap<>();
    private TransferenciaEstoque depositoPendente;
+   private String ultimoPagamentoHut;
+   private String ultimoMovimentoManual;
    private boolean pendenciaConfirmada;
    private boolean dadosCarregados = true;
    public long deslocamento;
@@ -140,6 +142,8 @@ public final class Armazem {
       if (restos != null) {
          restos.getKeys(false).forEach(k -> this.restosCargas.put(k, restos.getInt(k)));
       }
+      this.ultimoPagamentoHut = y.getString("ultimoPagamentoHut");
+      this.ultimoMovimentoManual = y.getString("ultimoMovimentoManual");
       ConfigurationSection pendente = y.getConfigurationSection("depositoPendente");
       this.depositoPendente = pendente == null ? null : TransferenciaEstoque.ler(pendente);
       if (pendente == null && y.contains("depositoPendente")) {
@@ -480,6 +484,76 @@ public final class Armazem {
       }
    }
 
+   public synchronized void debitarMadeiraHut(PagamentoHut ordem, Dados.Reino reino) throws IOException {
+      if (ordem.virtual() == 0) return;
+      String id = ordem.id().toString();
+      if (id.equals(this.ultimoPagamentoHut)) {
+         this.gravarDados(true);
+         return;
+      }
+      int disponivel = reino.estoque.getOrDefault("madeira", 0);
+      if (disponivel < ordem.virtual()) throw new IOException("Madeira virtual reservada indisponível");
+      String anterior = this.ultimoPagamentoHut;
+      int sobra = disponivel - ordem.virtual();
+      restaurar(reino.estoque, "madeira", sobra == 0 ? null : sobra);
+      this.ultimoPagamentoHut = id;
+      try {
+         this.gravarDados(true);
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         reino.estoque.put("madeira", disponivel);
+         this.ultimoPagamentoHut = anterior;
+         throw erro;
+      }
+   }
+
+   public synchronized void verificarMovimentoManual(MovimentoManualEstoque ordem, Dados.Reino reino) throws IOException {
+      if (!this.dadosCarregados || this.reinos.get(reino.id) != reino || reino.fundadoEm != ordem.fundadoEm()
+         || !reino.id.equals(ordem.reino())) {
+         throw new IOException("O reino do movimento manual está indisponível");
+      }
+      if (ordem.id().toString().equals(this.ultimoMovimentoManual)) return;
+      for (var saldo : ordem.virtual().entrySet()) {
+         long depois = (long) reino.estoque.getOrDefault(saldo.getKey(), 0) + saldo.getValue();
+         if (depois < 0 || depois > Integer.MAX_VALUE) throw new IOException("Saldo virtual incompatível com o movimento");
+      }
+   }
+
+   public synchronized void confirmarMovimentoManual(MovimentoManualEstoque ordem, Dados.Reino reino) throws IOException {
+      this.verificarMovimentoManual(ordem, reino);
+      if (ordem.virtual().isEmpty()) return;
+      String id = ordem.id().toString();
+      if (id.equals(this.ultimoMovimentoManual)) {
+         this.gravarDados(true);
+         return;
+      }
+      String reciboAnterior = this.ultimoMovimentoManual;
+      var saldosAnteriores = new LinkedHashMap<String, Integer>();
+      for (var saldo : ordem.virtual().entrySet()) {
+         String categoria = saldo.getKey();
+         saldosAnteriores.put(categoria, reino.estoque.get(categoria));
+         int depois = reino.estoque.getOrDefault(categoria, 0) + saldo.getValue();
+         restaurar(reino.estoque, categoria, depois == 0 ? null : depois);
+      }
+      this.ultimoMovimentoManual = id;
+      try {
+         this.gravarDados(true);
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         saldosAnteriores.forEach((categoria, saldo) -> restaurar(reino.estoque, categoria, saldo));
+         this.ultimoMovimentoManual = reciboAnterior;
+         throw erro;
+      }
+   }
+
+   /** Verifica a persistência do saldo antes de retirar um item do inventário que envia. */
+   public synchronized void prepararMovimentoManual(MovimentoManualEstoque ordem, Dados.Reino reino) throws IOException {
+      this.verificarMovimentoManual(ordem, reino);
+      if (!ordem.virtual().isEmpty()) this.gravarDados(true);
+   }
+
    public synchronized TransferenciaEstoque depositoPendente() {
       return this.depositoPendente;
    }
@@ -554,6 +628,8 @@ public final class Armazem {
       }
       YamlConfiguration y = new YamlConfiguration();
       y.set("relogio.deslocamento", this.deslocamento);
+      y.set("ultimoPagamentoHut", this.ultimoPagamentoHut);
+      y.set("ultimoMovimentoManual", this.ultimoMovimentoManual);
       this.recibosContratos.forEach((id, premio) -> premio.gravar(y.createSection("recibosContratos." + id)));
       if (!this.recibosCargas.isEmpty()) {
          y.createSection("recibosCargas", this.recibosCargas);
@@ -754,7 +830,7 @@ public final class Armazem {
       y.set("espioes", arrayList);
 
       File arquivo = new File(this.pasta, "dados.yml");
-      if (!duravel && this.recibosContratos.isEmpty() && this.recibosCargas.isEmpty() && this.depositoPendente == null) {
+      if (!duravel && this.recibosContratos.isEmpty() && this.recibosCargas.isEmpty() && this.depositoPendente == null && this.ultimoPagamentoHut == null && this.ultimoMovimentoManual == null) {
          ArquivoAtomico.salvar(y, arquivo);
       } else {
          ArquivoDuravel.salvar(y, arquivo);

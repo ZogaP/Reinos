@@ -39,12 +39,14 @@ public final class CaminhoAquatico {
       fila.add(new Passo(inicio, 0, estimativa.applyAsInt(inicio)));
       int[][] direcoes = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
 
-      for (int visitados = 0; !fila.isEmpty() && visitados < limite; visitados++) {
+      int visitados = 0;
+      while (!fila.isEmpty() && visitados < limite) {
          Passo passo = fila.poll();
          Ponto ponto = passo.ponto();
          if (passo.custo() != custo.getOrDefault(ponto, Integer.MAX_VALUE)) {
             continue;
          }
+         visitados++;
          if (destino.test(ponto) && livre.test(ponto)) {
             LinkedList<Ponto> caminho = new LinkedList<>();
             for (Ponto atual = ponto; !atual.equals(inicio); atual = anterior.get(atual)) {

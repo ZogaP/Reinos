@@ -389,6 +389,10 @@ public final class Vida implements Listener {
                String pa = this.papel(ex);
                if (ex instanceof Mob mob && ("cidadao".equals(pa) || "rei".equals(pa) || "mercador".equals(pa) || "guarda".equals(pa))) {
                   this.p.corpos.vestir(mob, r, pa, ex.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, 0));
+                  if ("mercador".equals(pa) && this.racaDo(r) == Raca.TRITAO && this.p.rotina != null
+                     && (r.mercadorPos == null || r.mercadorPos.isBlank())) {
+                     this.p.rotina.recuperarMercador(r, mob, c);
+                  }
                }
             }
 
@@ -666,7 +670,10 @@ public final class Vida implements Listener {
             existentes.get(i).remove();
          }
 
-         existentes.get(0).teleport(destino);
+         Entity mercador = existentes.get(0);
+         if (mercador.teleport(destino) && this.racaDo(r) == Raca.TRITAO) {
+            mercador.setGravity(true);
+         }
       }
 
       this.p.armazem.salvar();

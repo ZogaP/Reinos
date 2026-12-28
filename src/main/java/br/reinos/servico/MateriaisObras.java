@@ -245,7 +245,7 @@ public final class MateriaisObras {
             if (r.ampliacaoAlvo == 0) {
                this.p.reinos.recolherParaEstoque(r);
                int alvo = r.nivel + 1;
-               if (this.p.estoqueBau != null && r.bauEstoque != null && this.faltamComBau(r, alvo).isEmpty()) {
+               if (this.p.estoqueBau != null && this.p.estoqueBau.temBau(r) && this.faltamComBau(r, alvo).isEmpty()) {
                   receita(alvo).forEach((k, v) -> {
                      int faltaNoVirtual = v - r.estoque.getOrDefault(k, 0);
                      if (faltaNoVirtual > 0) {

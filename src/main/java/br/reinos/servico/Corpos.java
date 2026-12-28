@@ -32,6 +32,8 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -146,11 +148,13 @@ public final class Corpos implements Listener {
    public void vestir(Mob aldeao, Dados.Reino r, String papel, int indice) {
       if (this.ativo()) {
          UUID atual = this.pares.get(aldeao.getUniqueId());
-         if (atual != null && Bukkit.getEntity(atual) instanceof Mannequin corpo) {
-            String skin = aldeao.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING);
-            String textura = skin == null ? null : this.textura(aldeao, papel, skin);
-            if (textura != null && !textura.equals(corpo.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING))) {
-               this.aparencia(corpo, r.npc ? r.racaNpc : this.p.vida.racaDo(r), papel, textura, skin.contains("_f_"));
+         if (atual != null) {
+            if (Bukkit.getEntity(atual) instanceof Mannequin corpo) {
+               String skin = aldeao.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING);
+               String textura = skin == null ? null : this.textura(aldeao, papel, skin);
+               if (textura != null && !textura.equals(corpo.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING))) {
+                  this.aparencia(corpo, r.npc ? r.racaNpc : this.p.vida.racaDo(r), papel, textura, skin.contains("_f_"));
+               }
             }
          } else {
             Raca raca = r.npc ? r.racaNpc : this.p.vida.racaDo(r);
@@ -164,18 +168,27 @@ public final class Corpos implements Listener {
             boolean slim = skin.contains("_f_");
             String textura = this.textura(aldeao, papel, skin);
             Location l = aldeao.getLocation();
+            String dono = aldeao.getUniqueId().toString();
+            // O chunk anterior pode devolver um corpo antigo depois que o aldeão voltou.
+            for (Entity entidade : aldeao.getNearbyEntities(3.0, 3.0, 3.0)) {
+               if (entidade instanceof Mannequin anterior
+                  && dono.equals(anterior.getPersistentDataContainer().get(this.kDono, PersistentDataType.STRING))) {
+                  anterior.remove();
+               }
+            }
             Mannequin m = aldeao.getWorld().spawn(l, Mannequin.class, mm -> {
                this.aparencia(mm, raca, papel, textura, slim);
                mm.setPersistent(false);
                mm.setImmovable(true);
                mm.setGravity(false);
+               mm.setRemainingAir(mm.getMaximumAir());
                mm.setSilent(true);
                mm.setCollidable(false);
                mm.setInvulnerable(false);
                mm.customName(aldeao.customName());
                mm.setCustomNameVisible(true);
                mm.setDescription(Component.empty());
-               mm.getPersistentDataContainer().set(this.kDono, PersistentDataType.STRING, aldeao.getUniqueId().toString());
+               mm.getPersistentDataContainer().set(this.kDono, PersistentDataType.STRING, dono);
                this.p.vida.escalar(mm, raca.escala);
                String acessorio = "rei".equals(papel) ? "coroa_real" : raca.acessorio;
                if (acessorio != null) {
@@ -228,6 +241,9 @@ public final class Corpos implements Listener {
             }
 
             if (a instanceof LivingEntity viva && c instanceof Mannequin m) {
+               if (m.getRemainingAir() <= 0 && m.isInWater()) {
+                  m.setRemainingAir(m.getMaximumAir());
+               }
                float yaw = aproximar(lc.getYaw(), ((Location)la).getYaw(), 30.0F);
                float pitch = aproximar(lc.getPitch(), ((Location)la).getPitch(), 15.0F);
                if (Math.abs(yaw - lc.getYaw()) > 0.5F || Math.abs(pitch - lc.getPitch()) > 0.5F) {
@@ -264,16 +280,50 @@ public final class Corpos implements Listener {
                c.remove();
             }
 
-            if (a instanceof LivingEntity) {
-               Object lax = (LivingEntity)a;
-               if (a.isValid()) {
-                  ((LivingEntity)lax).setInvisible(false);
-                  ((LivingEntity)lax).setCustomNameVisible(true);
-               }
+            if (a instanceof LivingEntity morador && a.isValid()) {
+               this.revelar(morador);
             }
 
             this.donos.remove(par.getValue());
             it.remove();
+         }
+      }
+   }
+
+   private void revelar(LivingEntity morador) {
+      morador.setInvisible(false);
+      morador.setCustomNameVisible(true);
+      morador.getPersistentDataContainer().remove(this.kCorpo);
+   }
+
+   @EventHandler
+   public void carregar(EntitiesLoadEvent evento) {
+      for (Entity entidade : evento.getEntities()) {
+         if (entidade instanceof Mannequin modelo && modelo.getPersistentDataContainer().has(this.kDono)
+            && !this.donos.containsKey(modelo.getUniqueId())) {
+            modelo.remove();
+         } else if (entidade instanceof Mob morador && morador.getPersistentDataContainer().has(this.kCorpo)
+            && !this.pares.containsKey(morador.getUniqueId())) {
+            this.revelar(morador);
+         }
+      }
+   }
+
+   @EventHandler
+   public void descarregar(EntitiesUnloadEvent evento) {
+      for (Entity entidade : evento.getEntities()) {
+         if (entidade instanceof Mannequin modelo && modelo.getPersistentDataContainer().has(this.kDono)) {
+            modelo.remove();
+         } else if (entidade instanceof Mob morador && morador.getPersistentDataContainer().has(this.kCorpo)) {
+            UUID visual = this.pares.remove(morador.getUniqueId());
+            if (visual != null) {
+               this.donos.remove(visual);
+               Entity corpo = Bukkit.getEntity(visual);
+               if (corpo instanceof Mannequin) {
+                  corpo.remove();
+               }
+            }
+            this.revelar(morador);
          }
       }
    }
@@ -302,8 +352,7 @@ public final class Corpos implements Listener {
 
       for (UUID ux : this.pares.keySet()) {
          if (Bukkit.getEntity(ux) instanceof LivingEntity le) {
-            le.setInvisible(false);
-            le.setCustomNameVisible(true);
+            this.revelar(le);
          }
       }
 
@@ -337,13 +386,12 @@ public final class Corpos implements Listener {
       ignoreCancelled = true
    )
    public void dano(EntityDamageEvent e) {
-      if (e.getEntity() instanceof Mannequin) {
+      if (e.getEntity() instanceof Mannequin modelo && modelo.getPersistentDataContainer().has(this.kDono)) {
+         // O corpo visual pode continuar ativo enquanto o aldeão cruza um limite de chunk.
+         e.setCancelled(true);
          Entity dono = this.donoDe(e.getEntity());
-         if (dono != null) {
-            e.setCancelled(true);
-            if (dono instanceof LivingEntity le && e instanceof EntityDamageByEntityEvent ed) {
-               le.damage(e.getDamage(), ed.getDamager());
-            }
+         if (dono instanceof LivingEntity le && e instanceof EntityDamageByEntityEvent ed) {
+            le.damage(e.getDamage(), ed.getDamager());
          }
       }
    }

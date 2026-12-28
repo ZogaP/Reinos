@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.reinos.regras.CaminhoAquatico.Ponto;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -65,5 +66,25 @@ class CaminhoAquaticoTest {
 
       assertTrue(CaminhoAquatico.buscar(origem, alvo, q -> true, 4).isEmpty());
       assertFalse(CaminhoAquatico.buscar(origem, alvo, q -> true, 5).isEmpty());
+   }
+
+   @Test
+   void entradaObsoletaDaFilaNaoConsomeUmaVisita() {
+      String[] mapa = {"A.....", "#..#..", "......", "#####.", "..#...", "B....#"};
+      Set<Ponto> livres = new HashSet<>();
+      for (int z = 0; z < mapa.length; z++) {
+         for (int x = 0; x < mapa[z].length(); x++) {
+            if (mapa[z].charAt(x) != '#') {
+               livres.add(new Ponto(x, 0, z));
+            }
+         }
+      }
+      Ponto origem = new Ponto(0, 0, 0);
+      Ponto alvo = new Ponto(0, 0, 5);
+
+      assertTrue(CaminhoAquatico.buscar(origem, alvo, livres::contains, 24).isEmpty());
+      List<Ponto> rota = CaminhoAquatico.buscar(origem, alvo, livres::contains, 25);
+      assertEquals(15, rota.size());
+      assertEquals(alvo, rota.getLast());
    }
 }

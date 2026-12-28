@@ -56,6 +56,12 @@ final class NavegacaoTritao {
       return this.dentro(local) && (this.agua(local) || this.piso(local)) && this.semColisao(local, this::portaOperavel);
    }
 
+   boolean postoSeguro(Location local) {
+      return this.dentro(local)
+         && (HabitatCidadao.submerso(local) || local.getBlock().getType().isAir() && this.piso(local))
+         && this.semColisao(local, bloco -> false);
+   }
+
    boolean trechoValido(Location inicio, Location fim) {
       return this.trechoLivre(inicio, fim, this::portaOperavel);
    }

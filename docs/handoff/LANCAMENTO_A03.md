@@ -57,4 +57,15 @@ Felipe viu no servidor oficial que a cimitarra dracônica ficava com a ponta ca�
 - **Só vistas de fora** — cimitarra dracônica, khopesh da múmia e faca goblin, níveis I a III. Em primeira pessoa elas não mudam, porque viradas a ponta sairia da tela.
 - **Nas duas visões** — foice do morto-vivo, níveis I a III, e machado do orc, níveis I e II. O machado III tem fio dos dois lados e não precisou.
 
-Forma, textura e ícone não mudaram. A comparação está em `arte/renaissance-integracao/a03/evidencias/pose-armas-viradas.jpg`: é uma simulação, não uma captura do jogo. O pack novo do REINOS tem SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`; o do Mundo não mudou. **Ainda não está no servidor oficial.**
+Forma, textura e ícone não mudaram. A comparação está em `arte/renaissance-integracao/a03/evidencias/pose-armas-viradas.jpg`: é uma simulação, não uma captura do jogo. O pack novo do REINOS tem SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`; o do Mundo não mudou.
+
+### Instalação da correção — 28/12/2026, 0h11 a 0h15 BRT
+
+- **O que mudou** — Só `plugins/Reinos-0.5.0.jar` e as linhas `url` e `sha1` de `plugins/Reinos/config.yml`. O JAR difere do anterior apenas no pack que leva dentro. O ReinosMundo não foi tocado.
+- **JAR** — Artefato do CI para o commit `4715fe4`, SHA-256 `2002df093899edf6faa2376dd06b67f3e6ba30152b396539f7ddce735c1e9813`.
+- **Pack** — `https://raw.githubusercontent.com/ZogaP/Reinos/4715fe4f5f7b25ddcedebd1df63df7f48414b7ab/src/main/resources/REINOS-pack.zip`, SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`.
+- **Backup** — Com o servidor parado, `archive-2026-12-28T031207Z.tar.gz` (621,11 MB) na raiz, com os mesmos itens do anterior.
+- **Resultado** — Início em 16,6 s, 11 reinos e 9 jogadores carregados, nenhum erro no log.
+- **Falta conferir** — As armas na mão, dentro do jogo. Ninguém tinha entrado até este registro.
+
+**Voltar só esta correção:** desligar o servidor, devolver `Reinos-0.5.0.jar.pre-armas-20261228` ao nome original e, em `plugins/Reinos/config.yml`, usar o commit `f4b1b91267ee3cb54fe04c4a73618654291bd5be` na `url` e `sha1: 9b2e7fe30afda8b858f25bf1be1eb4e50dcfd53c`.

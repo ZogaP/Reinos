@@ -31,4 +31,8 @@ Ao voltar para uma versão anterior, peça já colocada fica sem modelo até alg
 1. Receitas. Sugestão: tábuas e uma tintura para bandeira e brasão, tábuas e corrente para placa.
 2. Bandeira com a cor do **reino**, e não só da raça. Precisa de dado novo no reino.
 
+**Sem o pack do Mundo**, a peça aparece como o cubo roxo e preto, como já acontece com todo móvel do Mundo. O nome no inventário continua legível.
+
+`previas/decoracao-orientacao.png` mostra as quatro orientações e o ícone nas escalas 1 a 4. O teste em Paper coloca as 30 peças, uma em cada direção, e confere de novo depois do reinício.
+
 **Não verificado:** cliente Minecraft. A prancha em `arte/renaissance/A07/previas/decoracao.png` é renderização.

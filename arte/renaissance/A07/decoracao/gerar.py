@@ -145,6 +145,14 @@ def previa(pasta):
             s = Image.open(A / f'icons/{tipo}_{k}.png').convert('RGBA').resize((32, 32), 0); f.paste((139, 139, 139), (4, 4, 38, 38)); f.paste(s, (5, 5), s); ImageDraw.Draw(f).text((W // 2, H - 10), {**PLACAS, **RACAS}.get(k, (CAIXOTES.get(k),))[0], font=F(10), fill='white', anchor='mm'); l.append(np.array(f))
         l += [np.full((H, W, 3), (38, 32, 28), np.uint8)] * (9 - len(l)); linhas.append(np.hstack(l))
     c = np.vstack(linhas); im = Image.new('RGB', (c.shape[1], c.shape[0] + 48), (38, 32, 28)); im.paste(Image.fromarray(c), (0, 48)); d = ImageDraw.Draw(im); d.text((12, 6), 'Decoração A07', font=F(18), fill=(240, 206, 130)); d.text((12, 30), 'Renderização dos modelos e, no canto, o ícone de inventário. Não é captura do Minecraft.', font=F(11), fill=(190, 178, 160)); pasta.mkdir(parents=True, exist_ok=True); im.save(pasta / 'decoracao.png')
+    ex = [('placa', 'padaria', 5, 5.4), ('caixote', 'peixes', 6, 6), ('bandeira', 'elfo', 15, 4.6), ('brasao', 'tritao', 12, 5)]; L = []
+    for tipo, k, fy, esc in ex:
+        q = R.carregar(A / f'models/{tipo}_{k}.json', A / f'textures/{tipo}_{k}.png')
+        f = [np.array(R.desenhar(q, (W, 190), R.camera(yaw, 16), ss=2, foco=(8, fy, 8), escala=esc, fundo=('7d9a6b', '5a7350')).convert('RGB')) for yaw in (0, 90, 180, 270)]
+        g = Image.new('RGB', (200, 190), (38, 32, 28)); s = Image.open(A / f'icons/{tipo}_{k}.png').convert('RGBA'); x = 8
+        for n in (1, 2, 3, 4): b = 18 * n; g.paste((139, 139, 139), (x, 100 - b // 2, x + b, 100 - b // 2 + b)); t = s.resize((16 * n, 16 * n), 0); g.paste(t, (x + n, 100 - b // 2 + n), t); x += b + 4
+        L.append(np.hstack([*f, np.array(g)]))
+    c = np.vstack(L); im = Image.new('RGB', (c.shape[1], c.shape[0] + 48), (38, 32, 28)); im.paste(Image.fromarray(c), (0, 48)); d = ImageDraw.Draw(im); d.text((12, 6), 'Quatro orientações e ícone nas escalas 1 a 4 da interface', font=F(16), fill=(240, 206, 130)); d.text((12, 30), 'Renderização. Não é captura do Minecraft.', font=F(11), fill=(190, 178, 160)); im.save(pasta / 'decoracao-orientacao.png')
 
 
 if __name__ == '__main__': sys.exit(main())

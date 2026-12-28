@@ -20,6 +20,7 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -27,6 +28,8 @@ import org.bukkit.util.Vector;
 /**
  * Partículas e sons dos poderes. Só aparência: dano, alcance e duração ficam em {@link Poderes} e {@link Habilidades}.
  * O que nasce em volta do jogador fica abaixo dos olhos, para não tapar a visão de quem usa.
+ * Quem está invisível vê os próprios efeitos; os outros não. Ficam para todos só o fogo do sopro e as marcas em quem
+ * foi atingido, que já apareciam antes e servem de aviso.
  */
 public final class EfeitosPoderes {
    private static final int ESCUDOS_TICKS = 26;
@@ -59,7 +62,7 @@ public final class EfeitosPoderes {
             this.jato(w, Particle.SMALL_FLAME, boca, v, alcance * (0.035 + this.r.nextDouble() * 0.03));
          }
          for (Vector v : FormasEfeito.cone(dir, 0.97, 4, this.r)) {
-            this.po(boca.clone().add(v.multiply(0.6 + this.r.nextDouble() * alcance * 0.4)), BRASA, FULIGEM, 1.3F);
+            this.po(null, boca.clone().add(v.multiply(0.6 + this.r.nextDouble() * alcance * 0.4)), BRASA, FULIGEM, 1.3F);
          }
          if (i % 3 == 0) {
             w.spawnParticle(Particle.LAVA, boca.clone().add(dir.clone().multiply(alcance * 0.5)), 1, 0.6, 0.3, 0.6, 0.0);
@@ -73,11 +76,11 @@ public final class EfeitosPoderes {
       this.som(quem, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.5F, 1.5F);
       this.animar(quem, ticks, 1, i -> {
          Location l = quem.getLocation();
-         l.getWorld().spawnParticle(Particle.CLOUD, l.clone().add(0.0, 0.1, 0.0), 2, 0.2, 0.0, 0.2, 0.02);
+         Particle.CLOUD.builder().location(l.clone().add(0.0, 0.1, 0.0)).count(2).offset(0.2, 0.0, 0.2).extra(0.02).receivers(publico(quem)).spawn();
          for (Vector v : FormasEfeito.corte(l.getDirection(), 0.55, 0.0, 3)) {
             Vector lado = v.subtract(l.getDirection().setY(0).multiply(0.7));
-            this.po(l.clone().add(lado).add(0.0, 0.5, 0.0), ACO, AZUL, 1.1F);
-            this.po(l.clone().add(lado).add(0.0, 1.1, 0.0), ACO, AZUL, 1.1F);
+            this.po(quem, l.clone().add(lado).add(0.0, 0.5, 0.0), ACO, AZUL, 1.1F);
+            this.po(quem, l.clone().add(lado).add(0.0, 1.1, 0.0), ACO, AZUL, 1.1F);
          }
       });
    }
@@ -89,10 +92,10 @@ public final class EfeitosPoderes {
          for (int faixa = 0; faixa < 4; faixa++) {
             List<Vector> arco = FormasEfeito.corte(l.getDirection(), alcance - faixa * 0.16, 0.7, 36);
             for (Vector v : arco.subList(i * 12, i * 12 + 12)) {
-               this.po(l.clone().add(v), faixa == 0 ? Color.WHITE : ACO, AZUL, 1.7F - faixa * 0.35F);
+               this.po(quem, l.clone().add(v), faixa == 0 ? Color.WHITE : ACO, AZUL, 1.7F - faixa * 0.35F);
             }
             if (faixa == 1) {
-               l.getWorld().spawnParticle(Particle.SWEEP_ATTACK, l.clone().add(arco.get(i * 12 + 6)), 1, 0.0, 0.0, 0.0, 0.0);
+               Particle.SWEEP_ATTACK.builder().location(l.clone().add(arco.get(i * 12 + 6))).count(1).offset(0.0, 0.0, 0.0).extra(0.0).receivers(publico(quem)).spawn();
             }
          }
       });
@@ -112,7 +115,7 @@ public final class EfeitosPoderes {
       this.animar(quem, 10, 1, i -> {
          double raio = alcance * (i + 1) / 10.0;
          for (Vector v : FormasEfeito.anel(raio, FormasEfeito.pontos(raio, 64), i * 0.15)) {
-            this.po(centro.clone().add(v), GRITO, GRITO_FIM, 2.0F);
+            this.po(quem, centro.clone().add(v), GRITO, GRITO_FIM, 2.0F);
          }
       });
       for (LivingEntity e : provocados) {
@@ -133,20 +136,24 @@ public final class EfeitosPoderes {
             e.setPersistent(false);
             e.setTeleportDuration(2);
             e.setBrightness(new Display.Brightness(15, 15));
+            this.mostrarSoAQuemPode(quem, e);
          });
          this.objetos.add(d);
-         this.animar(quem, quadros, 2, i -> d.teleport(this.orbita(quem, fase, i)), () -> {
+         this.animar(quem, quadros, 2, i -> {
+            d.setVisibleByDefault(!quem.isInvisible());
+            d.teleport(this.orbita(quem, fase, i));
+         }, () -> {
             if (d.isValid()) {
-               this.po(d.getLocation(), Color.WHITE, AZUL, 1.6F);
+               this.po(quem, d.getLocation(), Color.WHITE, AZUL, 1.6F);
             }
             this.objetos.remove(d);
             d.remove();
          });
       }
       this.animar(quem, ticks / 4, 4, i -> {
-         if (i * 4 > ESCUDOS_TICKS && !quem.isInvisible() && quem.hasPotionEffect(PotionEffectType.RESISTANCE)) {
+         if (i * 4 > ESCUDOS_TICKS && quem.hasPotionEffect(PotionEffectType.RESISTANCE)) {
             for (Vector v : FormasEfeito.anel(0.9, 2, i * 0.5)) {
-               this.po(quem.getLocation().add(v).add(0.0, 0.9, 0.0), ACO, AZUL, 0.9F);
+               this.po(quem, quem.getLocation().add(v).add(0.0, 0.9, 0.0), ACO, AZUL, 0.9F);
             }
          }
       });
@@ -182,8 +189,39 @@ public final class EfeitosPoderes {
       }, 0L, intervalo);
    }
 
-   private void po(Location l, Color de, Color para, float tamanho) {
-      l.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, l, 1, 0.0, 0.0, 0.0, 0.0, new Particle.DustTransition(de, para, tamanho));
+   /** Quem pode ver os efeitos desta pessoa. Invisível: só ela mesma. Oculta para alguém por outro plugin: esse alguém não. */
+   static List<Player> publico(LivingEntity quem) {
+      if (quem.isInvisible()) {
+         return quem instanceof Player pl ? List.of(pl) : List.of();
+      }
+      return quem.getWorld().getPlayers().stream()
+         .filter(v -> v.canSee(quem) && v.getLocation().distanceSquared(quem.getLocation()) < 2304.0).toList();
+   }
+
+   /** Entra no mundo já escondido; quem usa o poder continua vendo o próprio escudo. */
+   private void mostrarSoAQuemPode(LivingEntity quem, Entity objeto) {
+      objeto.setVisibleByDefault(!quem.isInvisible());
+      if (quem instanceof Player pl) {
+         pl.showEntity(this.p, objeto);
+      }
+      for (Player v : quem.getWorld().getPlayers()) {
+         if (!v.canSee(quem)) {
+            v.hideEntity(this.p, objeto);
+         }
+      }
+   }
+
+   /** Sem dono, a partícula aparece para todos. */
+   private void po(LivingEntity quem, Location l, Color de, Color para, float tamanho) {
+      if (quem == null) {
+         l.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, l, 1, 0.0, 0.0, 0.0, 0.0, new Particle.DustTransition(de, para, tamanho));
+         return;
+      }
+      List<Player> publico = publico(quem);
+      if (!publico.isEmpty()) {
+         Particle.DUST_COLOR_TRANSITION.builder().location(l).count(1).offset(0.0, 0.0, 0.0).extra(0.0)
+            .data(new Particle.DustTransition(de, para, tamanho)).receivers(publico).spawn();
+      }
    }
 
    /** Quantidade zero faz o cliente ler o deslocamento como direção. */

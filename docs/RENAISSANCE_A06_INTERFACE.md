@@ -81,3 +81,6 @@ As quatro têm as mesmas abas na linha de baixo.
 - **Permissões não mudaram.** A tela mostra as regras atuais. Hoje qualquer membro retira do estoque, sem limite e sem registro. A proposta de mudança continua em `A06_PERMISSOES_ESTOQUE.md`, à espera de decisão.
 - **Histórico** usa a crônica que já existe, que guarda os anúncios do servidor com o nome do reino. Entrada e retirada de material ainda não são registradas.
 - O atalho do estoque abria direto a tela de administração. Ela continua a um clique, em "Administrar".
+
+![Telas da A08](../arte/renaissance/A08/menus/previa.png)
+_Montagem com os ícones e textos do código. Não é captura do Minecraft._

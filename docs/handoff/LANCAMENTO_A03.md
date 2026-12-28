@@ -69,3 +69,12 @@ Forma, textura e ícone não mudaram. A comparação está em `arte/renaissance-
 - **Falta conferir** — As armas na mão, dentro do jogo. Ninguém tinha entrado até este registro.
 
 **Voltar só esta correção:** desligar o servidor, devolver `Reinos-0.5.0.jar.pre-armas-20261228` ao nome original e, em `plugins/Reinos/config.yml`, usar o commit `f4b1b91267ee3cb54fe04c4a73618654291bd5be` na `url` e `sha1: 9b2e7fe30afda8b858f25bf1be1eb4e50dcfd53c`.
+
+## Segunda correção: as armas curvas também na mão
+
+Em 28/12/2026, já com a primeira correção no servidor, Felipe confirmou que a visão de fora (F5) ficou certa e mostrou que, em primeira pessoa, a cimitarra continuava virada.
+
+- **O que muda** — Cimitarra, khopesh e faca goblin, níveis I a III, agora giram também em primeira pessoa. Para a ponta não sair da tela, inclinam para a frente: 35° na cimitarra, 30° na faca, 20° na khopesh I e II e 32° na III (`inclina1`).
+- **O que não muda** — Visão de fora, forma, textura, ícone e as demais armas. Só `firstperson_righthand` e `firstperson_lefthand` das nove armas são diferentes.
+- **Comparação** — `arte/renaissance-integracao/a03/evidencias/pose-armas-primeira-pessoa.jpg`, uma simulação. A linha "antes" bate com a captura que Felipe mandou do jogo.
+- **Pack** — SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`. O do Mundo não mudou. **Ainda não está no servidor oficial.**

@@ -63,6 +63,7 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
    private Villager npc;
    private Husk alvo;
    private boolean atingiuEntidade;
+   private String ultimoImpacto = "nenhum";
    private boolean cancelarLancamento;
    private int sequencia;
 
@@ -307,7 +308,8 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
             }
          }
       }
-      this.alvo = this.mundo.spawn(new Location(this.mundo, X + 3.5, Y, Z + 7), Husk.class);
+      // Um husk em cada vinte nasce filhote e fica baixo demais: o tridente passa por cima da cabeça dele.
+      this.alvo = this.mundo.spawn(new Location(this.mundo, X + 3.5, Y, Z + 7), Husk.class, husk -> husk.setAdult());
       this.alvo.setAI(false);
       this.alvo.setGravity(false);
       this.jogador.getInventory().setItemInMainHand(null);
@@ -332,6 +334,9 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
 
    @EventHandler
    public void impacto(ProjectileHitEvent e) {
+      if (e.getEntity() instanceof Trident tridente) {
+         this.ultimoImpacto = tridente.getLocation().toVector() + " em " + (e.getHitEntity() != null ? e.getHitEntity().getType() : e.getHitBlock() == null ? "nada" : e.getHitBlock().getType());
+      }
       if (e.getEntity() instanceof Trident && this.alvo != null && this.alvo.equals(e.getHitEntity())) {
          this.atingiuEntidade = true;
       }
@@ -339,7 +344,9 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
 
    private void testarInventarioCheio() throws Exception {
       exigir(this.atingiuEntidade && this.projeteis() == 1 && this.quantidadeNoInventario() == 0
-         && this.jogador.getInventory().firstEmpty() == -1, "impacto na entidade ou retenção com inventário cheio falhou");
+         && this.jogador.getInventory().firstEmpty() == -1, "impacto na entidade ou retenção com inventário cheio falhou: atingiu=" + this.atingiuEntidade
+            + ", projéteis=" + this.projeteis() + ", no inventário=" + this.quantidadeNoInventario() + ", último impacto=" + this.ultimoImpacto
+            + ", altura do alvo=" + this.alvo.getHeight());
       this.getLogger().info("TRIDENTE_PASS impacto submerso em entidade e retenção com inventário cheio");
       this.alvo.remove();
       ((CraftServer) Bukkit.getServer()).getServer().getPlayerList().remove(this.nativo);

@@ -4,7 +4,7 @@
 
 ## Release
 
-[`renaissance-r0.5-a06`](https://github.com/ZogaP/Reinos/releases/tag/renaissance-r0.5-a06), commit `ecb13d25e9dc97da6aaa8afc08ffaa9d05bb10c1`, com a mesma árvore de arquivos do último commit do PR #56. Os hashes saíram iguais aos do ensaio. Arquivos baixados e conferidos, e o endereço do pack devolve o SHA-1 certo. **Não instalada.**
+[`renaissance-r0.5-a06`](https://github.com/ZogaP/Reinos/releases/tag/renaissance-r0.5-a06), commit `ecb13d25e9dc97da6aaa8afc08ffaa9d05bb10c1`, com a mesma árvore de arquivos do último commit do PR #56. Os hashes saíram iguais aos do ensaio. Arquivos baixados e conferidos, e o endereço do pack devolve o SHA-1 certo. **Instalada em 28/12/2026, 12h54** ([registro](LANCAMENTO_A03.md)).
 
 | Arquivo | SHA-256 |
 | --- | --- |
@@ -55,7 +55,7 @@ Revisão do diff: sem erro crítico. Dois pontos de rotina estão no fim do [CHA
 
 ## Pendências
 
-1. Autorização de Felipe para instalar a release `renaissance-r0.5-a06`. Roteiro em [INSTALACAO_R05_A06.md](../INSTALACAO_R05_A06.md).
+1. Validação com jogador no servidor oficial. Volta em [INSTALACAO_R05_A06.md](../INSTALACAO_R05_A06.md).
 2. Ver no cliente: painel de poderes, painel de construções, ícones e fundo.
 3. PR #44, para a próxima versão.
 4. [Permissão de retirada](../A06_PERMISSOES_ESTOQUE.md), à espera de decisão.

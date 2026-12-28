@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - 'src/main/java/**'
+      - 'mundo/src/**'
+      - 'src/main/resources/**'
+      - 'scripts/interface_a06.py'
+      - 'arte/renaissance-a06/**'
       - 'testes/paper/**'
       - '.github/workflows/homologacao-paper.yml'
 permissions:
@@ -19,6 +23,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '25', cache: maven }
+      # Provisório: monta o pack candidato da A06 só neste build. Sai quando o pack entrar no repositório.
+      - run: python3 scripts/interface_a06.py --aplicar
       - run: mvn --batch-mode --no-transfer-progress verify
       - uses: actions/upload-artifact@v4
         with: { name: reinos-homologacao, path: target/Reinos-*.jar, if-no-files-found: error }
@@ -29,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cenario: [hunts-abates, hunts-pagamento-antes, hunts-pagamento-depois, estoque-antes, estoque-depois, veinminer, corpos, rota-tritao, hut-melhorar, menu-huts, estoque-manual, tridente, carga-mista, carga-parede]
+        cenario: [hunts-abates, hunts-pagamento-antes, hunts-pagamento-depois, estoque-antes, estoque-depois, veinminer, corpos, rota-tritao, hut-melhorar, menu-huts, painel-huts, estoque-manual, tridente, carga-mista, carga-parede, carga-prolongada]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -51,7 +57,11 @@ jobs:
               (cd runtime && java -Dpaperclip.patchonly=true -jar paper.jar > /dev/null)
               if [ "$CENARIO" = tridente ]; then bash testes/paper/rodar-tridente-racial.sh runtime "$REINOS" "$PASTA"; exit; fi
               API=$(find "$PWD/runtime/libraries" "$PWD/runtime/versions" -name '*.jar' -printf ':%p'); export PAPER_TEST_RUNTIME="$PWD/runtime"
-              if [ "$CENARIO" = carga-mista ]; then export PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true; else export PAPER_TEST_PAREDE_FIXA=true; fi
+              case "$CENARIO" in
+                carga-mista) export PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true ;;
+                carga-prolongada) export PAPER_TEST_AMOSTRAS=2400 PAPER_TEST_BENEFICIOS_HUT=true PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true ;;
+                *) export PAPER_TEST_PAREDE_FIXA=true ;;
+              esac
               bash testes/paper/rodar-carga-core.sh runtime/paper.jar "${API#:}" "$REINOS" "$PASTA" 50 true true true
               if [ "$CENARIO" = carga-mista ]; then
                 bash testes/paper/rodar-entregas-r04.sh runtime/paper.jar "$REINOS" "$RUNNER_TEMP/entregas-r04"
@@ -64,3 +74,26 @@ jobs:
       - name: Mostrar o log em caso de falha
         if: failure()
         run: tail -n 120 "$RUNNER_TEMP"/{cenario,entregas-r04,hut-beneficios}/*.log || true
+  atualizacao:
+    name: Atualizar e desfazer com os dois plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Commit do JAR que está no servidor oficial. Ver docs/handoff/LANCAMENTO_A03.md.
+      INSTALADO: e00cf327d0ed76ad1880a19a471cf8185fdb149a
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - name: Compilar os dois plugins, instalado e novo
+        run: |
+          git worktree add -q ../instalado "$INSTALADO"
+          python3 scripts/interface_a06.py --aplicar
+          for par in "../instalado antigo" ". novo"; do set -- $par
+            mvn -q --batch-mode --no-transfer-progress -DskipTests -f "$1/pom.xml" package
+            mvn -q --batch-mode --no-transfer-progress -DskipTests -f "$1/mundo/pom.xml" package
+            mkdir -p "$RUNNER_TEMP/$2"; cp "$1"/target/Reinos-*.jar "$1"/mundo/target/ReinosMundo-*.jar "$RUNNER_TEMP/$2/"
+          done
+          curl -fsSL "$PAPER_URL" -o "$RUNNER_TEMP/paper.jar"; echo "$PAPER_SHA256  $RUNNER_TEMP/paper.jar" | sha256sum -c
+      - run: bash testes/paper/rodar-atualizacao.sh "$RUNNER_TEMP/paper.jar" "$RUNNER_TEMP/antigo" "$RUNNER_TEMP/novo" "$RUNNER_TEMP/ensaio"

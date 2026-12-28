@@ -352,8 +352,11 @@ public final class MenuHuts implements Listener {
             else if (!plugin.estoqueBau.temBau(r)) aviso = "Falta um depósito no reino";
         }
         t.botao(23, aviso.startsWith("Sem pendências") ? Material.LIME_DYE : Material.ORANGE_DYE, aviso,
-            () -> painel(p, r, jogo.listar(r).stream().filter(atual -> atual.id().equals(h.id())).findFirst().orElseThrow()),
+            () -> painel(p, r, jogo.listar(r).stream().filter(atual -> atual.id().equals(h.id())).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Essa construção não existe mais."))),
             "Clique para atualizar.");
+        if (dono) t.botao(25, Material.RED_DYE, "Apagar construção", () -> apagar(p, r, h),
+            "Libera a área, a equipe e os baús.", "Os blocos e itens ficam no lugar.");
         t.botao(27, Material.WRITTEN_BOOK, "Crônicas do Reino", () -> jogo.cronicas(p));
         t.botao(31, Material.MAP, "Construções do reino", () -> lista(p, r, 0));
         t.botao(35, Material.BARRIER, "Fechar", p::closeInventory);
@@ -365,6 +368,18 @@ public final class MenuHuts implements Listener {
         t.botao(11, Material.LIME_CONCRETE, "Pagar " + (16 * h.nivel()) + " madeiras",
             () -> painel(p, r, jogo.melhorar(p, r, h)), nome(h.tipo()) + " • Nível " + (h.nivel() + 1));
         t.botao(15, Material.RED_CONCRETE, "Cancelar", () -> painel(p, r, h));
+        t.abrir();
+    }
+
+    private void apagar(Player p, Dados.Reino r, Hut h) {
+        Tela t = new Tela(p, r, "Apagar " + nome(h.tipo()) + "?", 3);
+        t.botao(11, Material.RED_CONCRETE, "Sim, apagar", () -> {
+            jogo.apagar(p, r, h);
+            avisar(p, "Construção apagada.");
+            lista(p, r, 0);
+        }, "Atril em " + h.x() + ", " + h.y() + ", " + h.z(), "Os blocos e itens ficam no lugar.",
+            "O nível " + h.nivel() + " e a madeira paga não voltam.");
+        t.botao(15, Material.ARROW, "Voltar", () -> painel(p, r, h));
         t.abrir();
     }
 

@@ -11,4 +11,15 @@ class RegistroHutsTest {
   assertThrows(IllegalArgumentException.class,()->r.registrar(new Hut("outra","reino","world",Hut.Tipo.LENHADOR,2,1,1,1,a,List.of(),List.of())));
   assertEquals(2,h.evoluir().nivel());
  }
+ @Test void apagarLiberaAreaTrabalhadorEDeposito() {
+  Area a=Area.entre(0,0,0,3,3,3);
+  Hut errada=new Hut("hut-1","reino","world",Hut.Tipo.ARMAZEM,1,1,1,1,a,List.of(1),List.of("1:1:2"));
+  Hut nova=new Hut("hut-2","reino","world",Hut.Tipo.ARMAZEM,2,1,1,1,a,List.of(1),List.of("1:1:2"));
+  RegistroHuts r=new RegistroHuts();r.registrar(errada);
+  assertThrows(IllegalArgumentException.class,()->r.registrar(nova));
+  r.apagar("hut-1");
+  assertTrue(r.obter("hut-1").isEmpty());
+  r.registrar(nova);
+  assertEquals(List.of(nova),r.doReino("reino"));
+ }
 }

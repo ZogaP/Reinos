@@ -98,6 +98,10 @@ public final class EstoqueBau implements Listener {
       this.armazens.marcar(h, partes, categoria);
    }
 
+   public void liberarVinculos(Dados.Reino r, Hut h) {
+      this.armazens.liberar(r, h, this.blocoBau(r, true));
+   }
+
    private List<Deposito> inventarios(Dados.Reino r, boolean forcarChunk) {
       return r == null || r.npc ? List.of() : this.armazens.listar(r, this.blocoBau(r, forcarChunk));
    }

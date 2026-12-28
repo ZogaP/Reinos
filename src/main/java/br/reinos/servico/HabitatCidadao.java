@@ -64,6 +64,11 @@ public final class HabitatCidadao implements Listener {
       return r != null && r.queimaNoSol();
    }
 
+   /** O sol fere o cidadão só até metade da vida. Sem abrigo alcançável, ele queimava até morrer e renascia ao sol, sem parar. */
+   public static boolean solAindaQueima(double vida, double maximo) {
+      return vida > maximo / 2.0;
+   }
+
    public static boolean diaSolar(World w) {
       return w.getEnvironment() == Environment.NORMAL && w.getTime() < 12300L && !w.hasStorm();
    }
@@ -190,7 +195,7 @@ public final class HabitatCidadao implements Listener {
       }
 
       if (temeSol(r) && diaSolar(v.getWorld()) && !this.sobEclipse(v.getLocation())) {
-         if (exposto(v.getEyeLocation())) {
+         if (exposto(v.getEyeLocation()) && solAindaQueima(v.getHealth(), v.getAttribute(Attribute.MAX_HEALTH).getValue())) {
             v.setFireTicks(Math.max(v.getFireTicks(), 60));
          }
 

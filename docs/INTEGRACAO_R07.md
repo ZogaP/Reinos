@@ -11,16 +11,25 @@ Branch `integracao/r06-r07-a072`, a partir da main `2a076bc`. Serve para revisar
 | #63 | `45de816` | Leitos fixos e descanso |
 | #64 | `432f6db` | Construtor mais rápido por nível |
 | #65 | `0e30616` | Medição de um dia de trabalho e contratos da R0.7 |
-| #44 | com a correção de invisíveis | Efeitos dos poderes |
+| #44 | `933f0a1` | Efeitos dos poderes |
 | #66 | `0fa5642` | Confirmação de guerra e fim de aliança |
 | #67 | `c0b297d` | Sons |
 | #69 | `170a041` | Menus de cidadãos e residências |
 | #59 | `537e5e6` | Marcadores visuais em cinco níveis |
 | #60 | `788927b` | Insígnias e auditorias |
 | #68 | `9883ee1` | Decoração |
-| Testes | `fix/testes-instaveis` | Cenários `tridente` e `carga-mista` sem sorteio |
+| Testes | `fix/testes-instaveis` | Causa dos cenários `tridente` e `carga-mista`, em [TESTES_INSTAVEIS.md](TESTES_INSTAVEIS.md) |
 
-A ordem da tabela é a ordem dos merges. A A08 fica fora e tem ensaio próprio em `ensaio/a08`.
+## Resultado
+
+| Verificação | Integração | Ensaio com a A08 |
+| --- | --- | --- |
+| CI do fork | 27 de 27 | 28 de 28 |
+| JUnit do Reinos | 172 | 181 |
+| Atualizar e desfazer, partindo do JAR instalado | aprovado, 6 cidadãos e 80 armas preservados | aprovado |
+| Cliente Minecraft | não feito | não feito |
+
+A ordem da tabela de PRs é a ordem dos merges. A A08 fica fora e tem ensaio próprio em `ensaio/a08`.
 
 ## Conflitos resolvidos
 
@@ -47,6 +56,8 @@ python scripts/marcadores_a07.py
 python scripts/sons_a07.py
 python scripts/decoracao_a07.py
 ```
+
+No ensaio com a A08, os SHA-1 são `8fa847741897d9e39f43fb22e13315ac21e5dfd1` (Reinos) e `62702624f4475c65b3495cfdbe4c5cf304a6e63e` (Mundo).
 
 Na A08 entram `equipamentos_a08.py` e `brasoes_a08.py` depois dos sons, e `reserva_a08.py` depois da decoração.
 

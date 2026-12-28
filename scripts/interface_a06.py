@@ -6,7 +6,7 @@
 
 Rode depois de aplicar_renaissance.py e gerar.py. O mesmo conteúdo gera sempre o mesmo arquivo.
 """
-import argparse, json, re, zipfile
+import argparse, hashlib, json, re, zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -29,6 +29,20 @@ def arquivos():
             {'model': {'type': 'minecraft:model', 'model': f'reinos:item/interface/{nome}'}}).encode()
     return novo
 
+def conferir(antes, depois, novo):
+    """Todo arquivo que já existia continua igual, byte a byte. Só gui.json muda, e só ganha o glifo novo."""
+    with zipfile.ZipFile(antes) as a, zipfile.ZipFile(depois) as d:
+        assert d.testzip() is None, 'zip corrompido'
+        velhos, atuais = [{n for n in z.namelist() if not n.endswith('/')} for z in (a, d)]
+        assert len(d.namelist()) == len(set(d.namelist())), 'entrada repetida'
+        assert atuais == velhos | novo.keys(), f'faltou ou sobrou arquivo: {(velhos | novo.keys()) ^ atuais}'
+        mudou = [n for n in sorted(velhos - novo.keys() - {FONTE}) if a.read(n) != d.read(n)]
+        assert not mudou, f'arquivos alterados: {mudou[:5]}'
+        sem = lambda z: [p for p in json.loads(z.read(FONTE))['providers'] if GLIFO not in ''.join(p.get('chars', []))]
+        assert sem(a) == sem(d), 'gui.json perdeu algo'
+        assert all(d.read(n) == b for n, b in novo.items())
+    return len(velhos)
+
 def main():
     a = argparse.ArgumentParser(); g = a.add_mutually_exclusive_group(required=True)
     g.add_argument('--saida', type=Path); g.add_argument('--aplicar', action='store_true')
@@ -49,7 +63,9 @@ def main():
         for nome, dados in sorted(novo.items()):
             info = zipfile.ZipInfo(nome, (2026, 12, 28, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16
             z.writestr(info, dados)
+    total = conferir(PACK, destino, novo)
     if a.aplicar: destino.replace(PACK); destino = PACK
-    print(f'{destino}: {len(novo)} arquivos da A06, {len(antigos)} preservados, {destino.stat().st_size} bytes')
+    print(f'{destino}: {total} arquivos conferidos, {len(novo)} da A06, {destino.stat().st_size} bytes')
+    print('SHA-1', hashlib.sha1(destino.read_bytes()).hexdigest())
 
 if __name__ == '__main__': main()

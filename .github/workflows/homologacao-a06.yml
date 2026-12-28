@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cenario: [painel-huts]
+        cenario: [painel-huts, menu-huts, hut-melhorar, hut-beneficios, estoque-manual]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -53,7 +53,7 @@ jobs:
         run: |
           bash testes/paper/rodar-sonda.sh runtime/paper.jar "$(ls "$PWD"/jar/Reinos-*.jar | head -1)" "$RUNNER_TEMP/cenario" "$CENARIO"
       - name: Mostrar telas e comportamento atual
-        run: grep -hE 'TELA\||PAINEL_HUTS ARTE' "$RUNNER_TEMP"/cenario/partida-*.log
+        run: grep -hE 'TELA\||PAINEL_HUTS ARTE' "$RUNNER_TEMP"/cenario/partida-*.log || true
       - name: Mostrar o log em caso de falha
         if: failure()
         run: tail -n 120 "$RUNNER_TEMP"/cenario/*.log || true

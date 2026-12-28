@@ -22,6 +22,7 @@ public final class MateriaisObras {
    private final ReinosPlugin p;
    private final Map<String, Integer> aceleracao = new HashMap<>();
    private final Map<UUID, Integer> proximaVistoria = new HashMap<>();
+   private final Map<String, Integer> inicioFila = new HashMap<>();
    private final Map<String, String> situacaoServicos = new HashMap<>();
 
    public MateriaisObras(ReinosPlugin p) {
@@ -194,6 +195,7 @@ public final class MateriaisObras {
    public void tique() {
       this.proximaVistoria.keySet().removeIf(id -> Bukkit.getEntity(id) == null);
       this.situacaoServicos.keySet().removeIf(id -> !this.emAmpliacao(this.p.armazem.reinos.get(id)));
+      this.inicioFila.keySet().retainAll(this.situacaoServicos.keySet());
       for (Dados.Reino r : new ArrayList<>(this.p.armazem.reinos.values())) {
          if (!r.npc && (r.obraAutomatica || this.emAmpliacao(r))) {
             this.processar(r);
@@ -276,15 +278,26 @@ public final class MateriaisObras {
                   int indice = 0;
                   int aCaminho = 0;
 
-                  for (Entity e : this.p.vida.entidades(r, "cidadao")) {
-                     if (!(e instanceof Mob m) || !m.isValid() || m.isDead()
-                        || this.p.construtor.ocupadoEmObra(m.getUniqueId()) || !this.p.rotina.podeTrabalhar(m)
-                        || tritao && this.p.trabalho.temCargaColheita(m)) {
+                  Map<String, Integer> motivos = new TreeMap<>();
+                  List<Entity> fila = this.p.vida.entidades(r, "cidadao");
+                  // Não deixar dois moradores sem rota monopolizarem os dois testes de cada ciclo.
+                  int inicio = this.inicioFila.getOrDefault(r.id, 0);
+                  for (int pos = 0; pos < fila.size() && indice < 2; pos++) {
+                     Entity e = fila.get(Math.floorMod(inicio + pos, fila.size()));
+                     if (!(e instanceof Mob m) || !m.isValid() || m.isDead()) {
+                        motivos.merge("entidade inválida", 1, Integer::sum);
                         continue;
                      }
-                     if (indice >= 2) {
-                        break;
+                     String motivo = null;
+                     if (this.p.construtor.ocupadoEmObra(m.getUniqueId())) motivo = "em obra";
+                     else if (!this.p.rotina.podeTrabalhar(m)) {
+                        motivo = this.p.rotina.habitatPermiteTrabalho(m) ? "fora do expediente" : "habitat inválido";
+                     } else if (tritao && this.p.trabalho.temCargaColheita(m)) motivo = "colheita pendente";
+                     if (motivo != null) {
+                        motivos.merge(motivo, 1, Integer::sum);
+                        continue;
                      }
+                     this.inicioFila.put(r.id, (inicio + pos + 1) % fila.size());
                      UUID id = m.getUniqueId();
                      int inicial = r.ampliacaoProgresso / 4 + indice++;
                      int escolha = tritao ? this.proximaVistoria.getOrDefault(id, inicial) : inicial;
@@ -336,10 +349,13 @@ public final class MateriaisObras {
                      unidades++;
                   }
 
+                  if (unidades > 0 || aCaminho > 0) this.inicioFila.remove(r.id);
                   String situacao = unidades > 0 ? "Vistorias realizadas no último ciclo: " + unidades + "."
                      : aCaminho > 0 ? "Cidadãos a caminho das construções."
                      : indice > 0 ? "Nenhum posto de vistoria alcançável neste ciclo."
-                     : "Sem cidadãos disponíveis para vistoria neste horário.";
+                     : motivos.isEmpty() ? "Sem trabalhadores carregados. Guardas não fazem vistorias."
+                     : "Vistoria aguardando — " + String.join(", ", motivos.entrySet().stream()
+                        .map(e -> e.getValue() + " " + e.getKey()).toList()) + ".";
                   this.situacaoServicos.put(r.id, situacao);
 
                   if (unidades != 0) {

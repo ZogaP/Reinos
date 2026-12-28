@@ -615,14 +615,45 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       this.arremessosPreparados.remove(e.getPlayer().getUniqueId());
    }
 
-   private boolean tridenteEmVoo(Player pl) {
+   // Retira apenas o projétil físico do dono. Não fabrica uma cópia a partir do nível.
+   private boolean resgatarTridente(Player pl, Trident tr) {
+      if (!pl.isOnline() || pl.isDead() || !tr.isValid() || tr.isDead()
+         || !pl.getUniqueId().equals(tr.getOwnerUniqueId())
+         || tr.getPickupStatus() != org.bukkit.entity.AbstractArrow.PickupStatus.ALLOWED
+         || !this.tridenteRacial(tr.getItemStack()) || tr.getTicksLived() < 200) return false;
+      int slot = pl.getInventory().firstEmpty();
+      if (slot < 0) return false;
+      ItemStack arma = this.atualizar(tr.getItemStack().clone());
+      if (arma.getAmount() != 1) return false;
+      pl.getInventory().setItem(slot, arma);
+      tr.remove();
+      pl.sendMessage("Seu Tridente das Marés foi recuperado.");
+      return true;
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void vigiarRetorno(PlayerLaunchProjectileEvent e) {
+      if (!(e.getProjectile() instanceof Trident tr) || !e.shouldConsume()
+         || e.getPlayer().getGameMode() == GameMode.CREATIVE || !this.tridenteRacial(e.getItemStack())) return;
+      UUID dono = e.getPlayer().getUniqueId();
+      UUID id = tr.getUniqueId();
+      Bukkit.getScheduler().runTaskLater(this.p, () -> {
+         Player pl = Bukkit.getPlayer(dono);
+         if (pl != null && Bukkit.getEntity(id) instanceof Trident pendente) {
+            this.resgatarTridente(pl, pendente);
+         }
+      }, 240L);
+   }
+
+   private Trident tridenteEmVoo(Player pl) {
       for (var mundo : Bukkit.getWorlds()) {
-         if (mundo.getEntitiesByClass(Trident.class).stream().anyMatch(tr ->
-            pl.getUniqueId().equals(tr.getOwnerUniqueId()) && this.tridenteRacial(tr.getItemStack()))) {
-            return true;
+         for (Trident tr : mundo.getEntitiesByClass(Trident.class)) {
+            if (pl.getUniqueId().equals(tr.getOwnerUniqueId()) && this.tridenteRacial(tr.getItemStack())) {
+               return tr;
+            }
          }
       }
-      return false;
+      return null;
    }
 
    public boolean entregar(Player pl) {
@@ -735,7 +766,9 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
             pl.sendMessage("Espere sair de combate.");
             return true;
          } else if (a[0].equalsIgnoreCase("recuperar")) {
-            if (j.raca == Raca.TRITAO && this.tridenteEmVoo(pl)) {
+            Trident voando = j.raca == Raca.TRITAO ? this.tridenteEmVoo(pl) : null;
+            if (voando != null) {
+               if (this.resgatarTridente(pl, voando)) return true;
                pl.sendMessage("Seu tridente ainda está em voo. Libere um espaço para recebê-lo.");
                return true;
             }

@@ -2,6 +2,15 @@
 
 [Continuação da Renaissance R0.3.1](MIGUEL_R031.md)
 
+## Renaissance R0.6 e preparação da R0.7 — 28/12/2026, 15h22 BRT (UTC−03)
+
+- Miguel, [Issue #45](https://github.com/ZogaP/Reinos/issues/45), base `main` em `2a076bccddd8feb9d7af48299b9e98f40506fd5b`. A coordenação do pack, graduações e painel está na [Issue #51](https://github.com/ZogaP/Reinos/issues/51).
+- `feat/miguel-r06-marcadores`, [PR #61](https://github.com/ZogaP/Reinos/pull/61), código `12eabf3c28cca29e9e1c2959588511d36c57ace1`. Troca dos ingredientes dos cinco marcadores. JUnit 156/156 e dois boots Paper usando grades reais.
+- `feat/miguel-r07-moradores`, [PR #63](https://github.com/ZogaP/Reinos/pull/63), base [#62](https://github.com/ZogaP/Reinos/pull/62) em `a2cb3499017c6a822324c8cc2c83f8073ee6cb8d`. Edita `Dados`, `Armazem`, `Vida`, `Evolucao`, `Moradias` e `Rotina`. Leitos/UUIDs fixos, reconstrução por PDC, escada de mão na vistoria e sono. JUnit 159/159 e dois boots da sonda residencial.
+- `feat/miguel-r07-construtor`, [PR #64](https://github.com/ZogaP/Reinos/pull/64), código `432f6db4d11b2a423569c1b35b7da0c73811f43d`. `MateriaisObras` e A06: redução de intervalo por nível após vistoria paga, com teste Paper de 100/80 tiques e sem alteração de recursos. JUnit 155/155.
+- `feat/miguel-r07-carga`, sonda `CargaCoreHomologacao` e [contratos e ensaios da R0.7](../RENAISSANCE-R07.md). Carga diária comprimida, 50/100 presentes, saldos fechados. Integração local com #59 e #60, JUnit 163/163 e Paper 26.3-273. Preserve os dois desligamentos em `ReinosPlugin`. Os registros por SHA distinguem CI e homologação local.
+- Próxima etapa reproduzível: rodar `simbolos-huts`, `marcadores-huts`, `moradias`, `construtor-nivel` e `rodar-carga-core.sh` com rotina ativa, depois validar visualmente cliente e pack. Falta validar grandes rotas com casas, caminho do NPC pela escada de mão e uso das graduações no corpo visual. Sem instalação.
+
 ## Renaissance R0.4 — 28/12/2026, 10h14 BRT (UTC−03)
 
 - Miguel, [Issue #45](https://github.com/ZogaP/Reinos/issues/45), base `main` em `71af3d07d80a747d4f3a7aa9007dcfb244e0f9e4`.

@@ -1,0 +1,38 @@
+name: Repetição
+on:
+  pull_request:
+    paths: ['.github/workflows/repeticao.yml', 'testes/paper/**']
+env:
+  PAPER_URL: https://fill-data.papermc.io/v1/objects/2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364/paper-26.3-273.jar
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - run: mvn --batch-mode --no-transfer-progress -DskipTests package
+      - uses: actions/upload-artifact@v4
+        with: { name: reinos-repeticao, path: target/Reinos-*.jar }
+  repetir:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { lote: [1, 2, 3, 4, 5, 6, 7, 8] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: actions/download-artifact@v4
+        with: { name: reinos-repeticao, path: jar }
+      - run: |
+          sudo apt-get install -y -qq ripgrep > /dev/null
+          mkdir runtime; curl -fsSL "$PAPER_URL" -o runtime/paper.jar; (cd runtime && java -Dpaperclip.patchonly=true -jar paper.jar > /dev/null)
+          R=$(ls "$PWD"/jar/Reinos-*.jar | head -1); f=0
+          for i in $(seq 1 12); do
+            bash testes/paper/rodar-tridente-racial.sh runtime "$R" "$RUNNER_TEMP/t$i" > /dev/null 2>&1 && r=ok || { r=FALHOU; f=1; }
+            echo "REPETICAO tridente $i $r"; rg -A 40 'VOO atingiu' "$RUNNER_TEMP/t$i/interacoes.log" | rg 'VOO|jogador|IMPACTO|tridente' | head -40
+            rg 'AssertionError' "$RUNNER_TEMP/t$i"/*.log | head -2
+          done; exit 0

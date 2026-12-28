@@ -12,11 +12,12 @@ Y = 22  # base do símbolo
 
 
 def suporte(m, n):
-    """Do nível 1 ao 5: madeira crua, ferragem, flâmula, lanterna e ouro. Um cravo por nível na travessa."""
-    met = 'ouro' if n == 5 else 'latao' if n == 4 else 'ferro'
+    """Cada nível acrescenta uma peça grande, em lugar diferente, para dar para contar de longe:
+    1 madeira crua, 2 ferragem nos cantos, 3 duas flâmulas, 4 passadeira no tampo, 5 ouro e lanternas acesas."""
+    met = {1: 'ferro', 2: 'ferro', 3: 'ferro', 4: 'latao', 5: 'ouro'}[n]
     m.grupo('suporte')
     m.caixa('mastro', (7, 0, 0), (9, Y - 3, 2), 'ancestral')
-    a, b = (-4, 20) if n >= 3 else (0, 16)  # do nível 3 em diante a travessa avança para pendurar flâmula e lanterna fora do tampo
+    a, b = (-6, 22) if n >= 3 else (0, 16)  # do nível 3 em diante a travessa avança para pendurar as peças fora do tampo
     m.caixa('travessa', (a, Y - 3, 0), (b, Y, 3), 'carvalho')
     for i in range(n):
         x = 8 + (i - (n - 1) / 2) * 3
@@ -24,18 +25,28 @@ def suporte(m, n):
     if n >= 2:
         for x in (a, b - 2): m.caixa('ponteira', (x - .2, Y - 3.2, -.2), (x + 2.2, Y + .2, 3.2), met, sem_id='pt')
         m.caixa('cinta', (6.6, 9, -.2), (9.4, 11, 2.4), met)
-    if n >= 3:  # à esquerda de quem olha
-        m.caixa('flamula', (-4, Y - 11, 1), (-1, Y - 3, 2), 'pano_verm:chapado@3')
-        m.caixa('flamula_ponta', (-3, Y - 13, 1.1), (-2, Y - 11, 1.9), 'pano_verm:chapado@2')
-        m.caixa('flamula_barra', (-4.2, Y - 5, .8), (-.8, Y - 4, 2.2), met + ':chapado@4')
-    if n >= 4:  # à direita
-        m.caixa('corrente', (18, Y - 5, 1), (19, Y - 3, 2), 'ferro')
-        m.caixa('lanterna_topo', (17, Y - 6, 0), (20, Y - 5, 3), 'ferro')
-        m.caixa('lanterna', (17.4, Y - 9, .4), (19.6, Y - 6, 2.6), 'brasa:gema@4', brilho=12)
-        m.caixa('lanterna_base', (17, Y - 10, 0), (20, Y - 9, 3), 'ferro')
-    if n == 5:  # remates e friso de ouro
-        for x in (a, b - 2): m.caixa('remate', (x, Y, .5), (x + 2, Y + 1.6, 2.5), 'ouro', sem_id='rm'); m.caixa('remate_ponta', (x + .5, Y + 1.5, 1), (x + 1.5, Y + 3, 2), 'ouro:chapado@4', sem_id='rp')
-        m.caixa('friso', (-2, Y - 3.4, 2.4), (18, Y - 2.6, 3.4), 'ouro:chapado@3')
+        for x in (-.4, 13.4):
+            for z in (-.4, 13.4): m.caixa('cantoneira', (x, 0, z), (x + 3, 3, z + 3), met, sem_id='ct')
+    if n >= 3:  # uma flâmula de cada lado, para ver de qualquer ângulo
+        for x in (-6, 18):
+            m.caixa('flamula_barra', (x - .4, Y - 4, .6), (x + 4.4, Y - 3, 2.4), met + ':chapado@4', sem_id='fb')
+            m.caixa('flamula', (x, Y - 13, 1), (x + 4, Y - 4, 2), 'pano_verm:chapado@3', sem_id='fl')
+            m.caixa('flamula_lista', (x + 1.4, Y - 12, .6), (x + 2.6, Y - 5, 2.4), met + ':chapado@4', sem_id='fi')
+            for d in (0, 3): m.caixa('flamula_ponta', (x + d, Y - 15, 1), (x + d + 1, Y - 13, 2), 'pano_verm:chapado@2', sem_id='fp')
+    if n >= 4:
+        with m.giro(22.5, 0, 0, em=(8, 8, 8)):  # passadeira deitada no tampo do atril
+            m.caixa('passadeira', (4, 15.6, .2), (12, 16.4, 13.4), 'pano_verm:chapado@2')
+            for x in (4, 11): m.caixa('debrum', (x, 15.7, .1), (x + 1, 16.6, 13.5), met + ':chapado@4', sem_id='db')
+            m.caixa('queda', (4, 11, 13), (12, 16.3, 13.8), 'pano_verm:chapado@2')
+            m.caixa('queda_barra', (4, 11, 13.2), (12, 12, 14), met + ':chapado@4')
+    if n == 5:  # lanternas acesas nas pontas, friso e emblema de ouro
+        for x in (a + 1, b - 1):
+            m.caixa('lanterna_base', (x - 1.4, Y, .1), (x + 1.4, Y + 1, 2.9), 'ouro', sem_id='lb')
+            m.caixa('lanterna', (x - 1, Y + 1, .5), (x + 1, Y + 4, 2.5), 'brasa:gema@4', brilho=12, sem_id='lz')
+            m.caixa('lanterna_topo', (x - 1.4, Y + 4, .1), (x + 1.4, Y + 5, 2.9), 'ouro', sem_id='lt')
+            m.caixa('lanterna_ponta', (x - .5, Y + 5, 1), (x + .5, Y + 6.4, 2), 'ouro:chapado@4', sem_id='lp')
+        m.caixa('friso', (a + 2, Y - 3.4, 2.4), (b - 2, Y - 2.6, 3.4), 'ouro:chapado@3')
+        with m.giro(22.5, 0, 0, em=(8, 8, 8)): m.cx('brasao_tampo', (8, 16.6, 7), (3, .6, 3), 'ouro:chapado@4', (0, 45, 0))
     m.grupo('simbolo')
     return met
 
@@ -67,11 +78,14 @@ def lenhador(m, met):
     m.caixa('tora', (0, Y, 0), (16, Y + 4.6, 5), 'casca')
     for x in (-.6, 15): m.caixa('corte', (x, Y + .4, .4), (x + 1.6, Y + 4.2, 4.6), 'ancestral:chapado@4', sem_id='co')
     for x in (-.8, 16): m.caixa('anel', (x, Y + 1.4, 1.6), (x + .8, Y + 3.2, 3.4), 'ancestral:chapado@2', sem_id='an')
-    with m.giro(0, 0, 38, em=(8, Y + 4, 5.4), mover=(0, -2.6, 0)):
-        m.caixa('cabo', (7, Y - .6, 4.4), (9, Y + 8.6, 6.4), 'carvalho')
-        m.caixa('olho', (6.4, Y + 4.8, 4.2), (9.4, Y + 7.8, 6.6), 'ferro')
-        m.caixa('lamina', (9.4, Y + 4, 4.8), (12, Y + 8.4, 6), 'aco:chapado@2')
-        m.caixa('gume', (12, Y + 2.8, 5), (14, Y + 9.6, 5.8), 'aco:chapado@4')
+    with m.giro(0, 0, 40, em=(8, Y + 4, 5.4), mover=(-.6, -2.4, 0)):
+        m.caixa('cabo', (7.2, Y - 1, 4.6), (8.8, Y + 9, 6.2), 'carvalho')
+        m.caixa('punho', (7, Y - 1.2, 4.4), (9, Y + 1.6, 6.4), 'couro')
+        m.caixa('olho', (6.4, Y + 5, 4.2), (9.6, Y + 8.2, 6.6), 'ferro:metal@2.4')
+        m.caixa('nuca', (5.2, Y + 5.6, 4.5), (6.6, Y + 7.6, 6.3), 'ferro:metal@2')
+        m.caixa('face', (9.4, Y + 4.6, 4.7), (11, Y + 8.4, 6.1), 'aco:chapado@2')
+        m.caixa('face_larga', (10.8, Y + 3.8, 4.9), (12.2, Y + 8.8, 5.9), 'aco:chapado@3')
+        m.caixa('fio', (12, Y + 2.8, 5), (13.2, Y + 9.4, 5.8), 'aco:chapado@5')
 
 
 def armazem(m, met):
@@ -92,9 +106,12 @@ def construtor(m, met):
     for i, fila in enumerate(L):
         m.caixa('massa', (fila[0][0] + .3, Y + i * 2.6, .3), (fila[-1][1] - .3, Y + 2.9 + i * 2.6, 3.7), 'pedra:chapado@3.6', sem_id=f'ma{i}')
         for k, (a, b) in enumerate(fila): m.caixa('tijolo', (a, Y + .3 + i * 2.6, 0), (b, Y + 2.5 + i * 2.6, 4), 'laca:chapado@' + ('2', '3', '2.4')[(i + k) % 3], sem_id=f'tj{i}{k}')
-    with m.giro(0, 0, -34, em=(10.5, Y + 1, 5.5)):
-        m.caixa('cabo', (9.6, Y, 3.8), (11.4, Y + 8, 5.6), 'carvalho')
-        m.caixa('cabeca', (7.4, Y + 6.6, 3.2), (13.6, Y + 9.6, 6.2), 'ferro:metal@3.4')
+    with m.giro(0, 0, -36, em=(10.5, Y + 1, 5.5), mover=(-.6, -.2, 0)):
+        m.caixa('cabo', (9.8, Y - .4, 3.8), (11.2, Y + 9.4, 5.4), 'carvalho')
+        m.caixa('punho', (9.6, Y - .6, 3.6), (11.4, Y + 2, 5.6), 'couro')
+        m.caixa('miolo', (9, Y + 6.4, 3.3), (12, Y + 8.8, 5.9), 'ferro:metal@2')
+        for x in (6.8, 12): m.caixa('face', (x, Y + 6, 3), (x + 2.2, Y + 9.2, 6.2), 'aco:chapado@3', sem_id='fc')
+        for x in (8.8, 11.6): m.caixa('anel', (x, Y + 6.2, 3.1), (x + .6, Y + 9, 6.1), 'latao:chapado@4', sem_id='al')
 
 
 # ------------------------------------------------------------ propostas: ofício existe no jogo, construção ainda não

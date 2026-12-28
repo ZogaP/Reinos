@@ -5,12 +5,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 import marcadores as M
-from reinos_studio import exportar as X, icone as IC, render as R, validar as V
+from reinos_studio import exportar as X, paleta as PL, validar as V
 
 A = Path(__file__).resolve().parent
 ICONES = A.parents[2] / 'renaissance-a06/icones'
 PLACAS = {'sede': 'coroa', 'residencia': 'casa', 'lenhador': 'machado', 'armazem': 'bau', 'construtor': 'martelo', 'agricultor': 'trigo',
           'minerador': 'picareta', 'pescador': 'peixe', 'ferreiro': 'bigorna', 'guarda': 'escudo', 'mercador': 'moeda'}
+
+NO_ATRIL = {'cantoneira', 'passadeira', 'debrum', 'queda', 'queda_barra', 'brasao_tampo'}
 
 
 def a07(o): return json.loads(json.dumps(o, ensure_ascii=False).replace('reinos_a02', 'reinos').replace('Renaissance A02', 'Renaissance A07').replace('item/a02', 'item/huts'))
@@ -42,9 +44,15 @@ def placa(tipo):
     return m
 
 
-def simbolo(m):
-    n = M.Modelo(m.id); n.el = [e for e in m.el if e.grupo == 'simbolo']; n.tex, n.T = m.tex, m.T
-    return n
+def icone(tipo):
+    """16 x 16, nítido em qualquer escala da interface: o símbolo da função sobre uma tabuinha, para não parecer a ferramenta do jogo."""
+    q = np.array(Image.open(ICONES / f'{PLACAS[tipo]}.png').convert('RGBA')); b = np.zeros((16, 16, 4), np.uint8)
+    for y in range(16):
+        for x in range(16):
+            borda = x in (0, 15) or y in (0, 15)
+            b[y, x] = PL.RAMPAS['ancestral'][2 if x + y > 15 else 3] if borda else PL.RAMPAS['carvalho'][(1, 2, 1, 1, 2)[(y // 3 + x // 6) % 5]]
+    for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)): b[y, x] = 0
+    b[q[..., 3] > 0] = q[q[..., 3] > 0]; return b
 
 
 def salvar(m, pasta):
@@ -52,7 +60,11 @@ def salvar(m, pasta):
     arq = {'models': A / f'models/{m.id}.json', 'textures': A / f'textures/{m.id}.png'}
     X.gravar(arq['models'], j); X.gravar(arq['textures'], X.png(m.tex))
     X.gravar(A / f'sources/{m.id}.bbmodel', a07(X.bbmodel(m, d)))
-    v = V.validar(arq['models'], arq['textures'])
+    v = V.validar(arq['models'], arq['textures'], conexao=False)
+    # Cantoneiras e passadeira encostam no atril do jogo, não no mastro. Tudo o mais tem de estar preso ao marcador.
+    presos = {**j, 'elements': [e for e in j['elements'] if e['name'] not in NO_ATRIL]}
+    solto = V.soltos(presos)
+    if solto: v['erros'].append('soltos: ' + ', '.join(solto)); v['ok'] = False
     return {'id': f'reinos:{pasta}/{m.id}', 'nome': m.meta['nome'], 'ok': v['ok'], 'erros': v['erros'], 'elementos': v['elementos'], 'textura': v['textura'], 'coplanares': v['coplanares']}
 
 
@@ -62,7 +74,7 @@ def main():
         for n in (1, 2, 3, 4, 5) if tipo in M.NOMES else (1,):
             m = M.fazer(tipo, n); fichas.append({**salvar(m, 'huts'), 'tipo': tipo, 'nivel': n, 'uso': 'pack' if tipo in M.NOMES else 'proposta'})
             if n == 1:
-                s = simbolo(m); X.gravar(A / f'icons/hut_{tipo}.png', X.png(np.array(IC.icone(R.quads_mc(X.mcjson(s, 'x'), s.tex), diag=False))))
+                X.gravar(A / f'icons/hut_{tipo}.png', X.png(icone(tipo)))
         fichas.append({**salvar(placa(tipo), 'placas'), 'tipo': tipo, 'uso': 'pack' if tipo in M.NOMES else 'proposta'})
     X.gravar(A / 'manifest.json', {'versao': 'A07', 'origem': 'autoral, REINOS', 'pecas': fichas})
     ruins = [f for f in fichas if not f['ok']]

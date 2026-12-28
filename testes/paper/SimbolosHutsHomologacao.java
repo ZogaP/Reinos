@@ -11,8 +11,8 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Mundo descartável. Confere os marcadores A07 como entidades de verdade no Paper. A aparência só se vê num cliente. */
-public final class MarcadoresHutsHomologacao extends JavaPlugin {
-    private static final String ID = "teste-marcadores";
+public final class SimbolosHutsHomologacao extends JavaPlugin {
+    private static final String ID = "teste-simbolos";
     private static final BlockFace[] LADOS = {BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH};
     private static final float[] GIROS = {0, 90, 180, -90, 0};
     private final Queue<Caso> passos = new ArrayDeque<>();
@@ -27,18 +27,18 @@ public final class MarcadoresHutsHomologacao extends JavaPlugin {
     private void executar(Caso caso) {
         try { caso.rodar(); }
         catch (Throwable e) {
-            getLogger().log(java.util.logging.Level.SEVERE, "MARCADORES FAIL", e);
+            getLogger().log(java.util.logging.Level.SEVERE, "SIMBOLOS FAIL", e);
             passos.clear();
             Bukkit.shutdown();
         }
     }
 
     private static void exigir(boolean ok, String erro) { if (!ok) throw new IllegalStateException(erro); }
-    private void ok(String nome) { getLogger().info("MARCADORES PASS " + nome); }
+    private void ok(String nome) { getLogger().info("SIMBOLOS PASS " + nome); }
     private Block atril(int i) { return mundo.getBlockAt(512 + i * 3, 140, 520); }
 
     private List<ItemDisplay> todos() {
-        NamespacedKey chave = new NamespacedKey(plugin, "marcador_hut");
+        NamespacedKey chave = new NamespacedKey(plugin, "simbolo_hut");
         return mundo.getEntitiesByClass(ItemDisplay.class).stream().filter(d -> d.isValid() && d.getPersistentDataContainer().has(chave)).toList();
     }
 
@@ -83,14 +83,14 @@ public final class MarcadoresHutsHomologacao extends JavaPlugin {
 
     private void primeira() {
         passos.add(() -> {
-            plugin.marcadoresHuts.atualizar();
+            plugin.simbolosHuts.atualizar();
             exigir(todos().isEmpty(), "deveria nascer desligado");
-            plugin.getConfig().set(MarcadoresHuts.CHAVE, true);
-            plugin.marcadoresHuts.atualizar();
+            plugin.getConfig().set(SimbolosHuts.CHAVE, true);
+            plugin.simbolosHuts.atualizar();
             exigir(todos().isEmpty(), "apareceu para cliente sem o pack deste JAR");
             ok("desligado por padrao e so com o pack certo");
             plugin.getConfig().set("renaissance.ativo", "sim");
-            for (int i = 0; i < 20; i++) plugin.marcadoresHuts.atualizar();
+            for (int i = 0; i < 20; i++) plugin.simbolosHuts.atualizar();
         });
         passos.add(() -> {
             exigir(todos().size() == 5, "marcadores: " + todos().size());
@@ -106,7 +106,7 @@ public final class MarcadoresHutsHomologacao extends JavaPlugin {
             UUID antes = em(2).getUniqueId();
             for (int nivel = 2; nivel <= 5; nivel++) {
                 registro.registrar(hut(2, nivel));
-                plugin.marcadoresHuts.atualizar();
+                plugin.simbolosHuts.atualizar();
                 exigir(modelo(2).endsWith("lenhador_" + nivel), modelo(2));
             }
             exigir(em(2).getUniqueId().equals(antes), "trocou a entidade ao subir de nivel");
@@ -115,28 +115,28 @@ public final class MarcadoresHutsHomologacao extends JavaPlugin {
         passos.add(() -> {
             atril(0).setType(Material.AIR);
             registro.apagar("hut-1");
-            plugin.marcadoresHuts.atualizar();
+            plugin.simbolosHuts.atualizar();
         });
         passos.add(() -> {
             exigir(todos().size() == 3, "sobraram " + todos().size());
             atril(0).setType(Material.LECTERN);
-            plugin.marcadoresHuts.atualizar();
+            plugin.simbolosHuts.atualizar();
             exigir(todos().size() == 4, "nao voltou com o atril");
             em(3).remove();
-            plugin.marcadoresHuts.atualizar();
+            plugin.simbolosHuts.atualizar();
             em(3);
             ok("atril quebrado, construcao apagada e entidade removida por fora");
         });
         passos.add(() -> {
-            plugin.getConfig().set(MarcadoresHuts.CHAVE, false);
-            plugin.marcadoresHuts.atualizar();
+            plugin.getConfig().set(SimbolosHuts.CHAVE, false);
+            plugin.simbolosHuts.atualizar();
         });
         passos.add(() -> {
             exigir(todos().isEmpty(), "ficou marcador depois de desligar");
             ok("desligar limpa tudo");
             // Fecha o servidor com os marcadores visíveis: a segunda partida confere que nenhum foi gravado.
-            plugin.getConfig().set(MarcadoresHuts.CHAVE, true);
-            plugin.marcadoresHuts.atualizar();
+            plugin.getConfig().set(SimbolosHuts.CHAVE, true);
+            plugin.simbolosHuts.atualizar();
             exigir(todos().size() == 4, "nao religou");
             plugin.armazem.salvar();
             Bukkit.shutdown();
@@ -147,9 +147,9 @@ public final class MarcadoresHutsHomologacao extends JavaPlugin {
         passos.add(() -> {
             exigir(todos().isEmpty(), "marcador antigo gravado no mundo: " + todos().size());
             ok("nada gravado no mundo");
-            plugin.getConfig().set(MarcadoresHuts.CHAVE, true);
+            plugin.getConfig().set(SimbolosHuts.CHAVE, true);
             plugin.getConfig().set("renaissance.ativo", "sim");
-            plugin.marcadoresHuts.atualizar();
+            plugin.simbolosHuts.atualizar();
         });
         passos.add(() -> {
             exigir(todos().size() == 5, "apos reinicio: " + todos().size());

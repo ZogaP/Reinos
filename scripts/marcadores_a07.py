@@ -12,7 +12,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 PACK = RAIZ / 'src/main/resources/REINOS-pack.zip'
 ARTE = RAIZ / 'arte/renaissance/A07/marcadores'
-MEUS = tuple(f'assets/reinos/{p}/' for p in ('items/huts', 'items/placas', 'models/item/huts', 'models/item/placas', 'textures/item/huts', 'textures/item/placas'))
+ATRIL = 'assets/minecraft/items/lectern.json'  # só o item; o bloco do jogo não muda
+MEUS = (ATRIL, *(f'assets/reinos/{p}/' for p in ('items/huts', 'items/placas', 'models/item/huts', 'models/item/placas', 'textures/item/huts', 'textures/item/placas')))
+FUNCOES = ('sede', 'residencia', 'lenhador', 'armazem', 'construtor')
 js = lambda o: json.dumps(o, separators=(',', ':')).encode()
 modelo = lambda m: {'type': 'minecraft:model', 'model': f'reinos:item/{m}'}
 
@@ -32,6 +34,10 @@ def arquivos():
         item = js({'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'cases': [{'when': ['gui'], 'model': modelo(f'huts/{gui}')}], 'fallback': modelo(f'huts/{nome}')}})
         novo[f'assets/reinos/items/huts/{nome}.json'] = item
         if f['nivel'] == 1: novo[f'assets/reinos/items/huts/hut_{f["tipo"]}.json'] = item  # identificador já reservado em docs/RENAISSANCE_HUTS.md
+    # Contrato do PR #61: os marcadores fabricáveis são atris com custom_model_data.strings[0] = reinos:marcador_<função>.
+    novo[ATRIL] = js({'model': {'type': 'minecraft:select', 'property': 'minecraft:custom_model_data', 'index': 0,
+        'cases': [{'when': f'reinos:marcador_{t}', 'model': json.loads(novo[f'assets/reinos/items/huts/hut_{t}.json'])['model']} for t in FUNCOES],
+        'fallback': {'type': 'minecraft:model', 'model': 'minecraft:block/lectern'}}})
     return novo
 
 def conferir(antes, depois, novo):

@@ -28,7 +28,7 @@ import org.joml.Vector3f;
  * Piloto da Renaissance A07: mostra a função e o nível de cada construção em cima do atril dela.
  * Só desenha. O registro continua em HutsJogo, e o clique continua no atril, porque ItemDisplay não recebe clique.
  */
-public final class MarcadoresHuts {
+public final class SimbolosHuts {
     public static final String CHAVE = "interface.marcadores-huts";
     private static final long INTERVALO = 40L;
 
@@ -37,10 +37,10 @@ public final class MarcadoresHuts {
     private final NamespacedKey chave;
     private final Map<String, UUID> visiveis = new HashMap<>();
 
-    public MarcadoresHuts(ReinosPlugin plugin, HutsJogo jogo) {
+    public SimbolosHuts(ReinosPlugin plugin, HutsJogo jogo) {
         this.plugin = plugin;
         this.jogo = jogo;
-        this.chave = new NamespacedKey(plugin, "marcador_hut");
+        this.chave = new NamespacedKey(plugin, "simbolo_hut");
         Bukkit.getScheduler().runTaskTimer(plugin, this::atualizar, INTERVALO, INTERVALO);
     }
 

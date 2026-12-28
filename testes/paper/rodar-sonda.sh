@@ -16,6 +16,7 @@ case "$cenario" in
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
   menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
   painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=10; proibido="$proibido|PAINEL_HUTS FAIL" ;;
+  efeitos) classe=EfeitosHomologacao; yml=efeitos; espera='EFEITOS PASS'; total=3; proibido="$proibido|EFEITOS FAIL" ;;
   hut-beneficios) classe=HutBeneficiosHomologacao; yml=hut-beneficios; partidas=3; corte=true; espera='HUT_BENEFICIOS PASS'; total=2; proibido="$proibido|HUT_BENEFICIOS FAIL" ;;
   estoque-manual) classe=EstoqueManualHomologacao; yml=estoque-manual; partidas=4; corte=true; espera='ESTOQUE_MANUAL PASS'; total=3; proibido="$proibido|ESTOQUE_MANUAL FAIL" ;;
   *) echo "Cenário desconhecido: $cenario"; exit 2 ;;

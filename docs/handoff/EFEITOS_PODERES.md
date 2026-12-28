@@ -16,6 +16,8 @@ Só partículas e sons. Dano, alcance, duração e recarga continuam em `Poderes
 
 Regras do estilo: forma e direção em vez de nuvem solta; o desenho mostra o alcance real; o que nasce em volta do jogador fica abaixo dos olhos; a animação para se a pessoa sair, morrer ou trocar de mundo. Só partículas e sons do próprio Minecraft, sem mudar o pack. Os três escudos são `ItemDisplay` não persistentes, retirados no fim e em `limpar()`.
 
+**Quem está invisível.** Escudo, rastro da investida, corte e anel do grito aparecem só para quem usa. A regra acompanha a mudança no meio do efeito e vale também para jogador oculto por outro plugin. O fogo do sopro e as marcas em quem foi atingido continuam para todos. Os sons também: grito, corte e escudo já soavam assim antes deste PR. O cenário `efeitos` cobre isso em Paper.
+
 ## Verificado
 
 - 149 de 149 testes no Windows.

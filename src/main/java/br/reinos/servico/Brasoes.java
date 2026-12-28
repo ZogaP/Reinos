@@ -143,12 +143,15 @@ public final class Brasoes implements Listener {
         final Brasao rascunho;
         final Inventory inventario;
         final Map<Integer, Runnable> acoes = new HashMap<>();
+        /** Papel de quem abriu. Se mudar com a tela aberta, ela fecha. */
+        final boolean soberano;
         boolean usada;
 
         Tela(Player jogador, Dados.Reino reino, Brasao rascunho, String titulo) {
             this.jogador = jogador;
             this.reino = reino;
             this.rascunho = rascunho;
+            this.soberano = jogador.getUniqueId().equals(reino.dono);
             inventario = Bukkit.createInventory(this, 54, Component.text(titulo));
         }
 
@@ -272,11 +275,10 @@ public final class Brasoes implements Listener {
         Runnable acao = t.acoes.get(e.getRawSlot());
         if (e.getWhoClicked() != t.jogador || e.getClick() != ClickType.LEFT && e.getClick() != ClickType.RIGHT || acao == null || t.usada) return;
         t.usada = true;
-        boolean soberano = t.jogador.getUniqueId().equals(t.reino.dono);
         Bukkit.getScheduler().runTask(p, () -> {
             if (!t.jogador.isOnline() || t.jogador.getOpenInventory().getTopInventory().getHolder() != t) return;
             // Saiu do reino, perdeu o trono ou o piloto foi desligado com a tela aberta.
-            if (!p.getConfig().getBoolean(CHAVE, false) || p.armazem.reinoDe(t.jogador.getUniqueId()) != t.reino || soberano != t.jogador.getUniqueId().equals(t.reino.dono)) {
+            if (!p.getConfig().getBoolean(CHAVE, false) || p.armazem.reinoDe(t.jogador.getUniqueId()) != t.reino || t.soberano != t.jogador.getUniqueId().equals(t.reino.dono)) {
                 t.jogador.closeInventory();
                 return;
             }

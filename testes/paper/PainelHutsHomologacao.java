@@ -218,8 +218,8 @@ public final class PainelHutsHomologacao extends JavaPlugin {
             String antes = retrato();
             ItemStack icone = dono.tela.getItem(18).clone();
             for (ClickType tipo : ClickType.values())
-                for (int slot : new int[]{0, 5, 18, 53, 60}) {
-                    if (tipo == ClickType.LEFT || tipo == ClickType.RIGHT) { if (slot != 0 && slot != 5 && slot != 60) continue; }
+                for (int slot : new int[]{0, 2, 18, 53, 60}) {
+                    if (tipo == ClickType.LEFT || tipo == ClickType.RIGHT) { if (slot != 0 && slot != 2 && slot != 60) continue; }
                     exigir(dono.clique(slot, tipo), "não cancelou " + tipo + " no slot " + slot);
                 }
             for (Set<Integer> slots : List.of(Set.of(0, 1, 18), Set.of(60, 61))) {

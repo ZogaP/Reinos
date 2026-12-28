@@ -52,9 +52,12 @@ jobs:
               if [ "$CENARIO" = tridente ]; then bash testes/paper/rodar-tridente-racial.sh runtime "$REINOS" "$PASTA"; exit; fi
               API=$(find "$PWD/runtime/libraries" "$PWD/runtime/versions" -name '*.jar' -printf ':%p'); export PAPER_TEST_RUNTIME="$PWD/runtime"
               if [ "$CENARIO" = carga-mista ]; then export PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true; else export PAPER_TEST_PAREDE_FIXA=true; fi
-              bash testes/paper/rodar-carga-core.sh runtime/paper.jar "${API#:}" "$REINOS" "$PASTA" 50 true true true ;;
+              bash testes/paper/rodar-carga-core.sh runtime/paper.jar "${API#:}" "$REINOS" "$PASTA" 50 true true true
+              if [ "$CENARIO" = carga-mista ]; then
+                bash testes/paper/rodar-entregas-r04.sh runtime/paper.jar "$REINOS" "$RUNNER_TEMP/entregas-r04"
+              fi ;;
             *) bash testes/paper/rodar-sonda.sh runtime/paper.jar "$REINOS" "$PASTA" "$CENARIO" ;;
           esac
       - name: Mostrar o log em caso de falha
         if: failure()
-        run: tail -n 120 "$RUNNER_TEMP"/cenario/*.log || true
+        run: tail -n 120 "$RUNNER_TEMP"/{cenario,entregas-r04}/*.log || true

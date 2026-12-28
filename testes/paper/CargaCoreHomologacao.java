@@ -356,7 +356,15 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       int reservado = reserva != null && reserva.reino().equals(REINO) && reserva.categoria().equals("comida") ? reserva.quantidade() : 0;
       int saldo = fisico + virtual + this.reino.reservaCidadaos.getOrDefault("comida", 0) + transito + reservado;
       int madeira = this.plugin.estoqueBau.totalDisponivel(this.reino, "madeira");
-      int ferro = this.plugin.estoqueBau.totalDisponivel(this.reino, "ferro");
+      int ferroEstoque = this.plugin.estoqueBau.totalDisponivel(this.reino, "ferro")
+         + this.reino.reservaCidadaos.getOrDefault("ferro", 0);
+      NamespacedKey cargaMinerio = new NamespacedKey(this.plugin, "carga_minerio");
+      NamespacedKey categoriaMinerio = new NamespacedKey(this.plugin, "carga_minerio_categoria");
+      int ferroTransito = this.cidadaos.stream().map(Bukkit::getEntity).filter(e -> e instanceof Villager)
+         .map(morador -> morador.getPersistentDataContainer())
+         .filter(dados -> "ferro".equals(dados.get(categoriaMinerio, PersistentDataType.STRING)))
+         .mapToInt(dados -> dados.getOrDefault(cargaMinerio, PersistentDataType.INTEGER, 0)).sum();
+      int ferro = ferroEstoque + ferroTransito;
       long torasRemovidas = this.toras.stream().filter(b -> b.getType() != Material.OAK_LOG).count();
       long mineriosRemovidos = this.minerios.stream().filter(b -> b.getType() != Material.IRON_ORE).count();
       if (this.pedreiraSegura) {
@@ -372,11 +380,11 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       getLogger().info(String.format(Locale.ROOT,
          "CORE_CARGA npcs=%d presentes=%d obstaculo=%s cheio=%s mineracao=%s misto=%s paredeFixa=%s ticks=%d tps=%.2f mspt=%.2f p95=%.2f p99=%.2f somaMs=%.2f heapPicoMiB=%.2f"
             + " rotas=%d picoRotasTerrestres=%d picoTarefas=%d picoVeios=%d rodadasVeios=%d saidasComAlvoMaduro=%d colhidas=%d fisico=%d virtual=%d transito=%d reservado=%d saldo=%d diferenca=%d"
-            + " madeira=%d torasRemovidas=%d ferro=%d mineriosRemovidos=%d motivos=%s",
+            + " madeira=%d torasRemovidas=%d ferro=%d ferroEstoque=%d ferroTransito=%d mineriosRemovidos=%d motivos=%s",
          this.quantidade, moradores, this.obstaculo, this.cheio, this.mineracao, this.misto, this.paredeFixa, AMOSTRAS, AMOSTRAS / segundos, media, p95, p99,
          media * AMOSTRAS, java.util.Arrays.stream(this.heap).max().orElseThrow(), this.tentativasRota, this.plugin.trabalho.picoRotasTerrestres(), this.picoTarefas,
          this.picoVeios, this.rodadasMineracao, this.saidasComAlvoMaduro, colhidas, fisico, virtual, transito, reservado, saldo, saldo - colhidas,
-         madeira, torasRemovidas, ferro, mineriosRemovidos, novosMotivos));
+         madeira, torasRemovidas, ferro, ferroEstoque, ferroTransito, mineriosRemovidos, novosMotivos));
       Bukkit.shutdown();
    }
 

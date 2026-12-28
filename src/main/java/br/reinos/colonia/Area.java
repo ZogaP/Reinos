@@ -8,6 +8,12 @@ public record Area(int minX,int minY,int minZ,int maxX,int maxY,int maxZ) {
     public boolean contem(int x,int y,int z) {
         return x>=minX&&x<=maxX&&y>=minY&&y<=maxY&&z>=minZ&&z<=maxZ;
     }
+    public boolean adjacenteHorizontal(int x, int y, int z) {
+        return y >= minY && y <= maxY
+            && ((x == (long) minX - 1 || x == (long) maxX + 1) && z >= minZ && z <= maxZ
+                || (z == (long) minZ - 1 || z == (long) maxZ + 1) && x >= minX && x <= maxX);
+    }
+
     public boolean sobrepoe(Area a) {
         return minX<=a.maxX&&maxX>=a.minX&&minY<=a.maxY&&maxY>=a.minY&&minZ<=a.maxZ&&maxZ>=a.minZ;
     }

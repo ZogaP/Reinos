@@ -34,6 +34,7 @@ public final class Armazem {
    private final Map<String, Long> recibosCargas = new LinkedHashMap<>();
    private final Map<String, Integer> restosCargas = new LinkedHashMap<>();
    private TransferenciaEstoque depositoPendente;
+   private String ultimoPagamentoHut;
    private boolean pendenciaConfirmada;
    private boolean dadosCarregados = true;
    public long deslocamento;
@@ -140,6 +141,7 @@ public final class Armazem {
       if (restos != null) {
          restos.getKeys(false).forEach(k -> this.restosCargas.put(k, restos.getInt(k)));
       }
+      this.ultimoPagamentoHut = y.getString("ultimoPagamentoHut");
       ConfigurationSection pendente = y.getConfigurationSection("depositoPendente");
       this.depositoPendente = pendente == null ? null : TransferenciaEstoque.ler(pendente);
       if (pendente == null && y.contains("depositoPendente")) {
@@ -480,6 +482,30 @@ public final class Armazem {
       }
    }
 
+   public synchronized void debitarMadeiraHut(PagamentoHut ordem, Dados.Reino reino) throws IOException {
+      if (ordem.virtual() == 0) return;
+      String id = ordem.id().toString();
+      if (id.equals(this.ultimoPagamentoHut)) {
+         this.gravarDados(true);
+         return;
+      }
+      int disponivel = reino.estoque.getOrDefault("madeira", 0);
+      if (disponivel < ordem.virtual()) throw new IOException("Madeira virtual reservada indisponível");
+      String anterior = this.ultimoPagamentoHut;
+      int sobra = disponivel - ordem.virtual();
+      restaurar(reino.estoque, "madeira", sobra == 0 ? null : sobra);
+      this.ultimoPagamentoHut = id;
+      try {
+         this.gravarDados(true);
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         reino.estoque.put("madeira", disponivel);
+         this.ultimoPagamentoHut = anterior;
+         throw erro;
+      }
+   }
+
    public synchronized TransferenciaEstoque depositoPendente() {
       return this.depositoPendente;
    }
@@ -554,6 +580,7 @@ public final class Armazem {
       }
       YamlConfiguration y = new YamlConfiguration();
       y.set("relogio.deslocamento", this.deslocamento);
+      y.set("ultimoPagamentoHut", this.ultimoPagamentoHut);
       this.recibosContratos.forEach((id, premio) -> premio.gravar(y.createSection("recibosContratos." + id)));
       if (!this.recibosCargas.isEmpty()) {
          y.createSection("recibosCargas", this.recibosCargas);
@@ -754,7 +781,7 @@ public final class Armazem {
       y.set("espioes", arrayList);
 
       File arquivo = new File(this.pasta, "dados.yml");
-      if (!duravel && this.recibosContratos.isEmpty() && this.recibosCargas.isEmpty() && this.depositoPendente == null) {
+      if (!duravel && this.recibosContratos.isEmpty() && this.recibosCargas.isEmpty() && this.depositoPendente == null && this.ultimoPagamentoHut == null) {
          ArquivoAtomico.salvar(y, arquivo);
       } else {
          ArquivoDuravel.salvar(y, arquivo);

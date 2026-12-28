@@ -53,7 +53,7 @@ final class NavegacaoTritao {
    }
 
    boolean pontoValido(Location local) {
-      return this.dentro(local) && (this.agua(local) || this.piso(local)) && this.semColisao(local, this::portaOperavel);
+      return this.dentro(local) && this.temApoio(local) && this.semColisao(local, this::portaOperavel);
    }
 
    boolean postoSeguro(Location local) {
@@ -76,8 +76,12 @@ final class NavegacaoTritao {
          && this.plugin.portasRaciais.podeAbrirNoPercursoTritao(bloco);
    }
 
+   private boolean temApoio(Location local) {
+      return this.agua(local) || this.piso(local);
+   }
+
    private boolean trechoLivre(Location inicio, Location fim, Predicate<Block> liberar) {
-      if (!this.dentro(fim)) {
+      if (!this.dentro(fim) || !this.temApoio(fim)) {
          return false;
       }
 

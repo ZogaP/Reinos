@@ -7,6 +7,7 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
@@ -26,6 +27,11 @@ public final class CorposCicloHomologacao extends JavaPlugin implements Listener
    private Chunk chunk;
    private UUID uuidMorador;
    private Mannequin corpoSemDonoCarregado;
+   private Villager guarda;
+   private Villager mercador;
+   private Villager invasor;
+   private Villager comum;
+   private Entity corpoGuarda;
    private boolean bloqueouAfogamento;
    private int fase;
    private int tiques;
@@ -117,9 +123,54 @@ public final class CorposCicloHomologacao extends JavaPlugin implements Listener
             .filter(e -> e instanceof Mannequin && e.isValid() && this.uuidMorador.toString().equals(
                e.getPersistentDataContainer().get(this.reinos.corpos.kDono, PersistentDataType.STRING))).count();
          exigir(morador.isInvisible() && modelos == 1, "aparência após recarga, invisível=" + morador.isInvisible() + ", corpos=" + modelos);
-         getLogger().info("CORPOS_CICLO PASS proteção contra afogamento, mesmo UUID, um único corpo após recarga");
+         this.prepararExtincao(morador);
+         this.fase++;
+         return;
+      }
+      if (this.fase == 4) {
+         exigir(this.guarda.isValid() && this.mercador.isValid(), "reino existente perdeu moradores");
+         exigir(this.reinos.reinos.sair(this.reino.dono).ok() && !this.reinos.armazem.reinos.containsKey(this.reino.id),
+            "o último membro saiu e o reino continuou");
+         this.reinos.vida.sincronizar();
+         exigir(!this.guarda.isValid() && !this.mercador.isValid(), "moradores de reino extinto ficaram no mundo, guarda="
+            + this.guarda.isValid() + ", mercador=" + this.mercador.isValid());
+         exigir(this.invasor.isValid() && this.comum.isValid(), "a limpeza removeu quem não é morador");
+         this.fase++;
+         return;
+      }
+      if (this.fase == 5) {
+         exigir(!this.corpoGuarda.isValid(), "o corpo do guarda extinto ficou no mundo");
+         getLogger().info("CORPOS_CICLO PASS proteção contra afogamento, mesmo UUID, um único corpo após recarga, reino extinto sem moradores");
          Bukkit.shutdown();
       }
+   }
+
+   /** O morador vira guarda de um reino existente, longe daqui para não gerar moradores novos. */
+   private void prepararExtincao(Villager morador) {
+      this.reino.x = 100000;
+      this.reino.z = 100000;
+      this.reino.membros.add(this.reino.dono);
+      this.reinos.armazem.reinos.put(this.reino.id, this.reino);
+      this.reinos.armazem.jogadores.get(this.reino.dono).reino = this.reino.id;
+      this.guarda = morador;
+      this.marcar(morador, "guarda");
+      this.corpoGuarda = Bukkit.getEntity(this.reinos.corpos.corpoDe(morador));
+      this.mercador = this.mundo.spawn(this.agua.clone().add(1, 0, 0), Villager.class, v -> {
+         v.setAI(false);
+         v.setInvulnerable(true);
+         this.marcar(v, "mercador");
+      });
+      this.invasor = this.mundo.spawn(this.agua.clone().add(1, 0, 0), Villager.class, v -> {
+         v.setAI(false);
+         this.marcar(v, "raid");
+      });
+      this.comum = this.mundo.spawn(this.agua.clone().add(1, 0, 0), Villager.class, v -> v.setAI(false));
+      this.reinos.vida.sincronizar();
+   }
+
+   private void marcar(Villager v, String papel) {
+      v.getPersistentDataContainer().set(this.reinos.vida.kReino, PersistentDataType.STRING, this.reino.id);
+      v.getPersistentDataContainer().set(this.reinos.vida.kPapel, PersistentDataType.STRING, papel);
    }
 
    private static void exigir(boolean condicao, String mensagem) {

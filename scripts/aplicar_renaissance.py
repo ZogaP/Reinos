@@ -6,7 +6,7 @@ Entrada: arte/renaissance-integracao/{a02,a03} (cópias dos resource packs das c
 Saída: src/main/resources/{REINOS-pack.zip,visuais.json} e mundo/src/main/resources/{mundo-pack.zip,catalogo.json}.
 Rode de novo depois de mundo/ferramentas/gerar.py, que recria o pack do Mundo do zero.
 """
-import io, json, re, sys, zipfile
+import io, json, math, re, sys, zipfile
 from pathlib import Path
 from PIL import Image
 
@@ -31,6 +31,7 @@ OFICIOS = {'lenhador': 'LENHADOR', 'agricultor': 'FAZENDEIRO', 'minerador': 'MIN
 OFICIOS_A03 = {'coletor': 'COLETOR', 'mercador': 'MERCADOR'}
 CRIATURAS = ('javali', 'caracol_musgo', 'ent_guardiao', 'rastejador_cristal')
 CRIATURAS_A03 = ('cervo_astral', 'lobo_gigante', 'duende_ladrao', 'vagalume_arcano', 'rei_lich')
+MAO_3P = (-0.7353, 1.335)  # (y, z) do ponto em que a mão segura o cabo, igual ao das espadas do jogo
 MIMIC = ('mimic', 'mimic_acordado')  # dois modelos fixos: o plugin troca um pelo outro
 
 
@@ -62,6 +63,18 @@ def png(im):
     b = io.BytesIO(); im.save(b, 'PNG', optimize=True); return b.getvalue()
 
 
+def inclinar(o):
+    """Armas longas da A02 em 3ª pessoa: gira de -74° (em pé, na frente do rosto) para -10°, sem tirar a mão do cabo."""
+    for lado, sinal in (('right', 1), ('left', -1)):
+        t = o.get('display', {}).get(f'thirdperson_{lado}hand')
+        if not t or t['rotation'] != [0, -90 * sinal, -74 * sinal]: continue
+        # com giro Y de -90°, a translação (z, y) acompanha a rotação em torno do ponto da mão (só y e z mudam)
+        a, b = math.radians(-74), math.radians(-10); x, y, z = t['translation']; my, mz = MAO_3P; dy, dz = my - y, mz - z
+        c, s = math.cos(b - a), math.sin(b - a)
+        t.update(rotation=[0, -90 * sinal, -10 * sinal], translation=[x, round(my - (c * dy + s * dz), 3), round(mz - (c * dz - s * dy), 3)])
+    return o
+
+
 def trocar(d, origem, ns, destino, item, col='a02'):
     """Copia definição, modelos (com estados) e texturas de `origem` para `ns:item/<destino>`, na definição items/<item>."""
     A = R / f'arte/renaissance-integracao/{col}/assets/reinos_{col}'; pre = f'assets/{ns}'; antigo = re.compile(re.escape(f'{pre}/') + r'(models|textures)/item/' + re.escape(destino) + r'(_gui|_puxando_\d|_carregando|_bloqueando)?\.(json|png)$')
@@ -73,7 +86,7 @@ def trocar(d, origem, ns, destino, item, col='a02'):
         if ok(f):
             t = troca(f.read_text(encoding='utf8'))
             if f'reinos_{col}:' in t: raise SystemExit(f'referência não convertida em {f.name}')
-            d[f'{pre}/models/item/{destino}{f.stem[len(origem):]}.json'] = js(json.loads(t))
+            d[f'{pre}/models/item/{destino}{f.stem[len(origem):]}.json'] = js(inclinar(json.loads(t)))
     for f in (A / 'textures/item').glob(origem + '*.png'):
         if ok(f): d[f'{pre}/textures/item/{destino}{f.stem[len(origem):]}.png'] = f.read_bytes()
 

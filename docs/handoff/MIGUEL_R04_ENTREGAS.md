@@ -15,7 +15,7 @@ O PR #50 de Felipe altera comandos, contratos e suas próprias sondas. A mudanç
 
 ## Implementação
 
-[SHA de código publicado](https://github.com/ZogaP/Reinos/commit/4e51d44986839379fb8b52f0e3781a1b8313d56f).
+[PR #52 em rascunho](https://github.com/ZogaP/Reinos/pull/52) · [SHA de código publicado](https://github.com/ZogaP/Reinos/commit/4e51d44986839379fb8b52f0e3781a1b8313d56f).
 
 - A entrega terrestre mantém o próximo ponto por destino do trabalhador. Cada pedido calcula até três pontos. Se o caminho atual estagnar ou o depósito mudar, a fila recalcula a aproximação e continua a rotação.
 - Em reinos de jogadores, pedra, ferro, ouro e diamante permanecem na entidade até chegar a um depósito que aceite a categoria e tenha espaço. Sem depósito disponível, o trabalhador conserva a carga. A contabilização reutiliza a sequência e o recibo por cidadão e categoria. A transferência para o inventário segue o ciclo existente do armazém.

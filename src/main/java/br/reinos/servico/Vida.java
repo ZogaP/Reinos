@@ -65,6 +65,7 @@ public final class Vida implements Listener {
    public final NamespacedKey kReino;
    public final NamespacedKey kPapel;
    public final NamespacedKey kIndice;
+   private final NamespacedKey kCama;
    public final NamespacedKey kProfissao;
    public final NamespacedKey kRaid;
    public final NamespacedKey kEspiao;
@@ -102,6 +103,7 @@ public final class Vida implements Listener {
       this.kReino = new NamespacedKey(p, "reino");
       this.kPapel = new NamespacedKey(p, "papel");
       this.kIndice = new NamespacedKey(p, "indice");
+      this.kCama = new NamespacedKey(p, "moradia_cama");
       this.kProfissao = new NamespacedKey(p, "profissao");
       this.kRaid = new NamespacedKey(p, "raid");
       this.kEspiao = new NamespacedKey(p, "espiao");
@@ -293,6 +295,19 @@ public final class Vida implements Listener {
          ocupadas.add(cama);
          return vinculo;
       });
+      // O YAML antigo ignora o registro de moradores, mas preserva o PDC das entidades do mundo.
+      for (Entity residente : residentes) {
+         var dados = residente.getPersistentDataContainer();
+         int indice = dados.getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1);
+         int[] pos = dados.get(this.kCama, PersistentDataType.INTEGER_ARRAY);
+         if (indice < 0 || pos == null || pos.length != 3 || reino.moradores.containsKey(indice)) continue;
+         var cama = new Moradias.Ponto(pos[0], pos[1], pos[2]);
+         boolean acessivel = this.p.evolucao.acessoAoLeito(reino, cama) != null;
+         boolean descarregada = !mundo.isChunkLoaded(cama.x() >> 4, cama.z() >> 4);
+         if ((acessivel || descarregada) && ocupadas.add(cama)) {
+            reino.moradores.put(indice, new Dados.VinculoMorador(residente.getUniqueId(), cama));
+         }
+      }
       var livres = this.p.evolucao.leitos(reino).stream().map(Moradias.Leito::cama)
          .filter(cama -> !ocupadas.contains(cama) && this.p.evolucao.acessoAoLeito(reino, cama) != null)
          .iterator();
@@ -301,8 +316,16 @@ public final class Vida implements Listener {
          if (indice < 0) continue;
          var vinculo = reino.moradores.get(indice);
          if (vinculo != null && (!vinculo.uuid().equals(residente.getUniqueId()) || vinculo.cama() != null)) continue;
-         reino.moradores.put(indice, new Dados.VinculoMorador(residente.getUniqueId(), livres.hasNext() ? livres.next() : null));
+         var cama = livres.hasNext() ? livres.next() : null;
+         this.gravarCama(residente, cama);
+         reino.moradores.put(indice, new Dados.VinculoMorador(residente.getUniqueId(), cama));
       }
+   }
+
+   private void gravarCama(Entity morador, Moradias.Ponto cama) {
+      var dados = morador.getPersistentDataContainer();
+      if (cama == null) dados.remove(this.kCama);
+      else dados.set(this.kCama, PersistentDataType.INTEGER_ARRAY, new int[]{cama.x(), cama.y(), cama.z()});
    }
 
    public Moradias.Ponto cama(Dados.Reino reino, Entity morador) {
@@ -609,7 +632,10 @@ public final class Vida implements Listener {
       Location l = casa != null ? casa : this.pontoNoCentro(r, c);
       if (l == null) l = c.clone().add(0.5, 1.0, 0.5);
       Villager criado = this.criarCidadaoEm(r, i, pr, l);
-      if (criado.isValid() && !r.npc) r.moradores.put(i, new Dados.VinculoMorador(criado.getUniqueId(), cama));
+      if (criado.isValid() && !r.npc) {
+         this.gravarCama(criado, cama);
+         r.moradores.put(i, new Dados.VinculoMorador(criado.getUniqueId(), cama));
+      }
       return criado.isValid();
    }
 

@@ -50,6 +50,9 @@ public final class MoradiasHomologacao extends JavaPlugin {
                 exigir(PRIMEIRA_CAMA.equals(plugin.vida.cama(reino, inicial)), "leito trocou após reinício");
                 exigir(moradores.size() == 3 && moradores.stream().map(e -> plugin.vida.cama(reino, e)).distinct().count() == 3,
                     "cidadãos compartilham cama ou foram duplicados");
+                reino.moradores.clear();
+                plugin.vida.sincronizar();
+                exigir(PRIMEIRA_CAMA.equals(plugin.vida.cama(reino, inicial)), "leito perdido sem a seção de YAML");
                 testarSono((Villager) inicial, esperado);
             });
             return;

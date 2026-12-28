@@ -1,6 +1,6 @@
 # Instalação e volta: Renaissance R0.5 + A06
 
-Só começa com a autorização de Felipe para uma release específica, com o SHA escrito. Tempo estimado de servidor parado: 10 a 15 minutos, pelo registro das instalações anteriores.
+Release: `renaissance-r0.5-a06`. Só começa com a autorização de Felipe para ela. Tempo estimado de servidor parado: 10 a 15 minutos, pelo registro das instalações anteriores.
 
 ## Situação do servidor em 28/12/2026, 12h13
 
@@ -25,7 +25,7 @@ Se algum item não bater, religar o servidor como estava e parar.
 
 1. Renomear os dois JARs atuais com o final `.pre-r05-AAAAMMDD`.
 2. Enviar `Reinos-0.5.0.jar` e `ReinosMundo-0.1.0.jar`. Conferir o tamanho em bytes.
-3. Em `plugins/Reinos/config.yml`, trocar `url` e `sha1` pelos das notas. Em `plugins/ReinosMundo/config.yml`, trocar só se o SHA-1 do pack do Mundo mudou. **Pack e SHA-1 diferentes impedem a entrada de todos.**
+3. Em `plugins/Reinos/config.yml`, trocar `url` e `sha1` pelos das notas. O pack do Mundo não mudou desde a instalação da A03 (SHA-1 `cce15f831352f14ab613a1f4ab0893a4d4d8d48e`): conferir e deixar `plugins/ReinosMundo/config.yml` como está. **Pack e SHA-1 diferentes impedem a entrada de todos.**
 4. O painel de construções fica desligado. Para ligar depois: `interface.painel-huts: true`.
 5. Iniciar.
 
@@ -40,7 +40,8 @@ Se algum item não bater, religar o servidor como estava e parar.
 | Huts | Atril abre, equipe e baús continuam vinculados |
 | Estoque | Depositar e retirar um item com nome, e ele volta igual |
 | NPCs | Cidadãos na vila, um lenhador e um fazendeiro trabalhando |
-| TPS | Perto de 20 depois de cinco minutos |
+| TPS | Perto de 20 depois de cinco minutos, e sem travada longa ao depositar |
+| Mineradores | Reinos sem baú: avisar os donos, porque o minerador passa a esperar um depósito |
 
 ## Quando voltar
 

@@ -100,3 +100,14 @@ def conferir(img, nome=''):
 
 
 def nome_slim(n): return '_f_' in n
+
+
+def variar(base, **muda):
+    """Copia um desenho trocando só as faces citadas (`corpo_f` vale para `corpo+`); None tira a parte ou a face."""
+    d = {k: dict(v) for k, v in base.items()}
+    for k, F in muda.items():
+        k = k[:-2] + '+' if k.endswith('_f') else k
+        if F is None: d.pop(k, None); continue
+        F = dict(F); novo = F.pop('so', False); a = {} if novo else d.get(k, {})
+        d[k] = {f: t for f, t in {**a, **F}.items() if t is not None}
+    return d

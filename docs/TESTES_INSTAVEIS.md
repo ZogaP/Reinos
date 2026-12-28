@@ -18,6 +18,6 @@ Nenhuma regra do jogo mudou neste PR.
 
 ## Para Miguel avaliar
 
-1. **O fazendeiro para sempre no mesmo lugar.** As quatro entregas por prazo aconteceram a 5,80 blocos do baú, na passagem da cúpula, entre 16 e 21 segundos depois da colheita. As 380 entregas normais levaram em geral 6 segundos. Parece uma espera na porta da travessia do tritão. O jogador não perde comida, mas ela aparece no estoque sem o cidadão chegar.
+1. **Às vezes o fazendeiro fica parado na passagem.** As quatro entregas por prazo aconteceram a 5,80 blocos do baú, na passagem da cúpula, entre 16 e 21 segundos depois da colheita. As 380 entregas normais levaram em geral 6 segundos. Parece uma espera na porta da travessia do tritão. O jogador não perde comida, mas ela aparece no estoque sem o cidadão chegar.
 2. **O prazo de 15 segundos** em `Trabalho.entregarCarga` vale para comida. Minério não tem prazo.
 3. **`arvoreNatural` tenta 32 pontos ao acaso.** Em floresta rala, o lenhador pode ficar um tempo parado com árvore perto.

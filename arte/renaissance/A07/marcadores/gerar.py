@@ -31,7 +31,7 @@ def exibir(m):
 
 def placa(tipo):
     """Tábua de 16 x 16 com o ícone da função em relevo. Cabe numa moldura do jogo, sem sistema novo."""
-    m = M.Modelo('placa_' + tipo, nome='Placa: ' + {**M.NOMES, **M.PROPOSTAS}[tipo], raca='reino', familia='placa', raridade='decoracao', semente='placa')
+    m = M.Modelo('placa_' + tipo, nome='Placa: ' + {**M.NOMES, **M.POSTOS, **M.PROPOSTAS}[tipo], raca='reino', familia='placa', raridade='decoracao', semente='placa')
     m.grupo('placa')
     m.caixa('tabua', (0, 0, 7), (16, 16, 8.4), 'carvalho')
     for x in (-1, 15.4): m.caixa('moldura', (x, -1, 6.8), (x + 1.6, 17, 9.2), 'ancestral', sem_id='mv')
@@ -70,12 +70,12 @@ def salvar(m, pasta):
 
 def main():
     fichas = []
-    for tipo in [*M.NOMES, *M.PROPOSTAS]:
-        for n in (1, 2, 3, 4, 5) if tipo in M.NOMES else (1,):
-            m = M.fazer(tipo, n); fichas.append({**salvar(m, 'huts'), 'tipo': tipo, 'nivel': n, 'uso': 'pack' if tipo in M.NOMES else 'proposta'})
+    for tipo in [*M.NOMES, *M.POSTOS, *M.PROPOSTAS]:
+        for n in (1, 2, 3, 4, 5) if tipo not in M.PROPOSTAS else (1,):
+            m = M.fazer(tipo, n); fichas.append({**salvar(m, 'huts'), 'tipo': tipo, 'nivel': n, 'uso': 'pack' if tipo not in M.PROPOSTAS else 'proposta'})
             if n == 1:
                 X.gravar(A / f'icons/hut_{tipo}.png', X.png(icone(tipo)))
-        fichas.append({**salvar(placa(tipo), 'placas'), 'tipo': tipo, 'uso': 'pack' if tipo in M.NOMES else 'proposta'})
+        fichas.append({**salvar(placa(tipo), 'placas'), 'tipo': tipo, 'uso': 'pack' if tipo not in M.PROPOSTAS else 'proposta'})
     X.gravar(A / 'manifest.json', {'versao': 'A07', 'origem': 'autoral, REINOS', 'pecas': fichas})
     ruins = [f for f in fichas if not f['ok']]
     print(len(fichas), 'peças,', len(ruins), 'com erro, elementos no máximo', max(f['elementos'] for f in fichas), ', coplanares', sum(f['coplanares'] for f in fichas))

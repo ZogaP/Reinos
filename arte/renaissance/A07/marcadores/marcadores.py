@@ -114,7 +114,7 @@ def construtor(m, met):
         for x in (8.8, 11.6): m.caixa('anel', (x, Y + 6.2, 3.1), (x + .6, Y + 9, 6.1), 'latao:chapado@4', sem_id='al')
 
 
-# ------------------------------------------------------------ propostas: ofício existe no jogo, construção ainda não
+# ------------------------------------------------------------ postos da A08 e propostas
 def agricultor(m, met):
     """Feixe de trigo amarrado."""
     for x, a, h in ((8, 0, 10), (5.6, 14, 9), (10.4, -14, 9), (3.8, 28, 8), (12.2, -28, 8)):
@@ -128,9 +128,13 @@ def minerador(m, met):
     """Rocha com veio e picareta."""
     m.caixa('rocha', (1, Y, 0), (14, Y + 5, 5), 'pedra'); m.caixa('rocha_alta', (2, Y + 4.6, .4), (8, Y + 7.6, 4.6), 'pedra')
     for x, y in ((3, 1), (10.6, 1), (4, 5.4)): m.caixa('veio', (x, Y + y, 4.4), (x + 2, Y + y + 1.8, 5.4), 'turquesa:gema@4', sem_id='ve')
-    with m.giro(0, 0, -30, em=(9, Y + 1, 6)):
-        m.caixa('cabo', (8, Y - 1, 5), (10, Y + 8, 7), 'carvalho'); m.caixa('cabeca', (6, Y + 6.6, 4.8), (12, Y + 8.8, 7.2), 'ferro')
-        for l in (-1, 1): m.caixa('ponta', (9 + l * 3, Y + 5.2, 5.2), (9 + l * 5.4, Y + 7.4, 6.8), 'ferro:metal@3.4', sem_id='po')
+    with m.giro(0, 0, -34, em=(9, Y + 1, 6), mover=(-1, -.6, 0)):  # cabeça em arco: cada degrau desce e afina, como na picareta do jogo
+        m.caixa('cabo', (8.3, Y - .6, 5.2), (9.7, Y + 8.4, 6.6), 'carvalho'); m.caixa('punho', (8.1, Y - .8, 5), (9.9, Y + 1.6, 6.8), 'couro')
+        m.caixa('olho', (7.6, Y + 7, 4.8), (10.4, Y + 9.4, 7), 'ferro:metal@2')
+        for l in (-1, 1):
+            a = lambda x0, x1: (min(9 + l * x0, 9 + l * x1), max(9 + l * x0, 9 + l * x1))
+            for i, (x0, x1, y0, y1, z, t) in enumerate(((1.2, 3.8, 7.2, 9.2, .8, 3), (3.6, 5.6, 6.4, 8.4, .65, 3.6), (5.4, 6.8, 5.2, 7.2, .5, 4.6))):
+                u, v = a(x0, x1); m.caixa('lamina', (u, Y + y0, 5.9 - z), (v, Y + y1, 5.9 + z), f'aco:chapado@{t}', sem_id=f'lm{i}')
 
 
 def pescador(m, met):
@@ -166,9 +170,10 @@ def mercador(m, met):
 
 
 NOMES = {'sede': 'Sede', 'residencia': 'Residência', 'lenhador': 'Lenhador', 'armazem': 'Armazém', 'construtor': 'Construtor'}
-PROPOSTAS = {'agricultor': 'Agricultor', 'minerador': 'Minerador', 'pescador': 'Pescador', 'ferreiro': 'Ferreiro', 'guarda': 'Guarda', 'mercador': 'Mercador'}
+POSTOS = {'agricultor': 'Agricultor', 'minerador': 'Minerador', 'ferreiro': 'Ferreiro'}  # A08: o ofício já trabalha no jogo; o posto depende da frente de Miguel
+PROPOSTAS = {'pescador': 'Pescador', 'guarda': 'Guarda', 'mercador': 'Mercador'}
 
 
 def fazer(tipo, nivel):
-    m = Modelo(f'hut_{tipo}_{nivel}', nome=f'{ {**NOMES, **PROPOSTAS}[tipo]} · Nível {nivel}', raca='reino', familia='marcador', raridade='construcao', semente=tipo)
+    m = Modelo(f'hut_{tipo}_{nivel}', nome=f'{ {**NOMES, **POSTOS, **PROPOSTAS}[tipo]} · Nível {nivel}', raca='reino', familia='marcador', raridade='construcao', semente=tipo)
     globals()[tipo](m, suporte(m, nivel)); m.fechar(); return m

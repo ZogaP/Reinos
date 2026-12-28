@@ -49,7 +49,7 @@ public final class VooFada implements Listener {
       long ant = this.ultimoAviso.getOrDefault(pl.getUniqueId(), 0L);
       if (agora - ant >= 900L) {
          this.ultimoAviso.put(pl.getUniqueId(), agora);
-         pl.sendActionBar(Component.text("✦ Fada não pode atacar enquanto voa! Pouse para lutar.", NamedTextColor.LIGHT_PURPLE));
+         BarraAcao.enviar(pl, Component.text("✦ Fada não pode atacar enquanto voa! Pouse para lutar.", NamedTextColor.LIGHT_PURPLE));
       }
    }
 
@@ -112,7 +112,7 @@ public final class VooFada implements Listener {
       }
 
       pl.getWorld().playSound(pl.getLocation(), Sound.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM, 0.5F, 1.8F);
-      pl.sendActionBar(Component.text("✦ Asas da Fada", NamedTextColor.LIGHT_PURPLE));
+      BarraAcao.enviar(pl, Component.text("✦ Asas da Fada", NamedTextColor.LIGHT_PURPLE));
    }
 
    private void encerrarVoo(Player pl, boolean revogarPermissao) {

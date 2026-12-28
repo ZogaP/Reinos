@@ -292,7 +292,7 @@ public final class Poderes implements Listener, CommandExecutor {
                double multArvore = this.p.arvore == null ? 1.0 : this.p.arvore.multRecarga(pl);
                a.recargaRacial = agora + Math.round(this.recarga(r) * 1000L * multArvore);
                this.p.armazem.salvar();
-               pl.sendActionBar(Component.text("✦ " + descricao(r).nome(), NamedTextColor.GOLD));
+               BarraAcao.enviar(pl, Component.text("✦ " + descricao(r).nome(), NamedTextColor.GOLD));
                return true;
             }
          }
@@ -438,6 +438,12 @@ public final class Poderes implements Listener, CommandExecutor {
       } else {
          return false;
       }
+   }
+
+   /** O bote do licantropo gasta a marca e pode ser usado com a recarga já correndo. */
+   public boolean segundoUso(Player pl) {
+      Poderes.Marca m = this.marcas.get(pl.getUniqueId());
+      return m != null && m.ate() > System.currentTimeMillis();
    }
 
    public void adiantarRecarga(Player pl, long ms) {

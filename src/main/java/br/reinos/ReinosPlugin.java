@@ -55,7 +55,9 @@ import br.reinos.servico.Mercado;
 import br.reinos.servico.MercadorVila;
 import br.reinos.servico.Monumentos;
 import br.reinos.servico.NecessidadesVila;
+import br.reinos.servico.BarraAcao;
 import br.reinos.servico.Painel;
+import br.reinos.servico.PainelPoderes;
 import br.reinos.servico.PassivasArmas;
 import br.reinos.servico.Perfil;
 import br.reinos.servico.Pets;
@@ -125,6 +127,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public Armazem armazem;
    public Reinos reinos;
    public Painel painel;
+   public PainelPoderes painelPoderes;
    public Casa casa;
    public BordaReino borda;
    public Perfil perfil;
@@ -298,6 +301,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Bukkit.getPluginManager().registerEvents(var13, this);
       this.painel = new Painel(this);
       Bukkit.getPluginManager().registerEvents(this.painel, this);
+      this.painelPoderes = new PainelPoderes(this);
+      Bukkit.getPluginManager().registerEvents(this.painelPoderes, this);
       Bukkit.getPluginManager().registerEvents(new Discord(this), this);
       this.casa = new Casa(this);
       Bukkit.getPluginManager().registerEvents(new Fronteiras(this), this);
@@ -779,6 +784,11 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       }
    }
 
+   /** Aviso acima da barra de itens. O REINOS Mundo chama por reflexão para não apagar o painel de poderes. */
+   public void avisar(Player pl, Component aviso) {
+      BarraAcao.enviar(pl, aviso);
+   }
+
    private void pedirPack(Player pl, String url) {
       pl.setResourcePack(
          url,
@@ -922,9 +932,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Location var2 = var1.getBlock().getLocation();
       if (this.bloqueadoNoSpawn(var1.getPlayer(), var2)) {
          var1.setCancelled(true);
-         var1.getPlayer()
-            .sendActionBar(
-               Component.text(
+         BarraAcao.enviar(var1.getPlayer(), Component.text(
                   "Área do Spawn protegida! Afaste-se " + this.raioSpawnProtegido() + " blocos para construir (atual: " + this.distanciaDoSpawn(var2) + ").",
                   NamedTextColor.RED
                )
@@ -932,7 +940,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       } else {
          if (!this.podeMexer(var1.getPlayer(), var2)) {
             var1.setCancelled(true);
-            var1.getPlayer().sendActionBar(Component.text("Território de outro reino.", NamedTextColor.RED));
+            BarraAcao.enviar(var1.getPlayer(), Component.text("Território de outro reino.", NamedTextColor.RED));
          }
       }
    }
@@ -944,9 +952,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Location var2 = var1.getBlock().getLocation();
       if (this.bloqueadoNoSpawn(var1.getPlayer(), var2)) {
          var1.setCancelled(true);
-         var1.getPlayer()
-            .sendActionBar(
-               Component.text(
+         BarraAcao.enviar(var1.getPlayer(), Component.text(
                   "Área do Spawn protegida! Afaste-se " + this.raioSpawnProtegido() + " blocos para construir (atual: " + this.distanciaDoSpawn(var2) + ").",
                   NamedTextColor.RED
                )
@@ -954,7 +960,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       } else {
          if (!this.podeMexer(var1.getPlayer(), var2)) {
             var1.setCancelled(true);
-            var1.getPlayer().sendActionBar(Component.text("Território de outro reino.", NamedTextColor.RED));
+            BarraAcao.enviar(var1.getPlayer(), Component.text("Território de outro reino.", NamedTextColor.RED));
          }
       }
    }
@@ -970,7 +976,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
                   this.lockpick.tentarAbrir(var1);
                } else {
                   var1.setCancelled(true);
-                  var1.getPlayer().sendActionBar(Component.text("Baú de outro reino. Só um Ladino consegue arrombar.", NamedTextColor.RED));
+                  BarraAcao.enviar(var1.getPlayer(), Component.text("Baú de outro reino. Só um Ladino consegue arrombar.", NamedTextColor.RED));
                }
             }
          }
@@ -995,13 +1001,12 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
                   || var9 != null && var10 != null && this.armazem.relacao(var9.id, var10.id) == Mundo.Relacao.GUERRA) {
                   if (var9 != null && var10 != null && var9.nivel - var10.nivel >= 2 && this.getConfig().getBoolean("guerra.proteger-pequenos", true)) {
                      var1.setCancelled(true);
-                     var4.sendActionBar(
-                        Component.text(var10.nome + " é pequeno demais para ser atacado por " + Regras.nomeNivel(var9.nivel) + ".", NamedTextColor.RED)
+                     BarraAcao.enviar(var4, Component.text(var10.nome + " é pequeno demais para ser atacado por " + Regras.nomeNivel(var9.nivel) + ".", NamedTextColor.RED)
                      );
                   }
                } else {
                   var1.setCancelled(true);
-                  var4.sendActionBar(Component.text("Seus reinos não estão em guerra.", NamedTextColor.RED));
+                  BarraAcao.enviar(var4, Component.text("Seus reinos não estão em guerra.", NamedTextColor.RED));
                }
             }
          }

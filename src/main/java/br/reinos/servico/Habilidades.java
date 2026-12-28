@@ -146,7 +146,7 @@ public final class Habilidades implements Listener {
       }
    }
 
-   private static boolean arma(ItemStack it) {
+   static boolean arma(ItemStack it) {
       if (it == null) {
          return false;
       } else {
@@ -193,7 +193,7 @@ public final class Habilidades implements Listener {
                      j.aventura.recargasClasse.put(chaveRecarga, agora + Math.round(recargaBase * j.aventura.recarga(j.classe) * multArvore));
                      this.p.aventura.habilidade(pl, n);
                      this.p.armazem.salvar();
-                     pl.sendActionBar(Component.text("✦ " + j.classe.habilidades[n - 1], NamedTextColor.GOLD));
+                     BarraAcao.enviar(pl, Component.text("✦ " + j.classe.habilidades[n - 1], NamedTextColor.GOLD));
                   }
 
                   return ok;
@@ -218,7 +218,7 @@ public final class Habilidades implements Listener {
    }
 
    private void aviso(Player pl, String s) {
-      pl.sendActionBar(Component.text(s, NamedTextColor.GRAY));
+      BarraAcao.enviar(pl, Component.text(s, NamedTextColor.GRAY));
    }
 
    private boolean aliado(Player pl, Entity e) {

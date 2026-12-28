@@ -87,12 +87,12 @@ public final class Magia implements Listener {
         String rk = pl.getUniqueId() + ":" + id;
         long agora = System.currentTimeMillis();
         if (recargas.getOrDefault(rk, 0L) > agora) {
-            pl.sendActionBar(Component.text("Recarregando… " + String.format(Locale.ROOT, "%.1f", (recargas.get(rk) - agora) / 1000.0) + "s", NamedTextColor.GRAY));
+            Avisos.enviar(pl, Component.text("Recarregando… " + String.format(Locale.ROOT, "%.1f", (recargas.get(rk) - agora) / 1000.0) + "s", NamedTextColor.GRAY));
             return;
         }
         double custo = Catalogo.num(d, "mana", 10);
         if (pl.getGameMode() != GameMode.CREATIVE && mana(pl) < custo) {
-            pl.sendActionBar(Component.text("Mana insuficiente (" + (int) mana(pl) + "/" + (int) custo + ")", NamedTextColor.BLUE));
+            Avisos.enviar(pl, Component.text("Mana insuficiente (" + (int) mana(pl) + "/" + (int) custo + ")", NamedTextColor.BLUE));
             pl.playSound(pl.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 0.5f, 1.8f);
             return;
         }
@@ -194,12 +194,12 @@ public final class Magia implements Listener {
 
     private boolean teleporte(Player pl) {
         RayTraceResult r = pl.rayTraceBlocks(24, FluidCollisionMode.NEVER);
-        if (r == null || r.getHitBlock() == null) { pl.sendActionBar(Component.text("Mire num bloco a até 24 blocos.", NamedTextColor.GRAY)); return false; }
+        if (r == null || r.getHitBlock() == null) { Avisos.enviar(pl, Component.text("Mire num bloco a até 24 blocos.", NamedTextColor.GRAY)); return false; }
         BlockFace face = r.getHitBlockFace() == null ? BlockFace.UP : r.getHitBlockFace();
         Block alvo = r.getHitBlock().getRelative(face);
         if (face == BlockFace.DOWN) alvo = alvo.getRelative(BlockFace.DOWN);
         for (int i = 0; i < 3 && !(alvo.isPassable() && alvo.getRelative(BlockFace.UP).isPassable()); i++) alvo = alvo.getRelative(BlockFace.UP);
-        if (!alvo.isPassable() || !alvo.getRelative(BlockFace.UP).isPassable()) { pl.sendActionBar(Component.text("Sem espaço lá.", NamedTextColor.GRAY)); return false; }
+        if (!alvo.isPassable() || !alvo.getRelative(BlockFace.UP).isPassable()) { Avisos.enviar(pl, Component.text("Sem espaço lá.", NamedTextColor.GRAY)); return false; }
         Location de = pl.getLocation();
         Location para = alvo.getLocation().add(0.5, 0, 0.5);
         para.setYaw(de.getYaw()); para.setPitch(de.getPitch());
@@ -250,7 +250,7 @@ public final class Magia implements Listener {
         pl.removePotionEffect(PotionEffectType.SLOWNESS);
         pl.getWorld().spawnParticle(Particle.END_ROD, pl.getLocation().add(0, 1.1, 0), 35, 0.7, 0.8, 0.7, 0.08);
         pl.getWorld().playSound(pl.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.9f, 1.6f);
-        pl.sendActionBar(Component.text("✦ Bênção das Estrelas ativada!", NamedTextColor.AQUA));
+        Avisos.enviar(pl, Component.text("✦ Bênção das Estrelas ativada!", NamedTextColor.AQUA));
         return true;
     }
 
@@ -265,7 +265,7 @@ public final class Magia implements Listener {
         pl.setFallDistance(0);
         destino.getWorld().spawnParticle(Particle.END_ROD, destino.clone().add(0, 1, 0), 40, 0.5, 0.9, 0.5, 0.08);
         destino.getWorld().playSound(destino, Sound.ENTITY_ENDERMAN_TELEPORT, 1, 1.4f);
-        pl.sendActionBar(Component.text("✦ Retorno Estelar concluído!", NamedTextColor.AQUA));
+        Avisos.enviar(pl, Component.text("✦ Retorno Estelar concluído!", NamedTextColor.AQUA));
         return true;
     }
 
@@ -289,7 +289,7 @@ public final class Magia implements Listener {
                 if (olhar.lengthSquared() > 0 && deMim.lengthSquared() > 0 && olhar.normalize().dot(deMim.normalize()) > 0.5) {
                     e.setDamage(e.getDamage() * 2);
                     pl.getWorld().spawnParticle(Particle.CRIT, alvo.getLocation().add(0, 1, 0), 12, 0.3, 0.4, 0.3, 0.1);
-                    pl.sendActionBar(Component.text("Golpe pelas costas!", NamedTextColor.GOLD));
+                    Avisos.enviar(pl, Component.text("Golpe pelas costas!", NamedTextColor.GOLD));
                 }
             }
             case "martelo_guerra" -> {

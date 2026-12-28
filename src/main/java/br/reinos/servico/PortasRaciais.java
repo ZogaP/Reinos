@@ -688,7 +688,7 @@ public final class PortasRaciais implements Listener, CommandExecutor {
                   e.setCancelled(true);
                   Block base = b.getRelative(e.getBlockFace());
                   if (!this.podeConstruir(pl, base.getLocation())) {
-                     pl.sendActionBar(Component.text("Sem permissão para colocar portas aqui.", NamedTextColor.RED));
+                     BarraAcao.enviar(pl, Component.text("Sem permissão para colocar portas aqui.", NamedTextColor.RED));
                   } else {
                      BlockFace face = normalizarFace(pl.getFacing());
                      String id = base.getWorld().getName() + "_" + base.getX() + "_" + base.getY() + "_" + base.getZ();
@@ -699,8 +699,7 @@ public final class PortasRaciais implements Listener, CommandExecutor {
 
                         for (Block vb : this.blocosDoVao(po)) {
                            if (!vb.getType().isAir() && vb.getType() != Material.WATER) {
-                              pl.sendActionBar(
-                                 Component.text(
+                              BarraAcao.enviar(pl, Component.text(
                                     "Espaço bloqueado! Precisa de vão livre de "
                                        + tipo.largura
                                        + "×"
@@ -725,8 +724,7 @@ public final class PortasRaciais implements Listener, CommandExecutor {
                         }
 
                         pl.playSound(base.getLocation(), Sound.BLOCK_WOOD_PLACE, 1.0F, tipo == PortasRaciais.TipoPorta.GIGANTE ? 0.7F : 1.25F);
-                        pl.sendActionBar(
-                           Component.text("✔ " + tipo.iconeTxt + " " + tipo.nome + " colocada! (Agache + Esq para recolher)", NamedTextColor.GREEN)
+                        BarraAcao.enviar(pl, Component.text("✔ " + tipo.iconeTxt + " " + tipo.nome + " colocada! (Agache + Esq para recolher)", NamedTextColor.GREEN)
                         );
                      }
                   }
@@ -763,16 +761,16 @@ public final class PortasRaciais implements Listener, CommandExecutor {
             PortasRaciais.PortaInstancia po = this.portas.get(id);
             if (po != null) {
                if (!pl.isSneaking()) {
-                  pl.sendActionBar(Component.text("Dica: agache + clique esquerdo para recolher a porta (clique direito abre/fecha).", NamedTextColor.GRAY));
+                  BarraAcao.enviar(pl, Component.text("Dica: agache + clique esquerdo para recolher a porta (clique direito abre/fecha).", NamedTextColor.GRAY));
                } else {
                   World w = Bukkit.getWorld(po.mundo);
                   if (w != null && this.podeConstruir(pl, new Location(w, po.x, po.y, po.z))) {
                      this.removerPorta(po);
                      pl.getInventory().addItem(new ItemStack[]{this.criarItem(po.tipo, 1)}).values().forEach(s -> pl.getWorld().dropItem(pl.getLocation(), s));
                      pl.playSound(pl.getLocation(), Sound.BLOCK_WOOD_BREAK, 0.9F, 1.1F);
-                     pl.sendActionBar(Component.text("✔ " + po.tipo.nome + " recolhida!", NamedTextColor.YELLOW));
+                     BarraAcao.enviar(pl, Component.text("✔ " + po.tipo.nome + " recolhida!", NamedTextColor.YELLOW));
                   } else {
-                     pl.sendActionBar(Component.text("Sem permissão para remover esta porta.", NamedTextColor.RED));
+                     BarraAcao.enviar(pl, Component.text("Sem permissão para remover esta porta.", NamedTextColor.RED));
                   }
                }
             }

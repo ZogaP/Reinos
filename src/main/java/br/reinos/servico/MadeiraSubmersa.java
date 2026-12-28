@@ -261,13 +261,12 @@ public final class MadeiraSubmersa implements Listener {
             } else if (this.ehBroto(mao)) {
                e.setCancelled(true);
                if (!ehSoloMarinho(b.getType())) {
-                  pl.sendActionBar(
-                     Component.text("Plante o Broto Abissal sobre areia, cascalho, terra, argila ou prismarinho embaixo d'água!", NamedTextColor.RED)
+                  BarraAcao.enviar(pl, Component.text("Plante o Broto Abissal sobre areia, cascalho, terra, argila ou prismarinho embaixo d'água!", NamedTextColor.RED)
                   );
                } else {
                   Block acima = b.getRelative(0, 1, 0);
                   if (acima.getType() != Material.WATER || b.getRelative(0, 5, 0).getType() != Material.WATER) {
-                     pl.sendActionBar(Component.text("Precisa estar embaixo d'água (pelo menos 5 blocos de profundidade)!", NamedTextColor.RED));
+                     BarraAcao.enviar(pl, Component.text("Precisa estar embaixo d'água (pelo menos 5 blocos de profundidade)!", NamedTextColor.RED));
                   } else if (!this.p.bloqueadoNoSpawn(pl, acima.getLocation())) {
                      Dados.Reino dono = this.p.reinos.reinoEm(acima.getWorld().getName(), acima.getX(), acima.getZ());
                      if (dono == null || this.p.reinos.temAcesso(pl.getUniqueId(), dono) || pl.hasPermission("reinos.admin.territorio")) {
@@ -278,7 +277,7 @@ public final class MadeiraSubmersa implements Listener {
                         }
 
                         pl.playSound(acima.getLocation(), Sound.BLOCK_WET_GRASS_PLACE, 0.8F, 1.2F);
-                        pl.sendActionBar(Component.text("\ud83c\udf31 Broto Abissal plantado! Cresce em ~45s (ou use Farinha de Osso).", NamedTextColor.AQUA));
+                        BarraAcao.enviar(pl, Component.text("\ud83c\udf31 Broto Abissal plantado! Cresce em ~45s (ou use Farinha de Osso).", NamedTextColor.AQUA));
                      }
                   }
                }

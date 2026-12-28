@@ -109,8 +109,7 @@ public final class ChatReino implements CommandExecutor, Listener {
 
       Bukkit.getConsoleSender().sendMessage(linha);
       if (para.size() <= 1) {
-         de.sendActionBar(
-            Component.text(
+         BarraAcao.enviar(de, Component.text(
                c == ChatReino.Canal.REINO ? "Ninguém do seu reino está online." : "Ninguém do reino ou dos aliados está online.", NamedTextColor.GRAY
             )
          );

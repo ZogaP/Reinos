@@ -145,7 +145,7 @@ public final class CacaTesouro implements Listener, CommandExecutor, TabComplete
                   it.remove();
                } else {
                   String dir = direcao(pl.getLocation().getX(), pl.getLocation().getZ(), ex.x + 0.5, ex.z + 0.5);
-                  pl.sendActionBar(Component.text("\ud83d\uddfa Tesouro Ancestral: " + (int)Math.round(dist) + " blocos (" + dir + ")", NamedTextColor.GOLD));
+                  BarraAcao.enviar(pl, Component.text("\ud83d\uddfa Tesouro Ancestral: " + (int)Math.round(dist) + " blocos (" + dir + ")", NamedTextColor.GOLD));
                }
             }
          }

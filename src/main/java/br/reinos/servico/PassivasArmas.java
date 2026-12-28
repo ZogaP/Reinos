@@ -446,7 +446,7 @@ public final class PassivasArmas implements Listener {
                ItemStack it = o.getInventory().getItem(slot);
                it.setAmount(it.getAmount() - 1);
                pl.getInventory().addItem(new ItemStack[]{new ItemStack(m, 1)}).values().forEach(s -> pl.getWorld().dropItem(pl.getLocation(), s));
-               pl.sendActionBar(Component.text("Você surrupiou 1 " + m.name().toLowerCase(Locale.ROOT).replace('_', ' ') + "!", NamedTextColor.GOLD));
+               BarraAcao.enviar(pl, Component.text("Você surrupiou 1 " + m.name().toLowerCase(Locale.ROOT).replace('_', ' ') + "!", NamedTextColor.GOLD));
                return;
             }
          }
@@ -644,7 +644,7 @@ public final class PassivasArmas implements Listener {
                   pl.getWorld()
                      .playSound(olho, carregado ? Sound.BLOCK_AMETHYST_CLUSTER_BREAK : Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0F, carregado ? 1.1F : 1.5F);
                   if (carregado) {
-                     pl.sendActionBar(Component.text("✦ Carga Telúrica disparada!", NamedTextColor.GOLD));
+                     BarraAcao.enviar(pl, Component.text("✦ Carga Telúrica disparada!", NamedTextColor.GOLD));
                   }
 
                   if (hit != null && hit.getHitEntity() instanceof LivingEntity alvo) {
@@ -782,12 +782,12 @@ public final class PassivasArmas implements Listener {
                case ELFO_SOMBRIO:
                   if (t >= 3) {
                      this.p.poderes.adiantarRecarga(pl, -1L);
-                     pl.sendActionBar(Component.text("Manto Sombrio pronto de novo.", NamedTextColor.DARK_PURPLE));
+                     BarraAcao.enviar(pl, Component.text("Manto Sombrio pronto de novo.", NamedTextColor.DARK_PURPLE));
                   }
                   break;
                case ORC:
                   if (t >= 3 && this.p.poderes.estenderFuria(pl, 4000L)) {
-                     pl.sendActionBar(Component.text("A Fúria se estende!", NamedTextColor.RED));
+                     BarraAcao.enviar(pl, Component.text("A Fúria se estende!", NamedTextColor.RED));
                   }
                   break;
                case MORTO_VIVO:
@@ -995,7 +995,7 @@ public final class PassivasArmas implements Listener {
             if (chance(this.p.getConfig().getDouble("racas.gnomo.esquiva", 0.12))) {
                e.setCancelled(true);
                pl.getWorld().spawnParticle(Particle.CLOUD, pl.getLocation().add(0.0, 0.6, 0.0), 6, 0.2, 0.2, 0.2, 0.02);
-               pl.sendActionBar(Component.text("Esquivou!", NamedTextColor.GREEN));
+               BarraAcao.enviar(pl, Component.text("Esquivou!", NamedTextColor.GREEN));
             }
          }
       }

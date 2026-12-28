@@ -61,7 +61,7 @@ As placas de **profissão** são outra coleção e estão no PR dos marcadores.
 
 Ao voltar para uma versão anterior, peça já colocada fica sem modelo até alguém desmontar. Mundo e itens continuam.
 
-**Sem o pack do Mundo**, a peça aparece como o cubo roxo e preto, como já acontece com todo móvel do Mundo. O nome no inventário continua legível.
+**Sem o pack do Mundo**, a peça aparece como um item parecido do jogo. Ver [RENAISSANCE_A08_SEM_PACK.md](RENAISSANCE_A08_SEM_PACK.md).
 
 `previas/decoracao-orientacao.png` mostra as quatro orientações e o ícone nas escalas 1 a 4. O teste em Paper coloca as 52 peças, uma em cada direção, monta cada receita na bancada e confere de novo depois do reinício.
 

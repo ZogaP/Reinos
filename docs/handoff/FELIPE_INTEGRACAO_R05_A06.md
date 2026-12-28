@@ -2,6 +2,19 @@
 
 28/12/2026, 12h11 BRT (UTC−03). Responsável: Felipe. Branch `integracao/felipe-r05-a06`, no fork `lipefp/Reinos`. Base `71af3d07d80a747d4f3a7aa9007dcfb244e0f9e4`. SHA homologado `8f571914755d6e2cc7d72653ab4b2101191728df`. [PR #56](https://github.com/ZogaP/Reinos/pull/56).
 
+## Release
+
+[`renaissance-r0.5-a06`](https://github.com/ZogaP/Reinos/releases/tag/renaissance-r0.5-a06), commit `ecb13d25e9dc97da6aaa8afc08ffaa9d05bb10c1`, com a mesma árvore de arquivos do último commit do PR #56. Os hashes saíram iguais aos do ensaio. Arquivos baixados e conferidos, e o endereço do pack devolve o SHA-1 certo. **Não instalada.**
+
+| Arquivo | SHA-256 |
+| --- | --- |
+| `Reinos-0.5.0.jar` | `61881e336a8b0a13eafb67500f6b1c41e509f0c9098d47204b30d5678f86fd6a` |
+| `ReinosMundo-0.1.0.jar` | `64e5a3f30382ccf7de90ed4de416ce3397fb0b51668372a0a68fc7da3c63ed03` |
+| `REINOS-pack.zip` | `34831e63adaae323acedd419347e3d22741fb8b918b783cba88bdee80989349f` |
+| `mundo-pack.zip` | `ea9f50e10e1bb7ca78786d23b3779b5b1f231bc64f6a419e1d248ceaf75afe4d` |
+
+#53 e #55 foram fechados com nota, porque a base deles não era a `main`. #49 e #54 encerradas. #51 e #45 seguem abertas: falta ver no cliente, e o #44 não entrou.
+
 ## Auditoria
 
 | PR | Destino |

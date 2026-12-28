@@ -24,8 +24,8 @@ Se algum item não bater, religar o servidor como estava e parar.
 ## Troca
 
 1. Renomear os dois JARs atuais com o final `.pre-r05-AAAAMMDD`.
-2. Enviar `Reinos-0.5.0.jar` e `ReinosMundo-0.1.0.jar`. Conferir o tamanho em bytes.
-3. Em `plugins/Reinos/config.yml`, trocar `url` e `sha1` pelos das notas. O pack do Mundo não mudou desde a instalação da A03 (SHA-1 `cce15f831352f14ab613a1f4ab0893a4d4d8d48e`): conferir e deixar `plugins/ReinosMundo/config.yml` como está. **Pack e SHA-1 diferentes impedem a entrada de todos.**
+2. Enviar `Reinos-0.5.0.jar` e `ReinosMundo-0.1.0.jar`. Conferir o tamanho: 4.448.931 e 493.875 bytes.
+3. Em `plugins/Reinos/config.yml`, trocar `url` para `https://raw.githubusercontent.com/ZogaP/Reinos/ecb13d25e9dc97da6aaa8afc08ffaa9d05bb10c1/src/main/resources/REINOS-pack.zip` e `sha1` para `ad5eeef6f2fe4cf48cd147302168c3e7d9abcce0`. O pack do Mundo não mudou desde a instalação da A03 (SHA-1 `cce15f831352f14ab613a1f4ab0893a4d4d8d48e`): conferir e deixar `plugins/ReinosMundo/config.yml` como está. **Pack e SHA-1 diferentes impedem a entrada de todos.**
 4. O painel de construções fica desligado. Para ligar depois: `interface.painel-huts: true`.
 5. Iniciar.
 

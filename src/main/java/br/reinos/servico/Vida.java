@@ -4,6 +4,7 @@ import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Classe;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
+import br.reinos.regras.Moradias;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.Regras;
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.attribute.AttributeModifier.Operation;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Bed;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
@@ -278,6 +280,45 @@ public final class Vida implements Listener {
       }
    }
 
+   private void atualizarMoradias(Dados.Reino reino, World mundo, List<Entity> residentes) {
+      if (reino.npc || this.p.evolucao == null) return;
+      var ocupadas = new HashSet<Moradias.Ponto>();
+      reino.moradores.replaceAll((indice, vinculo) -> {
+         var cama = vinculo.cama();
+         if (cama == null) return vinculo;
+         if (mundo.isChunkLoaded(cama.x() >> 4, cama.z() >> 4)
+            && !(mundo.getBlockAt(cama.x(), cama.y(), cama.z()).getBlockData() instanceof Bed b && b.getPart() == Bed.Part.HEAD)) {
+            return new Dados.VinculoMorador(vinculo.uuid(), null);
+         }
+         ocupadas.add(cama);
+         return vinculo;
+      });
+      var livres = this.p.evolucao.leitos(reino).stream().map(Moradias.Leito::cama)
+         .filter(cama -> !ocupadas.contains(cama) && this.p.evolucao.acessoAoLeito(reino, cama) != null)
+         .iterator();
+      for (Entity residente : residentes) {
+         int indice = residente.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1);
+         if (indice < 0) continue;
+         var vinculo = reino.moradores.get(indice);
+         if (vinculo != null && (!vinculo.uuid().equals(residente.getUniqueId()) || vinculo.cama() != null)) continue;
+         reino.moradores.put(indice, new Dados.VinculoMorador(residente.getUniqueId(), livres.hasNext() ? livres.next() : null));
+      }
+   }
+
+   public Moradias.Ponto cama(Dados.Reino reino, Entity morador) {
+      int indice = morador.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1);
+      var vinculo = reino.moradores.get(indice);
+      return vinculo != null && vinculo.uuid().equals(morador.getUniqueId()) ? vinculo.cama() : null;
+   }
+
+   private void liberarMorador(Entity morador) {
+      Dados.Reino reino = this.p.armazem.reinos.get(this.reinoDe(morador));
+      if (reino == null) return;
+      int indice = morador.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1);
+      var vinculo = reino.moradores.get(indice);
+      if (vinculo != null && vinculo.uuid().equals(morador.getUniqueId())) reino.moradores.remove(indice);
+   }
+
    public void sincronizar() {
       this.dispensarOrfaos();
       for (Dados.Reino r : new ArrayList<>(this.p.armazem.reinos.values())) {
@@ -326,7 +367,7 @@ public final class Vida implements Listener {
 
             for (Entity ex : cid) {
                int idx = ex.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, -1);
-               existentes.add(idx);
+               if (idx >= 0) existentes.add(idx);
                if (this.profissao(ex) == null) {
                   String nome = ex.customName() == null ? "" : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(ex.customName());
                   String inferida = Trabalho.resolverProfissao(null, nome);
@@ -354,7 +395,9 @@ public final class Vida implements Listener {
                int limiteExistentes = r.npc ? qtdCid
                   : Math.min(r.cidadaos(), this.p.getConfig().getInt("cidadaos.fisicos-maximo", 10));
                while (cid.size() > limiteExistentes) {
-                  cid.remove(cid.size() - 1).remove();
+                  Entity removido = cid.remove(cid.size() - 1);
+                  this.liberarMorador(removido);
+                  removido.remove();
                }
             }
 
@@ -362,7 +405,9 @@ public final class Vida implements Listener {
                guardas.remove(guardas.size() - 1).remove();
             }
 
-            int criados = cid.size();
+            this.atualizarMoradias(r, c.getWorld(), cid);
+            existentes.addAll(r.moradores.keySet());
+            int criados = Math.max(cid.size(), existentes.size());
 
             for (int ix = 0; ix < alvo && criados < qtdCid; ix++) {
                if (!existentes.contains(ix)) {
@@ -485,6 +530,7 @@ public final class Vida implements Listener {
                if (r.id.equals(this.reinoDe(en))) {
                   String pa = this.papel(en);
                   if ("cidadao".equals(pa) || "guarda".equals(pa) || "mercador".equals(pa)) {
+                     this.liberarMorador(en);
                      en.remove();
                      removidos++;
                   }
@@ -499,13 +545,15 @@ public final class Vida implements Listener {
             Location centroSeguro = this.pontoNoCentro(r, c);
 
             for (int i = 0; i < alvo; i++) {
+               if (r.moradores.containsKey(i)) continue;
                Regras.Profissao pr = Regras.profissaoDoCidadao(i, r.nivel);
                if (pr == Regras.Profissao.GUARDA) {
                   pr = i % 3 == 0 ? Regras.Profissao.FAZENDEIRO : (i % 3 == 1 ? Regras.Profissao.LENHADOR : Regras.Profissao.COLETOR);
                }
 
                Location l = centroSeguro.clone().add((this.rnd.nextDouble() - 0.5) * 3.0, 0.0, (this.rnd.nextDouble() - 0.5) * 3.0);
-               this.criarCidadaoEm(r, i, pr, l);
+               Villager criado = this.criarCidadaoEm(r, i, pr, l);
+               if (criado.isValid() && !r.npc) r.moradores.put(i, new Dados.VinculoMorador(criado.getUniqueId(), null));
             }
 
             int minGuardas = Math.max(0, this.p.getConfig().getInt("cidadaos.guardas-minimo", 2));
@@ -543,20 +591,31 @@ public final class Vida implements Listener {
    }
 
    private boolean criarCidadao(Dados.Reino r, int i, Regras.Profissao pr, Location c) {
-      Location casa = !r.npc && this.p.evolucao != null ? this.p.evolucao.portaDeCasa(r, i) : null;
+      Moradias.Ponto cama = null;
+      Location casa = null;
+      if (!r.npc && this.p.evolucao != null) {
+         Set<Moradias.Ponto> ocupadas = new HashSet<>();
+         r.moradores.values().forEach(vinculo -> ocupadas.add(vinculo.cama()));
+         for (var leito : this.p.evolucao.leitos(r)) {
+            if (ocupadas.contains(leito.cama())) continue;
+            casa = this.p.evolucao.acessoAoLeito(r, leito.cama());
+            if (casa != null) {
+               cama = leito.cama();
+               break;
+            }
+         }
+      }
       if (casa == null && !r.npc && this.p.getConfig().getBoolean("cidadaos.exigir-casa", true)) return false;
       Location l = casa != null ? casa : this.pontoNoCentro(r, c);
-      if (l == null) {
-         l = c.clone().add(0.5, 1.0, 0.5);
-      }
-
-      this.criarCidadaoEm(r, i, pr, l);
-      return true;
+      if (l == null) l = c.clone().add(0.5, 1.0, 0.5);
+      Villager criado = this.criarCidadaoEm(r, i, pr, l);
+      if (criado.isValid() && !r.npc) r.moradores.put(i, new Dados.VinculoMorador(criado.getUniqueId(), cama));
+      return criado.isValid();
    }
 
-   private void criarCidadaoEm(Dados.Reino r, int i, Regras.Profissao pr, Location l) {
+   private Villager criarCidadaoEm(Dados.Reino r, int i, Regras.Profissao pr, Location l) {
       Raca raca = this.racaDo(r);
-      l.getWorld().spawn(l, Villager.class, v -> {
+      return l.getWorld().spawn(l, Villager.class, v -> {
          this.marcar(v, r, "cidadao", i);
          v.getPersistentDataContainer().set(this.kProfissao, PersistentDataType.STRING, pr.name());
          if (this.p.rotina != null) {
@@ -1196,6 +1255,11 @@ public final class Vida implements Listener {
       if (this.papel(e.getEntity()) != null && !"raid".equals(this.papel(e.getEntity()))) {
          e.getDrops().clear();
       }
+   }
+
+   @EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
+   public void liberarAposMorte(EntityDeathEvent evento) {
+      if ("cidadao".equals(this.papel(evento.getEntity()))) this.liberarMorador(evento.getEntity());
    }
 
    @EventHandler

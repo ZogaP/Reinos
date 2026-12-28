@@ -1,5 +1,8 @@
 # Skins de múmia e vampiro
 
+> Desde a A04, as skins do pack vêm de `arte/renaissance-integracao/a04/skins` (veja `arte/renaissance/A04/skins/README.md`).
+> Os PNGs desta pasta ficam só como histórico. A parte sobre assinar as skins de jogador continua valendo.
+
 Estes PNGs são gerados por `scripts/skins_racas.py` e já estão no pack. Os cidadãos (manequins) usam o pack
 direto, então para eles nada mais precisa ser feito.
 

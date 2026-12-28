@@ -1,17 +1,20 @@
 # Skins das raças A04
 
-Situação em 28/12/2026: draconiano, orc e fada desenhados e **aguardando a aprovação do Felipe**. As outras 17 raças ainda não começaram. Nada disto está no pack.
+Situação em 28/12/2026: as 20 raças estão refeitas. São 236 skins, com os mesmos nomes de antes: homem e mulher, v01 a v04, anciãos, reis, feras do licantropo e personagens especiais. O Felipe aprovou o estilo em draconiano, orc e fada; as outras 17 seguem a mesma linha. Falta ver tudo dentro do Minecraft.
 
 | Arquivo | Para quê |
 | --- | --- |
-| `racas1.py` | desenho de cada face em texto e as cores de v01 a v04 |
-| `atelier.py` | transforma os desenhos em skin 64x64, clássica (`_m_`) ou slim (`_f_`) |
-| `gerar_skins.py` | grava os PNGs com os mesmos nomes de hoje e recusa buraco na camada de base ou transparência parcial |
-| `visor.py`, `folha_atual.py`, `folha_provas.py` | folhas de conferência com armas, escudos, roupas e fardas do pack |
+| `racas1.py` a `racas4.py` | desenho de cada face em texto e as cores de v01 a v04 |
+| `racas5.py` | anciãos, reis e especiais, feitos sobre o desenho da própria raça |
+| `atelier.py` | transforma os desenhos em skin 64x64, clássica (`_m_`, reis e especiais) ou slim (`_f_`) |
+| `gerar_skins.py` | grava os PNGs em `arte/renaissance-integracao/a04/skins` e recusa buraco na camada de base ou transparência parcial |
+| `visor.py`, `prova.py`, `folha_*.py` | folhas de conferência com armas, escudos, roupas e fardas do pack |
 
-Folhas: [as 20 raças hoje](folhas/atual.jpg) · [antes e depois](folhas/antes_depois.jpg) · [variações](folhas/variacoes.jpg) · [encaixe](folhas/encaixe.jpg)
+Para mudar uma skin: edite o desenho, rode `gerar_skins.py`, depois `scripts/aplicar_renaissance.py` e `scripts/aplicar_renaissance.py --conferir`. O segundo passo também refaz as roupas de ofício e os ícones das raças no menu, e para se algum nome sobrar ou faltar.
 
-## O que está fraco hoje
+Folhas: [antes e depois](folhas/antes_depois.jpg) · [reis](folhas/reis.jpg) · [especiais](folhas/especiais.jpg) · [variações e anciãos](folhas/variacoes.jpg) · [roupas de ofício](folhas/roupas.jpg) · [armas, escudos e fardas](folhas/equipamento.jpg) · [as 20 raças antes da A04](folhas/atual.jpg)
+
+## O que estava fraco antes
 
 Problema comum: 13 raças usam o mesmo molde de corpo com a cor trocada, sombreado por ruído, sem material reconhecível nem ligação com as armas da A03.
 
@@ -40,6 +43,8 @@ Problema comum: 13 raças usam o mesmo molde de corpo com a cor trocada, sombrea
 
 ## Limites conhecidos
 
-- O Elmo da Guarda Real deixa passar o que estiver na segunda camada da cabeça. Já acontecia com as skins antigas. O plugin só o põe em guardas humanos, então as skins do humano não devem ter volume ali.
-- Roupas de ofício que cobrem as costas escondem as asas da fada.
+- O Elmo da Guarda Real deixa passar o que estiver na segunda camada da cabeça. O plugin só o põe em guardas humanos, por isso as skins do humano não têm volume ali.
+- Roupas de ofício que cobrem as costas escondem as asas da fada, a teia do anansi e as caudas do kitsune.
+- O saci tem uma perna só, inclusive com roupa de ofício. A farda da guarda é armadura do jogo e continua mostrando as duas pernas.
+- Os jogadores continuam com as skins assinadas antigas até alguém assinar as novas no MineSkin (veja `arte/skins/LEIA.md`). Os cidadãos usam o pack direto.
 - As prévias usam o renderizador da A02. Ainda não foram vistas dentro do Minecraft.

@@ -1,7 +1,7 @@
 """Gera as skins A04. Uso: python gerar_skins.py [--so raca ...] [--saida pasta]"""
 import argparse, sys
 from pathlib import Path
-import visor  # noqa: F401  (liga ao estúdio da A02/A03)
+import visor  # liga ao estúdio da A02/A03
 import atelier as AT
 import racas1
 import racas2
@@ -45,7 +45,7 @@ def todas(so=None):
 
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--so', nargs='*'); a.add_argument('--saida', default=str(Path(__file__).resolve().parent / 'png')); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('--so', nargs='*'); a.add_argument('--saida', default=str(visor.RAIZ / 'arte/renaissance-integracao/a04/skins')); a = a.parse_args()
     T = todas(a.so); E = [e for n, i in T.items() for e in AT.conferir(i, n) if not ('saci' in n and 'perna_e' in e)]  # o saci tem uma perna só
     if E: sys.exit('\n'.join(E))
     p = Path(a.saida); p.mkdir(parents=True, exist_ok=True)

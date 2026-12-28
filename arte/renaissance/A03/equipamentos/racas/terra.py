@@ -38,7 +38,7 @@ def gnomo_3():
 
 # ------------------------------------------------------------ goblin: sucata amarrada, dentes de serra e veneno
 def goblin_1():
-    m = modelo('goblin', 1, 'Faca do Trapaceiro', 'adaga', 'stone_sword')
+    m = modelo('goblin', 1, 'Faca do Trapaceiro', 'adaga', 'stone_sword', virada='tp')
     m.grupo('cabo'); m.segmento('osso', (7.4, -6), (8, 4.4), 2.4, 2.4, 'osso'); m.cx('no_osso', (6.6, -6.6, 8), (2.2, 2, 2.4), 'osso'); m.cx('no_osso2', (8.6, -6.8, 8), (2, 2, 2.2), 'osso'); corda(m, -2, 3, 3)
     m.grupo('lamina'); m.caixa('chapa', (6.4, 4, 7.3), (11.6, 14.6, 8.7), 'sucata'); m.caixa('fio', (11.4, 4.6, 7.6), (12.6, 14, 8.4), 'aco_velho:metal@4')
     m.cx('canto', (8.4, 15.2, 8), (4, 2.2, 1.3), 'sucata', (0, 0, 14)); m.cx('mordida', (12.2, 10, 8), (1.5, 1.5, 1.7), 'sucata:metal@1', (0, 0, 45))
@@ -47,7 +47,7 @@ def goblin_1():
     return m
 
 def goblin_2():
-    m = modelo('goblin', 2, 'Faca do Trapaceiro II', 'adaga', 'iron_sword')
+    m = modelo('goblin', 2, 'Faca do Trapaceiro II', 'adaga', 'iron_sword', virada='tp')
     m.grupo('cabo'); cabo(m, -6, 4, 'carvalho'); corda(m, -5, 1, 2.8, 'couro_verde:cinta'); m.cx('argola', (8, -7, 8), (3, 2, 1.6), 'sucata')
     m.grupo('guarda'); m.segmento('garfo', (3.6, 5.6), (11.4, 3.6), 2, 2.8, 'sucata'); m.segmento('garfo_dente', (4, 5.4), (3, 8.4), 1.4, 1.8, 'aco_velho')
     m.grupo('lamina'); P = [(8, 4), (8.6, 10), (8, 15), (6.4, 19)]; lamina_curva(m, 'serra', P, [4, 4, 3], 'aco_velho', prof=1.5)
@@ -56,7 +56,7 @@ def goblin_2():
     return m
 
 def goblin_3():
-    m = modelo('goblin', 3, 'Faca do Trapaceiro III', 'adaga', 'diamond_sword')
+    m = modelo('goblin', 3, 'Faca do Trapaceiro III', 'adaga', 'diamond_sword', virada='tp')
     m.grupo('cabo'); cabo(m, -7, 4, 'couro_verde:cinta', aneis=(-6.4, -1), mat_anel='ouro'); m.cx('moeda', (8, -8.6, 8), (4, 4, 1.2), 'ouro', (0, 0, 45), px={'frente': (['4554', '5335', '5335', '4554'], {})})
     m.grupo('guarda'); m.caixa('caixa', (5, 3.6, 5.8), (11, 7.4, 10.2), 'sucata'); m.caixa('chapa', (5.8, 4.4, 5.4), (10.2, 6.6, 10.6), 'ouro')
     espinho(m, 'chifre_e', (5.6, 5), (1, 9), 2, 2.2, 'osso'); espinho(m, 'chifre_d', (10.4, 5), (14.4, 2.6), 2, 2.2, 'osso')
@@ -72,7 +72,7 @@ def _haste_orc(m, y1, faixa='couro'):
     m.grupo('cabo'); m.segmento('haste', (7.6, -13), (8, y1), 2.8, 2.8, 'carvalho'); m.caixa('punho', (6.2, -10, 6.2), (9.6, 0, 9.8), faixa); m.caixa('virola', (6, 5, 6), (10, 7, 10), 'aco_velho')
 
 def orc_1():
-    m = modelo('orc', 1, 'Machado de Guerra do Clã', 'machado', 'stone_axe'); _haste_orc(m, 22); espinho(m, 'cravo', (7.6, -12.4), (7.6, -15.6), 2.4, 2.4, 'osso')
+    m = modelo('orc', 1, 'Machado de Guerra do Clã', 'machado', 'stone_axe', virada=True); _haste_orc(m, 22); espinho(m, 'cravo', (7.6, -12.4), (7.6, -15.6), 2.4, 2.4, 'osso')
     m.grupo('cabeca'); m.segmento('lasca', (7, 17.4), (14.4, 18.4), 7, 2.6, 'pedra'); m.segmento('gume_a', (14, 22.6), (16.4, 18), 2.4, 1.6, 'pedra:metal@4'); m.segmento('gume_b', (16.4, 18.4), (13.6, 13), 2.4, 1.6, 'pedra:metal@4'); m.cx('quebra', (12, 21.6, 8), (3, 2, 2.2), 'pedra', (0, 0, 25))
     m.segmento('talao', (7, 18), (3.4, 17), 4, 3, 'pedra')
     m.grupo('amarras')
@@ -81,7 +81,7 @@ def orc_1():
     return m
 
 def orc_2():
-    m = modelo('orc', 2, 'Machado de Guerra do Clã II', 'machado', 'iron_axe'); _haste_orc(m, 24, 'pano_verm:cinta'); m.caixa('conteira', (5.8, -15, 6), (9.6, -12, 10), 'aco_velho')
+    m = modelo('orc', 2, 'Machado de Guerra do Clã II', 'machado', 'iron_axe', virada=True); _haste_orc(m, 24, 'pano_verm:cinta'); m.caixa('conteira', (5.8, -15, 6), (9.6, -12, 10), 'aco_velho')
     m.grupo('cabeca'); m.caixa('olho', (5.4, 14.6, 5.4), (10.6, 22.6, 10.6), 'ferro'); lamina_machado(m, 1, 9.6, 18.6, 7, 15, 7, 'aco_velho', fio='aco:metal@4', prof=2.6)
     m.grupo('presas')
     for y, d in ((21, 5.4), (16.4, 3.4)): m.curva('presa', [(5.8, y), (2.4, y + .6), (.6, y + d)], [2.6, 1.6], [2.6, 1.6], 'osso', sobra=.3, sem_id=f'pr{y}')

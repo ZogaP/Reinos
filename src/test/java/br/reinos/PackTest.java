@@ -74,11 +74,18 @@ class PackTest {
                     assertTrue(ler(z, "assets/reinos/items/" + m + ".json").contains("reinos:item/" + m + "\""), m);
                     assertNotNull(ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/item/" + m + ".png"))), m);
                 }
+            }
+        }
+    }
+
+    @Test
     void equipamentosDeOficioProntosParaUso() throws Exception {
+        try (ZipFile z = new ZipFile(PACK.toFile())) {
             for (String n : List.of("caixa_carga", "saco_carga", "vara_pesca", "sambura", "trolha", "prancheta", "concha", "cajado_pastor")) {
                 assertTrue(ler(z, "assets/reinos/items/oficios/" + n + ".json").contains("reinos:item/oficios/" + n + "\""), n);
                 assertTrue(ler(z, "assets/reinos/models/item/oficios/" + n + ".json").contains("thirdperson_righthand"), n);
                 assertNotNull(ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/item/oficios/" + n + ".png"))), n);
+            }
             for (String k : List.of("mochila_vazia", "mochila_cheia", "cinto_obra", "insignia_aprendiz", "insignia_oficial", "insignia_mestre")) {
                 assertTrue(ler(z, "assets/reinos/equipment/" + k + ".json").contains("reinos:" + k + "\""), k);
                 BufferedImage im = ImageIO.read(z.getInputStream(z.getEntry("assets/reinos/textures/entity/equipment/humanoid/" + k + ".png")));

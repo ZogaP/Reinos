@@ -81,7 +81,24 @@ public final class HutsJogo implements Listener {
     p.sendMessage("Depósito autorizado em " + h.id() + (categoria.isEmpty() ? "." : " para " + categoria + "."));
     return;
    }
-   else if(op.equals("melhorar")){if(nivel==5||r.nivel<nivel+1)throw new IllegalArgumentException("Nível do reino insuficiente");int custo=16*nivel;if(r.estoque.getOrDefault("madeira",0)<custo)throw new IllegalArgumentException("Faltam "+custo+" madeiras no estoque");r.estoque.merge("madeira",-custo,Integer::sum);nivel++;plugin.armazem.salvar();}
+   else if (op.equals("melhorar")) {
+    if (nivel == 5 || r.nivel < nivel + 1) throw new IllegalArgumentException("Nível do reino insuficiente");
+    int custo = 16 * nivel;
+    if (plugin.estoqueBau.totalDisponivel(r, "madeira") < custo) throw new IllegalArgumentException("Faltam " + custo + " madeiras no estoque");
+    // Grava antes de cobrar: se huts.yml falhar, a madeira continua no baú e no saldo pendente.
+    registro.registrar(h.evoluir());
+    try {
+     ArquivoHuts.salvar(plugin.getDataFolder().toPath().resolve("huts.yml"), registro);
+    } catch (java.io.IOException erro) {
+     registro.registrar(h);
+     throw new IllegalStateException("Falha ao salvar a melhoria", erro);
+    }
+    // O total acima lê os mesmos depósitos nesta mesma execução, então a retirada é sempre integral.
+    plugin.estoqueBau.retirar(r, "madeira", custo);
+    plugin.armazem.salvar();
+    p.sendMessage("Hut atualizada.");
+    return;
+   }
    else {p.sendMessage("Operação desconhecida.");return;}
    registro.registrar(new Hut(h.id(),h.reinoId(),h.mundo(),h.tipo(),h.x(),h.y(),h.z(),nivel,h.area(),trabalhadores,inventarios));salvar();p.sendMessage("Hut atualizada.");
   }catch(Exception e){p.sendMessage("Operação recusada: "+e.getMessage());}

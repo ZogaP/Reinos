@@ -173,6 +173,10 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          case "mapa":
             this.p.borda.mapa(pl);
             break;
+         case "hunt":
+            info(pl, "Para uma construção, clique no atril com a mão vazia ou use /reino hut. Para a caçada, use /contrato.");
+            break;
+         case "huts":
          case "hut":
             this.p.huts.comando(pl, a);
             break;
@@ -1164,7 +1168,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          default:
             info(
                pl,
-               "/reino fundar|info|requisitos|obra|acelerar|trabalho|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda|mapa|roca"
+               "/reino fundar|info|hut|requisitos|obra|acelerar|trabalho|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda|mapa|roca"
             );
       }
    }
@@ -1922,7 +1926,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          }
 
          if (a[0].equalsIgnoreCase("estoque")) {
-            return List.of("definir", "remover").stream().filter(xx -> xx.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            return List.of("definir", "area", "menu", "remover").stream().filter(xx -> xx.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
          }
 
          if (a[0].equalsIgnoreCase("eclipse")) {
@@ -1983,6 +1987,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                "necessidades",
                "reunir",
                "estoque",
+               "hut",
                "monumentos",
                "festival",
                "diplomacia",

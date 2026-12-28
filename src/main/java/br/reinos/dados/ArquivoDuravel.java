@@ -20,7 +20,9 @@ public final class ArquivoDuravel {
       Path pasta = destino.getParent();
       Files.createDirectories(pasta);
       boolean substituido = false;
-      try (FileChannel diretorio = FileChannel.open(pasta, StandardOpenOption.READ)) {
+      // O provedor Windows do JDK não abre diretórios como FileChannel.
+      // Mantemos o force do arquivo e a troca atômica em ambos os sistemas.
+      try (FileChannel diretorio = File.separatorChar == '\\' ? null : FileChannel.open(pasta, StandardOpenOption.READ)) {
          Path temporario = Files.createTempFile(pasta, arquivo.getName(), ".tmp");
          try {
             ByteBuffer bytes = StandardCharsets.UTF_8.encode(dados.saveToString());
@@ -33,7 +35,7 @@ public final class ArquivoDuravel {
 
             Files.move(temporario, destino, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             substituido = true;
-            diretorio.force(true);
+            if (diretorio != null) diretorio.force(true);
          } finally {
             if (!substituido) {
                Files.deleteIfExists(temporario);

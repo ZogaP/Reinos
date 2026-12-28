@@ -287,7 +287,7 @@ public final class PainelHuts implements Listener {
             (h.area().maxX() - h.area().minX() + 1) + " × " + (h.area().maxZ() - h.area().minZ() + 1) + " blocos de terreno");
         t.item(20, "perg", Material.PAPER, 1, "Agora", OURO, null, ResumoHuts.beneficio(h.tipo(), g.atual()));
         if (h.tipo() == Hut.Tipo.ARMAZEM) {
-            t.item(22, "bau", Material.CHEST, 1, "Espaços livres: " + g.vagasLivres() + " de " + g.vagasFisicas(), OURO, null,
+            t.item(22, "barril", Material.BARREL, 1, "Espaços livres: " + g.vagasLivres() + " de " + g.vagasFisicas(), OURO, null,
                 "Baús ao alcance: " + g.recipientesAcessiveis(), "Anexos: " + g.anexosVinculados() + " de " + g.atual().limiteAnexos());
         }
         g.proxima().ifPresentOrElse(m -> melhoria(t, h, m), () ->

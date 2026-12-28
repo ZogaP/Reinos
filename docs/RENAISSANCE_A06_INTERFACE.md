@@ -1,6 +1,6 @@
 # Renaissance A06: interface do jogador
 
-Segue a [identidade Vanilla+](RENAISSANCE_IDENTIDADE.md). Pranchas em `arte/renaissance-a06/pranchas`. A Issue #51 não pôde ser lida nesta sessão. O escopo vem do pedido de Felipe.
+Segue a [identidade Vanilla+](RENAISSANCE_IDENTIDADE.md). Pranchas em `arte/renaissance-a06/pranchas`. Escopo e divisão com Miguel na [Issue #51](https://github.com/ZogaP/Reinos/issues/51).
 
 ## Piloto: consulta das Huts
 
@@ -9,13 +9,22 @@ Segue a [identidade Vanilla+](RENAISSANCE_IDENTIDADE.md). Pranchas em `arte/rena
 | Tela | Conteúdo |
 | --- | --- |
 | Construções | Nível, população, tesouro e total. Filtro por tipo, 27 por página, situação de cada uma |
-| Detalhe | Tipo e nível, equipe, situação, local do atril e, no armazém, depósitos |
+| Detalhe | Benefício de agora e do próximo nível, nível exigido do reino, custo e saldo, o que falta, equipe, situação e atril. No Armazém, espaços livres, baús ao alcance e anexos |
 
-* Só lê. Registrar, vincular, melhorar e apagar continuam no atril.
-* `MenuHuts` e o resource pack não mudaram. O fundo da lista é o glifo `perfil.png`, que já estava no pack.
-* No piloto os ícones são itens do jogo. Os ícones 16 × 16 e o fundo novo estão em `arte/renaissance-a06`, prontos para entrar no pack depois do acordo com Miguel.
-* Custo e bônus de nível não aparecem. A regra é de Miguel e a tela não a copia.
+* Só lê. Registrar, vincular, melhorar e apagar continuam no atril até a Issue #54 ser homologada.
+* Benefícios, requisitos, custo e capacidade vêm de `HutsJogo.progresso` (R0.5, PR #53). O painel não repete nenhuma conta. Tipo sem ganho definido mostra "Sem ganho por nível ainda".
+* `MenuHuts` não mudou.
 * "População" é a quantidade de vagas do nível. A dica mostra quantos cidadãos estão na vila.
+
+## Arte e resource pack
+
+`scripts/interface_a06.py` põe 45 ícones e o fundo da lista no pack. `--saida` cria um candidato e `--aplicar` grava no arquivo do projeto. Os 3.090 arquivos atuais ficam como estão, menos `font/gui.json`, que ganha o glifo `U+E008`.
+
+O pack do projeto ainda não foi alterado: falta o acordo com Miguel. O CI da A06 monta o candidato só dentro do teste.
+
+O plugin escolhe sozinho. Se o cliente recebe o pack do próprio JAR e a arte está nele, mostra os ícones novos. Se não, mostra itens do jogo e o fundo antigo. Nenhum caso exige mod.
+
+Ao aplicar, o SHA-1 do pack muda. `pack.url` e `pack.sha1` do servidor precisam apontar para o mesmo commit, senão os jogadores não entram.
 
 Arquivos de produção: `PainelHuts.java`, `ResumoHuts.java`, duas linhas de registro e um campo em `ReinosPlugin`, uma linha em `HutsJogo.comando` e a chave em `config.yml`.
 
@@ -29,4 +38,15 @@ Arquivos de produção: `PainelHuts.java`, `ResumoHuts.java`, duas linhas de reg
 
 ## Próximas telas
 
-Painel do reino, cidadãos, estoque, evolução, diplomacia e economia estão só em conceito. Cidadãos e evolução dependem das regras de Miguel. O painel do reino mexe em `Comandos`, em uso no PR #50.
+Painel do reino, cidadãos, estoque, diplomacia e economia estão só em conceito. Cidadãos depende das regras de Miguel. O painel do reino mexe em `Comandos`, em uso no PR #50.
+
+## Autorizações e histórico (preparação)
+
+Pranchas `08-autorizacoes` e `11-historico`, com os ícones `chave`, `entrada` e `saida`. São desenho: não há comando, dado ou permissão nova. Para ligar as telas, o serviço de estoque precisará oferecer:
+
+| Leitura | Campos |
+| --- | --- |
+| Regra do reino | regra atual, autorizados por UUID, limite |
+| Movimentações, por página | hora, autor (jogador ou cidadão), item exato, quantidade, entrada ou saída, depósito |
+
+O registro deve ser gravado junto da baixa. Se a tela montar o histórico por conta própria, ele vai divergir do saldo.

@@ -113,7 +113,7 @@ public final class Moradias {
                 if (mapa.apply(perto) == null) { falha = Motivo.INCOMPLETA; break; }
                 Ponto proximo = vizinho(atual, perto, mapa, portas, altura, aquatico);
                 if (proximo == null && livre(perto, mapa, portas, aquatico)
-                    && livre(perto.somar(0, altura - 1, 0), mapa, portas, aquatico)) {
+                    && livre(perto.somar(0, altura - 1, 0), mapa, portas, aquatico) && semFundo(perto, mapa)) {
                     falha = Motivo.ABERTA;
                     break;
                 }
@@ -153,6 +153,12 @@ public final class Moradias {
         if (livre(perto.somar(0, altura - 1, 0), mapa, portas, aquatico)
             && podeAndar(abaixo, mapa, portas, altura, aquatico)) return abaixo;
         return null;
+    }
+
+    /** Em cima de um móvel, o vizinho pode ser o topo de uma cama ou cerca. Não se anda ali, mas também não é abertura. */
+    private static boolean semFundo(Ponto p, Function<Ponto, Celula> mapa) {
+        Celula baixo = mapa.apply(p.somar(0, -1, 0));
+        return baixo == null || baixo.livre() || baixo.agua();
     }
 
     private static boolean podeAndar(Ponto p, Function<Ponto, Celula> mapa, Map<Ponto, Ponto> portas,

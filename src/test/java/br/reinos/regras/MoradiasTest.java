@@ -81,6 +81,26 @@ class MoradiasTest {
         assertEquals(1, casa.examinar(false, cama).residencias());
     }
 
+    @Test
+    void movelJuntoDaCamaNaoViraAberturaMasBuracoContinuaRecusado() {
+        var casa = new Casa(102);
+        casa.comodo(0);
+        for (int x = 0; x <= 6; x++) {
+            for (int z = 0; z <= 5; z++) {
+                boolean parede = x == 0 || x == 6 || z == 0 || z == 5;
+                casa.mapa.put(new Ponto(x, 104, z), parede ? PEDRA : AR);
+                casa.mapa.put(new Ponto(x, 105, z), PEDRA);
+            }
+        }
+        var cama = casa.cama(2, 2);
+        casa.mapa.put(new Ponto(3, 102, 2), PEDRA);
+        assertEquals(Map.of(), casa.examinar(false, cama).recusadas());
+
+        casa.mapa.put(new Ponto(6, 103, 2), AR);
+        casa.mapa.put(new Ponto(6, 104, 2), AR);
+        assertEquals(Motivo.ABERTA, casa.examinar(false, cama).recusadas().get(cama.cabeceira()));
+    }
+
     private static class Casa {
         final int y;
         final Map<Ponto, Celula> mapa = new HashMap<>();

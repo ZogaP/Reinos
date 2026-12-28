@@ -22,9 +22,9 @@ public final class DecoracaoHomologacao extends JavaPlugin {
             Object catalogo = c.getField("catalogo").get(mundoPlugin), itens = c.getField("itens").get(mundoPlugin), moveis = c.getField("moveis").get(mundoPlugin);
             var todos = (Map<String, Object>)catalogo.getClass().getField("itens").get(catalogo);
             List<String> ids = todos.entrySet().stream().filter(e -> e.getValue().toString().contains("\"colecao\":\"A07\"")).map(Map.Entry::getKey).sorted().toList();
-            exigir(ids.size() == 30, "peças no catálogo: " + ids.size());
+            exigir(ids.size() == 52, "peças no catálogo: " + ids.size());
             World w = Bukkit.getWorlds().getFirst();
-            for (int x = 0; x <= 8; x++) w.getChunkAt(x, 0).addPluginChunkTicket(this);
+            for (int x = 0; x <= 14; x++) w.getChunkAt(x, 0).addPluginChunkTicket(this);
             boolean segunda = "reinicio".equals(System.getProperty("sonda.fase"));
             Method criar = itens.getClass().getMethod("criar", String.class, int.class);
             Method colocar = Arrays.stream(moveis.getClass().getDeclaredMethods()).filter(m -> m.getName().equals("colocar")).findFirst().orElseThrow();
@@ -33,10 +33,34 @@ public final class DecoracaoHomologacao extends JavaPlugin {
             for (int i = 0; i < ids.size(); i++) {
                 ItemStack it = (ItemStack)criar.invoke(itens, ids.get(i), 1);
                 exigir(it.getData(DataComponentTypes.ITEM_MODEL).asString().equals("reinos_mundo:" + ids.get(i)), "item " + ids.get(i));
+                receita(w, itens, catalogo, ids.get(i));
                 if (!segunda) colocar.invoke(moveis, w.getBlockAt(2 + i * 4, 120, 8), ids.get(i), todos.get(ids.get(i)), giros[i % 4]);
             }
             Bukkit.getScheduler().runTaskLater(this, () -> conferir(w, ids, giros, segunda), 40);
         } catch (Throwable e) { falhar(e); }
+    }
+
+    /** Monta a peça na bancada do jogo com materiais comuns: nenhuma outra receita pode responder no lugar. */
+    @SuppressWarnings("unchecked")
+    private static void receita(World w, Object itens, Object catalogo, String id) throws Exception {
+        var r = (com.google.gson.JsonObject)((Map<String, Object>)catalogo.getClass().getField("receitas").get(catalogo)).get(id);
+        exigir(r != null, "sem receita: " + id);
+        ItemStack[] mesa = new ItemStack[9];
+        for (int l = 0; l < 3; l++)
+            for (int c = 0; c < 3; c++) {
+                char s = r.getAsJsonArray("forma").get(l).getAsString().charAt(c);
+                if (s != ' ') mesa[l * 3 + c] = new ItemStack(material(r.getAsJsonObject("legenda").get(String.valueOf(s)).getAsString()));
+            }
+        var achada = Bukkit.getCraftingRecipe(mesa, w);
+        exigir(achada instanceof Keyed k && k.getKey().toString().equals("reinosmundo:" + id), id + " na bancada deu " + (achada instanceof Keyed k ? k.getKey() : achada));
+        exigir(id.equals(itens.getClass().getMethod("id", ItemStack.class).invoke(itens, achada.getResult())), "resultado de " + id);
+        var pista = (List<NamespacedKey>)itens.getClass().getMethod("reveladasPor", Material.class).invoke(itens, material(r.get("descoberta").getAsString()));
+        exigir(pista.stream().anyMatch(k -> k.getKey().equals(id)), id + " não aparece no livro com " + r.get("descoberta"));
+    }
+
+    private static Material material(String nome) {
+        if (!nome.startsWith("#")) return Material.valueOf(nome);
+        return Bukkit.getTag(Tag.REGISTRY_ITEMS, NamespacedKey.minecraft(nome.substring(1).toLowerCase()), Material.class).getValues().stream().sorted().skip(1).findFirst().orElseThrow();
     }
 
     private void conferir(World w, List<String> ids, float[] giros, boolean segunda) {

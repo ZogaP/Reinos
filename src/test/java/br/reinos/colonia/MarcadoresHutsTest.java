@@ -10,13 +10,13 @@ class MarcadoresHutsTest {
     @Test
     void identificadoresDoPackSaoEstaveis() {
         assertEquals(List.of("reinos:marcador_sede", "reinos:marcador_residencia", "reinos:marcador_lenhador",
-                "reinos:marcador_armazem", "reinos:marcador_construtor"),
+                "reinos:marcador_armazem", "reinos:marcador_construtor", "reinos:marcador_agricultor"),
             Arrays.stream(Hut.Tipo.values()).map(MarcadoresHuts::receita).map(Object::toString).toList());
     }
 
     @Test
     void desenhosUsamTabuasEIngredientesIniciais() {
-        assertEquals(List.of("PPP/ B ", " P /PSP", "A/P/S", "PPP/PCP/PPP", "SP/PB"),
+        assertEquals(List.of("PPP/ B ", " P /PSP", "A/P/S", "PPP/PCP/PPP", "SP/PB", "PWP/ S "),
             Arrays.stream(Hut.Tipo.values()).map(MarcadoresHuts::desenho).map(linhas -> String.join("/", linhas)).toList());
     }
 }

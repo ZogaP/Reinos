@@ -48,7 +48,7 @@ public final class PainelHuts implements Listener {
     static final TextColor OURO = TextColor.color(0xE0B04A);
     static final TextColor VERDE = TextColor.color(0x6EDC6E);
     static final TextColor LARANJA = TextColor.color(0xF0A03C);
-    private static final int[] FILTROS = {12, 13, 14, 15, 16};
+    private static final int[] FILTROS = {12, 13, 14, 15, 16, 17};
 
     private static final String FUNDO_LISTA = "\uf808\ue008\uf880\uf820\uf808\uf801";
     private static final String PROVA_NO_PACK = "assets/reinos/items/interface/coroa.json";
@@ -171,6 +171,7 @@ public final class PainelHuts implements Listener {
             case LENHADOR -> "Lenhador";
             case ARMAZEM -> "Armazém";
             case CONSTRUTOR -> "Construtor";
+            case AGRICULTOR -> "Agricultor";
         };
     }
 
@@ -181,6 +182,7 @@ public final class PainelHuts implements Listener {
             case LENHADOR -> "machado";
             case ARMAZEM -> "bau";
             case CONSTRUTOR -> "tijolo";
+            case AGRICULTOR -> "trigo";
         };
     }
 
@@ -191,6 +193,7 @@ public final class PainelHuts implements Listener {
             case LENHADOR -> Material.IRON_AXE;
             case ARMAZEM -> Material.CHEST;
             case CONSTRUTOR -> Material.BRICKS;
+            case AGRICULTOR -> Material.WHEAT;
         };
     }
 

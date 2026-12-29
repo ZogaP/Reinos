@@ -5,7 +5,7 @@ import java.util.List;
 
 public record Hut(String id, String reinoId, String mundo, Tipo tipo, int x, int y, int z, int nivel,
                   Area area, List<Integer> trabalhadores, List<String> inventarios, List<List<String>> anexos) {
-    public enum Tipo { SEDE, RESIDENCIA, LENHADOR, ARMAZEM, CONSTRUTOR }
+    public enum Tipo { SEDE, RESIDENCIA, LENHADOR, ARMAZEM, CONSTRUTOR, AGRICULTOR }
 
     public Hut {
         if (id == null || id.isBlank() || reinoId == null || reinoId.isBlank() || mundo == null || mundo.isBlank()

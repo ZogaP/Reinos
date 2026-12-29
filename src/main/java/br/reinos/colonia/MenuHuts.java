@@ -197,6 +197,7 @@ public final class MenuHuts implements Listener {
             case LENHADOR -> "Lenhador";
             case ARMAZEM -> "Armazém";
             case CONSTRUTOR -> "Construtor";
+            case AGRICULTOR -> "Agricultor";
         };
     }
 
@@ -207,6 +208,7 @@ public final class MenuHuts implements Listener {
             case LENHADOR -> Material.IRON_AXE;
             case ARMAZEM -> Material.CHEST;
             case CONSTRUTOR -> Material.BRICKS;
+            case AGRICULTOR -> Material.WHEAT;
         };
     }
 
@@ -227,6 +229,7 @@ public final class MenuHuts implements Listener {
                 case SEDE -> "Registre o centro do reino.";
                 case RESIDENCIA -> "Registre uma moradia existente.";
                 case CONSTRUTOR -> "Registre a oficina de construção.";
+                case AGRICULTOR -> "Inclua canteiros ou cultivo marinho na área.";
             };
             if (tipo == Hut.Tipo.ARMAZEM)
                 t.botao(slot++, Material.CHEST, "Estoque e armazém", () -> estoque(p, r, b), "Escolha um baú ou uma área.");
@@ -359,6 +362,10 @@ public final class MenuHuts implements Listener {
             if (plugin.vida.racaDo(r) == br.reinos.modelo.Raca.TRITAO) aviso = "Tritões mantêm os ofícios aquáticos";
             else if (h.trabalhadores().isEmpty()) aviso = "Escolha um cidadão na equipe";
             else if (!plugin.estoqueBau.temBau(r)) aviso = "Falta um depósito no reino";
+        }
+        if (h.tipo() == Hut.Tipo.AGRICULTOR) {
+            if (h.trabalhadores().isEmpty()) aviso = "Escolha um cidadão na equipe";
+            else if (!plugin.estoqueBau.temBau(r)) aviso = "Falta um depósito acessível";
         }
         t.botao(23, aviso.startsWith("Sem pendências") ? Material.LIME_DYE : Material.ORANGE_DYE, aviso,
             () -> painel(p, r, jogo.listar(r).stream().filter(atual -> atual.id().equals(h.id())).findFirst()

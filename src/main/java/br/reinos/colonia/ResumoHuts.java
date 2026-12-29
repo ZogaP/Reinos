@@ -57,6 +57,8 @@ public final class ResumoHuts {
                 if (h.trabalhadores().isEmpty()) yield pendente("Falta escolher um cidadão");
                 yield l.reinoTemDeposito() ? emOrdem() : pendente("Falta um depósito no reino");
             }
+            case AGRICULTOR -> h.trabalhadores().isEmpty() ? pendente("Falta escolher um cidadão")
+                : l.reinoTemDeposito() ? emOrdem() : pendente("Falta um depósito para a colheita");
             default -> emOrdem();
         };
     }

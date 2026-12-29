@@ -74,8 +74,11 @@ public final class ResumoHuts {
         };
     }
 
+    public static final String SEM_GANHO = "Melhoria ainda sem efeito nesta construção";
+
     /** O que falta para melhorar. Vazio quando o contrato considera a melhoria disponível. */
     public static List<String> faltas(ProgressoHut.Melhoria m) {
+        if (!m.comGanho()) return List.of(SEM_GANHO);
         List<String> faltas = new ArrayList<>();
         if (m.pagamentoPendente()) faltas.add("Há outra melhoria sendo confirmada");
         if (m.nivelReinoAtual() < m.nivelReinoMinimo()) faltas.add("Falta o reino chegar ao nível " + m.nivelReinoMinimo());

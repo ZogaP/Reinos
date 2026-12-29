@@ -212,6 +212,10 @@ public final class Rotina {
       return id == null ? null : this.p.armazem.reinos.get(id);
    }
 
+   boolean habitatPermiteTrabalho(Entity e) {
+      return this.habitat.podeTrabalhar(e);
+   }
+
    public boolean podeTrabalhar(Entity e) {
       if (!this.habitat.podeTrabalhar(e)) {
          return false;

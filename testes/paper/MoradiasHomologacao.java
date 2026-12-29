@@ -19,6 +19,7 @@ public final class MoradiasHomologacao extends JavaPlugin {
     private static final String ID = "vila_de_sonda";
     private static final UUID DONO = UUID.fromString("47455755-ae89-4fd1-bff1-cd54ecbf5c9f");
     private static final Moradias.Ponto PRIMEIRA_CAMA = new Moradias.Ponto(X + 4, Y, Z + 2);
+    private final boolean diaNormal = Boolean.getBoolean("reinos.teste.diaNormal");
     private ReinosPlugin plugin;
     private Dados.Reino reino;
     private World mundo;
@@ -28,7 +29,7 @@ public final class MoradiasHomologacao extends JavaPlugin {
         Bukkit.getScheduler().runTaskLater(this, () -> executar(this::iniciar), 20);
         Bukkit.getScheduler().runTaskLater(this, () -> executar(() -> {
             throw new IllegalStateException("A vistoria expirou");
-        }), 600);
+        }), diaNormal ? 24800 : 600);
     }
 
     private void iniciar() throws Exception {
@@ -100,12 +101,66 @@ public final class MoradiasHomologacao extends JavaPlugin {
                 verificarContagem(1, 3);
                 plugin.vida.sincronizar();
                 exigir(PRIMEIRA_CAMA.equals(plugin.vida.cama(reino, cidadao)), "ampliação reordenou os moradores");
+                if (diaNormal) {
+                    acompanharDia();
+                    return;
+                }
                 Files.createDirectories(fase.getParent());
                 Files.writeString(fase, cidadao.getUniqueId().toString());
                 mundo.save();
                 fim("primeiro cidadão, leito fixo e dois andares uuid=" + cidadao.getUniqueId());
             });
         });
+    }
+
+    private void acompanharDia() {
+        var moradores = plugin.vida.entidades(reino, "cidadao").stream().map(Villager.class::cast).toList();
+        exigir(moradores.size() == 3, "três moradores no início");
+        for (int x = 2; x <= 5; x++) {
+            bloco(x, -1, -1).setType(Material.STONE, false);
+            bloco(x, -1, -2).setType(Material.STONE, false);
+            bloco(x, -1, -3).setType(Material.FARMLAND, false);
+            var trigo = (org.bukkit.block.data.Ageable) Material.WHEAT.createBlockData();
+            trigo.setAge(trigo.getMaximumAge());
+            bloco(x, 0, -3).setBlockData(trigo, false);
+        }
+        mundo.getChunkAt(X >> 4, (Z - 3) >> 4).addPluginChunkTicket(this);
+        mundo.setTime(1600);
+        plugin.getConfig().set("cidadaos.rotina", "horario");
+        long inicio = mundo.getFullTime(), inicioReal = System.nanoTime();
+        int tiqueInicial = Bukkit.getCurrentTick();
+        var fases = java.util.EnumSet.noneOf(br.reinos.servico.Rotina.Fase.class);
+        var dormiramNoLeito = new java.util.HashSet<UUID>();
+        var noAndarSuperior = new java.util.HashSet<UUID>();
+        getLogger().info("DIA_NORMAL INICIO moradores=" + moradores.size());
+        Bukkit.getScheduler().runTaskTimer(this, tarefa -> executar(() -> {
+            for (Villager morador : moradores) {
+                exigir(morador.isValid(), "morador saiu da simulação");
+                var cama = plugin.vida.cama(reino, morador);
+                var pos = morador.getLocation();
+                fases.add(plugin.rotina.fase(morador, plugin.vida.racaDo(reino)));
+                if (pos.getBlockY() >= Y + 3) noAndarSuperior.add(morador.getUniqueId());
+                if (morador.isSleeping() && cama != null && pos.getBlockX() == cama.x()
+                    && pos.getBlockY() == cama.y() && pos.getBlockZ() == cama.z()) {
+                    dormiramNoLeito.add(morador.getUniqueId());
+                }
+            }
+            long tiquesMundo = mundo.getFullTime() - inicio;
+            int tiques = Bukkit.getCurrentTick() - tiqueInicial;
+            if (tiques % 6000 == 0 || tiques == 24000) {
+                getLogger().info("DIA_NORMAL PROGRESSO tiques=" + tiques + " mundo=" + tiquesMundo
+                    + " fases=" + fases + " descansaramNoLeito=" + dormiramNoLeito.size()
+                    + " presentesNoAndarSuperior=" + noAndarSuperior.size()
+                    + " clientes=" + Bukkit.getOnlinePlayers().size() + " trabalho=" + plugin.trabalho.diagnostico());
+            }
+            if (tiques >= 24000) {
+                exigir(tiquesMundo == tiques, "relógio fora da velocidade normal");
+                exigir(fases.size() == 4 && !dormiramNoLeito.isEmpty(), "ciclo ou sono incompleto");
+                tarefa.cancel();
+                getLogger().info("DIA_NORMAL PASS tiques=" + tiques + ", segundos=" + (System.nanoTime() - inicioReal) / 1_000_000_000L);
+                Bukkit.shutdown();
+            }
+        }), 20L, 20L);
     }
 
     private void testarSono(Villager inicial, UUID esperado) {

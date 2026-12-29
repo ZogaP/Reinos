@@ -39,6 +39,21 @@ class ProgressoHutTest {
     }
 
     @Test
+    void melhoriaSemGanhoNaoFicaDisponivel() {
+        for (int nivel = 1; nivel < 5; nivel++) {
+            for (var tipo : Hut.Tipo.values()) {
+                boolean ganha = tipo == Hut.Tipo.LENHADOR || tipo == Hut.Tipo.ARMAZEM || tipo == Hut.Tipo.CONSTRUTOR;
+                assertEquals(ganha, ProgressoHut.Beneficios.ganhaAoSubir(tipo, nivel, false), tipo + " " + nivel);
+            }
+            assertFalse(ProgressoHut.Beneficios.ganhaAoSubir(Hut.Tipo.LENHADOR, nivel, true), "tritão não corta");
+            assertTrue(ProgressoHut.Beneficios.ganhaAoSubir(Hut.Tipo.ARMAZEM, nivel, true));
+        }
+        var sede = ProgressoHut.Beneficios.de(Hut.Tipo.SEDE, 2);
+        assertFalse(new ProgressoHut.Melhoria(sede, "madeira", 16, 16, 2, 2, false, false).disponivel());
+        assertTrue(new ProgressoHut.Melhoria(sede, "madeira", 16, 16, 2, 2, false, true).disponivel());
+    }
+
+    @Test
     void anexoDuploOcupaUmaVagaEProtegeSuaArea() {
         var area = Area.entre(0, 5, 0, 1, 6, 1);
         var partes = List.of("0:5:2", "1:5:2");

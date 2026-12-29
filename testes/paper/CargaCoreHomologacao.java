@@ -72,6 +72,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
    private int espera;
    private double segundos;
    private Map<Trabalho.Motivo, Long> motivosInicio = Map.of();
+   private Map<Trabalho.BloqueioRota, Long> bloqueiosInicio = Map.of();
    private ReinosPlugin plugin;
    private World mundo;
    private Dados.Reino reino;
@@ -134,6 +135,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
 
          Bukkit.getScheduler().runTaskLater(this, () -> {
             this.motivosInicio = this.plugin.trabalho.diagnostico();
+            this.bloqueiosInicio = this.plugin.trabalho.diagnosticoRotas();
             this.inicio = System.nanoTime();
             this.medindo = true;
          }, 60L);
@@ -467,6 +469,10 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
          }
          getLogger().info("ROTINA_COMPLETA_PASS fases=" + this.fases);
       }
+      var bloqueios = new java.util.EnumMap<Trabalho.BloqueioRota, Long>(Trabalho.BloqueioRota.class);
+      this.plugin.trabalho.diagnosticoRotas().forEach((motivo, total) ->
+         bloqueios.put(motivo, total - this.bloqueiosInicio.getOrDefault(motivo, 0L)));
+      getLogger().info("CORE_ROTAS abandonos=" + bloqueios);
       var novosMotivos = new java.util.EnumMap<Trabalho.Motivo, Long>(Trabalho.Motivo.class);
       this.plugin.trabalho.diagnostico().forEach((motivo, total) -> novosMotivos.put(motivo, total - this.motivosInicio.getOrDefault(motivo, 0L)));
       getLogger().info(String.format(Locale.ROOT,

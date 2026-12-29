@@ -24,7 +24,7 @@ O [PR #37](https://github.com/ZogaP/Reinos/pull/37) continua o #12 e usa a cobra
 
 O lenhador terrestre vinculado recebe tarefas de corte na área sem apagar a profissão persistida. O trabalho usa a ferramenta visual do sistema, as reservas de alvos, a proteção de troncos marcados e a fila de rotas. A carga acompanha o NPC até um depósito acessível com espaço. O rateio e o diário do estoque continuam responsáveis pela entrega. Um baú cheio ou inacessível pode parar a entrega. A produção no painel é a soma de madeira do reino no ciclo. Tritões mantêm sua rotina aquática. Sede, residência e construtor ainda não ganham rotinas novas por vínculo.
 
-A melhoria verifica madeira física acessível e saldo pendente, grava a hut e só então cobra. A troca de arquivo, o saldo e os itens no mundo ainda não compõem uma transação única contra quedas de energia. No Windows o JDK não abre o diretório para sincronização. A gravação preserva o force do arquivo e a troca atômica. No Linux também sincroniza o diretório.
+O painel do atril mostra o ganho atual e o do próximo nível. Se o próximo nível não muda nada, a melhoria é recusada antes de qualquer cobrança. A melhoria verifica madeira física acessível e saldo pendente, grava a hut e só então cobra. A troca de arquivo, o saldo e os itens no mundo ainda não compõem uma transação única contra quedas de energia. No Windows o JDK não abre o diretório para sincronização. A gravação preserva o force do arquivo e a troca atômica. No Linux também sincroniza o diretório.
 
 ## Reproduzir
 

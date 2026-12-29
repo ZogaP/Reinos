@@ -1,5 +1,43 @@
 # Handoff de Miguel
 
+## R0.9 · Homologação integrada — 29/12/2026, 15:18 BRT
+
+Miguel · [Issue #45](https://github.com/ZogaP/Reinos/issues/45) · [PR #89](https://github.com/ZogaP/Reinos/pull/89) · [PR #90](https://github.com/ZogaP/Reinos/pull/90), em rascunho.
+
+- A branch local `teste/miguel-r09-integrado` combina `14b544f7eabcfecab3a87c59c0a4c3f4d3ca6afd` com `199f63c31c758b0a4761473b73fb9e163205e791` sem conflitos. Merge de ensaio `5a1fb65eb3e94ac158720563f96d82bde80ee843`. Sondas no checkpoint local `1775ded3281c8664d6f0c97f23dfe8c756330fcd` e abertura antecipada em `0e00c19b990df2e02bf5f7e92ba74ad7ff994f3c` com `JAVA_TOOL_OPTIONS=-Dreinos.teste.abertura=480`. Arquivos de produção do plugin permaneceram iguais ao merge de ensaio.
+- Paper 26.3-273 e Java 25 em mundos criados localmente. JAR testado com SHA-256 `0701247710f45e1c01e33788e7654318580f66381cd079df20f4d09724f72d61`. JUnit integrado 192/192 usando o JAR empacotado no classpath. A primeira chamada ao `testar.py` relatou 11 falhas porque seu classpath aponta para `target/classes` e deixa de fora os recursos de `LinhaPainel` e `PainelPoderes`. [CI final do código do #90 antes da integração](https://github.com/ZogaP/Reinos/actions/runs/52580863035).
+- Na cúpula, um agricultor vinculado ao posto colheu e replantou quatro cultivos. Após o primeiro reinício carregava a mesma colheita. As quatro entregas chegaram fisicamente ao baú a 1,00–1,69 bloco, com quatro unidades no baú e três na reserva. A rodada coletiva consumiu três da reserva e uma do baú. O segundo reinício preservou as três restantes, UUIDs, recibos e horário. O minério também chegou pelo percurso alternativo após três aproximações rejeitadas. O relógio econômico foi ajustado no ensaio para disparar a refeição na mesma sessão.
+- O ensaio de queda partiu de 12 pães no barril. O serviço debitou três em memória. Um processo externo aplicou SIGKILL após o marco de gravação selecionado. O saldo esperado após recuperação é 9.
+
+| Gravação concluída antes da queda | Ao carregar | Após rodar o consumo | Resultado |
+|---|---:|---:|---|
+| Nenhuma | 12 | 9 | Rodada reaplicada uma vez |
+| Só inventário físico | 9 | 6 | Débito duplicado |
+| Só relógio em `dados.yml` | 12 | 12 | Débito perdido |
+| Ambas | 9 | 9 | Rodada reconhecida |
+
+### Matriz e rotas
+
+2.400 tiques por composição. A rotina percorreu trabalho, pausa, lazer e casa com relógio acelerado. Baú cheio, agricultura, corte e pedreira. A parede ganhou passagens no tique 1.200. Os controles começam sem parede. As contagens antes/depois referem-se à metade de cada execução e incluem eventual espera final do executor no segundo intervalo. Mundos idênticos na configuração, sorteio de alvos e UUIDs próprios por execução. Os conjuntos rodaram em afinidades de CPU distintas. A memória é o pico do heap JVM.
+
+| Cenário | TPS | MSPT médio | p95 (ms) | Heap pico (MiB) | Eventos de rota | SEM_MOVIMENTO antes/depois | SEM_APROXIMACAO | Comida / madeira / ferro |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| matriz-10 | 19,98 | 3,27 | 8,14 | 580,53 | 350 | 1 / 0 | 0 | 5 / 3 / 2 |
+| matriz-25 | 19,97 | 4,46 | 11,01 | 593,24 | 1160 | 21 / 0 | 0 | 3 / 18 / 4 |
+| matriz-50 | 19,95 | 5,60 | 12,14 | 563,29 | 2430 | 32 / 0 | 0 | 8 / 21 / 9 |
+| controle-25 | 19,99 | 3,99 | 8,69 | 573,49 | 889 | 4 / 0 | 0 | 14 / 12 / 4 |
+| controle-50 | 19,97 | 5,48 | 10,74 | 592,25 | 1907 | 2 / 0 | 0 | 30 / 21 / 9 |
+
+A conservação de comida, madeira e ferro fechou nos cinco cenários, incluindo carga em trânsito. Todos os abandonos foram `SEM_MOVIMENTO`, com zero `SEM_APROXIMACAO`. O #89 registra o caso após a tentativa terrestre de recuperação. `EXPEDIENTE` é uma saída separada. No cenário principal, o tique 1.200 já representa 18h no jogo, após a maior parte do expediente. Os zero abandonos da segunda metade, portanto, não isolam a contribuição das passagens.
+
+Com 25 e 50 cidadãos, a parede elevou os totais de 4 para 21 e de 2 para 32 em relação aos controles. Em um sexto ensaio, com 50 cidadãos e abertura às 10h48 simuladas (tique 480), houve 6 abandonos antes e 18 depois, 19,97 TPS, MSPT médio 6,05 ms, p95 12,90 ms e heap de pico 616,83 MiB. O saldo fechou em 16 de comida, 21 de madeira e 5 de ferro. A rota alternativa do minerador demonstra uma obstrução recuperável. As ocorrências com passagens abertas e nos controles indicam travamentos residuais após replanejamento e pedem correlação por cidadão, alvo, caminho efetivo e fila de rotas. A métrica agregada não prova que uma ocorrência individual seja permanente nem distingue congestionamento de geometria.
+
+### Próximo passo
+
+Manter o #90 em rascunho até o débito físico e o avanço do consumo recuperarem juntos. Usar um registro persistente da rodada vinculado ao recibo da baixa física e testar as quatro janelas novamente, incluindo anexos, estoque virtual parcial e concorrência com movimentos manuais. A gravação de mundo é independente da gravação em `dados.yml`. Inverter a ordem só troca qual cenário falha.
+
+Reprodução local no checkpoint das sondas. Preparar Paper 26.3-273 e Java 25, compilar com `compilar.py`, executar `rodar-entregas-r04.sh PAPER.jar REINOS.jar PASTA_NOVA cadeia-r09`, `python testes/paper/rodar-queda-r09.py RUNTIME_PAPER` e `rodar-carga-core.sh` com `PAPER_TEST_AMOSTRAS=2400`, `PAPER_TEST_MISTO=true`, `PAPER_TEST_ROTINA_COMPLETA=true` e `PAPER_TEST_PEDREIRA_SEGURA=true`. Logs locais em `/tmp/r09h`. Nenhuma intervenção em produção. Cozinheiros, distribuição e transporte seguem para depois da correção e da nova homologação.
+
 ## R0.9 · Alimentação coletiva — 29/12/2026, 12:58 BRT
 
 - **Miguel** · `feat/miguel-r09-economia` → `main` · base `ed2393db7912fabe8c63ba852554ba226dca525b` · código `df6db89bede30da1d4006489d13ad7667f9986ac`. Coordenação na [Issue #45](https://github.com/ZogaP/Reinos/issues/45#issuecomment-8191287585).

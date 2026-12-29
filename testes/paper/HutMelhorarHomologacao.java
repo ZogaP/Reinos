@@ -4,6 +4,7 @@ import br.reinos.colonia.ArquivoHuts;
 import br.reinos.colonia.Hut;
 import br.reinos.colonia.RegistroHuts;
 import br.reinos.modelo.Dados;
+import br.reinos.modelo.Raca;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,6 +34,8 @@ public final class HutMelhorarHomologacao extends JavaPlugin {
    private Path arquivo;
    private Block barril;
    private String resposta;
+   private Dados.Jogador jogador;
+   private Hut.Tipo tipo = Hut.Tipo.LENHADOR;
 
    private interface Caso {
       void rodar() throws Exception;
@@ -97,10 +100,33 @@ public final class HutMelhorarHomologacao extends JavaPlugin {
             this.conferir(1, 40, 20);
             exigir(this.resposta.startsWith("Operação recusada"), "não avisou a recusa: " + this.resposta);
          });
+         for (Hut.Tipo tipo : new Hut.Tipo[]{Hut.Tipo.SEDE, Hut.Tipo.RESIDENCIA}) {
+            this.caso("sem-ganho-" + tipo.name().toLowerCase(java.util.Locale.ROOT), () -> this.semGanho(tipo, Raca.HUMANO));
+         }
+         this.caso("sem-ganho-lenhador-tritao", () -> this.semGanho(Hut.Tipo.LENHADOR, Raca.TRITAO));
+         for (Hut.Tipo tipo : new Hut.Tipo[]{Hut.Tipo.ARMAZEM, Hut.Tipo.CONSTRUTOR}) {
+            this.caso("com-ganho-tritao-" + tipo.name().toLowerCase(java.util.Locale.ROOT), () -> {
+               this.jogador.raca = Raca.TRITAO;
+               this.tipo = tipo;
+               this.preparar(3, true, 0, new ItemStack(Material.OAK_LOG, 40));
+               this.melhorar();
+               this.conferir(2, 24, 0);
+            });
+         }
       } catch (Throwable erro) {
          getLogger().log(java.util.logging.Level.SEVERE, "HUT_MELHORAR FAIL preparo", erro);
       }
       Bukkit.shutdown();
+   }
+
+   /** Nada é cobrado, nem do baú nem do saldo, e a recusa diz o motivo. */
+   private void semGanho(Hut.Tipo tipo, Raca raca) throws Exception {
+      this.jogador.raca = raca;
+      this.tipo = tipo;
+      this.preparar(3, true, 20, new ItemStack(Material.OAK_LOG, 40));
+      this.melhorar();
+      this.conferir(1, 40, 20);
+      exigir(this.resposta.startsWith("Operação recusada") && this.resposta.contains("sem efeito"), "motivo da recusa: " + this.resposta);
    }
 
    private void caso(String nome, Caso caso) {
@@ -127,9 +153,9 @@ public final class HutMelhorarHomologacao extends JavaPlugin {
       this.reino.dono = this.dono;
       this.reino.fundadoEm = 123;
       this.plugin.armazem.reinos.put(REINO, this.reino);
-      Dados.Jogador jogador = new Dados.Jogador(this.dono, "Sonda");
-      jogador.reino = REINO;
-      this.plugin.armazem.jogadores.put(this.dono, jogador);
+      this.jogador = new Dados.Jogador(this.dono, "Sonda");
+      this.jogador.reino = REINO;
+      this.plugin.armazem.jogadores.put(this.dono, this.jogador);
       var campo = this.plugin.huts.getClass().getDeclaredField("registro");
       campo.setAccessible(true);
       this.registro = (RegistroHuts)campo.get(this.plugin.huts);
@@ -143,7 +169,8 @@ public final class HutMelhorarHomologacao extends JavaPlugin {
       Inventory inventario = this.inventario();
       inventario.clear();
       inventario.addItem(noBau);
-      this.registro.registrar(new Hut(HUT, REINO, this.reino.mundo, Hut.Tipo.LENHADOR, X, Y, Z, 1,
+      this.registro.apagar(HUT);
+      this.registro.registrar(new Hut(HUT, REINO, this.reino.mundo, this.tipo, X, Y, Z, 1,
          Area.entre(X, Y, Z, X + 6, Y + 1, Z + 2), List.of(), List.of()));
       ArquivoHuts.salvar(this.arquivo, this.registro);
       this.resposta = null;

@@ -406,7 +406,8 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             }
 
             int qtd = this.p.vida.reunirNoCentro(r);
-            info(pl, "✔ Todos os trabalhadores e guardas de " + r.nome + " foram desespawnados e respawnados no centro da vila (" + qtd + " moradores)!");
+            info(pl, "Reunião de " + r.nome + " — moradores reunidos: " + qtd
+               + (qtd == 0 ? ". Verifique se há moradores carregados e espaço livre no centro." : "."));
             break;
          case "diplomacia":
          case "guerra":
@@ -1147,7 +1148,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          default:
             info(
                pl,
-               "/reino fundar|info|hut|moradia|requisitos|obra|acelerar|trabalho|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda|mapa|roca"
+               "/reino fundar · info · reunir · hut · moradia · requisitos · obra · acelerar · trabalho · molde · ajudantes · cidadaos · recolher · depositar · retirar · tesouro · vender · comprar · evoluir · convidar · entrar · sair · lista · traidor · festa · impostos · investigar · espiao · rumores · pedreira · borda · mapa · roca"
             );
       }
    }

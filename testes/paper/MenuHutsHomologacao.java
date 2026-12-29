@@ -120,7 +120,13 @@ public final class MenuHutsHomologacao extends JavaPlugin {
             exigir(plugin.estoqueBau.totalDisponivel(reino, "madeira") == 16, "baú principal contado duas vezes");
         });
         apagarERefazer();
-        clicar(16);
+        passos.add(() -> {
+            exigir(dica(16).contains("Agora: Só baús dentro da área") && dica(16).contains("Nível 2: Até 1 baú em anexo"), "ganho no painel: " + dica(16));
+            clique(16);
+        });
+        passos.add(() -> {
+            exigir(dica(11).contains("Agora: Só baús dentro da área") && dica(11).contains("Nível 2: Até 1 baú em anexo"), "ganho na confirmação: " + dica(11));
+        });
         passos.add(() -> {
             reino.dono = UUID.randomUUID();
             clique(11);
@@ -133,8 +139,12 @@ public final class MenuHutsHomologacao extends JavaPlugin {
         });
         passos.add(() -> {
             exigir(armazem().nivel() == 2 && !bau().contains(Material.OAK_LOG), "pagamento");
-            interagir(bloco(12, 0, 6));
+            bau().addItem(new ItemStack(Material.OAK_LOG, 16));
+            bloco(4, 0, 20).setType(Material.LECTERN);
+            interagir(bloco(4, 0, 20));
         });
+        semGanho();
+        passos.add(() -> interagir(bloco(12, 0, 6)));
         clicar(13, 15);
         passos.add(() -> {
             interagir(bloco(10, -1, 5));
@@ -208,6 +218,33 @@ public final class MenuHutsHomologacao extends JavaPlugin {
             exigir(!armazem().id().equals(apagada) && plugin.estoqueBau.resumo(reino, armazem()).slots() == 54, "novo armazém no mesmo lugar");
             exigir(plugin.estoqueBau.totalDisponivel(reino, "madeira") == 16, "madeira depois de refazer");
         });
+    }
+
+    /** Sede não ganha nada ao subir: o botão explica e não leva ao pagamento. */
+    private void semGanho() {
+        clicar(11, 11);
+        passos.add(() -> {
+            exigir(dica(16).contains("Melhoria ainda sem efeito nesta construção"), "sem ganho: " + dica(16));
+            clique(16);
+        });
+        passos.add(() -> {
+            exigir(dica(16).contains("Melhoria ainda sem efeito nesta construção") && bau().contains(Material.OAK_LOG, 16),
+                "melhoria sem ganho abriu ou cobrou");
+            clique(25);
+        });
+        clicar(11);
+        passos.add(() -> {
+            exigir(aviso.contains("Construção apagada"), "apagar a sede: " + aviso);
+            bau().clear();
+            getLogger().info("MENU_HUTS PASS ganho visivel e melhoria sem efeito bloqueada");
+        });
+    }
+
+    private String dica(int slot) {
+        exigir(tela != null && tela.getItem(slot) != null, "botão " + slot);
+        var linhas = tela.getItem(slot).lore();
+        return linhas == null ? "" : String.join(" | ", linhas.stream()
+            .map(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()::serialize).toList());
     }
 
     private void observar() {

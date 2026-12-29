@@ -45,6 +45,7 @@ public final class MarcadoresHutsHomologacao extends JavaPlugin {
                     case LENHADOR -> new Material[]{Material.WOODEN_AXE, null, null, p, null, null, s};
                     case ARMAZEM -> new Material[]{p, o, p, o, Material.CHEST, o, p, o, p};
                     case CONSTRUTOR -> new Material[]{s, p, null, o, b};
+                    case AGRICULTOR -> new Material[]{p, Material.WHEAT_SEEDS, o, null, s};
                 };
                 ItemStack[] grade = new ItemStack[9];
                 for (int i = 0; i < montagem.length; i++) {

@@ -69,6 +69,7 @@ public final class ChefesMundiais implements Listener, CommandExecutor, TabCompl
    private final ReinosPlugin p;
    public final NamespacedKey kChefe;
    public final NamespacedKey kTrofeu;
+   private final NamespacedKey kContribuicoes;
    private final File arqTrofeus;
    private final Map<UUID, ChefesMundiais.ChefeAtivo> ativos = new HashMap<>();
    public final Map<String, ChefesMundiais.TrofeuColocado> trofeus = new LinkedHashMap<>();
@@ -79,6 +80,7 @@ public final class ChefesMundiais implements Listener, CommandExecutor, TabCompl
       this.p = p;
       this.kChefe = new NamespacedKey(p, "chefe_mundial");
       this.kTrofeu = new NamespacedKey(p, "trofeu_chefe");
+      this.kContribuicoes = new NamespacedKey(p, "chefe_contribuicoes");
       this.arqTrofeus = new File(p.getDataFolder(), "trofeus.yml");
    }
 
@@ -304,23 +306,51 @@ public final class ChefesMundiais implements Listener, CommandExecutor, TabCompl
       ignoreCancelled = true
    )
    public void danoNoChefe(EntityDamageByEntityEvent e) {
-      ChefesMundiais.ChefeAtivo ca = this.ativos.get(e.getEntity().getUniqueId());
+      ChefesMundiais.ChefeAtivo ca = e.getEntity() instanceof LivingEntity vitima ? this.chefePersistido(vitima) : null;
       if (ca != null) {
          Player atk = e.getDamager() instanceof Player plx
             ? plx
             : (e.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Player pl ? pl : null);
-         if (atk != null) {
+         if (atk != null && e.getFinalDamage() > 0) {
             ca.danoPorJogador.merge(atk.getUniqueId(), e.getFinalDamage(), Double::sum);
+            e.getEntity().getPersistentDataContainer().set(this.kContribuicoes, PersistentDataType.STRING,
+               String.join("\n", ca.danoPorJogador.entrySet().stream()
+                  .map(d -> d.getKey() + ":" + d.getValue()).toList()));
          }
       }
    }
 
-   @EventHandler(
-      priority = EventPriority.HIGH
-   )
+   // O mapa de chefes ativos é temporário. A identidade persistente sobrevive ao descarregamento.
+   private ChefeAtivo chefePersistido(LivingEntity entidade) {
+      UUID id = entidade.getUniqueId();
+      ChefeAtivo ativo = this.ativos.get(id);
+      if (ativo != null) return ativo;
+      TipoChefe tipo = TipoChefe.porChave(entidade.getPersistentDataContainer().get(this.kChefe, PersistentDataType.STRING));
+      if (tipo == null) return null;
+      BossBar barra = BossBar.bossBar(Component.text(tipo.nome), 1.0F, tipo.corBarra, Overlay.NOTCHED_10);
+      ChefeAtivo recuperado = new ChefeAtivo(id, tipo, barra);
+      String contribuicoes = entidade.getPersistentDataContainer().get(this.kContribuicoes, PersistentDataType.STRING);
+      if (contribuicoes != null) {
+         for (String linha : contribuicoes.split("\n")) {
+            String[] partes = linha.split(":", 2);
+            if (partes.length != 2) continue;
+            try {
+               double dano = Double.parseDouble(partes[1]);
+               if (Double.isFinite(dano) && dano > 0) recuperado.danoPorJogador.put(UUID.fromString(partes[0]), dano);
+            } catch (IllegalArgumentException ignorado) { }
+         }
+      }
+      this.ativos.put(id, recuperado);
+      return recuperado;
+   }
+
+   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
    public void morteChefe(EntityDeathEvent e) {
-      ChefesMundiais.ChefeAtivo ca = this.ativos.remove(e.getEntity().getUniqueId());
+      ChefesMundiais.ChefeAtivo ca = this.chefePersistido(e.getEntity());
       if (ca != null) {
+         this.ativos.remove(e.getEntity().getUniqueId());
+         e.getEntity().getPersistentDataContainer().remove(this.kChefe);
+         e.getEntity().getPersistentDataContainer().remove(this.kContribuicoes);
          for (Player pl : Bukkit.getOnlinePlayers()) {
             pl.hideBossBar(ca.barra);
          }
@@ -329,6 +359,7 @@ public final class ChefesMundiais implements Listener, CommandExecutor, TabCompl
          e.setDroppedExp(250);
          Location loc = e.getEntity().getLocation();
          Player killer = e.getEntity().getKiller();
+         if (killer != null) ca.danoPorJogador.putIfAbsent(killer.getUniqueId(), 0.0);
          UUID topId = ca.danoPorJogador
             .entrySet()
             .stream()
@@ -337,7 +368,15 @@ public final class ChefesMundiais implements Listener, CommandExecutor, TabCompl
             .orElse(killer == null ? null : killer.getUniqueId());
          Player heroi = topId == null ? killer : Bukkit.getPlayer(topId);
          String nomeHeroi = heroi != null ? heroi.getName() : "Herói do Reino";
-         loc.getWorld().dropItemNaturally(loc, this.criarTrofeu(ca.tipo, nomeHeroi));
+         ItemStack trofeu = this.criarTrofeu(ca.tipo, nomeHeroi);
+         if (heroi != null && !heroi.isDead() && heroi.getWorld().equals(loc.getWorld())
+            && heroi.getLocation().distanceSquared(loc) <= 64 * 64 && heroi.getInventory().firstEmpty() >= 0) {
+            heroi.getInventory().setItem(heroi.getInventory().firstEmpty(), trofeu);
+            heroi.sendMessage(Component.text("Troféu de " + ca.tipo.nome + " entregue no inventário.", NamedTextColor.GOLD));
+         } else {
+            loc.getWorld().dropItemNaturally(loc, trofeu);
+            if (heroi != null) heroi.sendMessage("O troféu ficou no local da derrota do chefe.");
+         }
          loc.getWorld().dropItemNaturally(loc, new ItemStack(Material.DIAMOND, 10));
          loc.getWorld().dropItemNaturally(loc, new ItemStack(Material.NETHERITE_SCRAP, 2));
          if (this.p.runas != null) {

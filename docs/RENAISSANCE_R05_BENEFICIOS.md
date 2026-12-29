@@ -33,6 +33,7 @@ Depois do primeiro incremento, a residência pode ampliar a capacidade de morado
 | --- | --- |
 | `atual` | Nível e benefícios vigentes. O corte usa a redução percentual e o armazém usa o limite de anexos. |
 | `proxima` | Opcional vazio no nível 5. Quando presente, traz os benefícios seguintes, categoria e quantidade do custo, madeira disponível, nível mínimo e nível atual do reino e existência de pagamento pendente. |
+| `proxima.comGanho()` | Falso quando o próximo nível não muda nada no jogo. Hoje vale para Sede, Residência e o Lenhador de reino tritão. O menu e o comando recusam antes de cobrar. A resposta vem de `Beneficios.ganhaAoSubir`, que deve incluir cada ganho novo. |
 | `proxima.disponivel()` | Verifica condições econômicas e de nível do servidor. A ação ainda valida soberania e se o registro continua igual ao que a tela abriu. |
 | `anexosVinculados` | Vagas de anexo já ocupadas. Um baú duplo é um recipiente e ocupa uma vaga. |
 | `recipientesAcessiveis`, `vagasFisicas` e `vagasLivres` | Contagem de recipientes e slots físicos carregados e utilizáveis. |

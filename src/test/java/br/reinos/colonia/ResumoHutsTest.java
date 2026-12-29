@@ -71,6 +71,11 @@ class ResumoHutsTest {
         }
     }
 
+    @Test void melhoriaSemGanhoDizSoIsso() {
+        var m = new ProgressoHut.Melhoria(ProgressoHut.Beneficios.de(Hut.Tipo.SEDE, 2), "madeira", 16, 0, 2, 1, false, false);
+        assertEquals(List.of("Melhoria ainda sem efeito nesta construção"), ResumoHuts.faltas(m));
+    }
+
     /** Mesma medida dos outros fundos: largura do baú e última coluna visível, senão o título sai do lugar. */
     @Test void fundoNovoTemAMedidaDoBau() throws Exception {
         var im = javax.imageio.ImageIO.read(new java.io.File("arte/renaissance-a06/fundos/huts_lista.png"));

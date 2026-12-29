@@ -53,4 +53,21 @@ class FormasEfeitoTest {
         assertEquals(40, FormasEfeito.pontos(5, 56));
         assertEquals(56, FormasEfeito.pontos(40, 56));
     }
+
+    @Test
+    void estrelaTocaAsPontasESemPassarDoCirculo() {
+        List<Vector> l = FormasEfeito.estrela(1.5, 5, 6);
+        assertEquals(30, l.size());
+        assertEquals(5, l.stream().filter(v -> Math.abs(v.length() - 1.5) < 1e-9).count());
+        assertTrue(l.stream().allMatch(v -> v.length() <= 1.5 + 1e-9 && v.getY() == 0));
+    }
+
+    @Test
+    void arcoSaiDeUmPontoEChegaNoOutro() {
+        Vector de = new Vector(0, 1, 0), ate = new Vector(20, 3, -5);
+        List<Vector> l = FormasEfeito.arco(de, ate, 3, 21);
+        assertEquals(0, l.getFirst().distance(de), 1e-9);
+        assertEquals(0, l.getLast().distance(ate), 1e-9);
+        assertEquals(5.0, l.get(10).getY(), 1e-9);
+    }
 }

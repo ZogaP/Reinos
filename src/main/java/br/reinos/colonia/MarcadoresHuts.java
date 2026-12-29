@@ -53,6 +53,7 @@ public final class MarcadoresHuts implements Listener {
             case LENHADOR -> "Lenhador";
             case ARMAZEM -> "Armazém";
             case CONSTRUTOR -> "Construtor";
+            case AGRICULTOR -> "Agricultor";
         };
     }
 
@@ -63,6 +64,7 @@ public final class MarcadoresHuts implements Listener {
             case LENHADOR -> new String[]{"A", "P", "S"};
             case ARMAZEM -> new String[]{"PPP", "PCP", "PPP"};
             case CONSTRUTOR -> new String[]{"SP", "PB"};
+            case AGRICULTOR -> new String[]{"PWP", " S "};
         };
     }
 
@@ -78,6 +80,10 @@ public final class MarcadoresHuts implements Listener {
                     rec.setIngredient('S', Material.STICK);
                 }
                 case ARMAZEM -> rec.setIngredient('C', Material.CHEST);
+                case AGRICULTOR -> {
+                    rec.setIngredient('W', Material.WHEAT_SEEDS);
+                    rec.setIngredient('S', Material.STICK);
+                }
                 case CONSTRUTOR -> {
                     rec.setIngredient('S', Material.STICK);
                     rec.setIngredient('B', Material.CRAFTING_TABLE);

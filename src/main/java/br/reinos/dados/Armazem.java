@@ -4,6 +4,7 @@ import br.reinos.modelo.Classe;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
 import br.reinos.regras.EconomiaVila;
+import br.reinos.regras.ExperienciaOficio.Oficio;
 import br.reinos.regras.Moradias;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.SangueRegras;
@@ -32,6 +33,7 @@ public final class Armazem {
    private final File pasta;
    private final Logger log;
    private final Map<UUID, PremioContrato> recibosContratos = new LinkedHashMap<>();
+   private final Map<String, Integer> experienciaOficios = new LinkedHashMap<>();
    private final Map<String, Long> recibosCargas = new LinkedHashMap<>();
    private final Map<String, Integer> restosCargas = new LinkedHashMap<>();
    private TransferenciaEstoque depositoPendente;
@@ -131,6 +133,10 @@ public final class Armazem {
             throw new IllegalStateException("dados.yml inválido", erro);
          }
       }
+      this.experienciaOficios.clear();
+      ConfigurationSection oficios = y.getConfigurationSection("experienciaOficios");
+      if (oficios != null) oficios.getKeys(false).forEach(chave ->
+         this.experienciaOficios.put(chave, Math.max(0, oficios.getInt(chave))));
       this.recibosCargas.clear();
       ConfigurationSection cargas = y.getConfigurationSection("recibosCargas");
       if (cargas != null) {
@@ -450,6 +456,14 @@ public final class Armazem {
       return this.recibosCargas.getOrDefault(chaveCarga(trabalhador, categoria), -1L);
    }
 
+   private static String chaveOficio(UUID morador, Oficio oficio) {
+      return morador + "_" + oficio.name();
+   }
+
+   public synchronized int experienciaOficio(UUID morador, Oficio oficio) {
+      return oficio == null ? 0 : this.experienciaOficios.getOrDefault(chaveOficio(morador, oficio), 0);
+   }
+
    public synchronized int receberCarga(Dados.Reino reino, UUID trabalhador, String categoria, long sequencia, int quantidade)
       throws IOException {
       if (quantidade <= 0 || sequencia < 0 || this.reinos.get(reino.id) != reino) {
@@ -469,6 +483,11 @@ public final class Armazem {
       int vila = (int)(rateio / 100);
       Integer estoqueAnterior = reino.estoque.get(categoria);
       Integer reservaAnterior = reino.reservaCidadaos.get(categoria);
+      Oficio oficio = reino.npc ? null : Oficio.daCarga(categoria);
+      String chaveXp = oficio == null ? null : chaveOficio(trabalhador, oficio);
+      Integer xpAnterior = chaveXp == null ? null : this.experienciaOficios.get(chaveXp);
+      if (chaveXp != null) this.experienciaOficios.compute(chaveXp,
+         (ignorado, xp) -> xp == null ? 1 : xp == Integer.MAX_VALUE ? xp : xp + 1);
       this.recibosCargas.put(chave, sequencia);
       restaurar(this.restosCargas, chaveCota, rateio % 100 == 0 ? null : (int)(rateio % 100));
       if (vila > 0) {
@@ -486,6 +505,7 @@ public final class Armazem {
          restaurar(reino.estoque, categoria, estoqueAnterior);
          restaurar(reino.reservaCidadaos, categoria, reservaAnterior);
          restaurar(this.recibosCargas, chave, ultima < 0 ? null : ultima);
+         if (chaveXp != null) restaurar(this.experienciaOficios, chaveXp, xpAnterior);
          restaurar(this.restosCargas, chaveCota, restoAnterior == 0 ? null : restoAnterior);
          throw erro;
       }
@@ -646,6 +666,7 @@ public final class Armazem {
       y.set("ultimoPagamentoHut", this.ultimoPagamentoHut);
       y.set("ultimoMovimentoManual", this.ultimoMovimentoManual);
       this.recibosContratos.forEach((id, premio) -> premio.gravar(y.createSection("recibosContratos." + id)));
+      if (!this.experienciaOficios.isEmpty()) y.createSection("experienciaOficios", this.experienciaOficios);
       if (!this.recibosCargas.isEmpty()) {
          y.createSection("recibosCargas", this.recibosCargas);
       }

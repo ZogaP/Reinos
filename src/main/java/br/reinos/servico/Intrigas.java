@@ -25,6 +25,8 @@ public final class Intrigas {
    private long ultimoTique;
    public Reinos pr;
    public EstoqueBau estoqueBau;
+   private static final String COMIDA = "comida";
+   private static final long DIA = 86_400_000L;
    private static final String[] PISTAS = new String[]{
       "Um cidadão foi visto perto do portão de madrugada.",
       "Um imigrante recente faz perguntas demais sobre o tesouro.",
@@ -60,26 +62,18 @@ public final class Intrigas {
             r.ultimaLealdade = t;
          }
 
-         double dias = Math.min(t - r.ultimoConsumo, 172800000L) / 8.64E7;
-         int come = (int)Math.floor(Intriga.consumoComidaPorDia(r.cidadaos()) * dias);
+         long desde = Math.max(r.ultimoConsumo, t - 2 * DIA);
+         double porDia = Intriga.consumoComidaPorDia(r.cidadaos());
+         int come = (int)Math.floor(porDia * (t - desde) / DIA);
          if (come > 0) {
             if (this.pr != null) {
                this.pr.produzir(r);
             }
 
-            double daColheita = Math.min((double)come, r.producao.getOrDefault("comida", 0.0));
-            r.producao.merge("comida", -daColheita, Double::sum);
-            int resto = (int)Math.ceil(come - daColheita);
-            if (resto > 0) {
-               if (this.estoqueBau != null) {
-                  this.estoqueBau.retirar(r, "comida", resto);
-               } else {
-                  int tem = r.estoque.getOrDefault("comida", 0);
-                  r.estoque.put("comida", Math.max(0, tem - resto));
-               }
-            }
-
-            r.ultimoConsumo = t;
+            int daReserva = retirarSaldo(r.reservaCidadaos, come);
+            this.retirarComidaDaVila(r, come - daReserva);
+            // A rodada cobre o período vencido, mesmo quando falta comida.
+            r.ultimoConsumo = desde + (long)Math.ceil(come * DIA / porDia);
          }
 
          double comidaPorCidadao = this.comidaDisponivel(r) / Math.max(1, r.cidadaos());
@@ -97,8 +91,35 @@ public final class Intrigas {
    }
 
    public double comidaDisponivel(Dados.Reino r) {
-      int est = this.estoqueBau != null ? this.estoqueBau.totalDisponivel(r, "comida") : r.estoque.getOrDefault("comida", 0);
-      return est + r.producao.getOrDefault("comida", 0.0);
+      return (double)this.comidaDaVila(r) + Math.max(0, r.reservaCidadaos.getOrDefault(COMIDA, 0));
+   }
+
+   private long comidaDaVila(Dados.Reino r) {
+      int estoque = this.estoqueBau != null ? this.estoqueBau.totalRetiravel(r, COMIDA)
+         : Math.max(0, r.estoque.getOrDefault(COMIDA, 0));
+      return (long)estoque + comidaDaColheita(r);
+   }
+
+   private static int comidaDaColheita(Dados.Reino r) {
+      return Math.max(0, (int)Math.floor(r.producao.getOrDefault(COMIDA, 0.0)));
+   }
+
+   private static int retirarSaldo(Map<String, Integer> saldos, int quantidade) {
+      int retirar = Math.min(quantidade, Math.max(0, saldos.getOrDefault(COMIDA, 0)));
+      if (retirar > 0) saldos.merge(COMIDA, -retirar, Integer::sum);
+      return retirar;
+   }
+
+   private void retirarComidaDaVila(Dados.Reino r, int quantidade) {
+      if (quantidade <= 0) return;
+      int colheita = Math.min(quantidade, comidaDaColheita(r));
+      if (colheita > 0) r.producao.merge(COMIDA, -(double)colheita, Double::sum);
+      int resto = quantidade - colheita;
+      if (this.estoqueBau != null) {
+         this.estoqueBau.retirar(r, COMIDA, resto);
+      } else {
+         retirarSaldo(r.estoque, resto);
+      }
    }
 
    public int alvoLealdade(Dados.Reino r) {
@@ -116,14 +137,12 @@ public final class Intrigas {
          this.pr.produzir(r);
       }
 
-      if (this.comidaDisponivel(r) < comida) {
+      if (this.comidaDaVila(r) < comida) {
          return Reinos.R.erro("Uma festa precisa de " + comida + " de comida (estoque ou colheita).");
       } else if (r.tesouro < coroas) {
          return Reinos.R.erro("Uma festa custa " + coroas + " coroas do tesouro.");
       } else {
-         double daColheita = Math.min((double)comida, r.producao.getOrDefault("comida", 0.0));
-         r.producao.merge("comida", -daColheita, Double::sum);
-         r.estoque.merge("comida", -((int)Math.ceil(comida - daColheita)), Integer::sum);
+         this.retirarComidaDaVila(r, comida);
          r.tesouro -= coroas;
          r.festaAte = this.a.agora() + 259200000L;
          r.lealdade = Intriga.clamp(r.lealdade + 5);

@@ -1,5 +1,7 @@
 # Estado consolidado
 
+**28/12/2026.** R0.5 + A06 na `main` e publicada como `renaissance-r0.5-a06` (`ecb13d2`). Instalada no servidor em 28/12/2026, 12h54 ([registro](handoff/LANCAMENTO_A03.md)). Falta a validação com jogador. Ver [handoff](handoff/FELIPE_INTEGRACAO_R05_A06.md), [mudanças](../CHANGELOG.md) e [instalação](INSTALACAO_R05_A06.md). O texto abaixo é o registro de 23/12.
+
 Inspeção de 23/12/2026 em `main` no commit [f31c25f](https://github.com/ZogaP/Reinos/commit/f31c25fb63cf223db2973913d12b35c47bc25dea). A versão no POM é 0.5.0. O README e as notas de integração ainda carregavam referências antigas à 0.4.1.
 
 ## Branches e commits

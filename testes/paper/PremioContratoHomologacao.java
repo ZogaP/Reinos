@@ -34,12 +34,15 @@ public final class PremioContratoHomologacao extends JavaPlugin {
             reino.tesouro = 100;
             plugin.armazem.reinos.put(REINO, reino);
             plugin.armazem.salvar();
-            exigir(plugin.contratos.pontosReino.get(REINO) == 3, "placar legado ausente");
+            exigir(plugin.contratos.contratoAtual == TipoContrato.COLHEITA && plugin.contratos.pontosReino.isEmpty(), "caçada legada não foi cancelada");
+            plugin.contratos.pontosReino.put(REINO, 3);
+            plugin.contratos.salvar();
+            exigir(yaml(contratos).getInt("pontos." + REINO) == 3, "placar de colheita não persistiu");
 
             Path salvo = bloquear(contratos);
             plugin.contratos.encerrarEGirarContrato();
             restaurar(contratos, salvo);
-            exigir(plugin.contratos.contratoAtual == TipoContrato.CACADA && plugin.contratos.pontosReino.get(REINO) == 3
+            exigir(plugin.contratos.contratoAtual == TipoContrato.COLHEITA && plugin.contratos.pontosReino.get(REINO) == 3
                && reino.tesouro == 100 && !yaml(contratos).contains("premioPendente"), "fechamento falho mudou o contrato");
 
             salvo = bloquear(dados);
@@ -49,7 +52,7 @@ public final class PremioContratoHomologacao extends JavaPlugin {
                "crédito falho persiste");
             var pendencia = yaml(contratos).getConfigurationSection("premioPendente");
             PremioContrato premio = PremioContrato.ler(UUID.fromString(pendencia.getString("id")), pendencia);
-            exigir(plugin.contratos.contratoAtual == TipoContrato.COLHEITA && premio.coroas() == 1500,
+            exigir(plugin.contratos.contratoAtual == TipoContrato.DUELOS && premio.coroas() == 1500,
                "intent da rotação não foi persistido");
 
             reino.tesouro += 40;
@@ -75,7 +78,7 @@ public final class PremioContratoHomologacao extends JavaPlugin {
             && yaml(dados).getDouble("reinos." + REINO + ".tesouro") == esperado
             && yaml(dados).getConfigurationSection("recibosContratos").getKeys(false).equals(java.util.Set.of(id)),
             "saldo ou recibos incorretos após reinício");
-         exigir(plugin.contratos.contratoAtual == TipoContrato.COLHEITA && plugin.contratos.pontosReino.isEmpty()
+         exigir(plugin.contratos.contratoAtual == TipoContrato.DUELOS && plugin.contratos.pontosReino.isEmpty()
             && REINO.equals(plugin.contratos.reinoCampeaoId) && !yaml(contratos).contains("premioPendente"),
             "recuperação não confirmou o contrato");
          getLogger().info("HUNTS_PAGAMENTO PASS saldo=" + esperado + " recibos=1 pendentes=0 id=" + id);

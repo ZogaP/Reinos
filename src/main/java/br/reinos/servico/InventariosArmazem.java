@@ -90,8 +90,13 @@ final class InventariosArmazem {
          throw new IllegalArgumentException("Selecione um baú do armazém e uma categoria válida");
       }
       List<Block> blocos = partes(b);
-      if (blocos.isEmpty() || blocos.stream().anyMatch(parte -> !this.permitido(r, parte) || !naArea(hut, parte))) {
-         throw new IllegalArgumentException("Todo o depósito precisa estar na área autorizada do armazém");
+      if (blocos.isEmpty() || blocos.stream().anyMatch(parte -> !this.permitido(r, parte))) {
+         throw new IllegalArgumentException("Todo o depósito precisa estar no território autorizado");
+      }
+      if (!blocos.stream().allMatch(parte -> naArea(hut, parte))
+         && blocos.stream().filter(parte -> !naArea(hut, parte)).noneMatch(parte ->
+            hut.area().adjacenteHorizontal(parte.getX(), parte.getY(), parte.getZ()))) {
+         throw new IllegalArgumentException("O anexo precisa tocar horizontalmente a área do armazém");
       }
       return blocos;
    }
@@ -117,12 +122,16 @@ final class InventariosArmazem {
 
    /** Tira a marca da hut apagada. O baú principal volta à marca do reino, senão um baú duplo contaria só uma metade. */
    void liberar(Dados.Reino reino, Hut hut, Block principal) {
+      this.liberar(reino, hut, principal, hut.inventarios());
+   }
+
+   void liberar(Dados.Reino reino, Hut hut, Block principal, List<String> partes) {
       World mundo = Bukkit.getWorld(hut.mundo());
       if (mundo == null) {
          return;
       }
       boolean eraPrincipal = false;
-      for (String coordenada : hut.inventarios()) {
+      for (String coordenada : partes) {
          Block b = localizar(mundo, coordenada, ":", true);
          if (b == null || !(b.getState() instanceof Container recipiente)
             || !hut.id().equals(recipiente.getPersistentDataContainer().get(this.vinculo, PersistentDataType.STRING))) {
@@ -185,7 +194,9 @@ final class InventariosArmazem {
                }
                String cat = estado.getPersistentDataContainer().getOrDefault(this.categoria, PersistentDataType.STRING, "");
                List<Block> blocos = partes(b);
-               if (!blocos.isEmpty() && blocos.stream().allMatch(parte -> this.permitido(r, parte) && naArea(hut, parte)
+               List<String> chaves = blocos.stream().map(InventariosArmazem::coordenadas).toList();
+               boolean naAreaOuAnexo = blocos.stream().allMatch(parte -> naArea(hut, parte)) || hut.anexos().contains(chaves);
+               if (!blocos.isEmpty() && naAreaOuAnexo && blocos.stream().allMatch(parte -> this.permitido(r, parte)
                   && parte.getState() instanceof Container outro && acessivel(outro) && this.registrado(hut, parte, outro)
                   && cat.equals(outro.getPersistentDataContainer().getOrDefault(this.categoria, PersistentDataType.STRING, "")))) {
                   encontrados.putIfAbsent(blocos.getFirst(), new Deposito(blocos.getFirst(), estado.getInventory(), cat, blocos));

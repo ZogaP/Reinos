@@ -1,5 +1,7 @@
 # Integridade dos pagamentos semanais
 
+> **Nota de 28/12/2026, Issue #49:** documento histórico. A Caçada Imperial foi retirada da proposta Renaissance; não implementar Hunts. As regras de pagamentos já constituídos e os contratos restantes são preservados. As sondas antigas foram adaptadas para verificar a retirada e a integridade de pagamentos de colheita.
+
 O fechamento da Caçada Imperial e dos demais contratos semanais usa o mesmo fluxo de pagamento. A base é o PR [#16](https://github.com/ZogaP/Reinos/pull/16), commit `704afb543e6f4041439bd39fe6b414aab38480ed`. Felipe aprovou a alteração pontual em `Armazem.java` para persistir saldo e recibo.
 
 ## Estados persistidos

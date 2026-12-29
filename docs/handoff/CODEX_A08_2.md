@@ -19,3 +19,11 @@ Escopo autorizado em 29/12/2026 (BRT). Claude permanece na GammaIA.
 - Homologação em Paper: build fixada 26.3-273, sondas existentes, dia natural e atualização/rollback A08.1 → candidata → A08.1. Artefato candidata com hashes e packs conferidos byte a byte pelo script de montagem.
 - Validação nesta estação: diff --check e sintaxe shell. Java 21 apenas runtime, sem javac/Maven; CI remoto é necessário.
 - Não afirmar aprovação até consultar a conclusão do SHA publicado. Testar mundo real clonado e cliente antes de instalar. Não executar deploy, merge na main, remover branches ou lançar release pública.
+
+## Complemento de estabilização (29/12/2026)
+- Base de trabalho: 472aa84fb262afcfc7f4035807b3e3a20a3f9804, PR #88.
+- Monitor de lançamento e UUIDs conhecidos: antecipa retorno racial próximo do limite inferior do mundo, mesmo antes de 200 tiques. Se inventário cheio/dono indisponível, tenta manter o projétil original em suspensão; nunca fabrica item extra. A descoberta de entidades carregadas continua periódica e não força chunks.
+- Novas sondas: fallback sem Lealdade com inventário cheio/liberação; retenção perto do vazio e retorno após liberar espaço. A sonda artificial não equivale a lançamento real no End, nem comprova persistência após SIGKILL.
+- Reunião tritã invalida planejamento volátil de trabalho e rotina, preservando carga/recibo PDC, leitos e UUID. Vistorias respeitam entregas pendentes de todas as categorias. Sonda confirma que a carga permanece após reunião e avanço de obra.
+- Queda abrupta antes de salvar a transferência entre entidade e inventário permanece risco: não há transação durável entre os dois arquivos do mundo. Não compensar por criação automática sem prova da extinção do original. Investigar em cópia de teste antes de ampliar.
+- Não foram encontrados arquivos de backup do mundo oficial nesta estação. A homologação em Aquário real continua bloqueada pela disponibilidade de uma cópia autorizada, fora do Git.

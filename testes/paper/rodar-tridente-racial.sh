@@ -52,3 +52,5 @@ rg -q 'TRIDENTE_PASS retorno real: reinício limpo' reinicio.log
 rg -q 'TRIDENTE_PASS resgate sem duplicação, reunião e troféu' reinicio.log
 rg -q 'TRIDENTE_PASS troféu direto de contribuição persistida' reinicio.log
 rg -q 'TRIDENTE_PASS obra tritã física com estoque intacto' reinicio.log
+rg -q 'TRIDENTE_PASS retorno real: fallback periódico sem Lealdade' reinicio.log
+rg -q 'TRIDENTE_PASS retorno real: proteção emergencial do vazio' reinicio.log

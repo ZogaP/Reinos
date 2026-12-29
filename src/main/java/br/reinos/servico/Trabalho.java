@@ -1621,6 +1621,10 @@ public final class Trabalho implements Listener {
       return mob.getPersistentDataContainer().getOrDefault(this.kCargaColheita, PersistentDataType.INTEGER, 0) > 0;
    }
 
+   boolean temCargaPendente(Mob mob) {
+      return this.cargaAtual(mob) != null;
+   }
+
    private Carga cargaAtual(Mob mob) {
       PersistentDataContainer dados = mob.getPersistentDataContainer();
       if (dados.getOrDefault(this.kCargaMadeira, PersistentDataType.INTEGER, 0) > 0) {
@@ -1935,6 +1939,14 @@ public final class Trabalho implements Listener {
 
    public void esquecer(UUID u) {
       this.liberar(u, Motivo.INDISPONIVEL);
+   }
+
+   // Mudança manual de posição invalida apenas o planejamento, não a carga ou o recibo no PDC.
+   void replanejarAposReuniao(UUID id) {
+      this.liberar(id, Motivo.RECONFIGURADA);
+      this.proximaBusca.remove(id);
+      this.rotasEntrega.remove(id);
+      this.retomarEntrega.remove(id);
    }
 
    public boolean ocupado(UUID u) {

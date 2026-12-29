@@ -13,7 +13,7 @@ case "$cenario" in
   veinminer) classe=VeinMinerHomologacao; yml=veinminer; espera=VEIN_PASS; total=6 ;;
   corpos) classe=CorposCicloHomologacao; yml=corpos-ciclo; espera='CORPOS_CICLO PASS'; total=1 ;;
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
-  menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=3; proibido="$proibido|MENU_HUTS FAIL" ;;
+  menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
   obras-hut) classe=ObrasHutHomologacao; yml=obras-hut; partidas=3; espera='OBRAS_HUT PASS'; total=3; proibido="$proibido|OBRAS_HUT FAIL" ;;
   *) echo "Cenário desconhecido: $cenario"; exit 2 ;;
 esac

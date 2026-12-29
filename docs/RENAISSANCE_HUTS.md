@@ -27,6 +27,7 @@ O atril e o piso são fornecidos pelo jogador. As plantas são estruturas aberta
 4. A marcação inclui o piso inferior até 15 blocos acima do piso mais alto. Inclua o atril. A área máxima é 64 × 32 × 64. Confira e confirme para gravar.
 5. Abra **Equipe** para atribuir ou dispensar um morador pelo nome. No armazém, abra **Vincular baú**, selecione uma categoria ou qualquer material e clique no recipiente. Repita para cada baú ou barril. As duas metades de um baú duplo precisam estar autorizadas dentro da área. Marcar uma sala não abre os baús pessoais ao reino.
 6. Os membros podem consultar os painéis e abrir as Crônicas. O soberano pode pagar 16, 32, 48 e 64 madeiras para alcançar os níveis 2 a 5, respeitando o nível do reino. Ainda não há bônus de produção por nível.
+7. Errou a área? O soberano usa **Apagar construção** no painel, ou `/reino hut apagar <id>`. O registro, a equipe e os vínculos dos baús são desfeitos. Atril, blocos e itens ficam no lugar. O nível e a madeira paga não voltam. Se o atril foi quebrado, abra a construção pela lista **Construções do reino**. Um baú que também é o principal continua sendo o principal, com as duas metades.
 
 ## Compatibilidade
 

@@ -124,6 +124,9 @@ public final class ObrasHutHomologacao extends JavaPlugin {
             clicar(22, 0);
         } else if (oficina() != null) {
             conferirFinal();
+            interagir(atril());
+            exigir(tela.getItem(25).getType() == Material.RED_DYE && tela.getItem(29) == null,
+                "painel da oficina pronta com remoção do registro e sem obra pendente");
             passar("oficina, cidadão e saldo persistiram");
             return;
         } else {

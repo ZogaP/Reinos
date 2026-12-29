@@ -32,6 +32,7 @@ public final class MenuHutsHomologacao extends JavaPlugin {
     private final Queue<Runnable> passos = new ArrayDeque<>();
     private int tempo, carga, espera, particulas;
     private boolean machado, replantou, voltou;
+    private String aviso = "", apagada;
 
     @Override public void onEnable() {
         Bukkit.getScheduler().runTaskLater(this, () -> executar(this::iniciar), 20);
@@ -118,6 +119,7 @@ public final class MenuHutsHomologacao extends JavaPlugin {
             exigir(plugin.estoqueBau.resumo(reino, armazem()).slots() == 54, "baú duplo");
             exigir(plugin.estoqueBau.totalDisponivel(reino, "madeira") == 16, "baú principal contado duas vezes");
         });
+        apagarERefazer();
         clicar(16);
         passos.add(() -> {
             reino.dono = UUID.randomUUID();
@@ -157,6 +159,55 @@ public final class MenuHutsHomologacao extends JavaPlugin {
             if (!passos.isEmpty()) passos.remove().run();
             else observar();
         }), 2, 3);
+    }
+
+    /** O baú duplo do armazém também é o principal. Cada metade guarda 8 madeiras para provar que as duas continuam valendo. */
+    private void apagarERefazer() {
+        passos.add(() -> {
+            bau().clear();
+            for (int slot : new int[]{4, 40}) bau().setItem(slot, new ItemStack(Material.OAK_LOG, 8));
+            apagada = armazem().id();
+        });
+        clicar(25);
+        passos.add(() -> {
+            reino.dono = UUID.randomUUID();
+            clique(11);
+        });
+        passos.add(() -> {
+            exigir(armazem().id().equals(apagada), "apagou sem permissão");
+            reino.dono = DONO;
+            clique(11);
+            clique(11);
+        });
+        passos.add(() -> {
+            exigir(plugin.huts.armazens(reino).isEmpty() && ArquivoHuts.carregar(plugin.getDataFolder().toPath().resolve("huts.yml"))
+                .doReino(ID).isEmpty(), "construção não foi apagada");
+            exigir(bloco(4, 0, 6).getType() == Material.LECTERN && bau().contains(Material.OAK_LOG, 16), "apagar mexeu nos blocos ou itens");
+            exigir(plugin.estoqueBau.totalDisponivel(reino, "madeira") == 16, "baú principal perdeu a segunda metade");
+            interagir(bloco(4, 0, 6));
+        });
+        refazer();
+        passos.add(() -> {
+            // Outra pessoa apaga pelo comando enquanto este painel está aberto.
+            plugin.huts.comando(jogador, new String[]{"hut", "apagar", armazem().id()});
+            exigir(plugin.huts.armazens(reino).isEmpty(), "comando apagar");
+            clique(23);
+        });
+        passos.add(() -> {
+            exigir(aviso.contains("não existe mais"), "painel de construção apagada: " + aviso);
+            interagir(bloco(4, 0, 6));
+        });
+        refazer();
+        passos.add(() -> getLogger().info("MENU_HUTS PASS apagar, permissao, bau duplo liberado e novo registro"));
+    }
+
+    private void refazer() {
+        clicar(14, 24, 11, 21, 9);
+        passos.add(() -> {
+            interagir(bloco(4, 0, 9));
+            exigir(!armazem().id().equals(apagada) && plugin.estoqueBau.resumo(reino, armazem()).slots() == 54, "novo armazém no mesmo lugar");
+            exigir(plugin.estoqueBau.totalDisponivel(reino, "madeira") == 16, "madeira depois de refazer");
+        });
     }
 
     private void observar() {
@@ -201,7 +252,7 @@ public final class MenuHutsHomologacao extends JavaPlugin {
             case "openInventory" -> { tela = (Inventory)a[0]; yield vista; }
             case "closeInventory" -> { tela = null; yield null; }
             case "spawnParticle" -> { particulas++; yield null; }
-            case "sendActionBar", "sendMessage" -> null;
+            case "sendActionBar", "sendMessage" -> { aviso = String.valueOf(a[0]); yield null; }
             default -> throw new UnsupportedOperationException(m.getName());
         });
     }

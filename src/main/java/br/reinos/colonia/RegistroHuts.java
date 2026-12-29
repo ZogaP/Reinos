@@ -21,5 +21,6 @@ public final class RegistroHuts {
   if(antiga!=null&&(!antiga.reinoId().equals(hut.reinoId())||antiga.tipo()!=hut.tipo()))throw new IllegalArgumentException("Identidade ocupada");
   huts.put(hut.id(),hut);
  }
+ public void apagar(String id){huts.remove(id);}
  public boolean podeEvoluir(String id,int nivelReino,Set<String> presentes,Set<String> requisitos){Hut h=huts.get(id);return h!=null&&h.nivel()<5&&nivelReino>=h.nivel()+1&&presentes.containsAll(requisitos);}
 }

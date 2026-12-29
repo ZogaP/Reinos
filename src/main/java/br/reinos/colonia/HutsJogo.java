@@ -77,14 +77,31 @@ public final class HutsJogo {
             throw new IllegalStateException("A construção mudou. Abra o atril novamente.");
         RegistroHuts copia = registro.copia();
         copia.registrar(novo);
+        gravar(copia);
+        registro.registrar(novo);
+        return novo;
+    }
+
+    private void gravar(RegistroHuts copia) {
         try {
             ArquivoHuts.salvar(plugin.getDataFolder().toPath().resolve("huts.yml"), copia);
         } catch (IOException erro) {
             plugin.getLogger().severe("Falha ao salvar huts.yml: " + erro.getMessage());
             throw new IllegalStateException("Não foi possível salvar a construção.", erro);
         }
-        registro.registrar(novo);
-        return novo;
+    }
+
+    /** Desfaz só o registro. Blocos, itens e moradores ficam, e a área pode ser registrada de novo. */
+    void apagar(Player p, Dados.Reino r, Hut h) {
+        exigirDono(p, r);
+        if (!r.id.equals(h.reinoId()) || registro.obter(h.id()).isEmpty())
+            throw new IllegalStateException("Essa construção não existe mais.");
+        RegistroHuts copia = registro.copia();
+        copia.apagar(h.id());
+        gravar(copia);
+        Hut atual = registro.obter(h.id()).orElseThrow();
+        registro.apagar(h.id());
+        plugin.estoqueBau.liberarVinculos(r, atual);
     }
 
     Hut registrar(Player p, Dados.Reino r, Block b, Hut.Tipo tipo, Area area) {
@@ -157,7 +174,7 @@ public final class HutsJogo {
         if (r == null) { p.sendMessage("Entre em um reino primeiro."); return; }
         if (a.length < 2) {
             p.sendMessage("Clique com a mão vazia em um atril sem livro para criar uma construção.");
-            p.sendMessage("/reino hut marcar | registrar <tipo> | listar | atribuir/remover <id> <índice> | bau <id> [categoria] | melhorar <id> | cronicas");
+            p.sendMessage("/reino hut marcar | registrar <tipo> | listar | atribuir/remover <id> <índice> | bau <id> [categoria] | melhorar <id> | apagar <id> | cronicas");
             return;
         }
         String op = a[1].toLowerCase(Locale.ROOT);
@@ -194,6 +211,11 @@ public final class HutsJogo {
                 }
                 case "bau" -> vincular(p, r, h, p.getTargetBlockExact(6), a.length >= 4 ? a[3].toLowerCase(Locale.ROOT) : "");
                 case "melhorar" -> melhorar(p, r, h);
+                case "apagar" -> {
+                    apagar(p, r, h);
+                    p.sendMessage("Construção apagada. Os blocos e itens continuam no lugar.");
+                    return;
+                }
                 default -> throw new IllegalArgumentException("Operação desconhecida.");
             }
             p.sendMessage("Hut atualizada.");

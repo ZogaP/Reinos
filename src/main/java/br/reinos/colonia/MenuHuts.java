@@ -129,7 +129,7 @@ public final class MenuHuts implements Listener {
         Dados.Reino r = jogo.reino(p);
         if (r != null && p.getUniqueId().equals(r.dono)
             && plugin.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ()) == r)
-            p.sendActionBar(Component.text("Mão vazia • Registrar     Graveto • Construir", NamedTextColor.GOLD));
+            p.sendActionBar(Component.text("Clique com a mão vazia para abrir Construções", NamedTextColor.GOLD));
     }
 
     @EventHandler(ignoreCancelled = true)

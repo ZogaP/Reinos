@@ -81,8 +81,8 @@ final class MenuObras {
             if (bloco.getType().isAir()) p.sendBlockChange(bloco.getLocation(), parte.material().createBlockData());
         }
         if (erro != null) p.sendMessage(Component.text(erro, NamedTextColor.RED));
-        p.sendMessage("Prévia de " + MenuHuts.nome(projeto.tipo()) + ". Clique no atril para girar ou construir. Agache para cancelar.");
-        p.sendActionBar(Component.text("Prévia 3D • clique no atril para continuar", NamedTextColor.GOLD));
+        p.sendMessage(Component.text("Prévia 3D de " + MenuHuts.nome(projeto.tipo()), NamedTextColor.GOLD)
+            .append(Component.text(" • Clique no atril para girar ou construir. Agache para cancelar.", NamedTextColor.WHITE)));
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (previas.get(p) == projeto) limpar(p);
         }, 1200L);

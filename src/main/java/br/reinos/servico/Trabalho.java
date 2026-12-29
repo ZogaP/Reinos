@@ -100,6 +100,14 @@ public final class Trabalho implements Listener {
    private int orcamentoEntregas;
    private int passosVarredura;
 
+   private final EnumMap<BloqueioRota, Long> bloqueiosRota = new EnumMap<>(BloqueioRota.class);
+
+   public enum BloqueioRota { SEM_MOVIMENTO, SEM_APROXIMACAO }
+
+   public Map<BloqueioRota, Long> diagnosticoRotas() {
+      return Map.copyOf(this.bloqueiosRota);
+   }
+
    public enum Motivo {
       CONCLUIDA, ALVO_INVALIDO, SEM_ROTA, PRAZO, EXPEDIENTE, INDISPONIVEL, RECONFIGURADA, ENTREGA_PENDENTE
    }
@@ -358,11 +366,13 @@ public final class Trabalho implements Listener {
    }
 
    public static boolean tarefaTravada(long agora, long ultimoAvanco, long ultimoMovimento, boolean externa) {
-      if (agora - ultimoMovimento > 10000L) {
-         return true;
-      }
+      return bloqueioRota(agora, ultimoAvanco, ultimoMovimento, externa) != null;
+   }
+
+   public static BloqueioRota bloqueioRota(long agora, long ultimoAvanco, long ultimoMovimento, boolean externa) {
+      if (agora - ultimoMovimento > 10000L) return BloqueioRota.SEM_MOVIMENTO;
       long limiteDesvio = externa ? 20000L : 15000L;
-      return agora - ultimoAvanco > limiteDesvio;
+      return agora - ultimoAvanco > limiteDesvio ? BloqueioRota.SEM_APROXIMACAO : null;
    }
 
    private static boolean ehBlocoForja(Material m) {
@@ -1487,10 +1497,11 @@ public final class Trabalho implements Listener {
                t.ultimoMovimento = agoraExec;
             }
 
+            BloqueioRota bloqueio = bloqueioRota(agoraExec, rotaAquatica ? agoraExec : t.ultimoAvanco, t.ultimoMovimento, t.externa);
             if (d < t.melhorDist - 0.5) {
                t.melhorDist = d;
                t.ultimoAvanco = agoraExec;
-            } else if (tarefaTravada(agoraExec, rotaAquatica ? agoraExec : t.ultimoAvanco, t.ultimoMovimento, t.externa)) {
+            } else if (bloqueio != null) {
                if (!tritao && !t.tentouRecuperar) {
                   t.tentouRecuperar = true;
                   m.getPathfinder().stopPathfinding();
@@ -1498,6 +1509,7 @@ public final class Trabalho implements Listener {
                   t.ultimoAvanco = agoraExec;
                   t.ultimoMovimento = agoraExec - 5000L;
                } else {
+                  this.bloqueiosRota.merge(bloqueio, 1L, Long::sum);
                   this.abandonar(m, t, Motivo.SEM_ROTA);
                }
             }

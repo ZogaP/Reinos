@@ -185,6 +185,16 @@ final class TrabalhoAceleracaoTest {
     }
 
     @Test
+    void distingueParadaFisicaDeDesvioSemProgresso() {
+        long agora = 50_000L;
+        assertEquals(null, Trabalho.bloqueioRota(agora, agora - 15_000, agora - 10_000, false));
+        assertEquals(Trabalho.BloqueioRota.SEM_MOVIMENTO,
+            Trabalho.bloqueioRota(agora, agora - 21_000, agora - 10_001, false));
+        assertEquals(Trabalho.BloqueioRota.SEM_APROXIMACAO,
+            Trabalho.bloqueioRota(agora, agora - 20_001, agora - 1_000, true));
+    }
+
+    @Test
     void raioDeBuscaDeEntidadesERegraDeHortaRespeitamModoFora() {
         assertEquals(80.0, Trabalho.raioBuscaEntidades(32, 28));
         assertEquals(144.0, Trabalho.raioBuscaEntidades(64, 64));

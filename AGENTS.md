@@ -10,7 +10,7 @@ Este arquivo se aplica em todo o repositório. O [GitHub](https://github.com/Zog
 4. Trabalhe em branch própria, como `fix/miguel-navegacao-cupulas`, `feat/miguel-tritao-agricultura` ou `docs/miguel-protocolo-v1`. Use uma árvore de trabalho isolada quando preciso. Preserve alterações locais alheias e commits existentes.
 5. Abra PR para a base definida e inclua o teste executado e as pendências. Preserve o trabalho dos demais durante conflitos. Use commits descritivos e pushes de avanço normal.
 
-`main` é a linha compartilhada. `dev/felipe`, `dev/miguel`, `dev/caio`, `dev/codex` e `dev/claude` pertencem às respectivas frentes. `codex/aventura-0.5.0`, `claude/rotina-0.4.2` e `integracao/0.5.0` guardam etapas históricas. Confira a base de cada PR antes de integrar.
+`main` é a linha compartilhada. `dev/felipe`, `dev/miguel`, `dev/caio`, `dev/codex` e `dev/claude` pertencem às respectivas frentes. As etapas históricas de `codex/aventura-0.5.0`, `claude/rotina-0.4.2`, `integracao/0.5.0` e outras linhas antigas estão preservadas em `arquivo/historico-2026-12-29` (README com SHAs; pais Git reais). Não mescle o arquivo histórico na `main`; recupere os SHAs individualmente quando necessário. Confira a base de cada PR antes de integrar.
 
 ## Transferência de Felipe para Miguel
 

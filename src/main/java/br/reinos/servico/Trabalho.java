@@ -1558,6 +1558,10 @@ public final class Trabalho implements Listener {
       return mob.getPersistentDataContainer().getOrDefault(this.kCargaMadeira, PersistentDataType.INTEGER, 0) > 0;
    }
 
+   public boolean transportando(Mob mob) {
+      return this.temCargaMadeira(mob) || this.temCargaColheita(mob);
+   }
+
    boolean temCargaColheita(Mob mob) {
       return mob.getPersistentDataContainer().getOrDefault(this.kCargaColheita, PersistentDataType.INTEGER, 0) > 0;
    }

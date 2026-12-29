@@ -25,6 +25,7 @@ import org.bukkit.persistence.PersistentDataType;
 public final class MenuHuts implements Listener {
     private final ReinosPlugin plugin;
     private final HutsJogo jogo;
+    private final MenuObras obras;
     private final Map<UUID, Selecao> selecoes = new HashMap<>();
     private final Map<UUID, Previa> previas = new HashMap<>();
 
@@ -36,9 +37,10 @@ public final class MenuHuts implements Listener {
     public MenuHuts(ReinosPlugin plugin, HutsJogo jogo) {
         this.plugin = plugin;
         this.jogo = jogo;
+        this.obras = new MenuObras(plugin);
     }
 
-    private static final class Tela implements InventoryHolder {
+    static final class Tela implements InventoryHolder {
         final Player jogador;
         final Dados.Reino reino;
         final Inventory inventario;
@@ -91,12 +93,14 @@ public final class MenuHuts implements Listener {
     }
 
     @EventHandler public void sair(PlayerQuitEvent e) {
+        obras.limpar(e.getPlayer());
         previas.remove(e.getPlayer().getUniqueId());
         selecoes.remove(e.getPlayer().getUniqueId());
         jogo.sair(e.getPlayer());
     }
 
     @EventHandler public void trocarMundo(PlayerChangedWorldEvent e) {
+        obras.limpar(e.getPlayer());
         previas.remove(e.getPlayer().getUniqueId());
         selecoes.remove(e.getPlayer().getUniqueId());
         jogo.sair(e.getPlayer());
@@ -125,12 +129,13 @@ public final class MenuHuts implements Listener {
         Dados.Reino r = jogo.reino(p);
         if (r != null && p.getUniqueId().equals(r.dono)
             && plugin.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ()) == r)
-            p.sendActionBar(Component.text("Clique com a mão vazia para abrir Construções", NamedTextColor.GOLD));
+            p.sendActionBar(Component.text("Mão vazia • Registrar     Graveto • Construir", NamedTextColor.GOLD));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void cancelar(PlayerToggleSneakEvent e) {
         if (!e.isSneaking()) return;
+        if (obras.limpar(e.getPlayer())) avisar(e.getPlayer(), "Prévia encerrada.");
         UUID id = e.getPlayer().getUniqueId();
         Previa previa = previas.remove(id);
         if (selecoes.remove(id) != null || previa != null) avisar(e.getPlayer(), "Seleção cancelada.");
@@ -142,6 +147,12 @@ public final class MenuHuts implements Listener {
         Block b = e.getClickedBlock();
         Player p = e.getPlayer();
         if (b == null || p.getGameMode() == GameMode.SPECTATOR) return;
+        if (obras.interagir(p, b, e.getMaterial())) {
+            e.setCancelled(true);
+            selecoes.remove(p.getUniqueId());
+            previas.remove(p.getUniqueId());
+            return;
+        }
         Selecao s = selecoes.get(p.getUniqueId());
         if (s != null && !e.hasItem()) {
             e.setCancelled(true);
@@ -185,7 +196,9 @@ public final class MenuHuts implements Listener {
         }
     }
 
-    private static String nome(Hut.Tipo tipo) {
+    public void fecharProjetos() { obras.fechar(); }
+
+    static String nome(Hut.Tipo tipo) {
         return switch (tipo) {
             case SEDE -> "Sede";
             case RESIDENCIA -> "Residência";
@@ -195,7 +208,7 @@ public final class MenuHuts implements Listener {
         };
     }
 
-    private static Material icone(Hut.Tipo tipo) {
+    static Material icone(Hut.Tipo tipo) {
         return switch (tipo) {
             case SEDE -> Material.BELL;
             case RESIDENCIA -> Material.RED_BED;
@@ -224,6 +237,8 @@ public final class MenuHuts implements Listener {
             else t.botao(slot++, icone(tipo), nome(tipo), () -> confirmar(p, r, b, tipo, area), dica, "Clique para conferir a área.");
         }
         t.botao(18, Material.WRITTEN_BOOK, "Crônicas do Reino", () -> jogo.cronicas(p));
+        t.botao(4, Material.STICK, "Construir do zero", () -> obras.tipos(p, r, b),
+            "Escolha uma planta e veja em 3D.", "Atalho: use um graveto no atril.");
         t.botao(22, Material.MAP, "Construções do reino", () -> lista(p, r, 0));
         t.botao(26, Material.BARRIER, "Cancelar", p::closeInventory);
         t.abrir();
@@ -273,6 +288,20 @@ public final class MenuHuts implements Listener {
     }
 
     /** Contorno privado e temporário, sem modificar blocos ou buscar chunks. */
+    static void contorno(Player p, Area area, double y) {
+        int largura = area.maxX() - area.minX() + 1;
+        int fundo = area.maxZ() - area.minZ() + 1;
+        int passos = Math.min(32, Math.max(largura, fundo));
+        for (int i = 0; i <= passos; i++) {
+            double x = area.minX() + (double)i * largura / passos;
+            double z = area.minZ() + (double)i * fundo / passos;
+            p.spawnParticle(Particle.END_ROD, x, y, area.minZ(), 1, 0, 0, 0, 0);
+            p.spawnParticle(Particle.END_ROD, x, y, area.maxZ() + 1, 1, 0, 0, 0, 0);
+            p.spawnParticle(Particle.END_ROD, area.minX(), y, z, 1, 0, 0, 0, 0);
+            p.spawnParticle(Particle.END_ROD, area.maxX() + 1, y, z, 1, 0, 0, 0, 0);
+        }
+    }
+
     private void verArea(Player p, Dados.Reino r, Block b, Hut.Tipo tipo, Area area) {
         p.closeInventory();
         UUID id = p.getUniqueId();
@@ -282,18 +311,7 @@ public final class MenuHuts implements Listener {
         for (int t = 0; t < 160; t += 10) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (previas.get(id) != previa || jogo.reino(p) != r || !p.getWorld().equals(b.getWorld())) return;
-                int largura = area.maxX() - area.minX() + 1;
-                int fundo = area.maxZ() - area.minZ() + 1;
-                double y = b.getY() + 0.25;
-                int passos = Math.min(32, Math.max(largura, fundo));
-                for (int i = 0; i <= passos; i++) {
-                    double x = area.minX() + (double)i * largura / passos;
-                    double z = area.minZ() + (double)i * fundo / passos;
-                    p.spawnParticle(Particle.END_ROD, x, y, area.minZ(), 1, 0, 0, 0, 0);
-                    p.spawnParticle(Particle.END_ROD, x, y, area.maxZ() + 1, 1, 0, 0, 0, 0);
-                    p.spawnParticle(Particle.END_ROD, area.minX(), y, z, 1, 0, 0, 0, 0);
-                    p.spawnParticle(Particle.END_ROD, area.maxX() + 1, y, z, 1, 0, 0, 0, 0);
-                }
+                contorno(p, area, b.getY() + 0.25);
             }, t);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -355,6 +373,8 @@ public final class MenuHuts implements Listener {
             () -> painel(p, r, jogo.listar(r).stream().filter(atual -> atual.id().equals(h.id())).findFirst().orElseThrow()),
             "Clique para atualizar.");
         t.botao(27, Material.WRITTEN_BOOK, "Crônicas do Reino", () -> jogo.cronicas(p));
+        if (plugin.obrasHut.ordem(r) != null)
+            t.botao(29, Material.BRICKS, "Obra do reino", () -> obras.progresso(p, r), plugin.obrasHut.situacao(r));
         t.botao(31, Material.MAP, "Construções do reino", () -> lista(p, r, 0));
         t.botao(35, Material.BARRIER, "Fechar", p::closeInventory);
         t.abrir();

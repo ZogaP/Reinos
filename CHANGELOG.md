@@ -1,5 +1,14 @@
 # Mudanças
 
+## Correção da vistoria de moradia, 28/12/2026
+
+- Atril, baú ou bancada ao lado de uma cama não invalida mais a casa. A vistoria tratava o topo da cama como abertura. Janela sem vidro e buraco no teto continuam recusados.
+- Os packs não mudam.
+
+## Renaissance A08, 28/12/2026
+
+R0.6, R0.7 e A07.2 reunidas. Conteúdo em [INTEGRACAO_R07.md](docs/INTEGRACAO_R07.md), teste e ativação em [HOMOLOGACAO_CLIENTE_R07.md](docs/HOMOLOGACAO_CLIENTE_R07.md). Os dois packs mudam.
+
 ## Renaissance R0.5 + A06, 28/12/2026
 
 Tag `renaissance-r0.5-a06`. A publicação não instala nada. O registro da instalação fica em `docs/handoff`. O número do plugin continua 0.5.0, porque a migração de dados usa esse texto. A versão instalada se confere pelo SHA-256.

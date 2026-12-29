@@ -6,6 +6,7 @@ import br.reinos.modelo.Dados;
 import br.reinos.servico.EstoqueBau;
 import br.reinos.servico.Utilidades;
 import br.reinos.servico.Trabalho;
+import br.reinos.servico.Rotina;
 import com.destroystokyo.paper.event.entity.EntityPathfindEvent;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import java.lang.reflect.Method;
@@ -45,6 +46,8 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
    private static final int Z = 512;
    private static final int Y = 136;
    private final int amostras = Integer.getInteger("reinos.teste.amostras", 240);
+   private final boolean rotinaCompleta = Boolean.getBoolean("reinos.teste.rotinaCompleta");
+   private final java.util.EnumSet<Rotina.Fase> fases = java.util.EnumSet.noneOf(Rotina.Fase.class);
    private final boolean beneficiosHut = Boolean.getBoolean("reinos.teste.beneficiosHut");
    private static final String REINO = "carga-core";
    private final List<Block> canteiros = new ArrayList<>();
@@ -64,6 +67,10 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
    private final List<Block> minerios = new ArrayList<>();
    private final List<Block> mineriosProtegidos = new ArrayList<>();
    private Block protegidoDuranteTarefa;
+   /** Um minuto. A medição de desempenho não inclui esta espera. */
+   private static final int ESPERA_MAXIMA = 1200;
+   private int espera;
+   private double segundos;
    private Map<Trabalho.Motivo, Long> motivosInicio = Map.of();
    private ReinosPlugin plugin;
    private World mundo;
@@ -96,7 +103,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
          this.mundo.setGameRule(GameRule.DO_MOB_SPAWNING, false);
          this.mundo.setTime(2900L);
          this.plugin.getConfig().set("cidadaos.exigir-casa", false);
-         this.plugin.getConfig().set("cidadaos.rotina", "desligada");
+         this.plugin.getConfig().set("cidadaos.rotina", this.rotinaCompleta ? "horario" : "desligada");
          this.plugin.getConfig().set("cidadaos.fisicos-maximo", this.quantidade);
          for (int x = X - 16; x <= X + 96; x += 16) {
             for (int z = Z - 16; z <= Z + this.comprimento + 16; z += 16) {
@@ -341,7 +348,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
    }
 
    @EventHandler public void rota(EntityPathfindEvent evento) {
-      if (this.medindo && this.cidadaos.contains(evento.getEntity().getUniqueId())) this.tentativasRota++;
+      if (this.medindo && this.tempos.size() < this.amostras && this.cidadaos.contains(evento.getEntity().getUniqueId())) this.tentativasRota++;
    }
 
    @EventHandler public void tique(ServerTickEndEvent evento) {
@@ -351,6 +358,26 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       }
       if (!this.medindo) return;
       try {
+         if (this.tempos.size() == this.amostras) {
+            // A medição já acabou. Lavoura, árvore e minério são escolhidos por sorteio; espera o primeiro de cada um.
+            if (this.pedreiraSegura && this.faltaProducao() && this.espera < ESPERA_MAXIMA) {
+               this.espera++;
+               this.observarSaidas();
+            } else {
+               this.relatar();
+            }
+            return;
+         }
+         if (this.rotinaCompleta) {
+            this.mundo.setTime(this.tempos.size() * 24000L / this.amostras);
+            if (this.tempos.size() % 20 == 0) {
+               for (UUID id : this.cidadaos) {
+                  if (Bukkit.getEntity(id) instanceof Villager aldeao) {
+                     this.fases.add(this.plugin.rotina.fase(aldeao, this.plugin.vida.racaDo(this.reino)));
+                  }
+               }
+            }
+         }
          if (this.obstaculo && !this.paredeFixa && this.tempos.size() == this.amostras / 2) {
             for (Block bloco : this.parede) {
                if ((bloco.getZ() - Z) % 18 < 2) bloco.setType(Material.AIR, false);
@@ -364,15 +391,20 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
          Runtime runtime = Runtime.getRuntime();
          this.heap[this.tempos.size()] = (runtime.totalMemory() - runtime.freeMemory()) / 1048576.0;
          this.tempos.add(evento.getTickDuration());
-         if (this.tempos.size() == this.amostras) this.relatar();
+         if (this.tempos.size() == this.amostras) this.segundos = (System.nanoTime() - this.inicio) / 1.0e9;
       } catch (Exception erro) {
          this.falhar(erro);
       }
    }
 
+   private boolean faltaProducao() {
+      return this.protegidoDuranteTarefa == null || this.minerios.stream().allMatch(b -> b.getType() == Material.IRON_ORE)
+         || this.cheio && (this.toras.stream().allMatch(b -> b.getType() == Material.OAK_LOG)
+            || this.canteiros.stream().noneMatch(b -> b.getBlockData() instanceof Ageable a && a.getAge() == 0));
+   }
+
    private void relatar() {
       this.medindo = false;
-      double segundos = (System.nanoTime() - this.inicio) / 1.0e9;
       this.tempos.sort(Double::compare);
       double media = this.tempos.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
       double p95 = this.tempos.get((int)Math.ceil(this.amostras * 0.95) - 1);
@@ -420,11 +452,20 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
                   + ", saldo=" + saldo + ", comida no baú=" + fisico);
             }
             if (torasRemovidas == 0 || madeira != torasRemovidas) {
-               throw new IllegalStateException("lenhador com baú cheio: toras=" + torasRemovidas + ", madeira=" + madeira);
+               throw new IllegalStateException("lenhador com baú cheio, após " + this.espera + " tiques de espera: toras=" + torasRemovidas + ", madeira=" + madeira);
             }
             getLogger().info("PROFISSOES_PASS replantadas=" + colhidas + ", comida=" + saldo
-               + ", madeira=" + madeira + ", ferro=" + ferro + ", comida em trânsito=" + transito);
+               + ", madeira=" + madeira + ", ferro=" + ferro + ", comida em trânsito=" + transito + ", espera=" + this.espera);
          }
+      }
+      if (this.rotinaCompleta) {
+         if (this.fases.size() != Rotina.Fase.values().length || moradores != this.quantidade
+            || saldo != colhidas || madeira != torasRemovidas || ferro != mineriosRemovidos) {
+            throw new IllegalStateException("Rotina, moradores ou conservação divergentes: fases=" + this.fases
+               + ", moradores=" + moradores + ", colheita=" + colhidas + "/" + saldo
+               + ", madeira=" + torasRemovidas + "/" + madeira + ", ferro=" + mineriosRemovidos + "/" + ferro);
+         }
+         getLogger().info("ROTINA_COMPLETA_PASS fases=" + this.fases);
       }
       var novosMotivos = new java.util.EnumMap<Trabalho.Motivo, Long>(Trabalho.Motivo.class);
       this.plugin.trabalho.diagnostico().forEach((motivo, total) -> novosMotivos.put(motivo, total - this.motivosInicio.getOrDefault(motivo, 0L)));

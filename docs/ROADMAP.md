@@ -63,3 +63,21 @@
 | R1.0 | Fechar os contratos com a produção artística A02. Validar registro de itens, resource packs, configuração externa, migração, atualização, backups, reversão e documentação para jogadores. |
 
 O hotfix do tridente segue na linha operacional do Bila. A retomada da Renaissance parte do handoff da R0.3.2. [PR #21](https://github.com/ZogaP/Reinos/pull/21) · [Handoff R0.3.2](handoff/MIGUEL_R032.md)
+
+## Direção aprovada em 29/12/2026 — prevalece sobre as etapas históricas acima
+A R0.9 passa a ser **Economia Viva**, mantendo todos os portões de estabilidade anteriores. [Especificação funcional e critérios de aceite](RENAISSANCE_R09_ECONOMIA_VIVA.md) · [Direção artística e 22 referências](RENAISSANCE_R09_REFERENCIAS_CLAUDE.md).
+| Marco | Prioridade |
+| --- | --- |
+| R0.8 / A08.2 | Consolidar #89; estabilizar e preservar o que já existe |
+| R0.9.1 | Integrar #90 e homologar alimentação e integridade |
+| R0.9.2 | Cozinheiro N1–N5, receitas vanilla e rotina física |
+| R0.9.3 | Transportador N1–N5 e logística física |
+| R0.9.4 | XP, benefícios profissionais e identidade visual |
+| R0.9.5 | Sociedade integrada, receitas raciais, refeitórios e teste real |
+| R0.9 final | Candidata, documentação, packs e rollback |
+| R0.10 | Identidade racial e construções diferenciadas (direção futura) |
+| R0.11 | Comércio e diplomacia, cooperação opcional (direção futura) |
+| R0.12 | Mundo vivo, visitantes e eventos (direção futura) |
+| R1.0 | Polimento, desempenho, balanceamento, documentação e estabilidade |
+
+Branch exclusiva da R0.9: `feat/miguel-r09-economia` (PR #90), reaproveitada para evitar proliferação de branches. Sem novo PR por incremento. Não integrar ou implantar sem autorização.

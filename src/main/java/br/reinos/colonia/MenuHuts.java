@@ -342,11 +342,16 @@ public final class MenuHuts implements Listener {
             dono ? "Escolha quem trabalha aqui." : "Consultar cidadãos vinculados.");
         t.botao(14, Material.OAK_LOG, "Madeira do reino", null, "Disponível no estoque: " + madeira,
             "Entregue no ciclo: " + producao);
-        if (h.nivel() < 5) {
+        var proxima = jogo.progresso(r, h).proxima();
+        if (proxima.isPresent() && !proxima.get().comGanho()) {
+            t.botao(16, Material.PAPER, "Nível " + h.nivel(), null, ResumoHuts.SEM_GANHO + ".", "Nenhuma madeira será cobrada.");
+        } else if (proxima.isPresent()) {
             t.botao(16, Material.ANVIL, "Melhorar para nível " + (h.nivel() + 1), dono ? () -> melhoria(p, r, h) : null,
-                "Reino de nível " + (h.nivel() + 1) + " ou maior", "Custo: " + (16 * h.nivel()) + " madeiras",
+                ganhoAgora(h), ganhoSeguinte(h), "Reino de nível " + (h.nivel() + 1) + " ou maior", "Custo: " + (16 * h.nivel()) + " madeiras",
                 dono ? "Clique para revisar." : "Apenas o soberano pode melhorar.");
-        } else t.botao(16, Material.NETHER_STAR, "Nível máximo", null);
+        } else t.botao(16, Material.NETHER_STAR, "Nível máximo", null,
+            ProgressoHut.Beneficios.ganhaAoSubir(h.tipo(), 1, plugin.vida.racaDo(r) == br.reinos.modelo.Raca.TRITAO)
+                ? ganhoAgora(h) : "Este nível não muda nada nesta construção.");
         String aviso = "Sem pendências de cadastro";
         if (h.tipo() == Hut.Tipo.ARMAZEM) {
             var resumo = plugin.estoqueBau.resumo(r, h);
@@ -372,10 +377,19 @@ public final class MenuHuts implements Listener {
         t.abrir();
     }
 
+    private static String ganhoAgora(Hut h) {
+        return "Agora: " + ResumoHuts.beneficio(h.tipo(), ProgressoHut.Beneficios.de(h.tipo(), h.nivel()));
+    }
+
+    private static String ganhoSeguinte(Hut h) {
+        return "Nível " + (h.nivel() + 1) + ": " + ResumoHuts.beneficio(h.tipo(), ProgressoHut.Beneficios.de(h.tipo(), h.nivel() + 1));
+    }
+
     private void melhoria(Player p, Dados.Reino r, Hut h) {
         Tela t = new Tela(p, r, "Confirmar melhoria", 3);
         t.botao(11, Material.LIME_CONCRETE, "Pagar " + (16 * h.nivel()) + " madeiras",
-            () -> painel(p, r, jogo.melhorar(p, r, h)), nome(h.tipo()) + " • Nível " + (h.nivel() + 1));
+            () -> painel(p, r, jogo.melhorar(p, r, h)), nome(h.tipo()) + " • Nível " + (h.nivel() + 1),
+            ganhoAgora(h), ganhoSeguinte(h));
         t.botao(15, Material.RED_CONCRETE, "Cancelar", () -> painel(p, r, h));
         t.abrir();
     }

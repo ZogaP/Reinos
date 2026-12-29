@@ -16,6 +16,10 @@ Codex, `feat/renaissance-huts`, [PR #37](https://github.com/ZogaP/Reinos/pull/37
 - CI consultado no SHA `23f9a575281bfc2518b39e353e2e7b574c50b1db` com 14/14. A entrada pelo estoque foi testada localmente depois. Conferir a nova execução no PR.
 - Próximo passo no [guia de testes](../RENAISSANCE_HUTS.md). Usar um atril vazio com duas contas para conferir as permissões e o contorno em desnível. Pendentes pedidos entre construções, desgaste de ferramentas e benefício por nível.
 
+## Revisão de gameplay · 28/12/2026, 22h34 BRT (UTC−03)
+
+Codex em `feat/renaissance-r04-obras`, PR #82, referência de coordenação #45. Base e último SHA verificado `cc2000c9e160452284d2c28a99277881cbc0e819`, 29 verificações aprovadas. Revisão documental de ROADMAP.md e ROADMAP_JOGAVEL.md contra a main em `ed2393db7912fabe8c63ba852554ba226dca525b`. Sem nova build ou alteração de produção. A Casa do Estoque é proposta. Próximo passo é reproduzir o roteiro com soberano e membro em Paper isolado.
+
 ## R0.4 · Ferramenta de construção e construtor físico · 28/12/2026, 21h59 BRT (UTC−03)
 
 Codex em `feat/renaissance-r04-obras` no [PR #82](https://github.com/ZogaP/Reinos/pull/82), rascunho para main. Sem Issue vinculada. Base inicial do #37 em `0ad902b912b86c25570eacbb96dcc6852b99b3b6`, incorporado o #39 em `fa17bc87cfddbd20c082c2b00ea5d1c34939bb9f`. Último código testado `a121ffd9518851d894a9401cf2c07faaffdafd6f`. Sem alteração de main ou instalação.

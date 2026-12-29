@@ -1,5 +1,7 @@
 # Roadmap
 
+**[Revisão do plano inicial e roteiro de validação para abertura pública](ROADMAP_JOGAVEL.md)** · Casa do Estoque, produção dos cidadãos, experiência visual e prioridades por frente. As anotações de versão abaixo preservam o histórico.
+
 ## Miguel
 
 | Ordem | Entrega | Critério de validação |

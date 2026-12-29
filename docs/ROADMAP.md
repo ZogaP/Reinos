@@ -39,6 +39,11 @@
 - [PR #37](https://github.com/ZogaP/Reinos/pull/37) em teste. [Guia do atril](RENAISSANCE_HUTS.md). Cadastro, contorno, equipe, Crônicas, estoque por baú ou sala e melhoria pela interface. Ciclo do lenhador terrestre e reinício validados em Paper isolado.
 - Próximos passos. Revisão do #35 por Miguel, validação no cliente com soberano e membro, pedidos de materiais entre construções, desgaste de ferramentas e benefícios de evolução por ofício.
 
+## R0.4 · Construções
+
+- [Ferramenta e construtor](RENAISSANCE_HUTS.md) em teste sobre o PR #37. Graveto no atril, cinco plantas com prévia privada e rotação, painel de progresso, obra por cidadão, custo por bloco e retomada após reinício.
+- Próximos passos da frente de obras incluem revisão visual em dois clientes, transporte de materiais e avaliação de plantas para ambientes aquáticos. A frente de pedreira segue independente.
+
 ## Renaissance R0.3.2 a R1.0
 
 | Etapa | Entrega e critério |

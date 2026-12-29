@@ -92,6 +92,14 @@ public final class ObrasHutHomologacao extends JavaPlugin {
             .getOrDefault(plugin.vida.kIndice, PersistentDataType.INTEGER, -1) == 0).map(Villager.class::cast).findFirst().orElseThrow();
         if (!retomada) {
             npc.teleport(bloco(2, 0, 3).getLocation().add(0.5, 0, 0.5));
+            var marcador = (org.bukkit.block.Lectern)atril().getState();
+            var chave = new NamespacedKey(plugin, "marcador_hut");
+            marcador.getPersistentDataContainer().set(chave, PersistentDataType.STRING, "construtor");
+            exigir(marcador.update(), "marcador");
+            interagir(atril());
+            exigir(tela.getItem(11) == null && tela.getItem(15) != null, "marcador de profissão");
+            marcador.getPersistentDataContainer().remove(chave);
+            exigir(marcador.update(), "atril simples");
             interagir(atril());
             clicar(15);
             passos.add(() -> {
@@ -110,7 +118,14 @@ public final class ObrasHutHomologacao extends JavaPlugin {
             });
             clicar(20);
             passos.add(() -> interagir(atril()));
-            clicar(22, 0);
+            var carga = new NamespacedKey(plugin, "carga_minerio");
+            passos.add(() -> npc.getPersistentDataContainer().set(carga, PersistentDataType.INTEGER, 1));
+            clicar(22);
+            passos.add(() -> {
+                exigir(tela.getItem(0) == null, "cidadão em entrega oferecido para a obra");
+                npc.getPersistentDataContainer().remove(carga);
+            });
+            clicar(49, 22, 0);
             passos.add(() -> exigir(tela.getItem(13).getType() == Material.BRICKS, "ordem"));
             clicar(20, 11);
             passos.add(() -> {

@@ -37,7 +37,7 @@ public final class MenuHuts implements Listener {
     public MenuHuts(ReinosPlugin plugin, HutsJogo jogo) {
         this.plugin = plugin;
         this.jogo = jogo;
-        this.obras = new MenuObras(plugin);
+        this.obras = new MenuObras(plugin, jogo.obras);
     }
 
     static final class Tela implements InventoryHolder {
@@ -196,7 +196,11 @@ public final class MenuHuts implements Listener {
         }
     }
 
-    public void fecharProjetos() { obras.fechar(); }
+    @EventHandler public void desligar(org.bukkit.event.server.PluginDisableEvent e) {
+        if (e.getPlugin() != plugin) return;
+        obras.fechar();
+        jogo.obras.fechar();
+    }
 
     static String nome(Hut.Tipo tipo) {
         return switch (tipo) {
@@ -376,8 +380,8 @@ public final class MenuHuts implements Listener {
         if (dono) t.botao(25, Material.RED_DYE, "Apagar construção", () -> apagar(p, r, h),
             "Libera a área, a equipe e os baús.", "Os blocos e itens ficam no lugar.");
         t.botao(27, Material.WRITTEN_BOOK, "Crônicas do Reino", () -> jogo.cronicas(p));
-        if (plugin.obrasHut.ordem(r) != null)
-            t.botao(29, Material.BRICKS, "Obra do reino", () -> obras.progresso(p, r), plugin.obrasHut.situacao(r));
+        if (jogo.obras.ordem(r) != null)
+            t.botao(29, Material.BRICKS, "Obra do reino", () -> obras.progresso(p, r), jogo.obras.situacao(r));
         t.botao(31, Material.MAP, "Construções do reino", () -> lista(p, r, 0));
         t.botao(35, Material.BARRIER, "Fechar", p::closeInventory);
         t.abrir();

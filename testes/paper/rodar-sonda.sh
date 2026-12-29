@@ -5,6 +5,7 @@ paper=$(realpath "$1"); reinos=$(realpath "$2"); destino=$(realpath -m "$3"); ce
 fontes=$(cd "$(dirname "$0")" && pwd)
 depois=false; pontos=""; corte=false; partidas=1; proibido='(ESTOQUE_R031|HUNTS_PAGAMENTO|CORPOS_CICLO|HUT_MELHORAR) FAIL|HUNTS_FAIL|VEIN_FAIL'
 case "$cenario" in
+  obras-hut) classe=ObrasHutHomologacao; yml=obras-hut; partidas=3; espera='OBRAS_HUT PASS'; total=3; proibido="$proibido|OBRAS_HUT FAIL" ;;
   hunts-abates) classe=CacadaContratoHomologacao; yml=cacada-contrato; partidas=3; pontos=teste-hunt; espera=HUNTS_PASS; total=3 ;;
   hunts-pagamento-antes) classe=PremioContratoHomologacao; yml=premio-contrato; partidas=3; pontos=reino-teste; corte=true; espera='HUNTS_PAGAMENTO PASS saldo=1640'; total=2 ;;
   hunts-pagamento-depois) classe=PremioContratoHomologacao; yml=premio-contrato; partidas=3; pontos=reino-teste; corte=true; depois=true; espera='HUNTS_PAGAMENTO PASS saldo=1615'; total=2 ;;
@@ -14,13 +15,12 @@ case "$cenario" in
   corpos) classe=CorposCicloHomologacao; yml=corpos-ciclo; espera='CORPOS_CICLO PASS'; total=1 ;;
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
   menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
-  obras-hut) classe=ObrasHutHomologacao; yml=obras-hut; partidas=3; espera='OBRAS_HUT PASS'; total=3; proibido="$proibido|OBRAS_HUT FAIL" ;;
   *) echo "Cenário desconhecido: $cenario"; exit 2 ;;
 esac
 [ ! -e "$destino" ] || { echo "Escolha uma pasta que ainda não existe."; exit 2; }
 mkdir -p "$destino"/{classes,plugins/{Reinos,bStats}}
 cd "$destino"
-if [ "$cenario" = menu-huts ] || [ "$cenario" = obras-hut ]; then
+if [ "$cenario" = menu-huts ]; then
   # Sem cliente conectado, mantenha os aldeões ativos para verificar a caminhada.
   printf '%s\n' 'world-settings:' '  default:' '    entity-activation-range:' '      villagers: 0' > spigot.yml
 fi
@@ -31,6 +31,9 @@ cp "$fontes/$yml-plugin.yml" classes/plugin.yml
 grep -q '^depend' classes/plugin.yml || printf '\ndepend: [Reinos]\n' >> classes/plugin.yml
 jar cf plugins/Sonda.jar -C classes .
 cp "$reinos" plugins/Reinos.jar
+if [ "$cenario" = obras-hut ]; then
+  printf '%s\n' 'world-settings:' '  default:' '    entity-activation-range:' '      villagers: 0' > spigot.yml
+fi
 unzip -p "$reinos" config.yml > plugins/Reinos/config.yml
 sed -i '/^npc:/,/^[^ #]/s/^  gerar-automatico: true/  gerar-automatico: false/;
   /^discord:/,/^[^ #]/s/^  ativo: true/  ativo: false/;

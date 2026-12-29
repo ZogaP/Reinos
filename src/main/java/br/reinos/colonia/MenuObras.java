@@ -19,9 +19,9 @@ final class MenuObras {
     private final ObrasHut obras;
     private final Map<Player, ProjetoHut> previas = new IdentityHashMap<>();
 
-    MenuObras(ReinosPlugin plugin) {
+    MenuObras(ReinosPlugin plugin, ObrasHut obras) {
         this.plugin = plugin;
-        this.obras = plugin.obrasHut;
+        this.obras = obras;
     }
 
     boolean interagir(Player p, Block b, Material mao) {
@@ -50,6 +50,10 @@ final class MenuObras {
         Tela t = new Tela(p, r, "Escolha a planta", 3);
         int slot = 11;
         for (Hut.Tipo tipo : Hut.Tipo.values()) {
+            if (!obras.marcadorCompativel(b, tipo)) {
+                slot++;
+                continue;
+            }
             ProjetoHut projeto = new ProjetoHut(r.id, r.fundadoEm, r.dono, b.getWorld().getUID(),
                 b.getX(), b.getY(), b.getZ(), tipo, 0);
             t.botao(slot++, MenuHuts.icone(tipo), MenuHuts.nome(tipo), () -> mostrar(p, r, projeto),

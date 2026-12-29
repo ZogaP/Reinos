@@ -17,16 +17,21 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
 
 /** Uma frente por reino. A ordem só avança com o cidadão presente e o próximo insumo disponível. */
-public final class ObrasHut {
+final class ObrasHut {
     private final ReinosPlugin plugin;
+    private final List<NamespacedKey> cargas;
+    private final NamespacedKey marcador;
     private final File arquivo;
     private Map<String, OrdemHut> ordens;
     private final Map<String, UUID> operarios = new HashMap<>();
     private final Map<String, String> situacoes = new HashMap<>();
     private boolean bloqueada;
 
-    public ObrasHut(ReinosPlugin plugin) {
+    ObrasHut(ReinosPlugin plugin) {
         this.plugin = plugin;
+        cargas = List.of("carga_madeira", "carga_colheita", "carga_minerio").stream()
+            .map(nome -> new NamespacedKey(plugin, nome)).toList();
+        marcador = new NamespacedKey(plugin, "marcador_hut");
         arquivo = new File(plugin.getDataFolder(), "obras-huts.yml");
         try {
             ordens = OrdemHut.carregar(arquivo);
@@ -84,6 +89,12 @@ public final class ObrasHut {
         return p.mundo().equals(b.getWorld().getUID()) && b.getX() == p.x() && b.getY() == p.y() && b.getZ() == p.z();
     }
 
+    boolean marcadorCompativel(Block b, Hut.Tipo tipo) {
+        if (!(b.getState(false) instanceof org.bukkit.block.Lectern atril)) return false;
+        String id = atril.getPersistentDataContainer().get(marcador, PersistentDataType.STRING);
+        return id == null || id.equalsIgnoreCase(tipo.name());
+    }
+
     private boolean terreno(Dados.Reino r, World w, int x, int y, int z) {
         return plugin.reinos.reinoEm(w.getName(), x, z) == r && !Evolucao.dentroDeCasaPrivada(r, x, z)
             && !plugin.noSpawnProtegido(new Location(w, x, y, z));
@@ -120,6 +131,7 @@ public final class ObrasHut {
         }
         Block atril = w.getBlockAt(p.x(), p.y(), p.z());
         if (!(atril.getBlockData() instanceof Lectern l) || l.hasBook()) return "Reponha o atril vazio no ponto inicial.";
+        if (!marcadorCompativel(atril, p.tipo())) return "O marcador pertence a outra profissão.";
         List<ProjetoHut.Peca> pecas = p.pecas();
         for (int i = 0; i < pecas.size(); i++) {
             var parte = pecas.get(i);
@@ -142,7 +154,9 @@ public final class ObrasHut {
             else ocupados.addAll(h.trabalhadores());
         }
         for (var e : plugin.vida.entidades(r, "cidadao")) {
-            if (!(e instanceof Mob m) || !m.isValid() || m.isDead() || plugin.trabalho.transportando(m)) continue;
+            if (!(e instanceof Mob m) || !m.isValid() || m.isDead()) continue;
+            var dados = m.getPersistentDataContainer();
+            if (cargas.stream().anyMatch(k -> dados.getOrDefault(k, PersistentDataType.INTEGER, 0) > 0)) continue;
             int i = m.getPersistentDataContainer().getOrDefault(plugin.vida.kIndice, PersistentDataType.INTEGER, -1);
             if (i < 0 || i >= r.cidadaos() || ocupados.contains(i) || !construtores.isEmpty() && !construtores.contains(i)) continue;
             if (!plugin.construtor.ocupadoEmObra(m.getUniqueId()) || m.getUniqueId().equals(operarios.get(r.id)))

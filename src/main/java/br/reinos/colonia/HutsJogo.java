@@ -15,11 +15,13 @@ import org.bukkit.inventory.meta.BookMeta;
 
 /** Regras únicas para o menu do atril e os comandos legados. */
 public final class HutsJogo {
+    final ObrasHut obras;
     private final ReinosPlugin plugin;
     private final RegistroHuts registro;
     private final Map<UUID, Location> primeira = new HashMap<>();
 
     public HutsJogo(ReinosPlugin plugin) {
+        obras = new ObrasHut(plugin);
         this.plugin = plugin;
         registro = ArquivoHuts.carregar(plugin.getDataFolder().toPath().resolve("huts.yml"));
     }
@@ -106,7 +108,7 @@ public final class HutsJogo {
 
     Hut registrar(Player p, Dados.Reino r, Block b, Hut.Tipo tipo, Area area) {
         exigirDono(p, r);
-        if (plugin.obrasHut != null && plugin.obrasHut.reservada(r, area))
+        if (obras.reservada(r, area))
             throw new IllegalArgumentException("A área pertence a uma obra em andamento.");
         if (b == null || !b.getWorld().equals(p.getWorld()) || !(b.getBlockData() instanceof Lectern atril)
             || atril.hasBook() || achar(b) != null)
@@ -135,7 +137,7 @@ public final class HutsJogo {
 
     Hut trabalhador(Player p, Dados.Reino r, Hut h, int indice, boolean atribuir) {
         List<Integer> equipe = new ArrayList<>(h.trabalhadores());
-        if (plugin.obrasHut != null && plugin.obrasHut.emServico(r, indice))
+        if (obras.emServico(r, indice))
             throw new IllegalArgumentException("Aguarde ou cancele a obra deste cidadão.");
         if (atribuir) {
             if (indice < 0 || indice >= r.cidadaos()) throw new IllegalArgumentException("Cidadão indisponível.");

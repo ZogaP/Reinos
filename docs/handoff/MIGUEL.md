@@ -1,5 +1,13 @@
 # Handoff de Miguel
 
+## R0.9 · Alimentação coletiva — 29/12/2026, 12:58 BRT
+
+- **Miguel** · `feat/miguel-r09-economia` → `main` · base `ed2393db7912fabe8c63ba852554ba226dca525b` · código `df6db89bede30da1d4006489d13ad7667f9986ac`. Coordenação na [Issue #45](https://github.com/ZogaP/Reinos/issues/45#issuecomment-8191287585).
+- **Escopo** · `Intrigas` usa a reserva já creditada pelas cargas para alimentar cidadãos, preserva frações e tempo residual e cobra festas do saldo executável da vila. `EstoqueBau` exclui depósitos em movimento manual da consulta de consumo. Sem mudança de formato no mundo ou em `dados.yml`.
+- **Testes** · `mvn --batch-mode --no-transfer-progress verify`. A sonda `abastecimento-r09` verifica barril real, reserva, estoque virtual e reabertura após encerramento limpo. O workflow `R0.9 em Paper` também mede 10, 25 e 50 cidadãos com fases aceleradas. Resultados do SHA da branch no PR. Executor local indisponível.
+- **Dependências** · #87 traz o posto agrícola, o diagnóstico de rotas e a experiência persistente. #88 estabiliza tritões, vistorias, tridente e recompensas. #89 consolida essas frentes. Nenhum desses PRs continha alterações em `Intrigas.java` ou `EstoqueBau.java` no recorte verificado.
+- **Limites** · A refeição continua coletiva e segue o relógio econômico já usado pelo reino. O ensaio de reinício cobre desligamento limpo. A evolução de cozinheiros, transportadores, benefícios de XP e logística do posto agrícola segue pendente. Depois da integração do Felipe, repetir a sonda de entregas e a matriz sobre a base consolidada.
+
 [Continuação da Renaissance R0.3.1](MIGUEL_R031.md)
 
 ## Renaissance R0.6 — 28/12/2026, 14h50 BRT (UTC−03)

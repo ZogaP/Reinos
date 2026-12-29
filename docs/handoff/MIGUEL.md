@@ -1,5 +1,13 @@
 # Handoff de Miguel
 
+## R0.9.1 · Checkpoint de integração — 29/12/2026, 17h26 BRT
+
+- **Responsável / branch / PRs** — Codex, `feat/miguel-r09-economia`, PR #90 (rascunho), Issue #45. Base anterior do #90: `06ff222b75aef23baf34487c9eb675b7fb0748ec`. Consolidação #89: `14b544f7eabcfecab3a87c59c0a4c3f4d3ca6afd`. Merge local de avanço normal: `5f6231e1156845051893011ff544c3e88a62dadb`. Nenhum merge na `main` ou deploy.
+- **Arquivos** — A integração trouxe os arquivos do #89 sem conflito. Este checkpoint altera apenas este handoff. A árvore de produção da alimentação permanece como estava no #90; o bloqueador de queda abrupta continua aberto.
+- **Teste real da árvore integrada** — `mvn verify` com JDK 25 e Maven 3.9.11, dependências via proxy do executor: 192 testes JUnit, 0 falhas, 0 erros, 0 ignorados, build concluído. Evidência local em `/workspace/r09-verify.log` (fora do Git). Java 21 compilou até encontrar a API Paper em bytecode Java 25; isso foi corrigido usando JDK 25 local. Nenhum CI novo, Paper ou SIGKILL executado neste checkpoint.
+- **Bloqueio técnico** — `Intrigas.povo` e `Intrigas.festa` chamam `EstoqueBau.retirar`, que altera o inventário antes de `ultimoConsumo`/`festaAte` serem gravados em `dados.yml`. `EstoqueBau.retirar` não grava recibo PDC. O ensaio anterior de 12 pães produziu 6 e 12 nas janelas de queda. Uma inversão de gravação não resolve. O script `testes/paper/rodar-queda-r09.py` citado no checkpoint local anterior não está na branch publicada; não afirmar sua execução atual.
+- **Próximo passo reproduzível** — Implementar ordem durável única por refeição/festa no `Armazem`, vinculada ao reino e sua fundação. Reservar quantidades físicas por depósito e identidade, aplicar cada baixa ao snapshot junto com recibo PDC no mesmo bloco, salvar mundo, depois confirmar efeitos virtuais/reserva/produção/relógio ou festa em uma gravação durável do YAML. Reconciliar a ordem antes de novo consumo e ao carregar chunks; bloquear movimento manual dos depósitos envolvidos até conclusão. Recriar e versionar sonda Paper SIGKILL para quatro janelas, repetir queda durante recuperação, concorrência, festas e reinícios sucessivos. Só então abrir o portão técnico para R0.9.2 e R0.9.3. Investigar SEM_MOVIMENTO por cidadão e caminho antes de alterar limites de tentativas.
+
 ## R0.9 · Homologação integrada — 29/12/2026, 15:18 BRT
 
 Miguel · [Issue #45](https://github.com/ZogaP/Reinos/issues/45) · [PR #89](https://github.com/ZogaP/Reinos/pull/89) · [PR #90](https://github.com/ZogaP/Reinos/pull/90), em rascunho.

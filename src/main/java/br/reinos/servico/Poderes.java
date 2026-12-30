@@ -213,6 +213,43 @@ public final class Poderes implements Listener, CommandExecutor {
                }
 
                switch (r) {
+                  case SACI:
+                     if (pl.isInsideVehicle()) {
+                        this.msg(pl, "Desmonte antes de usar o Redemoinho.");
+                        return false;
+                     }
+                     Location rumo = pl.getLocation();
+                     rumo.setPitch(0);
+                     Vector vento = rumo.getDirection().multiply(0.85);
+                     pl.setVelocity(vento.setY(pl.getVelocity().getY()));
+                     this.efeito(pl, PotionEffectType.SPEED, 100, 1);
+                     break;
+                  case ANANSI:
+                     double raio = alcance(r);
+                     boolean atingiu = false;
+                     for (LivingEntity inimigo : this.perto(pl, raio)) {
+                        if (inimigo.getLocation().distanceSquared(pl.getLocation()) > raio * raio) continue;
+                        this.controlar(pl, inimigo, PotionEffectType.SLOWNESS, 80, 2);
+                        atingiu = true;
+                     }
+                     if (!atingiu) {
+                        this.msg(pl, "Aproxime-se de um inimigo visível a até 5 blocos.");
+                        return false;
+                     }
+                     break;
+                  case KITSUNE:
+                     // O rastro de uma poção com partículas revelaria a posição da raposa.
+                     for (PotionEffectType tipo : List.of(PotionEffectType.INVISIBILITY, PotionEffectType.SPEED))
+                        pl.addPotionEffect(new PotionEffect(tipo, 80, tipo == PotionEffectType.SPEED ? 1 : 0, true, false, true));
+                     break;
+                  case VALHALLA:
+                     this.efeito(pl, PotionEffectType.RESISTANCE, 120, 0);
+                     this.efeito(pl, PotionEffectType.ABSORPTION, 120, 0);
+                     break;
+                  case ARBOREO:
+                     this.efeito(pl, PotionEffectType.REGENERATION, 120, 1);
+                     this.efeito(pl, PotionEffectType.RESISTANCE, 120, 0);
+                     break;
                   case ANAO:
                      this.efeito(pl, PotionEffectType.RESISTANCE, 160, 0);
                      break;

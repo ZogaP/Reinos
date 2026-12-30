@@ -38,6 +38,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Trident;
 import org.bukkit.entity.Villager;
 import org.bukkit.entity.Husk;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
@@ -124,12 +125,65 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
       }, 1, 1);
    }
 
+   private void testarPoderes() {
+      var perfil = reinos.armazem.jogador(jogador.getUniqueId(), jogador.getName());
+      var velocidade = jogador.getVelocity();
+      var alvo = mundo.spawn(jogador.getLocation().add(2, 0, 0), Husk.class);
+      var fora = mundo.spawn(jogador.getLocation().add(4, 0, 4), Husk.class);
+      try {
+         for (Raca r : java.util.List.of(Raca.SACI, Raca.KITSUNE, Raca.VALHALLA, Raca.ARBOREO, Raca.ANANSI)) {
+            perfil.raca = r;
+            perfil.aventura.recargaRacial = 0;
+            exigir(reinos.poderes.usar(jogador), "ativação " + r);
+            exigir(perfil.aventura.recargaRacial > System.currentTimeMillis() && !reinos.poderes.usar(jogador), "recarga " + r);
+            switch (r) {
+               case SACI -> {
+                  exigir(jogador.getVelocity().lengthSquared() > 0.5, "impulso");
+                  conferirEfeito(jogador, PotionEffectType.SPEED, 100, 1);
+               }
+               case KITSUNE -> {
+                  conferirEfeito(jogador, PotionEffectType.INVISIBILITY, 80, 0);
+                  conferirEfeito(jogador, PotionEffectType.SPEED, 80, 1);
+                  exigir(!jogador.getPotionEffect(PotionEffectType.SPEED).hasParticles(), "rastro da Kitsune");
+               }
+               case VALHALLA -> {
+                  conferirEfeito(jogador, PotionEffectType.ABSORPTION, 120, 0);
+                  conferirEfeito(jogador, PotionEffectType.RESISTANCE, 120, 0);
+               }
+               case ARBOREO -> {
+                  conferirEfeito(jogador, PotionEffectType.REGENERATION, 120, 1);
+                  conferirEfeito(jogador, PotionEffectType.RESISTANCE, 120, 0);
+               }
+               case ANANSI -> {
+                  conferirEfeito(alvo, PotionEffectType.SLOWNESS, 80, 2);
+                  exigir(!fora.hasPotionEffect(PotionEffectType.SLOWNESS), "teia além do raio");
+               }
+               default -> throw new AssertionError(r);
+            }
+            jogador.clearActivePotionEffects();
+         }
+         getLogger().info("TRIDENTE_PASS cinco poderes raciais e recargas");
+      } finally {
+         alvo.remove();
+         fora.remove();
+         jogador.setVelocity(velocidade);
+         perfil.raca = Raca.TRITAO;
+         perfil.aventura.recargaRacial = 0;
+      }
+   }
+
+   private void conferirEfeito(org.bukkit.entity.LivingEntity alvo, PotionEffectType tipo, int ticks, int nivel) {
+      var efeito = alvo.getPotionEffect(tipo);
+      exigir(efeito != null && efeito.getDuration() == ticks && efeito.getAmplifier() == nivel, "efeito " + tipo);
+   }
+
    private void interacoes() {
       this.jogador.getInventory().clear();
       this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).raca = Raca.TRITAO;
       // Toda classe usa agachar + usar na primeira habilidade; o arremesso precisa conviver com ela.
       this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).classe = br.reinos.modelo.Classe.GUERREIRO;
       this.jogador.addAttachment(this, "reinos.admin.habilidades", true);
+      testarPoderes();
       for (int nivel = 1; nivel <= 4; nivel++) {
          exigir(this.reinos.armas.criar(Raca.TRITAO, nivel).getEnchantmentLevel(Enchantment.LOYALTY) == (nivel >= 3 ? 3 : 1),
             "Lealdade incorreta no nível " + nivel);

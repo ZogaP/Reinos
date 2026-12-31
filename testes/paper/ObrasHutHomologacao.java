@@ -59,7 +59,7 @@ public final class ObrasHutHomologacao extends JavaPlugin {
         plugin = JavaPlugin.getPlugin(ReinosPlugin.class);
         menu = plugin.menuHuts;
         mundo = Bukkit.getWorlds().getFirst();
-        mundo.getChunkAt(32, 32).addPluginChunkTicket(this);
+        for (int x = 32; x <= 33; x++) for (int z = 32; z <= 33; z++) mundo.getChunkAt(x, z).addPluginChunkTicket(this);
         mundo.setTime(2000);
         plugin.getConfig().set("cidadaos.rotina", "desligada");
         plugin.getConfig().set("cidadaos.exigir-casa", false);
@@ -79,7 +79,7 @@ public final class ObrasHutHomologacao extends JavaPlugin {
             var dono = new Dados.Jogador(DONO, "Sonda");
             dono.reino = ID;
             plugin.armazem.jogadores.put(DONO, dono);
-            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++)
+            for (int x = 0; x < 32; x++) for (int z = 0; z < 20; z++)
                 bloco(x, -1, z).setType(Material.GRASS_BLOCK);
             atril().setType(Material.LECTERN);
             bloco(1, 0, 2).setType(Material.BARREL);
@@ -143,7 +143,11 @@ public final class ObrasHutHomologacao extends JavaPlugin {
             interagir(atril());
             exigir(tela.getItem(25).getType() == Material.RED_DYE && tela.getItem(29) == null,
                 "painel da oficina pronta com remoção do registro e sem obra pendente");
-            passar("oficina, cidadão e saldo persistiram");
+            for (var p : projeto.pecas()) for (var parte : p.partes()) {
+                var q = parte.local();
+                exigir(mundo.getBlockAt(q.x(), q.y(), q.z()).getBlockData().matches(projeto.dados(p, parte)), "estado de " + p);
+            }
+            residencia(new ProjetoHut(ID, 123, DONO, mundo.getUID(), 536, 140, 520, Hut.Tipo.RESIDENCIA, 0));
             return;
         } else {
             exigir(feitas() >= 3 && feitas() < 10, "obra parcial");
@@ -158,11 +162,41 @@ public final class ObrasHutHomologacao extends JavaPlugin {
     }
 
     private void conferirPrevia(ProjetoHut planta) {
-        exigir(tela == null && previas.size() == planta.pecas().size(), "tamanho da prévia");
-        for (var p : planta.pecas()) {
-            exigir(previas.get(local(p).getLocation()) == p.material(), "giro da prévia");
-            exigir(local(p).getType().isAir(), "prévia alterou o mundo");
+        exigir(tela == null && previas.size() == planta.pecas().stream().mapToInt(p -> p.partes().size()).sum(), "tamanho da prévia");
+        for (var p : planta.pecas()) for (var parte : p.partes()) {
+            var q = parte.local();
+            Block b = mundo.getBlockAt(q.x(), q.y(), q.z());
+            exigir(previas.get(b.getLocation()) == p.material(), "giro da prévia");
+            exigir(b.getType().isAir(), "prévia alterou o mundo");
         }
+    }
+
+    /** A planta precisa valer na vistoria do próprio jogo, em qualquer direção, só com a cama do jogador. */
+    private void residencia(ProjetoHut casa) {
+        // Um pedido feito durante outra vistoria é descartado sem resposta.
+        if (plugin.evolucao.examinando(reino)) {
+            Bukkit.getScheduler().runTaskLater(this, () -> executar(() -> residencia(casa)), 5);
+            return;
+        }
+        Map<Block, BlockData> blocos = new LinkedHashMap<>();
+        for (var p : casa.pecas()) for (var parte : p.partes()) {
+            var q = parte.local();
+            blocos.put(mundo.getBlockAt(q.x(), q.y(), q.z()), casa.dados(p, parte));
+        }
+        String frente = List.of("north", "east", "south", "west").get(casa.giro());
+        for (String metade : List.of("head", "foot")) {
+            var q = casa.ponto(-1, 0, metade.equals("head") ? 4 : 3);
+            blocos.put(mundo.getBlockAt(q.x(), q.y(), q.z()), Material.WHITE_BED.createBlockData(
+                "[part=" + metade + ",facing=" + List.of("south", "west", "north", "east").get(casa.giro()) + "]"));
+        }
+        blocos.forEach((b, dados) -> b.setBlockData(dados, false));
+        plugin.evolucao.examinar(reino, exame -> executar(() -> {
+            var resumo = plugin.evolucao.resumoMoradias(reino);
+            exigir(resumo.residencias() == 1 && resumo.camas() == 1, "residência recusada, frente " + frente + ": " + resumo);
+            blocos.keySet().forEach(b -> b.setType(Material.AIR, false));
+            if (casa.giro() < 3) Bukkit.getScheduler().runTaskLater(this, () -> executar(() -> residencia(casa.girar())), 5);
+            else passar("oficina, cidadão e saldo persistiram. Residência aceita nas quatro direções");
+        }), true);
     }
 
     private Hut oficina() { return plugin.huts.posto(reino, npc, Hut.Tipo.CONSTRUTOR); }
@@ -182,7 +216,7 @@ public final class ObrasHutHomologacao extends JavaPlugin {
             long gasto = projeto.pecas().stream().limit(n).filter(p -> p.recurso().equals(recurso)).count();
             Material tipo = recurso.equals("madeira") ? Material.OAK_LOG : Material.COBBLESTONE;
             int saldo = bau().all(tipo).values().stream().mapToInt(ItemStack::getAmount).sum();
-            exigir(saldo == 64 - gasto, "saldo " + recurso + " " + saldo + " após " + n);
+            exigir(saldo == 128 - gasto, "saldo " + recurso + " " + saldo + " após " + n);
         }
     }
 
@@ -197,7 +231,8 @@ public final class ObrasHutHomologacao extends JavaPlugin {
         tempo++;
         if (!retomada && tempo <= 10) {
             exigir(feitas() == 0, "trabalho sem estoque");
-            if (tempo == 10) bau().addItem(new ItemStack(Material.OAK_LOG, 64), new ItemStack(Material.COBBLESTONE, 64));
+            if (tempo == 10) for (int i = 0; i < 2; i++)
+                bau().addItem(new ItemStack(Material.OAK_LOG, 64), new ItemStack(Material.COBBLESTONE, 64));
             return;
         }
         if (tempo % 40 == 0) getLogger().info("OBRAS_HUT blocos=" + feitas() + " NPC=" + npc.getLocation());
@@ -205,14 +240,14 @@ public final class ObrasHutHomologacao extends JavaPlugin {
             Block futuro = local(projeto.pecas().getLast());
             if (pausa == 0) futuro.setType(Material.DIAMOND_BLOCK);
             exigir(futuro.getType() == Material.DIAMOND_BLOCK, "obstáculo sobrescrito");
-            exigir(bau().contains(Material.COBBLESTONE, 61), "cobrança durante bloqueio");
+            exigir(bau().contains(Material.COBBLESTONE, 125), "cobrança durante bloqueio");
             if (++pausa == 10) futuro.setType(Material.AIR);
             return;
         }
         if (retomada && tela != null && tela.getItem(0).getType() == Material.LIME_STAINED_GLASS_PANE)
             progressoVisivel = true;
         if (!retomada && feitas() >= 3) {
-            exigir(npc.getLocation().distance(bloco(7, 0, 11).getLocation().add(0.5, 0, 0.5)) <= 1.05, "caminhada");
+            exigir(npc.getLocation().distance(bloco(6, 0, 11).getLocation().add(0.5, 0, 0.5)) <= 1.05, "caminhada");
             exigir(plugin.construtor.ocupadoEmObra(npc.getUniqueId()), "reserva do NPC");
             conferirCusto();
             passar("prévia, giro, bloqueio, cancelamento, pausa sem estoque, caminhada e obra parcial");

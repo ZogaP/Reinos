@@ -4,7 +4,7 @@ O [PR #37](https://github.com/ZogaP/Reinos/pull/37) continua o #12 e usa a cobra
 
 ## R0.4 · Construir do zero
 
-1. Como soberano, prepare um terreno plano de 5 × 5 dentro do reino. Ponha um **atril vazio no meio da borda da frente**. Deixe a passagem até o centro livre.
+1. Como soberano, prepare um terreno plano de 7 × 7 dentro do reino, com seis blocos livres de altura. Ponha um **atril vazio no meio da borda da frente**. A entrada fica ao lado dele, então deixe esse espaço livre.
 2. Clique com o botão direito no atril com um **graveto** na mão principal. Também vale clicar com a mão vazia e escolher **Construir do zero**.
 3. Selecione uma planta. Só você vê os blocos projetados e o contorno. O fundo começa para o sul. Clique no atril para ver o orçamento e use a bússola para girar 90°. Agache para sair da prévia. Ela expira em um minuto.
 4. Abra **Escolher construtor**. O clique no cidadão confirma a ordem. Sem equipe de oficina, escolha um cidadão livre. Depois que a oficina tem equipe, os construtores dela fazem as próximas obras.
@@ -13,11 +13,13 @@ O [PR #37](https://github.com/ZogaP/Reinos/pull/37) continua o #12 e usa a cobra
 
 | Planta | Madeira | Pedra | Área reservada |
 | --- | ---: | ---: | --- |
-| Oficina do construtor e sede | 33 | 13 | 5 × 5 |
-| Residência e armazém | 39 | 13 | 5 × 5 |
-| Lenhador | 33 | 7 | 15 × 15 incluindo o bosque atrás do posto |
+| Residência | 88 | 15 | 7 × 7 |
+| Sede | 79 | 23 | 7 × 7 |
+| Armazém | 83 | 13 | 7 × 7 |
+| Oficina do construtor | 76 | 13 | 7 × 7 |
+| Lenhador | 62 | 7 | 15 × 15 incluindo o bosque atrás do posto |
 
-O posto do agricultor ainda não tem planta. Prepare os canteiros e registre a construção existente. O atril e o piso são fornecidos pelo jogador. As plantas são estruturas abertas de quatro blocos de altura. Camas, baús e mobília ficam por conta do reino.
+O posto do agricultor ainda não tem planta. Prepare os canteiros e registre a construção existente. O atril e o piso são fornecidos pelo jogador. As plantas têm base de pedra, cantos de tora e telhado com beiral. A residência vem com porta e janelas gradeadas, e uma cama encostada na parede basta para ela passar na vistoria de moradia. Todas as entradas têm três blocos de altura, porque um morador Draconiano mede 2,24 e não passa por um vão de dois. Camas, baús e o resto da mobília ficam por conta do reino.
 
 ## Registrar uma construção existente
 
@@ -41,7 +43,7 @@ O posto do agricultor ainda não tem planta. Prepare os canteiros e registre a c
 
 O lenhador terrestre vinculado recebe tarefas de corte na área sem apagar a profissão persistida. O trabalho usa a ferramenta visual do sistema, as reservas de alvos, a proteção de troncos marcados e a fila de rotas. A carga acompanha o NPC até um depósito acessível com espaço. O rateio e o diário do estoque continuam responsáveis pela entrega. Um baú cheio ou inacessível pode parar a entrega. A produção no painel é a soma de madeira do reino no ciclo. Tritões mantêm sua rotina aquática. Sede e residência ainda não ganham rotinas novas por vínculo.
 
-`ProjetoHut` define uma sequência versionada de peças para prévia, custo e construção. Preserve a ordem da versão 1 ao adicionar plantas. `MenuObras` usa alterações de bloco privadas e restaura o estado real ao fechar a prévia. `OrdemHut` grava a ordem por reino em `obras-huts.yml` com fundação, mundo, dono, cidadão e progresso. `ObrasHut` reserva o cidadão, respeita o horário, usa a navegação da rotina e só coloca uma peça a cada dez tiques se ele estiver no centro, ao alcance e sem entidade na peça. Terreno protegido, obstáculo ou peça anterior ausente pausam a obra. As reformas da vila respeitam os blocos colocados. O registro final em `huts.yml` reaproveita o identificador da ordem.
+`ProjetoHut` define uma sequência versionada de peças para prévia, custo e construção. A versão 2 substituiu a primeira antes de qualquer instalação. Mudar a ordem das peças exige outra versão. A porta é a última peça e ocupa dois blocos por uma unidade, para o construtor ainda conseguir entrar se a obra for retomada. `MenuObras` usa alterações de bloco privadas e restaura o estado real ao fechar a prévia. `OrdemHut` grava a ordem por reino em `obras-huts.yml` com fundação, mundo, dono, cidadão e progresso. `ObrasHut` reserva o cidadão, respeita o horário, usa a navegação da rotina e só coloca uma peça a cada dez tiques se ele estiver no centro, ao alcance e sem entidade na peça. Terreno protegido, obstáculo ou peça anterior ausente pausam a obra. As reformas da vila respeitam os blocos colocados. O registro final em `huts.yml` reaproveita o identificador da ordem.
 
 A cobrança usa uma unidade da categoria por peça, primeiro dos recipientes acessíveis, depois do saldo pendente. Ainda não há viagem do construtor ao depósito nem reserva antecipada do lote. A retomada cobre desligamento normal. Mundo, estoque e ordem são gravados separadamente e uma queda abrupta pode exigir conferência. As plantas precisam de espaço livre em ar. A construção submersa permanece fora do ensaio.
 

@@ -24,7 +24,7 @@ record OrdemHut(String id, ProjetoHut projeto, int cidadao, int feitas) {
         yaml.load(arquivo);
         for (String id : yaml.getKeys(false)) {
             var sec = yaml.getConfigurationSection(id);
-            if (sec == null || sec.getInt("planta") != 1) throw new IOException("Planta desconhecida em " + id);
+            if (sec == null || sec.getInt("planta") != ProjetoHut.VERSAO) throw new IOException("Planta desconhecida em " + id);
             ProjetoHut projeto = new ProjetoHut(sec.getString("reino"), sec.getLong("fundacao"),
                 UUID.fromString(sec.getString("dono")), UUID.fromString(sec.getString("mundo")),
                 sec.getInt("x"), sec.getInt("y"), sec.getInt("z"),
@@ -40,7 +40,7 @@ record OrdemHut(String id, ProjetoHut projeto, int cidadao, int feitas) {
         for (OrdemHut ordem : ordens.values()) {
             ProjetoHut p = ordem.projeto;
             var sec = yaml.createSection(ordem.id);
-            sec.set("planta", 1);
+            sec.set("planta", ProjetoHut.VERSAO);
             sec.set("reino", p.reino());
             sec.set("fundacao", p.fundacao());
             sec.set("dono", p.dono().toString());

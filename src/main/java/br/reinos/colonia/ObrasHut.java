@@ -118,14 +118,14 @@ final class ObrasHut {
             for (int z : new int[]{a.minZ(), a.maxZ()})
                 if (!terreno(r, w, x, p.y(), z)) return "A área precisa caber no território livre.";
         for (int lateral = -2; lateral <= 2; lateral++) {
-            for (int fundo = 0; fundo <= 4; fundo++) {
+            for (int fundo = 0; fundo <= 5; fundo++) {
                 var q = p.ponto(lateral, 0, fundo);
                 if (!w.isChunkLoaded(q.x() >> 4, q.z() >> 4)) return "Aproxime-se para carregar o terreno.";
                 if (!terreno(r, w, q.x(), q.y(), q.z())) return "Área privada ou protegida.";
                 Block solo = w.getBlockAt(q.x(), q.y() - 1, q.z());
                 if (!solo.getType().isSolid() || solo.getState(false) instanceof org.bukkit.block.Container)
                     return "Falta piso firme em " + q.x() + ", " + q.z();
-                if (lateral == 0 && fundo == 2 && (!solo.getRelative(0, 1, 0).isPassable()
+                if (lateral == 0 && fundo == 3 && (!solo.getRelative(0, 1, 0).isPassable()
                     || !solo.getRelative(0, 2, 0).isPassable())) return "Libere o centro para o construtor.";
             }
         }
@@ -134,14 +134,17 @@ final class ObrasHut {
         if (!marcadorCompativel(atril, p.tipo())) return "O marcador pertence a outra profissão.";
         List<ProjetoHut.Peca> pecas = p.pecas();
         for (int i = 0; i < pecas.size(); i++) {
-            var parte = pecas.get(i);
-            Block b = bloco(w, parte.local());
-            // No orçamento verifique a planta inteira. Durante a obra revalide o registro
-            // da vila só para a peça atual, mantendo a detecção de obstáculos na planta toda.
-            boolean ocupado = !b.getType().isAir() || (planejamento || i == feitas) && plugin.construtor.protegidoDaColeta(b);
-            if (i < feitas ? b.getType() != parte.material() : ocupado)
-                return (i < feitas ? "Reponha " + parte.material() : "Espaço ocupado") + " em "
-                    + b.getX() + ", " + b.getY() + ", " + b.getZ();
+            var peca = pecas.get(i);
+            for (var parte : peca.partes()) {
+                Block b = bloco(w, parte.local());
+                // No orçamento verifique a planta inteira. Durante a obra revalide o registro
+                // da vila só para a peça atual, mantendo a detecção de obstáculos na planta toda.
+                boolean ocupado = !b.getType().isAir()
+                    || (planejamento || i == feitas) && plugin.construtor.protegidoDaColeta(b);
+                if (i < feitas ? b.getType() != peca.material() : ocupado)
+                    return (i < feitas ? "Reponha " + peca.material() : "Espaço ocupado") + " em "
+                        + b.getX() + ", " + b.getY() + ", " + b.getZ();
+            }
         }
         return null;
     }
@@ -238,7 +241,9 @@ final class ObrasHut {
             liberar(r.id);
             situacoes.remove(r.id);
             Player dono = Bukkit.getPlayer(p.dono());
-            if (dono != null) dono.sendMessage("Construção pronta! Abra o atril para administrar.");
+            if (dono != null) dono.sendMessage(p.tipo() == Hut.Tipo.RESIDENCIA
+                ? "Residência pronta! Ponha uma cama encostada na parede para ela valer como moradia."
+                : "Construção pronta! Abra o atril para administrar.");
             return null;
         }
 
@@ -258,17 +263,21 @@ final class ObrasHut {
 
         Block b = bloco(mob.getWorld(), peca.local());
         Location centro = b.getLocation().add(0.5, 0.5, 0.5);
-        Location posto = bloco(mob.getWorld(), p.ponto(0, 0, 2)).getLocation().add(0.5, 0, 0.5);
+        Location posto = bloco(mob.getWorld(), p.posto()).getLocation().add(0.5, 0, 0.5);
         // Na borda do posto o próprio corpo pode bloquear a próxima parede.
-        if (mob.getLocation().distanceSquared(posto) > 1.0 || mob.getEyeLocation().distanceSquared(centro) > 20.25) {
+        double alcance = ProjetoHut.ALCANCE + 1.0;
+        if (mob.getLocation().distanceSquared(posto) > 1.0 || mob.getEyeLocation().distanceSquared(centro) > alcance * alcance) {
             if (!mob.getPathfinder().hasPath() || Bukkit.getCurrentTick() % 40 < 10)
                 plugin.rotina.moverEmObra(r, mob, posto);
             return "A caminho. Mantenha livre o centro da obra.";
         }
         mob.getPathfinder().stopPathfinding();
-        if (!b.getWorld().getNearbyEntities(BoundingBox.of(b), e -> e instanceof LivingEntity).isEmpty())
-            return "Alguém ocupa o próximo bloco.";
-        if (!b.getType().isAir()) return pausa(r, "Bloco ocupado.");
+        for (var parte : peca.partes()) {
+            Block alvo = bloco(mob.getWorld(), parte.local());
+            if (!alvo.getWorld().getNearbyEntities(BoundingBox.of(alvo), e -> e instanceof LivingEntity).isEmpty())
+                return "Alguém ocupa o próximo bloco.";
+            if (!alvo.getType().isAir()) return pausa(r, "Bloco ocupado.");
+        }
         int pendente = r.estoque.getOrDefault(peca.recurso(), 0);
         if (plugin.estoqueBau.retirar(r, peca.recurso(), 1) != 1)
             return pausa(r, "Aguardando " + peca.recurso());
@@ -276,8 +285,12 @@ final class ObrasHut {
         mob.getEquipment().setItemInMainHand(new ItemStack(peca.material()));
         mob.swingMainHand();
         plugin.corpos.balancar(mob);
-        b.setType(peca.material(), false);
-        plugin.construtor.preservarBlocoDaHut(b);
+        for (var parte : peca.partes()) {
+            Block alvo = bloco(mob.getWorld(), parte.local());
+            alvo.setBlockData(p.dados(peca, parte), false);
+            plugin.construtor.preservarBlocoDaHut(alvo);
+            plugin.trabalho.marcarColocado(alvo);
+        }
         b.getWorld().playSound(centro, b.getBlockSoundGroup().getPlaceSound(), 0.55f, 1f);
         if (r.estoque.getOrDefault(peca.recurso(), 0) != pendente) plugin.armazem.salvar();
         atualizar(r.id, o.avancar());

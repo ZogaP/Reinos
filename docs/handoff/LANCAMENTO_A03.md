@@ -131,3 +131,16 @@ Em 28/12/2026, já com a primeira correção no servidor, Felipe confirmou que a
 - **Desempenho** — 19,9 TPS e 6,1 ms por tique, sem jogadores. Um pico de 620 ms no último minuto medido. O salvamento do mundo após depósito, causa provável, já existia na versão anterior.
 - **Falta** — um jogador entrar. Ver no jogo os packs, as armas, o painel de poderes, o atril e o estoque manual. Não há Hut registrada no servidor. `interface.painel-huts` está `false`.
 - **Para voltar** — [INSTALACAO_R05_A06.md](../INSTALACAO_R05_A06.md), "Quando voltar".
+
+## Construir do zero, casas novas e tridente no vazio
+
+### Instalação — 31/12/2026, 15h31 a 15h36 BRT
+
+- **Autorização** — Felipe, no chat: "Pode instalar". Commit `e564be3`, com os PRs [92](https://github.com/ZogaP/Reinos/pull/92), [82](https://github.com/ZogaP/Reinos/pull/82) e [93](https://github.com/ZogaP/Reinos/pull/93) sobre a versão do [91](https://github.com/ZogaP/Reinos/pull/91), que estava no ar desde 30/12. Miguel ainda não revisou.
+- **O que mudou no servidor** — só `plugins/Reinos-0.5.0.jar`. ReinosMundo, packs e `config.yml` são os mesmos.
+- **Backup** — com o servidor parado: `archive-2026-12-31T183302Z.tar.gz`, 616,64 MB, com `world`, `plugins`, `config`, `bukkit.yml`, `spigot.yml` e `server.properties`. O JAR anterior ficou em `plugins/Reinos-0.5.0.jar.pre-pr93-20261231`.
+- **JAR** — compilado localmente do commit, SHA-256 `6201beb334666ab60c1c4b392568ff24771d68a3501ee098309da52f5aa72a1c`.
+- **Testes antes** — `mvn verify` 197 de 197, CI do PR 93 com 30 verificações aprovadas, e obra completa vista num cliente 26.3 com servidor local.
+- **Partida** — "Done" em 13,8 s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido.
+- **Falta** — ver no servidor uma obra com horário de trabalho e casa obrigatória, e dois jogadores ao mesmo tempo.
+- **Para voltar** — com o servidor parado, devolver o JAR `.pre-pr93-20261231` ao nome original. `obras-huts.yml` é novo e a versão anterior o ignora. Uma construção terminada continua em `huts.yml`, no mesmo formato.

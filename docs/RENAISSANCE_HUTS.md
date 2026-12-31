@@ -2,7 +2,24 @@
 
 O [PR #37](https://github.com/ZogaP/Reinos/pull/37) continua o #12 e usa a cobrança do [PR #35](https://github.com/ZogaP/Reinos/pull/35). Este guia descreve a branch de teste.
 
-## Começar sem comandos
+## R0.4 · Construir do zero
+
+1. Como soberano, prepare um terreno plano de 5 × 5 dentro do reino. Ponha um **atril vazio no meio da borda da frente**. Deixe a passagem até o centro livre.
+2. Clique com o botão direito no atril com um **graveto** na mão principal. Também vale clicar com a mão vazia e escolher **Construir do zero**.
+3. Selecione uma planta. Só você vê os blocos projetados e o contorno. O fundo começa para o sul. Clique no atril para ver o orçamento e use a bússola para girar 90°. Agache para sair da prévia. Ela expira em um minuto.
+4. Abra **Escolher construtor**. O clique no cidadão confirma a ordem. Sem equipe de oficina, escolha um cidadão livre. Depois que a oficina tem equipe, os construtores dela fazem as próximas obras.
+5. Abra o atril para ver progresso, saldo e motivo de pausa. Se faltar material, abasteça os depósitos vinculados ao reino. Se faltar caminho, libere a passagem. O trabalho recomeça sozinho com a área carregada e o cidadão disponível.
+6. A obra pronta vira uma hut de nível 1. A primeira oficina recebe o cidadão escolhido. No armazém, vincule os baús pelo menu. Para interromper uma obra, confirme **Cancelar obra**. O que já foi construído fica no mundo e o gasto correspondente permanece.
+
+| Planta | Madeira | Pedra | Área reservada |
+| --- | ---: | ---: | --- |
+| Oficina do construtor e sede | 33 | 13 | 5 × 5 |
+| Residência e armazém | 39 | 13 | 5 × 5 |
+| Lenhador | 33 | 7 | 15 × 15 incluindo o bosque atrás do posto |
+
+O posto do agricultor ainda não tem planta. Prepare os canteiros e registre a construção existente. O atril e o piso são fornecidos pelo jogador. As plantas são estruturas abertas de quatro blocos de altura. Camas, baús e mobília ficam por conta do reino.
+
+## Registrar uma construção existente
 
 1. Como soberano, coloque um atril sem livro no seu território. Clique nele com a mão principal vazia.
 2. Escolha sede, residência, lenhador, estoque e armazém ou construtor. No estoque, escolha **Usar um baú** para definir o depósito principal ou **Criar armazém** para registrar uma sala.
@@ -22,7 +39,11 @@ O [PR #37](https://github.com/ZogaP/Reinos/pull/37) continua o #12 e usa a cobra
 
 `MenuHuts` trata os eventos com inventário identificado por dono e tela. As ações são executadas no próximo tique, com nova verificação do reino e da permissão. `HutsJogo` valida o registro, grava uma cópia do conjunto e atualiza o registro em memória após a escrita. Os dados antigos continuam em `huts.yml`. O registro impede sobreposição dentro do mesmo reino, trabalhador duplicado e compartilhamento indevido de recipientes.
 
-O lenhador terrestre vinculado recebe tarefas de corte na área sem apagar a profissão persistida. O trabalho usa a ferramenta visual do sistema, as reservas de alvos, a proteção de troncos marcados e a fila de rotas. A carga acompanha o NPC até um depósito acessível com espaço. O rateio e o diário do estoque continuam responsáveis pela entrega. Um baú cheio ou inacessível pode parar a entrega. A produção no painel é a soma de madeira do reino no ciclo. Tritões mantêm sua rotina aquática. Sede, residência e construtor ainda não ganham rotinas novas por vínculo.
+O lenhador terrestre vinculado recebe tarefas de corte na área sem apagar a profissão persistida. O trabalho usa a ferramenta visual do sistema, as reservas de alvos, a proteção de troncos marcados e a fila de rotas. A carga acompanha o NPC até um depósito acessível com espaço. O rateio e o diário do estoque continuam responsáveis pela entrega. Um baú cheio ou inacessível pode parar a entrega. A produção no painel é a soma de madeira do reino no ciclo. Tritões mantêm sua rotina aquática. Sede e residência ainda não ganham rotinas novas por vínculo.
+
+`ProjetoHut` define uma sequência versionada de peças para prévia, custo e construção. Preserve a ordem da versão 1 ao adicionar plantas. `MenuObras` usa alterações de bloco privadas e restaura o estado real ao fechar a prévia. `OrdemHut` grava a ordem por reino em `obras-huts.yml` com fundação, mundo, dono, cidadão e progresso. `ObrasHut` reserva o cidadão, respeita o horário, usa a navegação da rotina e só coloca uma peça a cada dez tiques se ele estiver no centro, ao alcance e sem entidade na peça. Terreno protegido, obstáculo ou peça anterior ausente pausam a obra. As reformas da vila respeitam os blocos colocados. O registro final em `huts.yml` reaproveita o identificador da ordem.
+
+A cobrança usa uma unidade da categoria por peça, primeiro dos recipientes acessíveis, depois do saldo pendente. Ainda não há viagem do construtor ao depósito nem reserva antecipada do lote. A retomada cobre desligamento normal. Mundo, estoque e ordem são gravados separadamente e uma queda abrupta pode exigir conferência. As plantas precisam de espaço livre em ar. A construção submersa permanece fora do ensaio.
 
 O painel do atril mostra o ganho atual e o do próximo nível. Se o próximo nível não muda nada, a melhoria é recusada antes de qualquer cobrança. A melhoria verifica madeira física acessível e saldo pendente, grava a hut e só então cobra. A troca de arquivo, o saldo e os itens no mundo ainda não compõem uma transação única contra quedas de energia. No Windows o JDK não abre o diretório para sincronização. A gravação preserva o force do arquivo e a troca atômica. No Linux também sincroniza o diretório.
 
@@ -33,6 +54,7 @@ Execute `mvn -B verify` com Java 25. Em Linux, use dois diretórios novos para a
 ```sh
 bash testes/paper/rodar-sonda.sh /caminho/paper.jar target/Reinos-0.5.0.jar /tmp/reinos-menu-novo menu-huts
 bash testes/paper/rodar-sonda.sh /caminho/paper.jar target/Reinos-0.5.0.jar /tmp/reinos-custo-novo hut-melhorar
+bash testes/paper/rodar-sonda.sh /caminho/paper.jar target/Reinos-0.5.0.jar /tmp/reinos-obra-nova obras-hut
 ```
 
-O jogador dos eventos é sintético. Inventários, aldeão, terreno, movimentação, carga e reinício são do Paper. O ensaio usa cota de 100%, sem exigência de casa ou horário e com aldeões ativos sem cliente. Para validar a apresentação no cliente, conferir o contorno em terreno inclinado, a legibilidade dos nomes e a troca de telas com duas pessoas do mesmo reino.
+O jogador dos eventos é sintético. Inventários, aldeão, terreno, movimentação, carga e reinício são do Paper. Os ensaios dispensam casa e horário e mantêm aldeões ativos sem cliente. A sonda de obra executa três partidas. Na primeira, gira a projeção, testa obstáculo, cancelamento e falta de material, acompanha a caminhada e desliga com a obra parcial. Na segunda, interrompe o avanço com um bloco alheio, libera o terreno e confere os 46 blocos e o débito exato. Na terceira, confere nível, vínculo e saldo. Para validar a apresentação no cliente, conferir o contorno, a rotação, a legibilidade e a privacidade da prévia com duas pessoas do mesmo reino.

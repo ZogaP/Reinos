@@ -6,6 +6,7 @@ fontes=$(cd "$(dirname "$0")" && pwd)
 depois=false; pontos=""; corte=false; partidas=1; proibido='(ESTOQUE_R031|HUNTS_PAGAMENTO|CORPOS_CICLO|HUT_MELHORAR) FAIL|HUNTS_FAIL|VEIN_FAIL'
 limite=180; dia_normal=false
 case "$cenario" in
+  obras-hut) classe=ObrasHutHomologacao; yml=obras-hut; partidas=3; espera='OBRAS_HUT PASS'; total=3; proibido="$proibido|OBRAS_HUT FAIL" ;;
   hunts-abates) classe=CacadaContratoHomologacao; yml=cacada-contrato; partidas=3; pontos=teste-hunt; espera=HUNTS_PASS; total=3 ;;
   hunts-pagamento-antes) classe=PremioContratoHomologacao; yml=premio-contrato; partidas=3; pontos=reino-teste; corte=true; espera='HUNTS_PAGAMENTO PASS saldo=1640'; total=2 ;;
   hunts-pagamento-depois) classe=PremioContratoHomologacao; yml=premio-contrato; partidas=3; pontos=reino-teste; corte=true; depois=true; espera='HUNTS_PAGAMENTO PASS saldo=1615'; total=2 ;;
@@ -51,6 +52,9 @@ cp "$fontes/$yml-plugin.yml" classes/plugin.yml
 grep -q '^depend' classes/plugin.yml || printf '\ndepend: [Reinos]\n' >> classes/plugin.yml
 jar cf plugins/Sonda.jar -C classes .
 cp "$reinos" plugins/Reinos.jar
+if [ "$cenario" = obras-hut ]; then
+  printf '%s\n' 'world-settings:' '  default:' '    entity-activation-range:' '      villagers: 0' > spigot.yml
+fi
 unzip -p "$reinos" config.yml > plugins/Reinos/config.yml
 sed -i '/^npc:/,/^[^ #]/s/^  gerar-automatico: true/  gerar-automatico: false/;
   /^discord:/,/^[^ #]/s/^  ativo: true/  ativo: false/;

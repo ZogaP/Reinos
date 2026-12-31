@@ -254,6 +254,11 @@ public final class Construtor implements Listener {
       this.alterados.add(this.chave(e.getBlock()));
    }
 
+   /** As obras escolhidas pelo soberano recebem a mesma proteção nas reformas da vila. */
+   public void preservarBlocoDaHut(Block bloco) {
+      this.alterados.add(this.chave(bloco));
+   }
+
    boolean alteradoPorJogador(Block bloco) {
       return this.alterados.contains(this.chave(bloco));
    }
@@ -510,7 +515,7 @@ public final class Construtor implements Listener {
       List<UUID> equipe = new ArrayList<>();
       if (this.p.getConfig().getBoolean("construcoes.moradores-constroem", true)) {
          for (Entity e : this.p.vida.entidades(r, "cidadao")) {
-            if (e instanceof Mob && equipe.size() < 2) {
+            if (e instanceof Mob && equipe.size() < 2 && !this.ocupadoEmObra(e.getUniqueId())) {
                equipe.add(e.getUniqueId());
                this.operarios.add(e.getUniqueId());
             }

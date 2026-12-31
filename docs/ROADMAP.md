@@ -1,5 +1,7 @@
 # Roadmap
 
+**[Revisão do plano inicial e roteiro de validação para abertura pública](ROADMAP_JOGAVEL.md)** · Casa do Estoque, produção dos cidadãos, experiência visual e prioridades por frente. As anotações de versão abaixo preservam o histórico.
+
 ## Miguel
 
 | Ordem | Entrega | Critério de validação |
@@ -33,6 +35,11 @@
 
 - Núcleo de níveis 1–5, registro e persistência YAML implementados em feat/renaissance-huts.
 - Próximo passo: ligar registro de estruturas existentes, trabalhadores e inventários físicos aos serviços do servidor e testar em Paper descartável.
+
+## R0.4 · Construções
+
+- [Ferramenta e construtor](RENAISSANCE_HUTS.md) em teste no [PR #82](https://github.com/ZogaP/Reinos/pull/82). Graveto no atril, cinco plantas com prévia privada e rotação, painel de progresso, obra por cidadão, custo por bloco e retomada após reinício.
+- Próximos passos da frente de obras incluem revisão visual em dois clientes, transporte de materiais e avaliação de plantas para ambientes aquáticos. A frente de pedreira segue independente.
 
 ## Renaissance R0.3
 

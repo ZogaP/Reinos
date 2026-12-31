@@ -19,6 +19,7 @@ import org.bukkit.inventory.meta.BookMeta;
 
 /** Regras únicas para o menu do atril e os comandos legados. */
 public final class HutsJogo {
+    final ObrasHut obras;
     private final ReinosPlugin plugin;
     private final RegistroHuts registro;
     private final Path arquivoHuts;
@@ -26,6 +27,7 @@ public final class HutsJogo {
     private final Map<UUID, Location> primeira = new HashMap<>();
 
     public HutsJogo(ReinosPlugin plugin) {
+        obras = new ObrasHut(plugin);
         this.plugin = plugin;
         Path pasta = plugin.getDataFolder().toPath();
         arquivoHuts = pasta.resolve("huts.yml");
@@ -79,6 +81,10 @@ public final class HutsJogo {
 
     private Hut salvar(Player p, Dados.Reino r, Hut anterior, Hut novo) {
         exigirDono(p, r);
+        return gravar(r, anterior, novo);
+    }
+
+    private Hut gravar(Dados.Reino r, Hut anterior, Hut novo) {
         if (!r.id.equals(novo.reinoId()) || !Objects.equals(registro.obter(novo.id()).orElse(null), anterior))
             throw new IllegalStateException("A construção mudou. Abra o atril novamente.");
         RegistroHuts copia = registro.copia();
@@ -116,6 +122,8 @@ public final class HutsJogo {
 
     Hut registrar(Player p, Dados.Reino r, Block b, Hut.Tipo tipo, Area area) {
         exigirDono(p, r);
+        if (obras.reservada(r, area))
+            throw new IllegalArgumentException("A área pertence a uma obra em andamento.");
         if (b == null || !b.getWorld().equals(p.getWorld()) || !(b.getBlockData() instanceof Lectern atril)
             || atril.hasBook() || achar(b) != null)
             throw new IllegalArgumentException("Escolha um atril vazio e livre.");
@@ -136,8 +144,18 @@ public final class HutsJogo {
             1, area, List.of(), List.of()));
     }
 
+    void concluir(Dados.Reino r, ProjetoHut projeto, String id, int indice) {
+        if (registro.obter(id).isPresent()) return;
+        boolean vincular = projeto.tipo() == Hut.Tipo.CONSTRUTOR
+            && listar(r).stream().noneMatch(h -> h.trabalhadores().contains(indice));
+        gravar(r, null, new Hut(id, r.id, r.mundo, projeto.tipo(), projeto.x(), projeto.y(), projeto.z(),
+            1, projeto.area(), vincular ? List.of(indice) : List.of(), List.of()));
+    }
+
     Hut trabalhador(Player p, Dados.Reino r, Hut h, int indice, boolean atribuir) {
         List<Integer> equipe = new ArrayList<>(h.trabalhadores());
+        if (obras.emServico(r, indice))
+            throw new IllegalArgumentException("Aguarde ou cancele a obra deste cidadão.");
         if (atribuir) {
             if (indice < 0 || indice >= r.cidadaos()) throw new IllegalArgumentException("Cidadão indisponível.");
             if (!equipe.contains(indice)) equipe.add(indice);

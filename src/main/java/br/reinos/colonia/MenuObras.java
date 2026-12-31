@@ -57,8 +57,9 @@ final class MenuObras {
             ProjetoHut projeto = new ProjetoHut(r.id, r.fundadoEm, r.dono, b.getWorld().getUID(),
                 b.getX(), b.getY(), b.getZ(), tipo, 0);
             t.botao(slot++, MenuHuts.icone(tipo), MenuHuts.nome(tipo), () -> mostrar(p, r, projeto),
-                "Estrutura de 5 × 5 • " + projeto.pecas().size() + " blocos",
-                tipo == Hut.Tipo.LENHADOR ? "Reserva um bosque de 15 × 15." : "Use um terreno plano.",
+                "Ocupa 7 × 7 • " + projeto.custo("madeira") + " madeira e " + projeto.custo("pedra") + " pedra",
+                tipo == Hut.Tipo.LENHADOR ? "Reserva um bosque de 15 × 15."
+                    : tipo == Hut.Tipo.RESIDENCIA ? "Falta só a cama, que você coloca." : "Use um terreno plano.",
                 "Clique para visualizar sem gastar.");
         }
         t.botao(22, Material.BARRIER, "Sair", p::closeInventory);
@@ -78,11 +79,11 @@ final class MenuObras {
                 if (previas.get(p) == projeto) MenuHuts.contorno(p, projeto.area(), projeto.y() + 0.25);
             }, t);
         }
-        for (var parte : projeto.pecas()) {
+        for (var peca : projeto.pecas()) for (var parte : peca.partes()) {
             var q = parte.local();
             if (!w.isChunkLoaded(q.x() >> 4, q.z() >> 4) || q.y() >= w.getMaxHeight()) continue;
             Block bloco = ObrasHut.bloco(w, q);
-            if (bloco.getType().isAir()) p.sendBlockChange(bloco.getLocation(), parte.material().createBlockData());
+            if (bloco.getType().isAir()) p.sendBlockChange(bloco.getLocation(), projeto.dados(peca, parte));
         }
         if (erro != null) p.sendMessage(Component.text(erro, NamedTextColor.RED));
         p.sendMessage(Component.text("Prévia 3D de " + MenuHuts.nome(projeto.tipo()), NamedTextColor.GOLD)
@@ -97,7 +98,7 @@ final class MenuObras {
         if (projeto == null) return false;
         World w = p.getWorld();
         if (p.isOnline() && w.getUID().equals(projeto.mundo())) {
-            for (var parte : projeto.pecas()) {
+            for (var peca : projeto.pecas()) for (var parte : peca.partes()) {
                 var q = parte.local();
                 if (!w.isChunkLoaded(q.x() >> 4, q.z() >> 4) || q.y() >= w.getMaxHeight()) continue;
                 Block b = ObrasHut.bloco(w, q);

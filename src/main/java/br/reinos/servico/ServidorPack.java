@@ -62,6 +62,10 @@ public class ServidorPack {
       if (!"auto".equalsIgnoreCase(modo)) {
          return "sim".equalsIgnoreCase(modo) || "true".equalsIgnoreCase(modo);
       }
+      return this.conferePackDoJar();
+   }
+
+   public boolean conferePackDoJar() {
       return !this.embutido.isEmpty() && this.embutido.equalsIgnoreCase(this.sha1());
    }
 

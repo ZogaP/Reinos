@@ -48,6 +48,30 @@ public final class FormasEfeito {
       return l;
    }
 
+   /** Contorno de uma estrela no chão, ligando cada ponta à segunda seguinte. */
+   public static List<Vector> estrela(double raio, int pontas, int porLado) {
+      List<Vector> v = anel(raio, pontas, 0.0);
+      List<Vector> l = new ArrayList<>(pontas * porLado);
+      for (int i = 0; i < pontas; i++) {
+         Vector a = v.get(i);
+         Vector passo = v.get((i + 2) % pontas).clone().subtract(a).multiply(1.0 / porLado);
+         for (int k = 0; k < porLado; k++) {
+            l.add(a.clone().add(passo.clone().multiply(k)));
+         }
+      }
+      return l;
+   }
+
+   /** Arco de arremesso entre dois pontos, com o ponto mais alto no meio. */
+   public static List<Vector> arco(Vector de, Vector ate, double altura, int n) {
+      List<Vector> l = new ArrayList<>(n);
+      for (int i = 0; i < n; i++) {
+         double t = n == 1 ? 1.0 : (double)i / (n - 1);
+         l.add(de.clone().multiply(1.0 - t).add(ate.clone().multiply(t)).add(new Vector(0.0, 4.0 * altura * t * (1.0 - t), 0.0)));
+      }
+      return l;
+   }
+
    /** Pontos de um círculo com espaço parecido entre eles, sem passar do limite. */
    public static int pontos(double raio, int limite) {
       return Math.max(8, Math.min(limite, (int)Math.round(raio * 8.0)));

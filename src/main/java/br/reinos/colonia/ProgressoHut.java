@@ -11,6 +11,14 @@ public record ProgressoHut(String hutId, Hut.Tipo tipo, Beneficios atual, Option
                 tipo == Hut.Tipo.ARMAZEM ? nivel - 1 : 0);
         }
 
+        /** Falso quando o próximo nível não muda nada no jogo. Tritões não cortam árvores. */
+        public static boolean ganhaAoSubir(Hut.Tipo tipo, int nivel, boolean aquatico) {
+            if (tipo == Hut.Tipo.LENHADOR && aquatico) return false;
+            Beneficios agora = de(tipo, nivel), depois = de(tipo, nivel + 1);
+            return depois.reducaoCortePercentual > agora.reducaoCortePercentual || depois.limiteAnexos > agora.limiteAnexos
+                || depois.reducaoVistoriaPercentual(tipo) > agora.reducaoVistoriaPercentual(tipo);
+        }
+
         public int reducaoVistoriaPercentual(Hut.Tipo tipo) {
             return tipo == Hut.Tipo.CONSTRUTOR ? (nivel - 1) * 5 : 0;
         }
@@ -25,9 +33,14 @@ public record ProgressoHut(String hutId, Hut.Tipo tipo, Beneficios atual, Option
     }
 
     public record Melhoria(Beneficios beneficios, String categoriaCusto, int custo, int madeiraDisponivel,
-                           int nivelReinoMinimo, int nivelReinoAtual, boolean pagamentoPendente) {
+                           int nivelReinoMinimo, int nivelReinoAtual, boolean pagamentoPendente, boolean comGanho) {
+        public Melhoria(Beneficios beneficios, String categoriaCusto, int custo, int madeiraDisponivel,
+                        int nivelReinoMinimo, int nivelReinoAtual, boolean pagamentoPendente) {
+            this(beneficios, categoriaCusto, custo, madeiraDisponivel, nivelReinoMinimo, nivelReinoAtual, pagamentoPendente, true);
+        }
+
         public boolean disponivel() {
-            return !pagamentoPendente && madeiraDisponivel >= custo && nivelReinoAtual >= nivelReinoMinimo;
+            return comGanho && !pagamentoPendente && madeiraDisponivel >= custo && nivelReinoAtual >= nivelReinoMinimo;
         }
     }
 }

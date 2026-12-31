@@ -199,7 +199,8 @@ public final class HutsJogo {
             int nivel = atual.nivel() + 1;
             proxima = Optional.of(new ProgressoHut.Melhoria(ProgressoHut.Beneficios.de(atual.tipo(), nivel),
                 "madeira", 16 * atual.nivel(), plugin.estoqueBau.totalDisponivel(reino, "madeira"), nivel,
-                reino.nivel, melhorias.temPendente()));
+                reino.nivel, melhorias.temPendente(), ProgressoHut.Beneficios.ganhaAoSubir(atual.tipo(), atual.nivel(),
+                    plugin.vida.racaDo(reino) == br.reinos.modelo.Raca.TRITAO)));
         }
         var estoque = atual.tipo() == Hut.Tipo.ARMAZEM ? plugin.estoqueBau.resumo(reino, atual)
             : new br.reinos.servico.EstoqueBau.ResumoArmazem(0, 0, 0);
@@ -214,6 +215,7 @@ public final class HutsJogo {
         }
         ProgressoHut.Melhoria proxima = progresso(r, h).proxima()
             .orElseThrow(() -> new IllegalArgumentException("Nível máximo."));
+        if (!proxima.comGanho()) throw new IllegalArgumentException(ResumoHuts.SEM_GANHO + ".");
         if (proxima.pagamentoPendente()) throw new IllegalStateException("Há uma melhoria aguardando confirmação.");
         if (r.nivel < proxima.nivelReinoMinimo()) throw new IllegalArgumentException("Nível do reino insuficiente.");
         if (proxima.madeiraDisponivel() < proxima.custo()) {

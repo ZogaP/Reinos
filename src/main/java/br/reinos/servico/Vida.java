@@ -517,22 +517,15 @@ public final class Vida implements Listener {
          if (this.racaDo(r) == Raca.TRITAO) {
             World w = c.getWorld();
 
-            for (int dy = 0; dy <= 8; dy++) {
-               for (int s : new int[]{0, dy, -dy}) {
-                  int y = c.getBlockY() + s;
-                  if (y >= w.getMinHeight() + 2 && y <= w.getMaxHeight() - 3) {
-                     Block b = w.getBlockAt(c.getBlockX(), y, c.getBlockZ());
-                     if (b.getType() == Material.WATER && b.getRelative(0, 1, 0).getType() == Material.WATER) {
-                        return new Location(w, c.getBlockX() + 0.5, y + 0.1, c.getBlockZ() + 0.5);
-                     }
-                  }
-               }
-            }
-
-            if (this.p.rotina != null) {
-               Location sub = this.p.rotina.localSubmerso(r, c);
-               if (sub != null) {
-                  return sub;
+            int x = c.getBlockX(), z = c.getBlockZ();
+            for (int dy : new int[]{0, 1, 2}) {
+               int y = c.getBlockY() + dy;
+               if (y <= w.getMinHeight() || y >= w.getMaxHeight() - 1) continue;
+               Block b = w.getBlockAt(x, y, z);
+               if (b.isPassable() && b.getRelative(0, 1, 0).isPassable()
+                  && (HabitatCidadao.submerso(b.getLocation())
+                     || b.getType().isAir() && b.getRelative(0, -1, 0).getType().isSolid())) {
+                  return new Location(w, x + .5, y + .015625, z + .5);
                }
             }
          }
@@ -544,6 +537,56 @@ public final class Vida implements Listener {
       }
    }
 
+   // A reunião não deve escolher a primeira coluna de água sob um piso sólido.
+   // Cada posto é validado com as dimensões do próprio morador.
+   private int reunirTritoes(Dados.Reino r, Location centro) {
+      List<Mob> moradores = new ArrayList<>();
+      for (Entity e : this.entidades(r, null)) {
+         if (e instanceof Mob m && m.isValid() && !m.isDead()
+            && ("cidadao".equals(this.papel(m)) || "guarda".equals(this.papel(m)))) {
+            moradores.add(m);
+         }
+      }
+      List<Location> livres = new ArrayList<>();
+      int x = centro.getBlockX(), z = centro.getBlockZ();
+      for (int dy : new int[]{0, 1, 2}) {
+         for (int raio = 0; raio <= 6; raio++) {
+            for (int dx = -raio; dx <= raio; dx++) {
+               for (int dz = -raio; dz <= raio; dz++) {
+                  if (Math.max(Math.abs(dx), Math.abs(dz)) == raio) {
+                     livres.add(new Location(centro.getWorld(), x + dx + .5,
+                        centro.getBlockY() + dy + .015625, z + dz + .5));
+                  }
+               }
+            }
+         }
+      }
+      int movidos = 0;
+      for (Mob m : moradores) {
+         NavegacaoTritao nav = new NavegacaoTritao(this.p, r, m, 0);
+         for (Location l : livres) {
+            if (!nav.postoSeguro(l)) continue;
+            // Não posicionar sob o nível da plataforma.
+            boolean separado = false;
+            for (int y = l.getBlockY() + 1; y <= centro.getBlockY() + 1; y++) {
+               if (!l.getWorld().getBlockAt(l.getBlockX(), y, l.getBlockZ()).isPassable()) {
+                  separado = true;
+                  break;
+               }
+            }
+            if (separado || moradores.stream().anyMatch(outro -> outro != m
+               && outro.getLocation().distanceSquared(l) < 1.0)) continue;
+            if (m.teleport(l)) {
+               m.getPathfinder().stopPathfinding();
+               this.p.rotina.pararNaAgua(m);
+               movidos++;
+            }
+            break;
+         }
+      }
+      return movidos;
+   }
+
    public int reunirNoCentro(Dados.Reino r) {
       if (r == null) {
          return 0;
@@ -551,6 +594,9 @@ public final class Vida implements Listener {
          Location c = this.centro(r);
          if (c != null && c.getWorld() != null) {
             c.getWorld().getChunkAt(c.getBlockX() >> 4, c.getBlockZ() >> 4);
+            if (this.racaDo(r) == Raca.TRITAO) {
+               return this.reunirTritoes(r, c);
+            }
             int removidos = 0;
 
             for (Entity en : new ArrayList<>(c.getWorld().getEntities())) {

@@ -1,4 +1,5 @@
 import br.reinos.ReinosPlugin;
+import br.reinos.modelo.Raca;
 import java.util.*;
 import org.bukkit.*;
 import org.bukkit.entity.*;
@@ -31,11 +32,14 @@ public final class EfeitosHomologacao extends JavaPlugin {
             w.getChunkAt(0, 0).addPluginChunkTicket(this);
             quem = w.spawn(new Location(w, 8, 120, 8), Zombie.class, z -> { z.setAI(false); z.setGravity(false); z.setSilent(true); });
             quem.setInvisible(true);
-            plugin.efeitos.escudo(quem, 120);
+            plugin.efeitos.classes.escudo(quem);
             exigir(escudos().size() == 3 && escudos().stream().noneMatch(Entity::isVisibleByDefault), "escudo nasceu à vista: " + escudos());
-            plugin.efeitos.investida(quem, 8);
-            plugin.efeitos.golpe(quem, 2.5, List.of());
-            plugin.efeitos.grito(quem, 10, List.of());
+            plugin.efeitos.classes.investida(quem, 8);
+            plugin.efeitos.classes.golpe(quem, 2.5, List.of(), false);
+            plugin.efeitos.classes.grito(quem, 10, List.of());
+            for (Raca r : Raca.values()) plugin.efeitos.racas.usar(r, quem, quem, () -> true);
+            var giram = quem.getWorld().getEntitiesByClass(ItemDisplay.class).stream().filter(d -> Set.of(Material.COBBLESTONE, Material.GOLDEN_AXE).contains(d.getItemStack().getType())).toList();
+            exigir(giram.size() == 8 && giram.stream().noneMatch(Entity::isVisibleByDefault), "poder de raça mostrou quem está invisível: " + giram);
         });
         passo(6, () -> {
             exigir(escudos().stream().noneMatch(Entity::isVisibleByDefault), "escudo apareceu no meio");
@@ -52,7 +56,7 @@ public final class EfeitosHomologacao extends JavaPlugin {
         });
         passo(45, () -> {
             exigir(escudos().isEmpty(), "sobrou escudo: " + escudos().size());
-            plugin.efeitos.escudo(quem, 120);
+            plugin.efeitos.classes.escudo(quem);
             plugin.efeitos.limpar();
             exigir(escudos().isEmpty(), "limpar deixou escudo");
             getLogger().info("EFEITOS PASS nada sobra no mundo");

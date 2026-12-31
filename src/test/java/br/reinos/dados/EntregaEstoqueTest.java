@@ -3,6 +3,9 @@ package br.reinos.dados;
 import static org.junit.jupiter.api.Assertions.*;
 
 import br.reinos.modelo.Dados;
+import br.reinos.regras.ExperienciaOficio;
+import br.reinos.regras.ExperienciaOficio.Oficio;
+import br.reinos.regras.ExperienciaOficio.Graduacao;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,6 +65,7 @@ class EntregaEstoqueTest {
       Path bloqueio = Files.createFile(dados.resolve("bloqueio"));
       assertThrows(IOException.class, () -> armazem.receberCarga(vila, this.operario, "madeira", 0, 8));
       assertEquals(-1, armazem.ultimaCarga(this.operario, "madeira"));
+      assertEquals(0, armazem.experienciaOficio(operario, Oficio.LENHADOR));
       assertFalse(vila.estoque.containsKey("madeira"));
       assertFalse(vila.reservaCidadaos.containsKey("madeira"));
       Files.delete(bloqueio);
@@ -69,6 +73,24 @@ class EntregaEstoqueTest {
       Files.move(salvo, dados);
       assertEquals(4, armazem.receberCarga(vila, this.operario, "madeira", 0, 8));
       assertEquals(4, this.abrir().reinos.get("vila").reservaCidadaos.get("madeira"));
+   }
+
+   @Test
+   void experienciaSegueReciboSemRepetirOuGerarItens() throws Exception {
+      Armazem armazem = this.legado();
+      var vila = armazem.reinos.get("vila");
+      for (int n = 1; n <= 60; n++)
+         armazem.receberCarga(vila, operario, "madeira", n, 2);
+      armazem = this.abrir();
+      vila = armazem.reinos.get("vila");
+      assertEquals(0, armazem.receberCarga(vila, operario, "madeira", 60, 2));
+      assertEquals(60, armazem.experienciaOficio(operario, Oficio.LENHADOR));
+      assertEquals(0, armazem.experienciaOficio(operario, Oficio.MINERADOR));
+      assertEquals(60, vila.estoque.get("madeira"));
+      assertEquals(60, vila.reservaCidadaos.get("madeira"));
+      assertEquals(Graduacao.APRENDIZ, ExperienciaOficio.grau(1));
+      assertEquals(Graduacao.OFICIAL, ExperienciaOficio.grau(20));
+      assertEquals(Graduacao.MESTRE, ExperienciaOficio.grau(60));
    }
 
    @Test

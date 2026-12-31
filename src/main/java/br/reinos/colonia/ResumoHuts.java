@@ -57,6 +57,8 @@ public final class ResumoHuts {
                 if (h.trabalhadores().isEmpty()) yield pendente("Falta escolher um cidadão");
                 yield l.reinoTemDeposito() ? emOrdem() : pendente("Falta um depósito no reino");
             }
+            case AGRICULTOR -> h.trabalhadores().isEmpty() ? pendente("Falta escolher um cidadão")
+                : l.reinoTemDeposito() ? emOrdem() : pendente("Falta um depósito para a colheita");
             default -> emOrdem();
         };
     }
@@ -74,8 +76,11 @@ public final class ResumoHuts {
         };
     }
 
+    public static final String SEM_GANHO = "Melhoria ainda sem efeito nesta construção";
+
     /** O que falta para melhorar. Vazio quando o contrato considera a melhoria disponível. */
     public static List<String> faltas(ProgressoHut.Melhoria m) {
+        if (!m.comGanho()) return List.of(SEM_GANHO);
         List<String> faltas = new ArrayList<>();
         if (m.pagamentoPendente()) faltas.add("Há outra melhoria sendo confirmada");
         if (m.nivelReinoAtual() < m.nivelReinoMinimo()) faltas.add("Falta o reino chegar ao nível " + m.nivelReinoMinimo());

@@ -342,6 +342,20 @@ public final class EstoqueBau implements Listener {
       return r.estoque.getOrDefault(categoria, 0) + this.conteudoBau(r).getOrDefault(categoria, 0);
    }
 
+   // Usa os mesmos depósitos carregados e livres de movimento manual que retirar().
+   int totalRetiravel(Dados.Reino r, String categoria) {
+      long total = Math.max(0, r.estoque.getOrDefault(categoria, 0));
+      for (Deposito d : this.inventarios(r, false)) {
+         if (this.emMovimentoManual(d)) continue;
+         for (ItemStack item : d.inventario().getContents()) {
+            if (item != null && !item.isEmpty() && categoria.equals(Regras.categoria(item.getType().name()))) {
+               total += item.getAmount();
+            }
+         }
+      }
+      return (int)Math.min(Integer.MAX_VALUE, total);
+   }
+
    public boolean depositarItem(Dados.Reino r, ItemStack item) {
       if (r == null || item == null || item.isEmpty()) {
          return false;
@@ -470,7 +484,7 @@ public final class EstoqueBau implements Listener {
          }
       }
       int pendente = r.estoque.getOrDefault(categoria, 0);
-      int tirar = Math.min(falta, pendente);
+      int tirar = Math.min(falta, Math.max(0, pendente));
       if (tirar > 0) {
          int sobra = pendente - tirar;
          r.estoque.compute(categoria, (chave, valor) -> sobra == 0 ? null : sobra);

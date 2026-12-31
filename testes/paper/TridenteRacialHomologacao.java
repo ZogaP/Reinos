@@ -473,11 +473,18 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
             v.getPersistentDataContainer().set(this.reinos.vida.kIndice, PersistentDataType.INTEGER, indice);
          }));
       }
+      var chaveCarga = new NamespacedKey(this.reinos, "carga_colheita");
+      var chaveSequencia = new NamespacedKey(this.reinos, "carga_colheita_sequencia");
+      moradores.get(0).getPersistentDataContainer().set(chaveCarga, PersistentDataType.INTEGER, 2);
+      moradores.get(0).getPersistentDataContainer().set(chaveSequencia, PersistentDataType.LONG, 123L);
       exigir(this.reinos.vida.reunirNoCentro(vila) == 3, "reunião não recuperou os três moradores");
       exigir(moradores.stream().allMatch(v -> v.isValid() && v.getLocation().getY() >= Y),
          "moradores recriados ou mantidos abaixo do piso");
       exigir(moradores.stream().map(v -> v.getLocation().toBlockLocation()).distinct().count() == 3,
          "moradores reunidos no mesmo bloco");
+      exigir(moradores.get(0).getPersistentDataContainer().getOrDefault(chaveCarga, PersistentDataType.INTEGER, 0) == 2
+         && moradores.get(0).getPersistentDataContainer().getOrDefault(chaveSequencia, PersistentDataType.LONG, 0L) == 123L,
+         "reunião alterou a carga ou seu recibo");
       // Obra já paga: reproduz a vistoria física sem cobrar novamente.
       this.reinos.getConfig().set("cidadaos.fisicos-maximo", 3);
       this.reinos.getConfig().set("cidadaos.rotina", "desligada");
@@ -499,6 +506,8 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
       mapa.put(vila.id, exame);
       this.reinos.materiais.tique();
       exigir(vila.ampliacaoProgresso > 0 && vila.estoque.equals(saldo), "obra paga não avançou ou cobrou novamente: " + this.reinos.materiais.estado(vila));
+      exigir(moradores.get(0).getPersistentDataContainer().getOrDefault(chaveCarga, PersistentDataType.INTEGER, 0) == 2,
+         "vistoria consumiu a carga que ainda não chegou ao estoque");
       this.getLogger().info("TRIDENTE_PASS obra tritã física com estoque intacto");
       moradores.forEach(Villager::remove);
       this.reinos.armazem.reinos.remove(vila.id);
@@ -525,7 +534,61 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
                .filter(it -> it != null && this.reinos.chefes.ehTrofeuChefe(it)).count() == 1,
                "troféu não entregue ao participante recuperado");
             this.getLogger().info("TRIDENTE_PASS troféu direto de contribuição persistida");
-            Bukkit.shutdown();
+            this.testarRetornoSemLealdade();
+         });
+      });
+   }
+
+   private Trident projetilSemLealdade(Location local) {
+      ItemStack semLealdade = this.esperado.clone();
+      semLealdade.removeEnchantment(Enchantment.LOYALTY);
+      return this.mundo.spawn(local, Trident.class, tr -> {
+         tr.setShooter(this.jogador);
+         tr.setItemStack(semLealdade);
+         tr.setPickupStatus(org.bukkit.entity.AbstractArrow.PickupStatus.ALLOWED);
+         tr.setGravity(false);
+      });
+   }
+
+   private void testarRetornoSemLealdade() {
+      this.jogador.getInventory().clear();
+      var local = new Location(this.mundo, X + 5.5, Y + 4, Z + 5.5);
+      Trident tr = this.projetilSemLealdade(local);
+      tr.setTicksLived(241);
+      for (int i = 0; i < this.jogador.getInventory().getStorageContents().length; i++) {
+         this.jogador.getInventory().setItem(i, new ItemStack(Material.COBBLESTONE, 64));
+      }
+      this.depois(45, () -> {
+         exigir(tr.isValid() && this.quantidadeNoInventario() == 0, "retorno automático com inventário cheio perdeu o original");
+         this.jogador.getInventory().setItem(0, null);
+         this.aguardarRetorno(0, "fallback periódico sem Lealdade", this::testarVazio);
+      });
+   }
+
+   private void testarVazio() {
+      this.jogador.getInventory().clear();
+      var local = new Location(this.mundo, X + 5.5, Y + 4, Z + 5.5);
+      Trident tr = this.projetilSemLealdade(local);
+      // Sem o relógio de 200 tiques: simula queda na borda do mundo depois de descobrir o projétil.
+      this.depois(45, () -> {
+         exigir(tr.isValid() && this.quantidadeNoInventario() == 0, "projétil retornou prematuramente");
+         var baixo = new Location(this.mundo, X + 5.5, this.mundo.getMinHeight() + 2.0, Z + 5.5);
+         for (int y = this.mundo.getMinHeight(); y <= this.mundo.getMinHeight() + 6; y++) {
+            this.mundo.getBlockAt(baixo.getBlockX(), y, baixo.getBlockZ()).setType(Material.AIR, false);
+         }
+         for (int i = 0; i < this.jogador.getInventory().getStorageContents().length; i++) {
+            this.jogador.getInventory().setItem(i, new ItemStack(Material.COBBLESTONE, 64));
+         }
+         exigir(tr.teleport(baixo), "não foi possível posicionar projétil no vazio de teste");
+         tr.setGravity(true);
+         tr.setVelocity(new org.bukkit.util.Vector(0, -1, 0));
+         this.depois(10, () -> {
+            exigir(tr.isValid() && tr.getPersistentDataContainer().has(new NamespacedKey(this.reinos, "tridente_emergencia"),
+               PersistentDataType.BYTE), "retenção emergencial falhou com inventário cheio");
+            exigir(this.quantidadeNoInventario() == 0 && tr.getLocation().getY() >= this.mundo.getMinHeight(),
+               "projétil entrou no vazio ou foi duplicado");
+            this.jogador.getInventory().setItem(0, null);
+            this.aguardarRetorno(0, "proteção emergencial do vazio antes de 200 tiques", () -> Bukkit.shutdown());
          });
       });
    }

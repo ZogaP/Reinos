@@ -59,6 +59,16 @@ public final class Moveis implements Listener {
         return it;
     }
 
+    /** Peça no mundo: um item do jogo parecido com ela, que o pack troca pelo modelo. */
+    private ItemStack visual(String id, JsonObject d) {
+        String mod = Catalogo.txt(d, "modelo", null);
+        Material reserva = Material.matchMaterial(Catalogo.txt(d, "reserva", ""));
+        if (reserva == null || !p.pack.doJar()) return mod != null ? modelo("movel/" + mod) : p.itens.criar(id, 1);
+        ItemStack it = ItemStack.of(reserva);
+        it.setData(DataComponentTypes.CUSTOM_MODEL_DATA, Itens.texto("movel/" + (mod != null ? mod : id)));
+        return it;
+    }
+
     private float giro() { return (float) Math.toRadians(p.getConfig().getDouble("criaturas.girar-modelo", 180)); }
 
     private ItemDisplay exibir(Location centro, ItemStack it, float yaw) {
@@ -102,14 +112,14 @@ public final class Moveis implements Listener {
         Block clicado = e.getClickedBlock();
         BlockFace face = e.getBlockFace();
         if (tipo.equals("semente")) {
-            if (clicado.getType() != Material.FARMLAND || face != BlockFace.UP) { pl.sendActionBar(Component.text("Plante em terra arada (use a enxada).", NamedTextColor.GRAY)); return; }
+            if (clicado.getType() != Material.FARMLAND || face != BlockFace.UP) { Avisos.enviar(pl, Component.text("Plante em terra arada (use a enxada).", NamedTextColor.GRAY)); return; }
             Block alvo = clicado.getRelative(BlockFace.UP);
             if (!alvo.getType().isAir() || ocupado(alvo)) return;
             plantar(alvo, Catalogo.txt(d, "planta", ""));
         } else {
             boolean teto = d.has("teto");
-            if (teto && face != BlockFace.DOWN) { pl.sendActionBar(Component.text("Clique na parte de baixo de um bloco para pendurar.", NamedTextColor.GRAY)); return; }
-            if (!teto && face != BlockFace.UP) { pl.sendActionBar(Component.text("Clique em cima de um bloco para colocar.", NamedTextColor.GRAY)); return; }
+            if (teto && face != BlockFace.DOWN) { Avisos.enviar(pl, Component.text("Clique na parte de baixo de um bloco para pendurar.", NamedTextColor.GRAY)); return; }
+            if (!teto && face != BlockFace.UP) { Avisos.enviar(pl, Component.text("Clique em cima de um bloco para colocar.", NamedTextColor.GRAY)); return; }
             Block alvo = clicado.getRelative(face);
             if (!(alvo.getType().isAir() || alvo.getType() == Material.LIGHT) || ocupado(alvo)) return;
             float yaw = Math.round((pl.getLocation().getYaw() + 180) / 90f) * 90f;
@@ -121,7 +131,7 @@ public final class Moveis implements Listener {
 
     void colocar(Block alvo, String id, JsonObject d, float yaw) {
         String mod = Catalogo.txt(d, "modelo", null);
-        ItemStack vis = mod != null ? modelo("movel/" + mod) : p.itens.criar(id, 1);
+        ItemStack vis = visual(id, d);
         Location centro = alvo.getLocation().add(0.5, 0.5, 0.5);
         ItemDisplay disp = exibir(centro, vis, yaw);
         if (mod == null) disp.setTransformation(new Transformation(new Vector3f(0, -0.15f, 0), new AxisAngle4f(), new Vector3f(0.7f, 0.7f, 0.7f), new AxisAngle4f()));
@@ -202,7 +212,7 @@ public final class Moveis implements Listener {
         }
         if (est < n - 1) {
             long falta = (long) (Catalogo.num(pd, "minutos", 20) * 60_000) - (System.currentTimeMillis() - i.getPersistentDataContainer().getOrDefault(kPlantado, PersistentDataType.LONG, 0L));
-            pl.sendActionBar(Component.text("Ainda crescendo · pronto em ~" + Math.max(1, falta / 60_000) + " min", NamedTextColor.GREEN));
+            Avisos.enviar(pl, Component.text("Ainda crescendo · pronto em ~" + Math.max(1, falta / 60_000) + " min", NamedTextColor.GREEN));
             return;
         }
         colher(i, pd, false);
@@ -331,6 +341,10 @@ public final class Moveis implements Listener {
         else if (pdc.has(kMovel)) {
             JsonObject d = p.catalogo.itens.get(pdc.get(kMovel, PersistentDataType.STRING));
             if (d != null && d.has("runa")) runas.add(chave(i.getLocation().getBlock()));
+            if (d != null && display(i) instanceof ItemDisplay disp) {
+                ItemStack certo = visual(pdc.get(kMovel, PersistentDataType.STRING), d);
+                if (!certo.equals(disp.getItemStack())) disp.setItemStack(certo);
+            }
         }
     }
 

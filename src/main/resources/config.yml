@@ -78,6 +78,10 @@ npc:
 painel:
   ligado-por-padrao: true
 
+# poderes ao lado da barra de itens; cada jogador liga/desliga o seu com /reino poderes
+painel-poderes:
+  ligado-por-padrao: true
+
 # anúncios do servidor (a crônica) também num canal do Discord.
 # No Discord: Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL, e cole aqui.
 discord:
@@ -295,3 +299,26 @@ pets:
 # criaturas invocadas por habilidades (lobo, abelha, cavalo, esqueleto, zumbi, golem de neve)
 invocacoes:
   modelo-3d: true
+
+# Renaissance A06 (piloto): /reino hut painel mostra as construções. Só consulta; o atril continua administrando.
+interface:
+  painel-huts: false
+  # Renaissance A07 (piloto): sons próprios. Desligado, tudo soa como antes.
+  # Volume de 0 (mudo) a 1. No Minecraft, trabalho segue o controle "Criaturas Amigáveis",
+  # construcao segue "Blocos", alerta segue "Criaturas Hostis" e menu segue o volume geral.
+  sons:
+    ativo: false
+    volume:
+      trabalho: 0.45
+      construcao: 0.8
+      alerta: 0.6
+      menu: 0.4
+    # Tempo mínimo entre dois sons: do mesmo cidadão, de trabalho para o mesmo jogador, e de alerta para o mesmo jogador.
+    intervalo-ms:
+      cidadao: 3000
+      jogador: 900
+      alerta: 45000
+  # Renaissance A07 (piloto): modelo da função e do nível em cima do atril de cada construção. Só visual.
+  marcadores-huts: false
+  # Renaissance A08 (piloto): /reino brasao deixa o soberano escolher símbolo e duas cores do reino.
+  brasao-reino: false

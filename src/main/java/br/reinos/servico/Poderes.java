@@ -110,6 +110,17 @@ public final class Poderes implements Listener, CommandExecutor {
       };
    }
 
+   static final double COSSENO_SOPRO = 0.75;
+
+   /** Alcance dos poderes em área; os efeitos desenham o mesmo valor. */
+   static double alcance(Raca r) {
+      return switch (r) {
+         case DRACONIANO -> 6.0;
+         case ANANSI -> 5.0;
+         default -> 4.0;
+      };
+   }
+
    public Poderes(ReinosPlugin p) {
       this.p = p;
       this.furia = new NamespacedKey(p, "furia_orc");
@@ -202,6 +213,43 @@ public final class Poderes implements Listener, CommandExecutor {
                }
 
                switch (r) {
+                  case SACI:
+                     if (pl.isInsideVehicle()) {
+                        this.msg(pl, "Desmonte antes de usar o Redemoinho.");
+                        return false;
+                     }
+                     Location rumo = pl.getLocation();
+                     rumo.setPitch(0);
+                     Vector vento = rumo.getDirection().multiply(0.85);
+                     pl.setVelocity(vento.setY(pl.getVelocity().getY()));
+                     this.efeito(pl, PotionEffectType.SPEED, 100, 1);
+                     break;
+                  case ANANSI:
+                     double raio = alcance(r);
+                     boolean atingiu = false;
+                     for (LivingEntity inimigo : this.perto(pl, raio)) {
+                        if (inimigo.getLocation().distanceSquared(pl.getLocation()) > raio * raio) continue;
+                        this.controlar(pl, inimigo, PotionEffectType.SLOWNESS, 80, 2);
+                        atingiu = true;
+                     }
+                     if (!atingiu) {
+                        this.msg(pl, "Aproxime-se de um inimigo visível a até 5 blocos.");
+                        return false;
+                     }
+                     break;
+                  case KITSUNE:
+                     // O rastro de uma poção com partículas revelaria a posição da raposa.
+                     for (PotionEffectType tipo : List.of(PotionEffectType.INVISIBILITY, PotionEffectType.SPEED))
+                        pl.addPotionEffect(new PotionEffect(tipo, 80, tipo == PotionEffectType.SPEED ? 1 : 0, true, false, true));
+                     break;
+                  case VALHALLA:
+                     this.efeito(pl, PotionEffectType.RESISTANCE, 120, 0);
+                     this.efeito(pl, PotionEffectType.ABSORPTION, 120, 0);
+                     break;
+                  case ARBOREO:
+                     this.efeito(pl, PotionEffectType.REGENERATION, 120, 1);
+                     this.efeito(pl, PotionEffectType.RESISTANCE, 120, 0);
+                     break;
                   case ANAO:
                      this.efeito(pl, PotionEffectType.RESISTANCE, 160, 0);
                      break;
@@ -217,11 +265,9 @@ public final class Poderes implements Listener, CommandExecutor {
                      this.mantos.put(pl.getUniqueId(), agora + 6000L);
                      break;
                   case GOBLIN:
-                     for (LivingEntity ex : this.perto(pl, 4.0)) {
+                     for (LivingEntity ex : this.perto(pl, alcance(r))) {
                         this.controlar(pl, ex, PotionEffectType.BLINDNESS, 60, 0);
                      }
-
-                     this.fx(pl.getLocation().add(0.0, 1.0, 0.0), Particle.LARGE_SMOKE, 35);
                      break;
                   case ORC:
                      this.furiosos.put(pl.getUniqueId(), agora + 8000L);
@@ -230,11 +276,9 @@ public final class Poderes implements Listener, CommandExecutor {
                         at.getModifiers().stream().filter(m -> m.getKey().equals(this.furia)).toList().forEach(at::removeModifier);
                         at.addModifier(new AttributeModifier(this.furia, 0.2, Operation.ADD_SCALAR));
                      }
-
-                     this.fx(pl.getLocation(), Particle.ANGRY_VILLAGER, 12);
                      break;
                   case MEIO_GIGANTE:
-                     for (LivingEntity ex : this.perto(pl, 4.0)) {
+                     for (LivingEntity ex : this.perto(pl, alcance(r))) {
                         Vector d = ex.getLocation().toVector().subtract(pl.getLocation().toVector()).setY(0);
                         if (d.lengthSquared() > 0.01) {
                            ex.setVelocity(d.normalize().multiply(1.1).setY(0.35));
@@ -245,19 +289,14 @@ public final class Poderes implements Listener, CommandExecutor {
                            this.p.aventura.marcarCombate(o);
                         }
                      }
-
-                     this.fx(pl.getLocation(), Particle.CLOUD, 35);
                      break;
                   case DRACONIANO:
                      Vector dir = pl.getEyeLocation().getDirection();
 
-                     for (int i = 1; i <= 6; i++) {
-                        this.fx(pl.getEyeLocation().add(dir.clone().multiply(i)), Particle.FLAME, 8);
-                     }
 
-                     for (LivingEntity e : this.perto(pl, 6.0)) {
+                     for (LivingEntity e : this.perto(pl, alcance(r))) {
                         Vector d = e.getEyeLocation().toVector().subtract(pl.getEyeLocation().toVector());
-                        if (d.lengthSquared() > 0.001 && dir.dot(d.normalize()) > 0.75) {
+                        if (d.lengthSquared() > 0.001 && dir.dot(d.normalize()) > COSSENO_SOPRO) {
                            e.damage(4.0, pl);
                         }
                      }
@@ -269,7 +308,6 @@ public final class Poderes implements Listener, CommandExecutor {
                      break;
                   case TRITAO:
                      this.controlar(pl, alvo, PotionEffectType.SLOWNESS, 80, 2);
-                     this.fx(alvo.getLocation().add(0.0, 1.0, 0.0), Particle.SPLASH, 50);
                      break;
                   case LICANTROPO:
                      this.marcas.put(pl.getUniqueId(), new Poderes.Marca(alvo.getUniqueId(), agora + 12000L));
@@ -278,12 +316,10 @@ public final class Poderes implements Listener, CommandExecutor {
                   case FADA:
                      this.controlar(pl, alvo, PotionEffectType.LEVITATION, 40, 0);
                      this.efeito(alvo, PotionEffectType.SLOW_FALLING, 120, 0);
-                     this.circulo(alvo.getLocation(), Particle.END_ROD);
                      break;
                   case MUMIA:
                      this.controlar(pl, alvo, PotionEffectType.SLOWNESS, 40, 6);
                      this.enfaixados.put(alvo.getUniqueId(), agora + 2000L);
-                     this.circulo(alvo.getLocation(), Particle.END_ROD);
                      break;
                   default:
                      return false;
@@ -292,20 +328,14 @@ public final class Poderes implements Listener, CommandExecutor {
                double multArvore = this.p.arvore == null ? 1.0 : this.p.arvore.multRecarga(pl);
                a.recargaRacial = agora + Math.round(this.recarga(r) * 1000L * multArvore);
                this.p.armazem.salvar();
-               pl.sendActionBar(Component.text("✦ " + descricao(r).nome(), NamedTextColor.GOLD));
+               BarraAcao.enviar(pl, Component.text("✦ " + descricao(r).nome(), NamedTextColor.GOLD));
+               this.p.efeitos.racas.usar(r, pl, alvo, () -> this.emVigor(pl, r));
                return true;
             }
          }
       } else {
          this.msg(pl, "Conclua a origem e use o poder fora do Salão, em sobrevivência.");
          return false;
-      }
-   }
-
-   private void circulo(Location l, Particle pa) {
-      for (int i = 0; i < 20; i++) {
-         double a = i * Math.PI / 10.0;
-         this.fx(l.clone().add(Math.cos(a) * 1.1, 0.2, Math.sin(a) * 1.1), pa, 1);
       }
    }
 
@@ -321,6 +351,7 @@ public final class Poderes implements Listener, CommandExecutor {
             return false;
          } else {
             this.marcas.remove(pl.getUniqueId());
+            this.p.efeitos.racas.bote(pl);
             Location partida = pl.getLocation();
             Vector d = alvo.getLocation().toVector().subtract(partida.toVector());
             if (d.lengthSquared() > 0.01) {
@@ -342,7 +373,7 @@ public final class Poderes implements Listener, CommandExecutor {
                         && !(pl.getLocation().distanceSquared(partida) > alcance * alcance)) {
                         if (pl.getLocation().distanceSquared(alvo.getLocation()) <= 4.0 && pl.hasLineOfSight(alvo)) {
                            alvo.damage(5.0, pl);
-                           this.fx(alvo.getLocation(), Particle.DAMAGE_INDICATOR, 8);
+                           this.p.efeitos.racas.garras(pl, alvo);
                            this.sangrar(pl, alvo);
                            t.cancel();
                         }
@@ -438,6 +469,22 @@ public final class Poderes implements Listener, CommandExecutor {
       } else {
          return false;
       }
+   }
+
+   /** Se o poder usado ainda está valendo, para o brilho em volta acabar junto com ele. */
+   private boolean emVigor(Player pl, Raca r) {
+      long agora = System.currentTimeMillis();
+      return switch (r) {
+         case ANAO, VALHALLA, ARBOREO -> pl.hasPotionEffect(PotionEffectType.RESISTANCE);
+         case ORC -> this.furiosos.getOrDefault(pl.getUniqueId(), 0L) > agora;
+         default -> this.preparados.getOrDefault(pl.getUniqueId(), 0L) > agora;
+      };
+   }
+
+   /** O bote do licantropo gasta a marca e pode ser usado com a recarga já correndo. */
+   public boolean segundoUso(Player pl) {
+      Poderes.Marca m = this.marcas.get(pl.getUniqueId());
+      return m != null && m.ate() > System.currentTimeMillis();
    }
 
    public void adiantarRecarga(Player pl, long ms) {
@@ -546,6 +593,7 @@ public final class Poderes implements Listener, CommandExecutor {
             && (this.raca(pl) == Raca.MORTO_VIVO || this.raca(pl) == Raca.VAMPIRO)
             && this.preparados.getOrDefault(pl.getUniqueId(), 0L) > System.currentTimeMillis()) {
             this.preparados.remove(pl.getUniqueId());
+            this.p.efeitos.racas.drenou(pl, alvo, this.raca(pl) == Raca.VAMPIRO);
             double cura = Math.min(3.0, e.getFinalDamage() * 0.35);
             Bukkit.getScheduler().runTask(this.p, () -> {
                if (pl.isOnline() && !pl.isDead()) {
@@ -575,6 +623,7 @@ public final class Poderes implements Listener, CommandExecutor {
          a.setDamage(a.getDamage() * 1.25);
          a.setVelocity(a.getVelocity().multiply(1.25));
          a.setGravity(false);
+         this.p.efeitos.racas.flecha(pl, a);
          a.getPersistentDataContainer().set(new NamespacedKey(this.p, "flecha_elfica"), PersistentDataType.BYTE, (byte)1);
          Bukkit.getScheduler().runTaskLater(this.p, () -> {
             if (a.isValid()) {

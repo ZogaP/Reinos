@@ -3,6 +3,7 @@ package br.reinos.servico;
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
+import br.reinos.regras.ExperienciaOficio;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
@@ -145,11 +146,33 @@ public final class Corpos implements Listener {
       return u == null ? null : Bukkit.getEntity(u);
    }
 
+   private void atualizarInsignia(Mob aldeao, Mannequin corpo) {
+      var oficio = ExperienciaOficio.Oficio.daProfissao(this.p.vida.profissao(aldeao));
+      var grau = this.roupas() && this.p.servidorPack.conferePackDoJar()
+         ? ExperienciaOficio.grau(this.p.armazem.experienciaOficio(aldeao.getUniqueId(), oficio)) : null;
+      ItemStack peito = corpo.getEquipment().getChestplate();
+      var componente = peito == null ? null : peito.getData(DataComponentTypes.EQUIPPABLE);
+      Key atual = componente == null ? null : componente.assetId();
+      Key modelo = grau == null ? null : Key.key("reinos", grau.modelo());
+      if (Objects.equals(atual, modelo)) return;
+      boolean eraInsignia = atual != null && atual.namespace().equals("reinos") && atual.value().startsWith("insignia_");
+      if (modelo == null) {
+         if (eraInsignia) corpo.getEquipment().setChestplate(null);
+         return;
+      }
+      if (peito != null && !peito.isEmpty() && !eraInsignia) return;
+      var insignia = new ItemStack(Material.LEATHER_CHESTPLATE);
+      insignia.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(EquipmentSlot.CHEST)
+         .assetId(modelo).swappable(false).equipOnInteract(false).build());
+      corpo.getEquipment().setChestplate(insignia);
+   }
+
    public void vestir(Mob aldeao, Dados.Reino r, String papel, int indice) {
       if (this.ativo()) {
          UUID atual = this.pares.get(aldeao.getUniqueId());
          if (atual != null) {
             if (Bukkit.getEntity(atual) instanceof Mannequin corpo) {
+               if ("cidadao".equals(papel)) this.atualizarInsignia(aldeao, corpo);
                String skin = aldeao.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING);
                String textura = skin == null ? null : this.textura(aldeao, papel, skin);
                if (textura != null && !textura.equals(corpo.getPersistentDataContainer().get(this.kSkin, PersistentDataType.STRING))) {
@@ -197,6 +220,7 @@ public final class Corpos implements Listener {
                   mm.getEquipment().setHelmet(new ItemStack(r.nivel >= 4 ? Material.DIAMOND_HELMET : Material.IRON_HELMET));
                }
 
+               if ("cidadao".equals(papel)) this.atualizarInsignia(aldeao, mm);
                if ("guarda".equals(papel)) {
                   boolean elite = r.nivel >= 4;
                   mm.getEquipment().setChestplate(new ItemStack(elite ? Material.DIAMOND_CHESTPLATE : Material.IRON_CHESTPLATE));

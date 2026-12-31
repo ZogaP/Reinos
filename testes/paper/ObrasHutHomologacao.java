@@ -101,6 +101,7 @@ public final class ObrasHutHomologacao extends JavaPlugin {
             marcador.getPersistentDataContainer().remove(chave);
             exigir(marcador.update(), "atril simples");
             interagir(atril());
+            exigir(tela.getItem(15) != null && tela.getItem(16) == null, "posto agrícola oferecido sem planta");
             clicar(15);
             passos.add(() -> {
                 conferirPrevia(inicial);

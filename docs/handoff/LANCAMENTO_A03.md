@@ -69,3 +69,65 @@ Forma, textura e ícone não mudaram. A comparação está em `arte/renaissance-
 - **Falta conferir** — As armas na mão, dentro do jogo. Ninguém tinha entrado até este registro.
 
 **Voltar só esta correção:** desligar o servidor, devolver `Reinos-0.5.0.jar.pre-armas-20261228` ao nome original e, em `plugins/Reinos/config.yml`, usar o commit `f4b1b91267ee3cb54fe04c4a73618654291bd5be` na `url` e `sha1: 9b2e7fe30afda8b858f25bf1be1eb4e50dcfd53c`.
+
+## Segunda correção: as armas curvas também na mão
+
+Em 28/12/2026, já com a primeira correção no servidor, Felipe confirmou que a visão de fora (F5) ficou certa e mostrou que, em primeira pessoa, a cimitarra continuava virada.
+
+- **O que muda** — Cimitarra, khopesh e faca goblin, níveis I a III, agora giram também em primeira pessoa. Para a ponta não sair da tela, inclinam para a frente: 35° na cimitarra, 30° na faca, 20° na khopesh I e II e 32° na III (`inclina1`).
+- **O que não muda** — Visão de fora, forma, textura, ícone e as demais armas. Só `firstperson_righthand` e `firstperson_lefthand` das nove armas são diferentes.
+- **Comparação** — `arte/renaissance-integracao/a03/evidencias/pose-armas-primeira-pessoa.jpg`, uma simulação. A linha "antes" bate com a captura que Felipe mandou do jogo.
+- **Pack** — SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`. O do Mundo não mudou. Instalado em 28/12/2026; veja abaixo.
+
+### Instalação — 28/12/2026, 0h34 a 0h39 BRT
+
+- **Autorização** — Felipe, no chat: "Pode subir". O [PR 34](https://github.com/ZogaP/Reinos/pull/34) entrou na `main` em `8058ccf`.
+- **Backup** — com o servidor parado: `archive-2026-12-28T033609Z.tar.gz`, 627,82 MB, com mundo, plugins e configurações.
+- **JAR** — o do CI do commit `6e7e9e3`, SHA-256 `2aaf13a62625401ad5dc375c728b659f9f3f55f7050b6f054882a39786a27082`. O anterior ficou em `plugins/Reinos-0.5.0.jar.pre-fp-20261228`.
+- **Pack** — `plugins/Reinos/config.yml` aponta para o commit `6e7e9e3c00db70bed832fab7de1662c7d2716f6f`, SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`. O arquivo publicado e o que vai dentro do JAR têm o mesmo SHA-1.
+- **Partida** — "Done" às 0h38min55s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido.
+- **Falta** — ver as nove armas na mão, no jogo.
+- **Para voltar** — com o servidor parado, restaurar o JAR anterior e, no `config.yml`, o commit `4715fe4f5f7b25ddcedebd1df63df7f48414b7ab` com o SHA-1 `a0ef415f7633b93a7e462ac9a28869072c9e78c8`.
+
+## Construções pelo atril e moradores de reino extinto
+
+### Instalação — 28/12/2026, 1h25 a 1h29 BRT
+
+- **Autorização** — Felipe, no chat: "sobe tudo pro git e pro srv". Entraram na `main` o [PR 37](https://github.com/ZogaP/Reinos/pull/37), que já trazia o 35 e o 39, e o [PR 38](https://github.com/ZogaP/Reinos/pull/38). Miguel ainda não tinha revisado; vale olhar `Trabalho.java`.
+- **O que mudou no servidor** — só `plugins/Reinos-0.5.0.jar`. O pack e o `config.yml` são os mesmos.
+- **Backup** — com o servidor parado: `archive-2026-12-28T042624Z.tar.gz`, 634,44 MB, com `world`, `plugins`, `config`, `bukkit.yml`, `spigot.yml` e `server.properties`.
+- **JAR** — compilado localmente do commit `13202c8`, SHA-256 `75ad9d2747719d6acc1b543184cd016aa57aae8c0dd137d2610ed6dab911a493`. O anterior ficou em `plugins/Reinos-0.5.0.jar.pre-atril-20261228`.
+- **Testes antes** — `mvn verify` 128 de 128. Paper local com os dois PRs juntos: `menu-huts` com reinício e `corpos`.
+- **Partida** — "Done" em 14,8 s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido. Os cinco moradores do Reino Peugeotiano continuaram na vila.
+- **Falta** — usar o atril com jogador real, como soberano e como membro.
+- **Para voltar** — com o servidor parado, devolver o JAR `.pre-atril-20261228` ao nome original. O `huts.yml` tem o mesmo formato.
+
+## Skins A04 das 20 raças
+
+### Instalação — 28/12/2026, 1h40 a 1h45 BRT
+
+- **Autorização** — Felipe, no chat: "Pode subir as skins". O [PR 40](https://github.com/ZogaP/Reinos/pull/40) entrou na `main` em `e00cf32`.
+- **O que mudou** — `plugins/Reinos-0.5.0.jar` e as linhas `url` e `sha1` de `plugins/Reinos/config.yml`. No pack mudaram 236 skins, 1.120 roupas de ofício e 20 ícones de raça. Nenhum arquivo entrou ou saiu.
+- **Pack** — commit `e00cf327d0ed76ad1880a19a471cf8185fdb149a`, SHA-1 `e6f4134cb048de348ce358266c90ba8db0bcb524`, igual no arquivo publicado e no JAR.
+- **JAR** — compilado localmente do mesmo commit, SHA-256 `49bb9c7a70559ecf7c40c7043bc9f87b45d5d900bc1cc8759981e1b5cbb0231c`. O anterior ficou em `plugins/Reinos-0.5.0.jar.pre-skins-20261228`.
+- **Backup** — com o servidor parado: `archive-2026-12-28T044121Z.tar.gz`, 641,1 MB, com os mesmos seis itens dos anteriores.
+- **Testes antes** — `mvn verify` 128 de 128. As skins foram vistas no Minecraft 26.3 num servidor local.
+- **Partida** — "Done" em 13,8 s, com 11 reinos e 9 jogadores carregados e sem erro do REINOS no trecho lido.
+- **Falta** — um jogador entrar e baixar o pack; ver cidadãos andando e trocando de roupa. A skin que o jogador veste não mudou: depende da assinatura no MineSkin.
+- **Para voltar** — com o servidor parado, devolver o JAR `.pre-skins-20261228` ao nome original e, no `config.yml`, usar o commit `6e7e9e3c00db70bed832fab7de1662c7d2716f6f` com o SHA-1 `0447d2b195c1232ae2bf6e92e289cf1e28e9688c`.
+
+## Renaissance R0.5 + A06
+
+### Instalação — 28/12/2026, 12h47 a 12h54 BRT
+
+- **Autorização** — Felipe, no chat, às 12h44, para a release [`renaissance-r0.5-a06`](https://github.com/ZogaP/Reinos/releases/tag/renaissance-r0.5-a06), commit `ecb13d25e9dc97da6aaa8afc08ffaa9d05bb10c1`.
+- **O que mudou** — os dois JARs e as linhas `url` e `sha1` de `plugins/Reinos/config.yml`. O pack do Mundo é o mesmo.
+- **Backup** — com o servidor parado: `archive-2026-12-28T154735Z.tar.gz`, 647,47 MB, com os seis itens de sempre mais `commands.yml`, `ops.json`, `usercache.json`, `whitelist.json` e as listas de banidos.
+- **Restauração testada** — extraído em `restauracao-teste/`. Os 671 arquivos de `world`, `plugins` e `config` batem em nome e tamanho, e 11 arquivos principais também em SHA-256. Só a pasta vazia `world/datapacks` não entrou.
+- **JARs** — baixados do servidor depois da troca: `Reinos` `61881e336a8b0a13eafb67500f6b1c41e509f0c9098d47204b30d5678f86fd6a` e `ReinosMundo` `64e5a3f30382ccf7de90ed4de416ce3397fb0b51668372a0a68fc7da3c63ed03`. Os anteriores ficaram com o final `.pre-r05-20261228`.
+- **Partida** — "Done" em 14,3 s, com 11 reinos e 9 jogadores e nenhum erro no log. Caçada Imperial virou Grande Celeiro. `/mundo verificar` deu 113 de 113.
+- **Dados** — em `dados.yml` mudaram só produção, estoque produzido, tesouro e hora do imposto. Pets, postos, profissões, fazendas e mercado ficaram iguais.
+- **Cidadãos** — os cinco moradores do Reino Peugeotiano continuam lá. A vila ficou carregada por três minutos, só para esta conferência.
+- **Desempenho** — 19,9 TPS e 6,1 ms por tique, sem jogadores. Um pico de 620 ms no último minuto medido. O salvamento do mundo após depósito, causa provável, já existia na versão anterior.
+- **Falta** — um jogador entrar. Ver no jogo os packs, as armas, o painel de poderes, o atril e o estoque manual. Não há Hut registrada no servidor. `interface.painel-huts` está `false`.
+- **Para voltar** — [INSTALACAO_R05_A06.md](../INSTALACAO_R05_A06.md), "Quando voltar".

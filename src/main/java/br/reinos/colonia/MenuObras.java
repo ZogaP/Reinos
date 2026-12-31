@@ -50,7 +50,7 @@ final class MenuObras {
         Tela t = new Tela(p, r, "Escolha a planta", 3);
         int slot = 11;
         for (Hut.Tipo tipo : Hut.Tipo.values()) {
-            if (!obras.marcadorCompativel(b, tipo)) {
+            if (!ProjetoHut.temPlanta(tipo) || !obras.marcadorCompativel(b, tipo)) {
                 slot++;
                 continue;
             }

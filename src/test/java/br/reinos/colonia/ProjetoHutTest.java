@@ -14,6 +14,7 @@ class ProjetoHutTest {
 
     @Test void quatroGirosPreservamAtrilPassagemEOrcamento() {
         for (Hut.Tipo tipo : Hut.Tipo.values()) {
+            if (!ProjetoHut.temPlanta(tipo)) continue;
             var inicial = planta(tipo);
             var p = inicial;
             for (int g = 0; g < 4; g++, p = p.girar()) {
@@ -33,6 +34,11 @@ class ProjetoHutTest {
             }
             assertEquals(inicial, p);
         }
+    }
+
+    @Test void soOPostoAgricolaFicaSemPlanta() {
+        for (Hut.Tipo tipo : Hut.Tipo.values()) assertEquals(tipo != Hut.Tipo.AGRICULTOR, ProjetoHut.temPlanta(tipo));
+        assertThrows(IllegalArgumentException.class, () -> planta(Hut.Tipo.AGRICULTOR));
     }
 
     @Test void bosqueFicaAtrasDoPosto() {

@@ -201,14 +201,14 @@ public final class EventosMundo implements Listener {
         Block b = e.getClickedBlock();
         Player pl = e.getPlayer();
         if (b.getType() != Material.SOUL_SOIL && b.getType() != Material.SOUL_SAND) {
-            pl.sendActionBar(Component.text("Os fragmentos reagem à alma da terra… (areia ou terra das almas)", NamedTextColor.DARK_GREEN));
+            Avisos.enviar(pl, Component.text("Os fragmentos reagem à alma da terra… (areia ou terra das almas)", NamedTextColor.DARK_GREEN));
             return;
         }
         e.setCancelled(true);
         boolean cripta = b.getWorld().getBiome(b.getLocation()).getKey().asString().equals(MundoPlugin.NS + ":terras_das_criptas");
-        if (!cripta || !noite(b.getWorld())) { pl.sendActionBar(Component.text("O ritual só funciona à noite, nas Terras das Criptas.", NamedTextColor.GRAY)); return; }
+        if (!cripta || !noite(b.getWorld())) { Avisos.enviar(pl, Component.text("O ritual só funciona à noite, nas Terras das Criptas.", NamedTextColor.GRAY)); return; }
         ItemStack it = e.getItem();
-        if (it.getAmount() < 4 && pl.getGameMode() != GameMode.CREATIVE) { pl.sendActionBar(Component.text("São precisos 4 Fragmentos de Filactério.", NamedTextColor.GRAY)); return; }
+        if (it.getAmount() < 4 && pl.getGameMode() != GameMode.CREATIVE) { Avisos.enviar(pl, Component.text("São precisos 4 Fragmentos de Filactério.", NamedTextColor.GRAY)); return; }
         if (pl.getGameMode() != GameMode.CREATIVE) it.subtract(4);
         Location l = b.getLocation().add(0.5, 1, 0.5);
         b.getWorld().strikeLightningEffect(l);

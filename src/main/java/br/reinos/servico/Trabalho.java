@@ -1,6 +1,7 @@
 package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
+import br.reinos.colonia.Hut;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
 import br.reinos.regras.EconomiaVila;
@@ -80,7 +81,11 @@ public final class Trabalho implements Listener {
    private final Random rnd = new Random();
    private final NamespacedKey kColocados;
    private final NamespacedKey kCargaColheita;
+   private final NamespacedKey kCargaPostoAgricola;
    private final NamespacedKey kCargaMadeira;
+   private final NamespacedKey kCargaMinerio;
+   private final NamespacedKey kCategoriaMinerio;
+   private final NamespacedKey kSeqMinerio;
    private final NamespacedKey kSeqMadeira;
    private final NamespacedKey kSeqColheita;
    private final Map<UUID, Long> retomarEntrega = new HashMap<>();
@@ -93,9 +98,17 @@ public final class Trabalho implements Listener {
    static final int ROTAS_TERRESTRES_POR_TIQUE = 4;
    private final FilaRotasTrabalho rotasTerrestres = new FilaRotasTrabalho();
    private int picoRotasTerrestres;
-   private final Map<UUID, Long> reavaliarRotaEntrega = new HashMap<>();
+   private final Map<UUID, RotaEntrega> rotasEntrega = new HashMap<>();
    private int orcamentoEntregas;
    private int passosVarredura;
+
+   private final EnumMap<BloqueioRota, Long> bloqueiosRota = new EnumMap<>(BloqueioRota.class);
+
+   public enum BloqueioRota { SEM_MOVIMENTO, SEM_APROXIMACAO }
+
+   public Map<BloqueioRota, Long> diagnosticoRotas() {
+      return Map.copyOf(this.bloqueiosRota);
+   }
 
    public enum Motivo {
       CONCLUIDA, ALVO_INVALIDO, SEM_ROTA, PRAZO, EXPEDIENTE, INDISPONIVEL, RECONFIGURADA, ENTREGA_PENDENTE
@@ -165,8 +178,12 @@ public final class Trabalho implements Listener {
    public Trabalho(ReinosPlugin p) {
       this.p = p;
       this.kColocados = new NamespacedKey(p, "troncos_colocados");
+      this.kCargaPostoAgricola = new NamespacedKey(p, "carga_posto_agricola");
       this.kCargaColheita = new NamespacedKey(p, "carga_colheita");
       this.kCargaMadeira = new NamespacedKey(p, "carga_madeira");
+      this.kCargaMinerio = new NamespacedKey(p, "carga_minerio");
+      this.kCategoriaMinerio = new NamespacedKey(p, "carga_minerio_categoria");
+      this.kSeqMinerio = new NamespacedKey(p, "carga_minerio_sequencia");
       this.kSeqMadeira = new NamespacedKey(p, "carga_madeira_sequencia");
       this.kSeqColheita = new NamespacedKey(p, "carga_colheita_sequencia");
    }
@@ -352,11 +369,13 @@ public final class Trabalho implements Listener {
    }
 
    public static boolean tarefaTravada(long agora, long ultimoAvanco, long ultimoMovimento, boolean externa) {
-      if (agora - ultimoMovimento > 10000L) {
-         return true;
-      }
+      return bloqueioRota(agora, ultimoAvanco, ultimoMovimento, externa) != null;
+   }
+
+   public static BloqueioRota bloqueioRota(long agora, long ultimoAvanco, long ultimoMovimento, boolean externa) {
+      if (agora - ultimoMovimento > 10000L) return BloqueioRota.SEM_MOVIMENTO;
       long limiteDesvio = externa ? 20000L : 15000L;
-      return agora - ultimoAvanco > limiteDesvio;
+      return agora - ultimoAvanco > limiteDesvio ? BloqueioRota.SEM_APROXIMACAO : null;
    }
 
    private static boolean ehBlocoForja(Material m) {
@@ -754,10 +773,20 @@ public final class Trabalho implements Listener {
    }
 
    private Block colheitaMadura(Dados.Reino r, Location perto, boolean fruto) {
+      return this.colheitaMadura(r, perto, fruto, null);
+   }
+
+   private static boolean noPosto(Hut posto, Location local) {
+      return posto == null || posto.mundo().equals(local.getWorld().getName())
+         && posto.area().contem(local.getBlockX(), local.getBlockY(), local.getBlockZ());
+   }
+
+   private Block colheitaMadura(Dados.Reino r, Location perto, boolean fruto, Hut posto) {
       Block melhor = null;
       double md = Double.MAX_VALUE;
 
       for (Location l : this.plantacoes(r)) {
+         if (!noPosto(posto, l)) continue;
          if (!l.getWorld().isChunkLoaded(l.getBlockX() >> 4, l.getBlockZ() >> 4)) {
             continue;
          }
@@ -1062,7 +1091,7 @@ public final class Trabalho implements Listener {
       return null;
    }
 
-   private Block algaCultivada(Dados.Reino r, Mob m) {
+   private Block algaCultivada(Dados.Reino r, Mob m, Hut posto) {
       if (r.cultivoMarinho != null) {
          String[] xyz = r.cultivoMarinho.split(",");
 
@@ -1077,7 +1106,7 @@ public final class Trabalho implements Listener {
                      for (int dy = 6; dy >= -6; dy--) {
                         if (y + dy > m.getWorld().getMinHeight() && y + dy < m.getWorld().getMaxHeight() - 2) {
                            Block b = m.getWorld().getBlockAt(x + dx, y + dy, z + dz);
-                           if (b.getType() == Material.KELP
+                           if (noPosto(posto, b.getLocation()) && b.getType() == Material.KELP
                               && b.getRelative(BlockFace.DOWN).getType() == Material.KELP_PLANT
                               && this.alvoValidoParaAtividade(r, "colheita", b.getLocation())
                               && !this.inalcancavel(b.getLocation())
@@ -1093,7 +1122,7 @@ public final class Trabalho implements Listener {
          }
       }
 
-      return apenasFora(r, "colheita") ? this.algaExterna(r, m) : null;
+      return posto == null && apenasFora(r, "colheita") ? this.algaExterna(r, m) : null;
    }
 
    private Block algaExterna(Dados.Reino r, Mob m) {
@@ -1182,6 +1211,22 @@ public final class Trabalho implements Listener {
          return new Trabalho.Tarefa(Trabalho.Tipo.ESPIAR, l);
       }
 
+      Hut posto = this.postoAgricola(r, m);
+      if (posto != null) {
+         Block terra = this.colheitaMadura(r, m.getLocation(), false, posto);
+         Block mar = this.tritao(r) ? this.algaCultivada(r, m, posto) : null;
+         if (terra != null && (mar == null || terra.getLocation().distanceSquared(m.getLocation())
+            <= mar.getLocation().distanceSquared(m.getLocation()))) {
+            var tarefa = new Tarefa(Tipo.COLHEITA, terra.getLocation());
+            tarefa.postoAgricola = posto.id();
+            return tarefa;
+         }
+         if (mar == null) return null;
+         var tarefa = new Tarefa(Tipo.ALGA, mar.getLocation());
+         tarefa.postoAgricola = posto.id();
+         return tarefa;
+      }
+
       String nome = m.customName() == null ? "" : PlainTextComponentSerializer.plainText().serialize(m.customName());
       // O posto substitui o ofício durante o vínculo, preservando a profissão original.
       boolean lenhador = !this.tritao(r) && this.p.huts != null
@@ -1195,7 +1240,7 @@ public final class Trabalho implements Listener {
          Block b;
          if ("FAZENDEIRO".equals(prof) || "COLETOR".equals(prof)) {
             Block terra = this.colheitaMadura(r, m.getLocation(), false);
-            Block mar = this.algaCultivada(r, m);
+            Block mar = this.algaCultivada(r, m, null);
             if (terra != null && (mar == null || terra.getLocation().distanceSquared(m.getLocation()) <= mar.getLocation().distanceSquared(m.getLocation()))) {
                return new Trabalho.Tarefa(Trabalho.Tipo.COLHEITA, terra.getLocation());
             }
@@ -1239,6 +1284,10 @@ public final class Trabalho implements Listener {
       }
    }
 
+   private Hut postoAgricola(Dados.Reino r, Mob m) {
+      return this.p.huts == null ? null : this.p.huts.posto(r, m, Hut.Tipo.AGRICULTOR);
+   }
+
    private record Trabalhador(Dados.Reino reino, Mob mob) {}
 
    public void tique() {
@@ -1275,8 +1324,9 @@ public final class Trabalho implements Listener {
          Mob mob = trabalhador.mob;
          Dados.Reino reino = trabalhador.reino;
          UUID id = mob.getUniqueId();
-         if (this.temCargaMadeira(mob) || this.temCargaColheita(mob)) {
-            this.entregarCarga(reino, mob, this.temCargaMadeira(mob));
+         Carga carga = this.cargaAtual(mob);
+         if (carga != null) {
+            this.entregarCarga(reino, mob, carga);
             continue;
          }
          Tarefa tarefa = this.tarefas.get(id);
@@ -1311,7 +1361,7 @@ public final class Trabalho implements Listener {
       }
       this.proximaBusca.keySet().retainAll(vistos);
       this.retomarEntrega.keySet().retainAll(vistos);
-      this.reavaliarRotaEntrega.keySet().retainAll(vistos);
+      this.rotasEntrega.keySet().retainAll(vistos);
       this.inalcancaveis.entrySet().removeIf(en -> en.getValue() <= agora);
    }
 
@@ -1387,6 +1437,15 @@ public final class Trabalho implements Listener {
          default -> Material.IRON_SWORD;
       };
       m.getEquipment().setItemInMainHand(new ItemStack(it));
+   }
+
+   private static String somDoOficio(Trabalho.Tipo t) {
+      return switch (t) {
+         case ARVORE -> "lenhador";
+         case PEDREIRA -> "minerador";
+         case FRUTO, ALGA -> "coletor";
+         default -> "fazendeiro";
+      };
    }
 
    private double distancia(Mob m, Trabalho.Tarefa t, Location alvo) {
@@ -1471,10 +1530,11 @@ public final class Trabalho implements Listener {
                t.ultimoMovimento = agoraExec;
             }
 
+            BloqueioRota bloqueio = bloqueioRota(agoraExec, rotaAquatica ? agoraExec : t.ultimoAvanco, t.ultimoMovimento, t.externa);
             if (d < t.melhorDist - 0.5) {
                t.melhorDist = d;
                t.ultimoAvanco = agoraExec;
-            } else if (tarefaTravada(agoraExec, rotaAquatica ? agoraExec : t.ultimoAvanco, t.ultimoMovimento, t.externa)) {
+            } else if (bloqueio != null) {
                if (!tritao && !t.tentouRecuperar) {
                   t.tentouRecuperar = true;
                   m.getPathfinder().stopPathfinding();
@@ -1482,6 +1542,7 @@ public final class Trabalho implements Listener {
                   t.ultimoAvanco = agoraExec;
                   t.ultimoMovimento = agoraExec - 5000L;
                } else {
+                  this.bloqueiosRota.merge(bloqueio, 1L, Long::sum);
                   this.abandonar(m, t, Motivo.SEM_ROTA);
                }
             }
@@ -1494,9 +1555,19 @@ public final class Trabalho implements Listener {
             m.lookAt(alvo.clone().add(0.5, 0.5, 0.5));
             if (t.inicio < 0L) {
                t.inicio = System.currentTimeMillis();
+               if (t.tipo == Tipo.ARVORE) {
+                  var posto = this.p.huts == null ? null : this.p.huts.posto(r, m, br.reinos.colonia.Hut.Tipo.LENHADOR);
+                  t.duracaoCorte = posto == null ? 5000L : br.reinos.colonia.ProgressoHut.Beneficios
+                     .de(posto.tipo(), posto.nivel()).tempoCorteMs(5000L);
+                  if (t.duracaoCorte < 5000L) {
+                     long inicioCorte = t.inicio;
+                     org.bukkit.Bukkit.getScheduler().runTaskLater(this.p,
+                        () -> this.conferirCorte(r, m, t, inicioCorte), (t.duracaoCorte + 49L) / 50L);
+                  }
+               }
             }
             long dur = switch (t.tipo) {
-               case ARVORE -> 5000L;
+               case ARVORE -> t.duracaoCorte;
                default -> 2000L;
                case PEDREIRA -> 3000L;
                case CACA -> 0L;
@@ -1514,10 +1585,12 @@ public final class Trabalho implements Listener {
                   }
                }
 
-               b.getWorld().playSound(b.getLocation(), b.getBlockSoundGroup().getHitSound(), 0.6F, 1.0F);
+               if (!this.p.sons.trabalho(m.getUniqueId(), somDoOficio(t.tipo), b.getLocation(), b.getBlockSoundGroup().getHitSound())) {
+                  b.getWorld().playSound(b.getLocation(), b.getBlockSoundGroup().getHitSound(), 0.6F, 1.0F);
+               }
             }
 
-            if (t.tipo == Trabalho.Tipo.FORJA) {
+            if (t.tipo == Trabalho.Tipo.FORJA && !this.p.sons.trabalho(m.getUniqueId(), "ferreiro", alvo, Sound.BLOCK_ANVIL_USE)) {
                b.getWorld().playSound(alvo, Sound.BLOCK_ANVIL_USE, 0.4F, 1.2F);
             }
 
@@ -1533,10 +1606,27 @@ public final class Trabalho implements Listener {
       }
    }
 
+   private void conferirCorte(Dados.Reino reino, Mob morador, Tarefa tarefa, long inicio) {
+      Location centro = this.centro(reino);
+      if (this.tarefas.get(morador.getUniqueId()) != tarefa || tarefa.inicio != inicio || centro == null
+         || !centro.getWorld().isChunkLoaded(centro.getBlockX() >> 4, centro.getBlockZ() >> 4)
+         || !this.podeProcessarRota(reino, morador, tarefa.alvo)) {
+         return;
+      }
+      if (System.currentTimeMillis() - inicio < tarefa.duracaoCorte) {
+         org.bukkit.Bukkit.getScheduler().runTaskLater(this.p, () -> this.conferirCorte(reino, morador, tarefa, inicio), 1L);
+         return;
+      }
+      this.executar(reino, morador, tarefa);
+   }
+
    private boolean alvoDisponivel(Dados.Reino reino, Mob morador, Tarefa t, Block alvo) {
       if (t.tipo == Tipo.ESPIAR) {
          return true;
       }
+      Hut posto = this.postoAgricola(reino, morador);
+      if ((posto != null || t.postoAgricola != null)
+         && (posto == null || !posto.id().equals(t.postoAgricola) || !noPosto(posto, alvo.getLocation()))) return false;
       if (!this.alvoValidoParaAtividade(reino, atividadeDe(t.tipo), alvo.getLocation())
          || Evolucao.dentroDeCasaPrivada(reino, alvo.getX(), alvo.getZ())) {
          return false;
@@ -1554,69 +1644,132 @@ public final class Trabalho implements Listener {
       };
    }
 
-   private boolean temCargaMadeira(Mob mob) {
-      return mob.getPersistentDataContainer().getOrDefault(this.kCargaMadeira, PersistentDataType.INTEGER, 0) > 0;
+   private record Carga(NamespacedKey unidades, NamespacedKey sequencia, String categoria) {}
+
+   private record RotaEntrega(Block destino, long reavaliarEm, Location posicao, int proximoPosto, Location chegada) {}
+
+   private static Location chegadaDaRota(Mob mob) {
+      var rota = mob.getPathfinder().getCurrentPath();
+      return rota == null ? null : rota.getFinalPoint();
    }
 
    boolean temCargaColheita(Mob mob) {
       return mob.getPersistentDataContainer().getOrDefault(this.kCargaColheita, PersistentDataType.INTEGER, 0) > 0;
    }
 
-   private void carregarColheita(Mob mob, int unidades) {
-      this.carregar(mob, unidades, false);
+   boolean temCargaPendente(Mob mob) {
+      return this.cargaAtual(mob) != null;
    }
 
-   private void carregar(Mob mob, int unidades, boolean madeira) {
+   private Carga cargaAtual(Mob mob) {
+      PersistentDataContainer dados = mob.getPersistentDataContainer();
+      if (dados.getOrDefault(this.kCargaMadeira, PersistentDataType.INTEGER, 0) > 0) {
+         return new Carga(this.kCargaMadeira, this.kSeqMadeira, "madeira");
+      }
+      if (this.temCargaColheita(mob)) {
+         return new Carga(this.kCargaColheita, this.kSeqColheita, "comida");
+      }
+      if (dados.getOrDefault(this.kCargaMinerio, PersistentDataType.INTEGER, 0) <= 0) {
+         return null;
+      }
+      String categoria = dados.getOrDefault(this.kCategoriaMinerio, PersistentDataType.STRING, "");
+      return switch (categoria) {
+         case "ferro", "ouro", "diamante", "pedra" -> new Carga(this.kCargaMinerio, this.kSeqMinerio, categoria);
+         default -> null;
+      };
+   }
+
+   private void carregarColheita(Mob mob, int unidades, Tarefa tarefa) {
+      if (tarefa.postoAgricola != null) mob.getPersistentDataContainer().set(this.kCargaPostoAgricola, PersistentDataType.BYTE, (byte)1);
+      this.carregar(mob, unidades, new Carga(this.kCargaColheita, this.kSeqColheita, "comida"));
+   }
+
+   private void carregar(Mob mob, int unidades, Carga carga) {
       if (unidades <= 0) {
          return;
       }
       PersistentDataContainer dados = mob.getPersistentDataContainer();
-      NamespacedKey chaveSeq = madeira ? this.kSeqMadeira : this.kSeqColheita;
-      String categoria = madeira ? "madeira" : "comida";
-      long ultima = Math.max(dados.getOrDefault(chaveSeq, PersistentDataType.LONG, 0L),
-         this.p.armazem.ultimaCarga(mob.getUniqueId(), categoria));
-      dados.set(chaveSeq, PersistentDataType.LONG, ultima + 1);
-      dados.set(madeira ? this.kCargaMadeira : this.kCargaColheita, PersistentDataType.INTEGER, unidades);
+      long ultima = Math.max(dados.getOrDefault(carga.sequencia(), PersistentDataType.LONG, 0L),
+         this.p.armazem.ultimaCarga(mob.getUniqueId(), carga.categoria()));
+      dados.set(carga.sequencia(), PersistentDataType.LONG, ultima + 1);
+      dados.set(carga.unidades(), PersistentDataType.INTEGER, unidades);
       mob.getEquipment().setItemInMainHand(null);
    }
 
-   private void entregarCarga(Dados.Reino reino, Mob mob, boolean madeira) {
+   private void rotaEntregaTerrestre(Dados.Reino reino, Mob mob, Block bau, Carga carga, long agora) {
       UUID id = mob.getUniqueId();
-      long agora = System.currentTimeMillis();
-      Long inicio = this.retomarEntrega.get(id);
-      String categoria = madeira ? "madeira" : "comida";
-      Block bau = this.p.estoqueBau.destino(reino, categoria, mob.getLocation());
-      // Uma carga de lenhador da hut continua com o cidadão até alcançar um depósito.
-      boolean entregaFisica = madeira && this.p.huts != null
-         && this.p.huts.posto(reino, mob, br.reinos.colonia.Hut.Tipo.LENHADOR) != null;
-      if (entregaFisica && bau == null) return;
-      if (bau != null && (entregaFisica || inicio == null || agora - inicio < 15000L)) {
-         Location destino = bau.getLocation();
-         Location centro = destino.clone().add(0.5, 0, 0.5);
-         if (mob.getLocation().distanceSquared(centro) > 4.0 || !acessoAoAlvo(mob.getEyeLocation(), destino)) {
-            this.retomarEntrega.putIfAbsent(id, agora);
-            if (this.tritao(reino)) {
-               double altura = mob.getEyeHeight();
-               int margem = this.dentroDoReino(reino, mob.getLocation()) ? 0 : this.margemExterna() + 2;
-               this.p.rotina.moverTritao(reino, mob, destino, margem, posto ->
-                  this.dentroDoReino(reino, posto) && posto.distanceSquared(centro) <= 4.0
-                     && acessoAoAlvo(posto.clone().add(0, altura, 0), destino));
-            } else if (!mob.getPathfinder().hasPath() && agora >= this.reavaliarRotaEntrega.getOrDefault(id, 0L)) {
-               this.rotasTerrestres.solicitar(id, () -> {
-                  if (!this.podeProcessarRota(reino, mob, destino)
-                     || !(madeira ? this.temCargaMadeira(mob) : this.temCargaColheita(mob))
-                     || !bau.equals(this.p.estoqueBau.destino(reino, categoria, mob.getLocation()))) {
-                     return;
-                  }
-                  this.reavaliarRotaEntrega.put(id, System.currentTimeMillis() + 3000L);
-                  this.seguirRota(reino, mob, bau, 2.0, 0, 0.65);
-               });
+      RotaEntrega anterior = this.rotasEntrega.get(id);
+      boolean mesmoDestino = anterior != null && anterior.destino().equals(bau);
+      if (mesmoDestino && agora < anterior.reavaliarEm()) {
+         return;
+      }
+      Location atual = mob.getLocation();
+      if (mesmoDestino && anterior.chegada() != null && anterior.chegada().equals(chegadaDaRota(mob))
+         && atual.distanceSquared(anterior.posicao()) >= 0.36) {
+         this.rotasEntrega.put(id, new RotaEntrega(bau, agora + 3000L, atual, anterior.proximoPosto(), anterior.chegada()));
+         return;
+      }
+      Location destino = bau.getLocation();
+      this.rotasTerrestres.solicitar(id, () -> {
+         if (!this.podeProcessarRota(reino, mob, destino) || !carga.equals(this.cargaAtual(mob))
+            || !bau.equals(this.p.estoqueBau.destino(reino, carga.categoria(), mob.getLocation()))) {
+            return;
+         }
+         mob.getPathfinder().stopPathfinding();
+         int inicial = mesmoDestino ? anterior.proximoPosto() : 0;
+         int tentativas = this.seguirRota(reino, mob, bau, 2.0, inicial, 0.65);
+         this.rotasEntrega.put(id, new RotaEntrega(bau, System.currentTimeMillis() + 3000L,
+            mob.getLocation(), inicial + tentativas, chegadaDaRota(mob)));
+      });
+   }
+
+   private void entregarCarga(Dados.Reino reino, Mob mob, Carga carga) {
+      UUID id = mob.getUniqueId();
+      PersistentDataContainer dados = mob.getPersistentDataContainer();
+      int unidades = dados.getOrDefault(carga.unidades(), PersistentDataType.INTEGER, 0);
+      long numero = dados.getOrDefault(carga.sequencia(), PersistentDataType.LONG, 0L);
+      String categoria = carga.categoria();
+      boolean minerio = carga.unidades().equals(this.kCargaMinerio);
+
+      if (numero > this.p.armazem.ultimaCarga(id, categoria)) {
+         long agora = System.currentTimeMillis();
+         Long inicio = this.retomarEntrega.get(id);
+         Block bau = this.p.estoqueBau.destino(reino, categoria, mob.getLocation());
+         boolean entregaFisica = minerio || carga.unidades().equals(this.kCargaColheita) && dados.has(this.kCargaPostoAgricola) || carga.unidades().equals(this.kCargaMadeira) && this.p.huts != null
+            && this.p.huts.posto(reino, mob, br.reinos.colonia.Hut.Tipo.LENHADOR) != null;
+         if (bau == null && entregaFisica) {
+            this.rotasTerrestres.cancelar(id);
+            this.rotasEntrega.remove(id);
+            this.p.rotina.pararNaAgua(mob);
+            mob.getPathfinder().stopPathfinding();
+            return;
+         }
+         if (bau != null && (entregaFisica || inicio == null || agora - inicio < 15000L)) {
+            Location destino = bau.getLocation();
+            Location centro = destino.clone().add(0.5, 0, 0.5);
+            if (mob.getLocation().distanceSquared(centro) > 4.0 || !acessoAoAlvo(mob.getEyeLocation(), destino)) {
+               this.retomarEntrega.putIfAbsent(id, agora);
+               if (this.tritao(reino)) {
+                  double altura = mob.getEyeHeight();
+                  int margem = this.dentroDoReino(reino, mob.getLocation()) ? 0 : this.margemExterna() + 2;
+                  this.p.rotina.moverTritao(reino, mob, destino, margem, posto ->
+                     this.dentroDoReino(reino, posto) && posto.distanceSquared(centro) <= 4.0
+                        && acessoAoAlvo(posto.clone().add(0, altura, 0), destino));
+               } else {
+                  this.rotaEntregaTerrestre(reino, mob, bau, carga, agora);
+               }
+               return;
             }
+         }
+
+         if (entregaFisica && !this.p.estoqueBau.temEspaco(reino, categoria, bau)) {
+            this.rotasTerrestres.cancelar(id);
+            this.rotasEntrega.remove(id);
+            this.p.rotina.pararNaAgua(mob);
+            mob.getPathfinder().stopPathfinding();
             return;
          }
       }
-
-      if (entregaFisica && !this.p.estoqueBau.temEspaco(reino, categoria, bau)) return;
       if (this.orcamentoEntregas <= 0) {
          return;
       }
@@ -1624,19 +1777,16 @@ public final class Trabalho implements Listener {
       this.rotasTerrestres.cancelar(id);
       this.p.rotina.pararNaAgua(mob);
       mob.getPathfinder().stopPathfinding();
-      PersistentDataContainer dados = mob.getPersistentDataContainer();
-      NamespacedKey carga = madeira ? this.kCargaMadeira : this.kCargaColheita;
-      NamespacedKey seq = madeira ? this.kSeqMadeira : this.kSeqColheita;
-      int unidades = dados.getOrDefault(carga, PersistentDataType.INTEGER, 0);
-      long numero = dados.getOrDefault(seq, PersistentDataType.LONG, 0L);
       try {
          int vila = this.p.armazem.receberCarga(reino, id, categoria, numero, unidades);
          if (vila > 0) {
             this.feito.computeIfAbsent(reino.id, ignorado -> new LinkedHashMap<>()).merge(categoria, vila, Integer::sum);
          }
-         dados.remove(carga);
+         dados.remove(carga.unidades());
+         if (carga.unidades().equals(this.kCargaColheita)) dados.remove(this.kCargaPostoAgricola);
+         if (minerio) dados.remove(this.kCategoriaMinerio);
          this.retomarEntrega.remove(id);
-         this.reavaliarRotaEntrega.remove(id);
+         this.rotasEntrega.remove(id);
       } catch (IOException erro) {
          this.contar(Motivo.ENTREGA_PENDENTE);
          this.p.getLogger().warning("Entrega de " + id + " em " + reino.id + " será retomada: " + erro.getMessage());
@@ -1695,7 +1845,7 @@ public final class Trabalho implements Listener {
             this.quebrar(b);
             b.setType(Material.WATER, false);
             b.getRelative(BlockFace.DOWN).setType(Material.KELP, false);
-            this.carregarColheita(m, 1);
+            this.carregarColheita(m, 1, t);
          }
       } else {
          switch (t.tipo) {
@@ -1736,7 +1886,7 @@ public final class Trabalho implements Listener {
                }
 
                if(this.p.huts!=null && this.p.huts.posto(r,m,br.reinos.colonia.Hut.Tipo.LENHADOR)!=null){
-                  this.carregar(m, cortados, true);
+                  this.carregar(m, cortados, new Carga(this.kCargaMadeira, this.kSeqMadeira, "madeira"));
                   }else this.ganhar(r,"madeira",cortados);
                Material muda = Material.matchMaterial(tronco.name().replace("STRIPPED_", "").replace("_LOG", "_SAPLING").replace("_WOOD", "_SAPLING"));
                if (tronco == Material.MANGROVE_LOG) {
@@ -1763,7 +1913,7 @@ public final class Trabalho implements Listener {
                ag.setAge(0);
                b.setBlockData(ag);
                int unidades = b.getType() == Material.WHEAT ? 1 : 2;
-               this.carregarColheita(m, unidades);
+               this.carregarColheita(m, unidades, t);
                break;
             case FRUTO:
                BlockData fila;
@@ -1787,14 +1937,17 @@ public final class Trabalho implements Listener {
 
                this.quebrar(b);
                b.setType(this.tritao(r) ? Material.WATER : Material.AIR);
-               if (mt == Material.IRON_ORE || mt == Material.DEEPSLATE_IRON_ORE) {
-                  this.ganhar(r, "ferro", 1);
-               } else if (mt == Material.GOLD_ORE || mt == Material.DEEPSLATE_GOLD_ORE) {
-                  this.ganhar(r, "ouro", 1);
-               } else if (mt != Material.DIAMOND_ORE && mt != Material.DEEPSLATE_DIAMOND_ORE) {
-                  this.ganhar(r, "pedra", 1);
+               String categoria = switch (mt) {
+                  case IRON_ORE, DEEPSLATE_IRON_ORE -> "ferro";
+                  case GOLD_ORE, DEEPSLATE_GOLD_ORE -> "ouro";
+                  case DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE -> "diamante";
+                  default -> "pedra";
+               };
+               if (r.npc) {
+                  this.ganhar(r, categoria, 1);
                } else {
-                  this.ganhar(r, "diamante", 1);
+                  m.getPersistentDataContainer().set(this.kCategoriaMinerio, PersistentDataType.STRING, categoria);
+                  this.carregar(m, 1, new Carga(this.kCargaMinerio, this.kSeqMinerio, categoria));
                }
                break;
             case CACA:
@@ -1803,7 +1956,10 @@ public final class Trabalho implements Listener {
                   return;
                }
 
-               m.getWorld().playSound(m.getLocation(), Sound.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F);
+               if (!this.p.sons.trabalho(m.getUniqueId(), "cacador", m.getLocation(), Sound.ITEM_CROSSBOW_SHOOT)) {
+                  m.getWorld().playSound(m.getLocation(), Sound.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F);
+               }
+
                boolean vaca = pr instanceof Cow;
                pr.damage(1000.0, m);
                if (pr.isDead()) {
@@ -1821,6 +1977,14 @@ public final class Trabalho implements Listener {
 
    public void esquecer(UUID u) {
       this.liberar(u, Motivo.INDISPONIVEL);
+   }
+
+   // Mudança manual de posição invalida apenas o planejamento, não a carga ou o recibo no PDC.
+   void replanejarAposReuniao(UUID id) {
+      this.liberar(id, Motivo.RECONFIGURADA);
+      this.proximaBusca.remove(id);
+      this.rotasEntrega.remove(id);
+      this.retomarEntrega.remove(id);
    }
 
    public boolean ocupado(UUID u) {
@@ -1872,6 +2036,7 @@ public final class Trabalho implements Listener {
    }
 
    static final class Tarefa {
+      String postoAgricola;
       final Trabalho.Tipo tipo;
       final Location alvo;
       Entity presa;
@@ -1886,6 +2051,7 @@ public final class Trabalho implements Listener {
       long ultimoMovimento = System.currentTimeMillis();
       int saltos;
       int proximoPosto;
+      long duracaoCorte;
       long reavaliarRota;
       Location ultimoAlvo;
       boolean tentouRecuperar;

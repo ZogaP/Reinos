@@ -71,7 +71,7 @@ public final class Casa implements Listener {
                this.recarga.put(pl.getUniqueId(), System.currentTimeMillis() + this.p.getConfig().getLong("casa.recarga-minutos", 5L) * 60000L);
                w.playSound(destino, Sound.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.2F);
                w.spawnParticle(Particle.PORTAL, destino, 40, 0.4, 0.8, 0.4, 0.2);
-               pl.sendActionBar(Component.text("Bem-vindo de volta a " + r.nome + ".", NamedTextColor.GOLD));
+               BarraAcao.enviar(pl, Component.text("Bem-vindo de volta a " + r.nome + ".", NamedTextColor.GOLD));
             }
          });
       }

@@ -77,7 +77,7 @@ public final class ProtecaoTerritorio implements Listener {
    }
 
    private static void avisar(Player pl, String msg) {
-      pl.sendActionBar(Component.text(msg, NamedTextColor.RED));
+      BarraAcao.enviar(pl, Component.text(msg, NamedTextColor.RED));
    }
 
    static Player responsavel(Entity e) {

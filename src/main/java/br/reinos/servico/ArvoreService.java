@@ -518,7 +518,7 @@ public final class ArvoreService implements Listener {
                e.setCancelled(true);
                def.getWorld().playSound(def.getLocation(), Sound.ENTITY_ENDER_DRAGON_FLAP, 0.45F, 1.8F);
                def.getWorld().spawnParticle(Particle.CLOUD, def.getLocation().add(0.0, 1.0, 0.0), 6, 0.3, 0.3, 0.3, 0.04);
-               def.sendActionBar(Component.text("✦ Esquivou!", NamedTextColor.AQUA));
+               BarraAcao.enviar(def, Component.text("✦ Esquivou!", NamedTextColor.AQUA));
                if (bd.keystones.contains("cb_kmob") || bd.keystones.contains("r_gnomo_kb") || bd.keystones.contains("r_saci_ka")) {
                   def.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 1));
                   if (bd.keystones.contains("r_saci_ka")) {
@@ -558,7 +558,7 @@ public final class ArvoreService implements Listener {
 
                   if (ativou) {
                      this.cdEmergencia.put(def.getUniqueId(), agorax + 45000L);
-                     def.sendActionBar(Component.text("✦ Keystone ativada!", NamedTextColor.LIGHT_PURPLE));
+                     BarraAcao.enviar(def, Component.text("✦ Keystone ativada!", NamedTextColor.LIGHT_PURPLE));
                      def.playSound(def.getLocation(), Sound.ITEM_TOTEM_USE, 0.45F, 1.4F);
                   }
                }
@@ -578,7 +578,7 @@ public final class ArvoreService implements Listener {
             double ganho = Math.round((1.5 + b.coroasAbate * 6.0) * 10.0) / 10.0;
             Dados.Jogador j = this.p.armazem.jogador(pl.getUniqueId(), pl.getName());
             j.coroas += ganho;
-            pl.sendActionBar(Component.text("+ " + Diplomacia.fmt(ganho) + " coroas (Árvore)", NamedTextColor.GOLD));
+            BarraAcao.enviar(pl, Component.text("+ " + Diplomacia.fmt(ganho) + " coroas (Árvore)", NamedTextColor.GOLD));
          }
 
          if (b.keystones.contains("r_vampiro_ka")) {
@@ -648,7 +648,7 @@ public final class ArvoreService implements Listener {
                   };
                   if (extra != null) {
                      b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), new ItemStack(extra, 1));
-                     pl.sendActionBar(Component.text("✦ Drop extra de mineração!", NamedTextColor.AQUA));
+                     BarraAcao.enviar(pl, Component.text("✦ Drop extra de mineração!", NamedTextColor.AQUA));
                   }
                }
             }

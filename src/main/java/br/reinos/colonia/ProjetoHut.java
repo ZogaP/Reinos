@@ -15,7 +15,11 @@ public record ProjetoHut(String reino, long fundacao, UUID dono, UUID mundo, int
 
     public ProjetoHut {
         if (giro < 0 || giro > 3) throw new IllegalArgumentException("Rotação inválida.");
+        if (!temPlanta(tipo)) throw new IllegalArgumentException("Ainda não há planta para este posto.");
     }
+
+    /** O posto agrícola depende de canteiros ou cultivo marinho e só pode ser registrado sobre um terreno pronto. */
+    public static boolean temPlanta(Hut.Tipo tipo) { return tipo != Hut.Tipo.AGRICULTOR; }
 
     public ProjetoHut girar() {
         return new ProjetoHut(reino, fundacao, dono, mundo, x, y, z, tipo, (giro + 1) % 4);
@@ -46,6 +50,7 @@ public record ProjetoHut(String reino, long fundacao, UUID dono, UUID mundo, int
             case ARMAZEM -> Material.SPRUCE_PLANKS;
             case LENHADOR -> Material.OAK_PLANKS;
             case CONSTRUTOR -> Material.ACACIA_PLANKS;
+            case AGRICULTOR -> throw new IllegalStateException("Posto sem planta.");
         };
         for (int h = 0; h < 3; h++) {
             for (int lado : new int[]{-2, 2}) {

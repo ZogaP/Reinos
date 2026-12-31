@@ -390,7 +390,7 @@ public final class Criaturas implements Listener {
         }
         if (v.tem("tosquiavel_cogumelo") && mao.getType() == Material.SHEARS) {
             long ate = pdc.getOrDefault(kTosquia, PersistentDataType.LONG, 0L);
-            if (ate > System.currentTimeMillis()) { pl.sendActionBar(Component.text("O musgo ainda está crescendo.", NamedTextColor.GRAY)); return; }
+            if (ate > System.currentTimeMillis()) { Avisos.enviar(pl, Component.text("O musgo ainda está crescendo.", NamedTextColor.GRAY)); return; }
             pdc.set(kTosquia, PersistentDataType.LONG, System.currentTimeMillis() + 5 * 60_000);
             base.getWorld().dropItemNaturally(base.getLocation(), ItemStack.of(Material.RED_MUSHROOM, 2));
             base.getWorld().dropItemNaturally(base.getLocation(), ItemStack.of(Material.MOSS_BLOCK, 1));
@@ -405,7 +405,7 @@ public final class Criaturas implements Listener {
         String dono = pdc.get(kDono, PersistentDataType.STRING);
         if (dono == null) {
             if (mao.getType() != Material.matchMaterial(domar)) {
-                pl.sendActionBar(Component.text(nome + " selvagem. Ofereça " + nomeMaterial(domar) + " para domar.", NamedTextColor.YELLOW));
+                Avisos.enviar(pl, Component.text(nome + " selvagem. Ofereça " + nomeMaterial(domar) + " para domar.", NamedTextColor.YELLOW));
                 return;
             }
             if (pl.getGameMode() != GameMode.CREATIVE) mao.subtract();
@@ -416,7 +416,7 @@ public final class Criaturas implements Listener {
                     base.getWorld().spawnParticle(Particle.FLAME, base.getLocation().add(0, 0.8 * v.escala, 0), 12, 0.35, 0.3, 0.35, 0.02);
                 }
                 base.getWorld().playSound(base.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.2f);
-                pl.sendActionBar(Component.text(
+                Avisos.enviar(pl, Component.text(
                         "Você domou " + nome + "! " + (montaria ? "Clique de novo para montar." : "Clique direito para sentar ou seguir."),
                         NamedTextColor.GREEN));
             } else {
@@ -425,13 +425,13 @@ public final class Criaturas implements Listener {
             return;
         }
         if (!dono.equals(pl.getUniqueId().toString())) {
-            pl.sendActionBar(Component.text(montaria ? "Essa montaria tem dono." : "Esse companheiro tem dono.", NamedTextColor.RED));
+            Avisos.enviar(pl, Component.text(montaria ? "Essa montaria tem dono." : "Esse companheiro tem dono.", NamedTextColor.RED));
             return;
         }
         if (montaria) {
             if (base.getPassengers().isEmpty()) {
                 base.addPassenger(pl);
-                pl.sendActionBar(Component.text(v.tem("voa") ? "W para andar · Espaço para subir · olhe para baixo para descer · Shift desmonta"
+                Avisos.enviar(pl, Component.text(v.tem("voa") ? "W para andar · Espaço para subir · olhe para baixo para descer · Shift desmonta"
                         : "W/A/S/D para andar · Ctrl corre · Espaço pula · Shift desmonta", NamedTextColor.GOLD));
             }
         } else if (base instanceof Sittable sit) {
@@ -439,7 +439,7 @@ public final class Criaturas implements Listener {
             sit.setSitting(sentado);
             impedirPousarOmbro(base);
             base.getWorld().spawnParticle(v.tem("renasce") ? Particle.FLAME : Particle.HEART, base.getLocation().add(0, 0.8 * v.escala, 0), 5, 0.25, 0.2, 0.25, 0.01);
-            pl.sendActionBar(Component.text(
+            Avisos.enviar(pl, Component.text(
                     sentado ? nome + " sentou. Clique direito para voltar a seguir." : nome + " voltou a seguir você.",
                     NamedTextColor.GOLD));
         }
@@ -491,7 +491,7 @@ public final class Criaturas implements Listener {
         trocarModelo(v, v.tipo + "_acordado");
         v.base.getWorld().playSound(v.base.getLocation(), Sound.BLOCK_CHEST_OPEN, 1.2f, 0.5f);
         v.base.getWorld().playSound(v.base.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 0.8f, 1.6f);
-        pl.sendActionBar(Component.text("É um Mimic!", NamedTextColor.RED));
+        Avisos.enviar(pl, Component.text("É um Mimic!", NamedTextColor.RED));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -542,7 +542,7 @@ public final class Criaturas implements Listener {
         v.base.getPersistentDataContainer().set(kRoubo, PersistentDataType.BYTE_ARRAY, it.serializeAsBytes());
         v.base.setRemoveWhenFarAway(false);
         v.base.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 20 * 30, 1));
-        pl.sendActionBar(Component.text("Um duende roubou " + it.getAmount() + "x " + it.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ') + "! Pegue-o!", NamedTextColor.RED));
+        Avisos.enviar(pl, Component.text("Um duende roubou " + it.getAmount() + "x " + it.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ') + "! Pegue-o!", NamedTextColor.RED));
         pl.getWorld().playSound(pl.getLocation(), Sound.ENTITY_PIGLIN_CELEBRATE, 1, 1.6f);
     }
 
@@ -594,7 +594,7 @@ public final class Criaturas implements Listener {
                     Player online = Bukkit.getPlayer(uid);
                     if (online != null && online.isOnline()) {
                         String nome = Catalogo.txt(p.catalogo.criaturas.get(tipo), "nome", tipo);
-                        online.sendActionBar(Component.text("Sua " + nome + " renasceu das cinzas!", NamedTextColor.GOLD));
+                        Avisos.enviar(online, Component.text("Sua " + nome + " renasceu das cinzas!", NamedTextColor.GOLD));
                     }
                 } catch (IllegalArgumentException ignored) {}
             }
@@ -622,7 +622,7 @@ public final class Criaturas implements Listener {
             if (v.tem("protege_floresta") && v.base.getWorld() == e.getBlock().getWorld()
                     && v.base.getLocation().distanceSquared(e.getBlock().getLocation()) < 400 && v.base instanceof Mob m) {
                 m.setTarget(e.getPlayer());
-                e.getPlayer().sendActionBar(Component.text("O Ent Guardião se enfurece!", NamedTextColor.DARK_GREEN));
+                Avisos.enviar(e.getPlayer(), Component.text("O Ent Guardião se enfurece!", NamedTextColor.DARK_GREEN));
             }
     }
 

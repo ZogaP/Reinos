@@ -4,6 +4,8 @@ import br.reinos.modelo.Classe;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
 import br.reinos.regras.EconomiaVila;
+import br.reinos.regras.ExperienciaOficio.Oficio;
+import br.reinos.regras.Moradias;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.SangueRegras;
 import br.reinos.servico.AmbienteBase;
@@ -31,9 +33,12 @@ public final class Armazem {
    private final File pasta;
    private final Logger log;
    private final Map<UUID, PremioContrato> recibosContratos = new LinkedHashMap<>();
+   private final Map<String, Integer> experienciaOficios = new LinkedHashMap<>();
    private final Map<String, Long> recibosCargas = new LinkedHashMap<>();
    private final Map<String, Integer> restosCargas = new LinkedHashMap<>();
    private TransferenciaEstoque depositoPendente;
+   private String ultimoPagamentoHut;
+   private String ultimoMovimentoManual;
    private boolean pendenciaConfirmada;
    private boolean dadosCarregados = true;
    public long deslocamento;
@@ -128,6 +133,10 @@ public final class Armazem {
             throw new IllegalStateException("dados.yml inválido", erro);
          }
       }
+      this.experienciaOficios.clear();
+      ConfigurationSection oficios = y.getConfigurationSection("experienciaOficios");
+      if (oficios != null) oficios.getKeys(false).forEach(chave ->
+         this.experienciaOficios.put(chave, Math.max(0, oficios.getInt(chave))));
       this.recibosCargas.clear();
       ConfigurationSection cargas = y.getConfigurationSection("recibosCargas");
       if (cargas != null) {
@@ -140,6 +149,8 @@ public final class Armazem {
       if (restos != null) {
          restos.getKeys(false).forEach(k -> this.restosCargas.put(k, restos.getInt(k)));
       }
+      this.ultimoPagamentoHut = y.getString("ultimoPagamentoHut");
+      this.ultimoMovimentoManual = y.getString("ultimoMovimentoManual");
       ConfigurationSection pendente = y.getConfigurationSection("depositoPendente");
       this.depositoPendente = pendente == null ? null : TransferenciaEstoque.ler(pendente);
       if (pendente == null && y.contains("depositoPendente")) {
@@ -303,6 +314,20 @@ public final class Armazem {
 
             r.aldeiaReal = configurationSection2.getBoolean("aldeiaReal");
             r.casasConstruidas = configurationSection2.getInt("casasConstruidas", -1);
+            ConfigurationSection moradores = configurationSection2.getConfigurationSection("moradores");
+            if (moradores != null) {
+               for (String indice : moradores.getKeys(false)) {
+                  try {
+                     int i = Integer.parseInt(indice);
+                     UUID uuid = UUID.fromString(moradores.getString(indice + ".uuid", ""));
+                     List<Integer> xyz = moradores.getIntegerList(indice + ".cama");
+                     if (i >= 0) r.moradores.put(i, new Dados.VinculoMorador(uuid, xyz.size() == 3
+                        ? new Moradias.Ponto(xyz.get(0), xyz.get(1), xyz.get(2)) : null));
+                  } catch (IllegalArgumentException erro) {
+                     this.log.warning("Vínculo de morador inválido em " + k + ": " + indice);
+                  }
+               }
+            }
             r.pedreira = configurationSection2.getString("pedreira");
             r.pedreiraFundo = configurationSection2.getInt("pedreiraFundo");
             r.trabalhoFora.addAll(configurationSection2.getStringList("trabalhoFora"));
@@ -431,6 +456,14 @@ public final class Armazem {
       return this.recibosCargas.getOrDefault(chaveCarga(trabalhador, categoria), -1L);
    }
 
+   private static String chaveOficio(UUID morador, Oficio oficio) {
+      return morador + "_" + oficio.name();
+   }
+
+   public synchronized int experienciaOficio(UUID morador, Oficio oficio) {
+      return oficio == null ? 0 : this.experienciaOficios.getOrDefault(chaveOficio(morador, oficio), 0);
+   }
+
    public synchronized int receberCarga(Dados.Reino reino, UUID trabalhador, String categoria, long sequencia, int quantidade)
       throws IOException {
       if (quantidade <= 0 || sequencia < 0 || this.reinos.get(reino.id) != reino) {
@@ -450,6 +483,11 @@ public final class Armazem {
       int vila = (int)(rateio / 100);
       Integer estoqueAnterior = reino.estoque.get(categoria);
       Integer reservaAnterior = reino.reservaCidadaos.get(categoria);
+      Oficio oficio = reino.npc ? null : Oficio.daCarga(categoria);
+      String chaveXp = oficio == null ? null : chaveOficio(trabalhador, oficio);
+      Integer xpAnterior = chaveXp == null ? null : this.experienciaOficios.get(chaveXp);
+      if (chaveXp != null) this.experienciaOficios.compute(chaveXp,
+         (ignorado, xp) -> xp == null ? 1 : xp == Integer.MAX_VALUE ? xp : xp + 1);
       this.recibosCargas.put(chave, sequencia);
       restaurar(this.restosCargas, chaveCota, rateio % 100 == 0 ? null : (int)(rateio % 100));
       if (vila > 0) {
@@ -467,6 +505,7 @@ public final class Armazem {
          restaurar(reino.estoque, categoria, estoqueAnterior);
          restaurar(reino.reservaCidadaos, categoria, reservaAnterior);
          restaurar(this.recibosCargas, chave, ultima < 0 ? null : ultima);
+         if (chaveXp != null) restaurar(this.experienciaOficios, chaveXp, xpAnterior);
          restaurar(this.restosCargas, chaveCota, restoAnterior == 0 ? null : restoAnterior);
          throw erro;
       }
@@ -478,6 +517,76 @@ public final class Armazem {
       } else {
          mapa.put(chave, anterior);
       }
+   }
+
+   public synchronized void debitarMadeiraHut(PagamentoHut ordem, Dados.Reino reino) throws IOException {
+      if (ordem.virtual() == 0) return;
+      String id = ordem.id().toString();
+      if (id.equals(this.ultimoPagamentoHut)) {
+         this.gravarDados(true);
+         return;
+      }
+      int disponivel = reino.estoque.getOrDefault("madeira", 0);
+      if (disponivel < ordem.virtual()) throw new IOException("Madeira virtual reservada indisponível");
+      String anterior = this.ultimoPagamentoHut;
+      int sobra = disponivel - ordem.virtual();
+      restaurar(reino.estoque, "madeira", sobra == 0 ? null : sobra);
+      this.ultimoPagamentoHut = id;
+      try {
+         this.gravarDados(true);
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         reino.estoque.put("madeira", disponivel);
+         this.ultimoPagamentoHut = anterior;
+         throw erro;
+      }
+   }
+
+   public synchronized void verificarMovimentoManual(MovimentoManualEstoque ordem, Dados.Reino reino) throws IOException {
+      if (!this.dadosCarregados || this.reinos.get(reino.id) != reino || reino.fundadoEm != ordem.fundadoEm()
+         || !reino.id.equals(ordem.reino())) {
+         throw new IOException("O reino do movimento manual está indisponível");
+      }
+      if (ordem.id().toString().equals(this.ultimoMovimentoManual)) return;
+      for (var saldo : ordem.virtual().entrySet()) {
+         long depois = (long) reino.estoque.getOrDefault(saldo.getKey(), 0) + saldo.getValue();
+         if (depois < 0 || depois > Integer.MAX_VALUE) throw new IOException("Saldo virtual incompatível com o movimento");
+      }
+   }
+
+   public synchronized void confirmarMovimentoManual(MovimentoManualEstoque ordem, Dados.Reino reino) throws IOException {
+      this.verificarMovimentoManual(ordem, reino);
+      if (ordem.virtual().isEmpty()) return;
+      String id = ordem.id().toString();
+      if (id.equals(this.ultimoMovimentoManual)) {
+         this.gravarDados(true);
+         return;
+      }
+      String reciboAnterior = this.ultimoMovimentoManual;
+      var saldosAnteriores = new LinkedHashMap<String, Integer>();
+      for (var saldo : ordem.virtual().entrySet()) {
+         String categoria = saldo.getKey();
+         saldosAnteriores.put(categoria, reino.estoque.get(categoria));
+         int depois = reino.estoque.getOrDefault(categoria, 0) + saldo.getValue();
+         restaurar(reino.estoque, categoria, depois == 0 ? null : depois);
+      }
+      this.ultimoMovimentoManual = id;
+      try {
+         this.gravarDados(true);
+      } catch (ArquivoDuravel.SubstituicaoSemConfirmacao erro) {
+         throw erro;
+      } catch (IOException | RuntimeException erro) {
+         saldosAnteriores.forEach((categoria, saldo) -> restaurar(reino.estoque, categoria, saldo));
+         this.ultimoMovimentoManual = reciboAnterior;
+         throw erro;
+      }
+   }
+
+   /** Verifica a persistência do saldo antes de retirar um item do inventário que envia. */
+   public synchronized void prepararMovimentoManual(MovimentoManualEstoque ordem, Dados.Reino reino) throws IOException {
+      this.verificarMovimentoManual(ordem, reino);
+      if (!ordem.virtual().isEmpty()) this.gravarDados(true);
    }
 
    public synchronized TransferenciaEstoque depositoPendente() {
@@ -554,7 +663,10 @@ public final class Armazem {
       }
       YamlConfiguration y = new YamlConfiguration();
       y.set("relogio.deslocamento", this.deslocamento);
+      y.set("ultimoPagamentoHut", this.ultimoPagamentoHut);
+      y.set("ultimoMovimentoManual", this.ultimoMovimentoManual);
       this.recibosContratos.forEach((id, premio) -> premio.gravar(y.createSection("recibosContratos." + id)));
+      if (!this.experienciaOficios.isEmpty()) y.createSection("experienciaOficios", this.experienciaOficios);
       if (!this.recibosCargas.isEmpty()) {
          y.createSection("recibosCargas", this.recibosCargas);
       }
@@ -661,6 +773,12 @@ public final class Armazem {
          y.set(string + "rumores", reino.rumores.stream().map(x -> Map.of("t", x.quando(), "x", x.texto())).toList());
          y.set(string + "aldeiaReal", reino.aldeiaReal);
          y.set(string + "casasConstruidas", reino.casasConstruidas);
+         reino.moradores.forEach((indice, morador) -> {
+            String chave = string + "moradores." + indice + ".";
+            y.set(chave + "uuid", morador.uuid().toString());
+            var cama = morador.cama();
+            if (cama != null) y.set(chave + "cama", List.of(cama.x(), cama.y(), cama.z()));
+         });
          y.set(string + "pedreira", reino.pedreira);
          y.set(string + "pedreiraFundo", reino.pedreiraFundo);
          if (!reino.trabalhoFora.isEmpty()) {
@@ -754,7 +872,7 @@ public final class Armazem {
       y.set("espioes", arrayList);
 
       File arquivo = new File(this.pasta, "dados.yml");
-      if (!duravel && this.recibosContratos.isEmpty() && this.recibosCargas.isEmpty() && this.depositoPendente == null) {
+      if (!duravel && this.recibosContratos.isEmpty() && this.recibosCargas.isEmpty() && this.depositoPendente == null && this.ultimoPagamentoHut == null && this.ultimoMovimentoManual == null) {
          ArquivoAtomico.salvar(y, arquivo);
       } else {
          ArquivoDuravel.salvar(y, arquivo);

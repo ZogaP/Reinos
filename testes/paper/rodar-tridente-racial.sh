@@ -48,4 +48,10 @@ for fase in interacoes reinicio; do
   rg -A 12 'TRIDENTE_(PASS|FAIL)' "$fase.log"
   if rg -q 'TRIDENTE_FAIL' "$fase.log"; then exit 1; fi
 done
+rg -q 'TRIDENTE_PASS cinco poderes raciais e recargas' interacoes.log
 rg -q 'TRIDENTE_PASS retorno real: reinício limpo' reinicio.log
+rg -q 'TRIDENTE_PASS resgate sem duplicação, reunião e troféu' reinicio.log
+rg -q 'TRIDENTE_PASS troféu direto de contribuição persistida' reinicio.log
+rg -q 'TRIDENTE_PASS obra tritã física com estoque intacto' reinicio.log
+rg -q 'TRIDENTE_PASS retorno real: fallback periódico sem Lealdade' reinicio.log
+rg -q 'TRIDENTE_PASS retorno real: proteção emergencial do vazio' reinicio.log

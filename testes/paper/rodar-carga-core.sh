@@ -17,8 +17,10 @@ mineracao="$8"
 fontes=$(cd "$(dirname "$0")" && pwd)
 jdk="${JAVA_HOME:?Defina JAVA_HOME apontando para o Java 25}"
 porta="${PAPER_TEST_PORT:-25632}"
+amostras="${PAPER_TEST_AMOSTRAS:-240}"
+[[ "$amostras" =~ ^[0-9]{3,4}$ ]] && (( amostras >= 240 && amostras <= 6000 )) || exit 2
 
-case "$npcs" in 10|25|50|100) ;; *) exit 2 ;; esac
+case "$npcs" in 1|10|25|50|100) ;; *) exit 2 ;; esac
 for valor in "$obstaculo" "$cheio" "$mineracao"; do
   case "$valor" in true|false) ;; *) exit 2 ;; esac
 done
@@ -63,8 +65,9 @@ level-seed=20261224
 PROPS
 
 cd "$destino"
-timeout 150 "$jdk/bin/java" -Xms256m -Xmx950m -Dterminal.jline=false -Dterminal.ansi=false \
+timeout "$((150 + amostras / 15))" "$jdk/bin/java" -Xms256m -Xmx950m -Dterminal.jline=false -Dterminal.ansi=false \
   -Dreinos.teste.npcs="$npcs" -Dreinos.teste.obstaculo="$obstaculo" -Dreinos.teste.estoqueCheio="$cheio" \
+  -Dreinos.teste.rotinaCompleta="${PAPER_TEST_ROTINA_COMPLETA:-false}" -Dreinos.teste.amostras="$amostras" -Dreinos.teste.beneficiosHut="${PAPER_TEST_BENEFICIOS_HUT:-false}" \
   -Dreinos.teste.pedreiraSegura="${PAPER_TEST_PEDREIRA_SEGURA:-false}" \
   -Dreinos.teste.paredeFixa="${PAPER_TEST_PAREDE_FIXA:-false}" -Dreinos.teste.mineracao="$mineracao" -Dreinos.teste.misto="${PAPER_TEST_MISTO:-false}" -jar "$paper" --nogui < /dev/null > teste.log 2>&1
 if ! rg 'CORE_CARGA ' teste.log; then
@@ -73,4 +76,8 @@ if ! rg 'CORE_CARGA ' teste.log; then
 fi
 if [ "${PAPER_TEST_PEDREIRA_SEGURA:-false}" = true ]; then
   rg 'PEDREIRA_SEGURA_PASS' teste.log
+fi
+
+if [ "${PAPER_TEST_ROTINA_COMPLETA:-false}" = true ]; then
+  rg 'ROTINA_COMPLETA_PASS' teste.log
 fi

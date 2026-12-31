@@ -38,6 +38,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Trident;
 import org.bukkit.entity.Villager;
 import org.bukkit.entity.Husk;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
@@ -63,6 +64,7 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
    private Villager npc;
    private Husk alvo;
    private boolean atingiuEntidade;
+   private String ultimoImpacto = "nenhum";
    private boolean cancelarLancamento;
    private int sequencia;
 
@@ -81,7 +83,7 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
          this.esperado = ItemStack.deserializeBytes(Files.readAllBytes(arquivo));
          this.entrar();
          exigir(this.projeteis() == 1 && this.quantidadeNoInventario() == 0, "o reinício perdeu ou duplicou o projétil salvo");
-         this.depois(2, () -> this.aguardarRetorno(0, "reinício limpo com projétil persistido", Bukkit::shutdown));
+         this.depois(2, () -> this.aguardarRetorno(0, "reinício limpo com projétil persistido", this::regressoesRetorno));
          return;
       }
       for (int x = X; x <= X + 10; x++) {
@@ -123,12 +125,65 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
       }, 1, 1);
    }
 
+   private void testarPoderes() {
+      var perfil = reinos.armazem.jogador(jogador.getUniqueId(), jogador.getName());
+      var velocidade = jogador.getVelocity();
+      var alvo = mundo.spawn(jogador.getLocation().add(2, 0, 0), Husk.class);
+      var fora = mundo.spawn(jogador.getLocation().add(4, 0, 4), Husk.class);
+      try {
+         for (Raca r : java.util.List.of(Raca.SACI, Raca.KITSUNE, Raca.VALHALLA, Raca.ARBOREO, Raca.ANANSI)) {
+            perfil.raca = r;
+            perfil.aventura.recargaRacial = 0;
+            exigir(reinos.poderes.usar(jogador), "ativação " + r);
+            exigir(perfil.aventura.recargaRacial > System.currentTimeMillis() && !reinos.poderes.usar(jogador), "recarga " + r);
+            switch (r) {
+               case SACI -> {
+                  exigir(jogador.getVelocity().lengthSquared() > 0.5, "impulso");
+                  conferirEfeito(jogador, PotionEffectType.SPEED, 100, 1);
+               }
+               case KITSUNE -> {
+                  conferirEfeito(jogador, PotionEffectType.INVISIBILITY, 80, 0);
+                  conferirEfeito(jogador, PotionEffectType.SPEED, 80, 1);
+                  exigir(!jogador.getPotionEffect(PotionEffectType.SPEED).hasParticles(), "rastro da Kitsune");
+               }
+               case VALHALLA -> {
+                  conferirEfeito(jogador, PotionEffectType.ABSORPTION, 120, 0);
+                  conferirEfeito(jogador, PotionEffectType.RESISTANCE, 120, 0);
+               }
+               case ARBOREO -> {
+                  conferirEfeito(jogador, PotionEffectType.REGENERATION, 120, 1);
+                  conferirEfeito(jogador, PotionEffectType.RESISTANCE, 120, 0);
+               }
+               case ANANSI -> {
+                  conferirEfeito(alvo, PotionEffectType.SLOWNESS, 80, 2);
+                  exigir(!fora.hasPotionEffect(PotionEffectType.SLOWNESS), "teia além do raio");
+               }
+               default -> throw new AssertionError(r);
+            }
+            jogador.clearActivePotionEffects();
+         }
+         getLogger().info("TRIDENTE_PASS cinco poderes raciais e recargas");
+      } finally {
+         alvo.remove();
+         fora.remove();
+         jogador.setVelocity(velocidade);
+         perfil.raca = Raca.TRITAO;
+         perfil.aventura.recargaRacial = 0;
+      }
+   }
+
+   private void conferirEfeito(org.bukkit.entity.LivingEntity alvo, PotionEffectType tipo, int ticks, int nivel) {
+      var efeito = alvo.getPotionEffect(tipo);
+      exigir(efeito != null && efeito.getDuration() == ticks && efeito.getAmplifier() == nivel, "efeito " + tipo);
+   }
+
    private void interacoes() {
       this.jogador.getInventory().clear();
       this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).raca = Raca.TRITAO;
       // Toda classe usa agachar + usar na primeira habilidade; o arremesso precisa conviver com ela.
       this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).classe = br.reinos.modelo.Classe.GUERREIRO;
       this.jogador.addAttachment(this, "reinos.admin.habilidades", true);
+      testarPoderes();
       for (int nivel = 1; nivel <= 4; nivel++) {
          exigir(this.reinos.armas.criar(Raca.TRITAO, nivel).getEnchantmentLevel(Enchantment.LOYALTY) == (nivel >= 3 ? 3 : 1),
             "Lealdade incorreta no nível " + nivel);
@@ -307,7 +362,8 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
             }
          }
       }
-      this.alvo = this.mundo.spawn(new Location(this.mundo, X + 3.5, Y, Z + 7), Husk.class);
+      // Um husk em cada vinte nasce filhote e fica baixo demais: o tridente passa por cima da cabeça dele.
+      this.alvo = this.mundo.spawn(new Location(this.mundo, X + 3.5, Y, Z + 7), Husk.class, husk -> husk.setAdult());
       this.alvo.setAI(false);
       this.alvo.setGravity(false);
       this.jogador.getInventory().setItemInMainHand(null);
@@ -332,6 +388,9 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
 
    @EventHandler
    public void impacto(ProjectileHitEvent e) {
+      if (e.getEntity() instanceof Trident tridente) {
+         this.ultimoImpacto = tridente.getLocation().toVector() + " em " + (e.getHitEntity() != null ? e.getHitEntity().getType() : e.getHitBlock() == null ? "nada" : e.getHitBlock().getType());
+      }
       if (e.getEntity() instanceof Trident && this.alvo != null && this.alvo.equals(e.getHitEntity())) {
          this.atingiuEntidade = true;
       }
@@ -339,7 +398,9 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
 
    private void testarInventarioCheio() throws Exception {
       exigir(this.atingiuEntidade && this.projeteis() == 1 && this.quantidadeNoInventario() == 0
-         && this.jogador.getInventory().firstEmpty() == -1, "impacto na entidade ou retenção com inventário cheio falhou");
+         && this.jogador.getInventory().firstEmpty() == -1, "impacto na entidade ou retenção com inventário cheio falhou: atingiu=" + this.atingiuEntidade
+            + ", projéteis=" + this.projeteis() + ", no inventário=" + this.quantidadeNoInventario() + ", último impacto=" + this.ultimoImpacto
+            + ", altura do alvo=" + this.alvo.getHeight());
       this.getLogger().info("TRIDENTE_PASS impacto submerso em entidade e retenção com inventário cheio");
       this.alvo.remove();
       ((CraftServer) Bukkit.getServer()).getServer().getPlayerList().remove(this.nativo);
@@ -366,6 +427,169 @@ public final class TridenteRacialHomologacao extends JavaPlugin implements Liste
          Files.write(this.getDataFolder().toPath().resolve("item-esperado"), this.esperado.serializeAsBytes());
          this.getLogger().info("TRIDENTE_PASS preparado reinício com um projétil e nenhum tridente no jogador");
          Bukkit.shutdown();
+      });
+   }
+
+   private void regressoesRetorno() throws Exception {
+      Location local = new Location(this.mundo, X + 5.5, Y, Z + 5.5);
+      // Simula projétil antigo ainda carregado, sem depender da trajetória da Lealdade.
+      this.jogador.getInventory().clear();
+      Trident preso = this.mundo.spawn(local, Trident.class, tr -> {
+         tr.setShooter(this.jogador);
+         tr.setItemStack(this.esperado.clone());
+         tr.setPickupStatus(org.bukkit.entity.AbstractArrow.PickupStatus.ALLOWED);
+      });
+      preso.setTicksLived(241);
+      var comando = this.reinos.getCommand("arma");
+      this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName()).raca = Raca.TRITAO;
+      var perfil = this.reinos.armazem.jogador(this.jogador.getUniqueId(), this.jogador.getName());
+      perfil.classe = br.reinos.modelo.Classe.GUERREIRO;
+      perfil.armaRecebida = true;
+      this.jogador.setGameMode(org.bukkit.GameMode.SURVIVAL);
+      this.reinos.armas.onCommand(this.jogador, comando, "arma", new String[]{"recuperar"});
+      exigir(!preso.isValid() && this.quantidadeNoInventario() == 1, "resgate do projétil preso alterou ou perdeu a arma");
+      this.reinos.armas.onCommand(this.jogador, comando, "arma", new String[]{"recuperar"});
+      exigir(this.quantidadeNoInventario() == 1, "resgate duplicou a arma");
+
+      var vila = new Dados.Reino("teste-piso", "Teste piso");
+      vila.dono = this.jogador.getUniqueId();
+      vila.mundo = this.mundo.getName();
+      vila.x = X + 7; vila.y = Y; vila.z = Z + 7;
+      this.reinos.armazem.reinos.put(vila.id, vila);
+      for (int dy = -3; dy <= 2; dy++) {
+         this.mundo.getBlockAt(X + 7, Y + dy, Z + 7).setType(
+            dy < -1 ? Material.WATER : dy == -1 ? Material.STONE : Material.AIR, false);
+      }
+      Location centro = new Location(this.mundo, X + 7.5, Y, Z + 7.5);
+      exigir(this.reinos.vida.pontoNoCentro(vila, centro).getBlockY() == Y,
+         "o ponto de reunião atravessou o piso da cúpula");
+
+      var moradores = new java.util.ArrayList<Villager>();
+      for (int i = 0; i < 3; i++) {
+         final int indice = i;
+         moradores.add(this.mundo.spawn(centro.clone().subtract(0, 2, 0), Villager.class, v -> {
+            v.getPersistentDataContainer().set(this.reinos.vida.kReino, PersistentDataType.STRING, vila.id);
+            v.getPersistentDataContainer().set(this.reinos.vida.kPapel, PersistentDataType.STRING, "cidadao");
+            v.getPersistentDataContainer().set(this.reinos.vida.kIndice, PersistentDataType.INTEGER, indice);
+         }));
+      }
+      var chaveCarga = new NamespacedKey(this.reinos, "carga_colheita");
+      var chaveSequencia = new NamespacedKey(this.reinos, "carga_colheita_sequencia");
+      moradores.get(0).getPersistentDataContainer().set(chaveCarga, PersistentDataType.INTEGER, 2);
+      moradores.get(0).getPersistentDataContainer().set(chaveSequencia, PersistentDataType.LONG, 123L);
+      exigir(this.reinos.vida.reunirNoCentro(vila) == 3, "reunião não recuperou os três moradores");
+      exigir(moradores.stream().allMatch(v -> v.isValid() && v.getLocation().getY() >= Y),
+         "moradores recriados ou mantidos abaixo do piso");
+      exigir(moradores.stream().map(v -> v.getLocation().toBlockLocation()).distinct().count() == 3,
+         "moradores reunidos no mesmo bloco");
+      exigir(moradores.get(0).getPersistentDataContainer().getOrDefault(chaveCarga, PersistentDataType.INTEGER, 0) == 2
+         && moradores.get(0).getPersistentDataContainer().getOrDefault(chaveSequencia, PersistentDataType.LONG, 0L) == 123L,
+         "reunião alterou a carga ou seu recibo");
+      // Obra já paga: reproduz a vistoria física sem cobrar novamente.
+      this.reinos.getConfig().set("cidadaos.fisicos-maximo", 3);
+      this.reinos.getConfig().set("cidadaos.rotina", "desligada");
+      this.reinos.getConfig().set("evolucao.exigir-construcoes", false);
+      vila.nivel = 2;
+      vila.lealdade = 95;
+      vila.aldeiaReal = true;
+      vila.estoque.putAll(br.reinos.regras.Regras.recursosParaNivel(3));
+      exigir(br.reinos.regras.Ampliacao.iniciar(vila), "pagamento inicial da obra");
+      var saldo = java.util.Map.copyOf(vila.estoque);
+      var exame = new br.reinos.servico.Evolucao.Exame();
+      var portas = exame.getClass().getDeclaredField("portasDeCasa");
+      portas.setAccessible(true);
+      @SuppressWarnings("unchecked") var locais = (java.util.List<int[]>) portas.get(exame);
+      locais.add(new int[]{vila.x, vila.y, vila.z});
+      var exames = this.reinos.evolucao.getClass().getDeclaredField("exames");
+      exames.setAccessible(true);
+      @SuppressWarnings("unchecked") var mapa = (java.util.Map<String, br.reinos.servico.Evolucao.Exame>) exames.get(this.reinos.evolucao);
+      mapa.put(vila.id, exame);
+      this.reinos.materiais.tique();
+      exigir(vila.ampliacaoProgresso > 0 && vila.estoque.equals(saldo), "obra paga não avançou ou cobrou novamente: " + this.reinos.materiais.estado(vila));
+      exigir(moradores.get(0).getPersistentDataContainer().getOrDefault(chaveCarga, PersistentDataType.INTEGER, 0) == 2,
+         "vistoria consumiu a carga que ainda não chegou ao estoque");
+      this.getLogger().info("TRIDENTE_PASS obra tritã física com estoque intacto");
+      moradores.forEach(Villager::remove);
+      this.reinos.armazem.reinos.remove(vila.id);
+
+      // O PDC sobreviveu, mas o mapa volátil de chefes não contém esta entidade.
+      var chefe = this.mundo.spawn(local, org.bukkit.entity.Drowned.class);
+      chefe.getPersistentDataContainer().set(this.reinos.chefes.kChefe, PersistentDataType.STRING, "leviata_atlante");
+      chefe.setHealth(0);
+      this.depois(2, () -> {
+         long trofeus = this.mundo.getEntitiesByClass(org.bukkit.entity.Item.class).stream()
+            .map(org.bukkit.entity.Item::getItemStack)
+            .filter(it -> it.getType() == Material.HEART_OF_THE_SEA && this.reinos.chefes.ehTrofeuChefe(it))
+            .mapToInt(ItemStack::getAmount).sum();
+         exigir(trofeus == 1, "esperava exatamente um troféu de Leviatã sem registro volátil, recebeu " + trofeus);
+         this.getLogger().info("TRIDENTE_PASS resgate sem duplicação, reunião e troféu após perda do registro volátil");
+         this.jogador.getInventory().clear();
+         var chefe2 = this.mundo.spawn(local, org.bukkit.entity.Drowned.class);
+         chefe2.getPersistentDataContainer().set(this.reinos.chefes.kChefe, PersistentDataType.STRING, "leviata_atlante");
+         chefe2.getPersistentDataContainer().set(new NamespacedKey(this.reinos, "chefe_contribuicoes"),
+            PersistentDataType.STRING, this.jogador.getUniqueId() + ":10.0");
+         chefe2.setHealth(0);
+         this.depois(2, () -> {
+            exigir(Arrays.stream(this.jogador.getInventory().getContents())
+               .filter(it -> it != null && this.reinos.chefes.ehTrofeuChefe(it)).count() == 1,
+               "troféu não entregue ao participante recuperado");
+            this.getLogger().info("TRIDENTE_PASS troféu direto de contribuição persistida");
+            this.testarRetornoSemLealdade();
+         });
+      });
+   }
+
+   private Trident projetilSemLealdade(Location local) {
+      ItemStack semLealdade = this.esperado.clone();
+      semLealdade.removeEnchantment(Enchantment.LOYALTY);
+      return this.mundo.spawn(local, Trident.class, tr -> {
+         tr.setShooter(this.jogador);
+         tr.setItemStack(semLealdade);
+         tr.setPickupStatus(org.bukkit.entity.AbstractArrow.PickupStatus.ALLOWED);
+         tr.setGravity(false);
+      });
+   }
+
+   private void testarRetornoSemLealdade() {
+      this.jogador.getInventory().clear();
+      var local = new Location(this.mundo, X + 5.5, Y + 4, Z + 5.5);
+      Trident tr = this.projetilSemLealdade(local);
+      tr.setTicksLived(241);
+      for (int i = 0; i < this.jogador.getInventory().getStorageContents().length; i++) {
+         this.jogador.getInventory().setItem(i, new ItemStack(Material.COBBLESTONE, 64));
+      }
+      this.depois(45, () -> {
+         exigir(tr.isValid() && this.quantidadeNoInventario() == 0, "retorno automático com inventário cheio perdeu o original");
+         this.jogador.getInventory().setItem(0, null);
+         this.aguardarRetorno(0, "fallback periódico sem Lealdade", this::testarVazio);
+      });
+   }
+
+   private void testarVazio() {
+      this.jogador.getInventory().clear();
+      var local = new Location(this.mundo, X + 5.5, Y + 4, Z + 5.5);
+      Trident tr = this.projetilSemLealdade(local);
+      // Sem o relógio de 200 tiques: simula queda na borda do mundo depois de descobrir o projétil.
+      this.depois(45, () -> {
+         exigir(tr.isValid() && this.quantidadeNoInventario() == 0, "projétil retornou prematuramente");
+         var baixo = new Location(this.mundo, X + 5.5, this.mundo.getMinHeight() + 2.0, Z + 5.5);
+         for (int y = this.mundo.getMinHeight(); y <= this.mundo.getMinHeight() + 6; y++) {
+            this.mundo.getBlockAt(baixo.getBlockX(), y, baixo.getBlockZ()).setType(Material.AIR, false);
+         }
+         for (int i = 0; i < this.jogador.getInventory().getStorageContents().length; i++) {
+            this.jogador.getInventory().setItem(i, new ItemStack(Material.COBBLESTONE, 64));
+         }
+         exigir(tr.teleport(baixo), "não foi possível posicionar projétil no vazio de teste");
+         tr.setGravity(true);
+         tr.setVelocity(new org.bukkit.util.Vector(0, -1, 0));
+         this.depois(10, () -> {
+            exigir(tr.isValid() && tr.getPersistentDataContainer().has(new NamespacedKey(this.reinos, "tridente_emergencia"),
+               PersistentDataType.BYTE), "retenção emergencial falhou com inventário cheio");
+            exigir(this.quantidadeNoInventario() == 0 && tr.getLocation().getY() >= this.mundo.getMinHeight(),
+               "projétil entrou no vazio ou foi duplicado");
+            this.jogador.getInventory().setItem(0, null);
+            this.aguardarRetorno(0, "proteção emergencial do vazio antes de 200 tiques", () -> Bukkit.shutdown());
+         });
       });
    }
 

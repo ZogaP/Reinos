@@ -46,6 +46,16 @@
 - [PR #37](https://github.com/ZogaP/Reinos/pull/37) em teste. [Guia do atril](RENAISSANCE_HUTS.md). Cadastro, contorno, equipe, Crônicas, estoque por baú ou sala e melhoria pela interface. Ciclo do lenhador terrestre e reinício validados em Paper isolado.
 - Próximos passos. Revisão do #35 por Miguel, validação no cliente com soberano e membro, pedidos de materiais entre construções, desgaste de ferramentas e benefícios de evolução por ofício.
 
+## Situação em 28/12/2026
+
+| Etapa | Situação |
+| --- | --- |
+| R0.4 | Integrada: entregas físicas, rotas terrestres, cúpulas e piso dos tritões (PRs #47, #48 e #52) |
+| R0.5 | Integrada para lenhador e armazém (PR #53). Residência, sede e construtor ainda sem ganho por nível |
+| Estoque | Conservação de materiais integrada (PR #55, Issue #54) |
+| A06 | Painel de construções integrado, só consulta. Demais telas em conceito |
+| Próximo passo | Instalar e estabilizar esta versão. A R0.6 não começa antes disso |
+
 ## Renaissance R0.3.2 a R1.0
 
 | Etapa | Entrega e critério |

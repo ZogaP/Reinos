@@ -1,9 +1,21 @@
 name: Homologação em Paper
 on:
   workflow_dispatch:
+    inputs:
+      dia_normal:
+        description: "Incluir um dia de Minecraft em velocidade normal"
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'src/main/java/**'
+      - 'mundo/src/**'
+      - 'src/main/resources/**'
+      - 'scripts/interface_a06.py'
+      - 'scripts/sons_a07.py'
+      - 'arte/renaissance/A07/sons/**'
+      - 'arte/renaissance-a06/**'
+      - 'scripts/marcadores_a07.py'
       - 'testes/paper/**'
       - '.github/workflows/homologacao-paper.yml'
 permissions:
@@ -46,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cenario: [hunts-abates, hunts-pagamento-antes, hunts-pagamento-depois, estoque-antes, estoque-depois, veinminer, corpos, hut-melhorar, menu-huts, tridente, carga-mista, carga-parede]
+        cenario: [hunts-abates, hunts-pagamento-antes, hunts-pagamento-depois, estoque-antes, estoque-depois, veinminer, corpos, rota-tritao, hut-melhorar, menu-huts, painel-huts, efeitos, estoque-manual, tridente, carga-mista, carga-parede, carga-prolongada, confirmacao, sons, moradias, simbolos-huts, marcadores-huts, construtor-nivel, brasoes, experiencia-oficio]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -68,10 +80,76 @@ jobs:
               (cd runtime && java -Dpaperclip.patchonly=true -jar paper.jar > /dev/null)
               if [ "$CENARIO" = tridente ]; then bash testes/paper/rodar-tridente-racial.sh runtime "$REINOS" "$PASTA"; exit; fi
               API=$(find "$PWD/runtime/libraries" "$PWD/runtime/versions" -name '*.jar' -printf ':%p'); export PAPER_TEST_RUNTIME="$PWD/runtime"
-              if [ "$CENARIO" = carga-mista ]; then export PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true; else export PAPER_TEST_PAREDE_FIXA=true; fi
-              bash testes/paper/rodar-carga-core.sh runtime/paper.jar "${API#:}" "$REINOS" "$PASTA" 50 true true true ;;
+              case "$CENARIO" in
+                carga-mista) export PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true ;;
+                carga-prolongada) export PAPER_TEST_AMOSTRAS=2400 PAPER_TEST_BENEFICIOS_HUT=true PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true ;;
+                *) export PAPER_TEST_PAREDE_FIXA=true ;;
+              esac
+              bash testes/paper/rodar-carga-core.sh runtime/paper.jar "${API#:}" "$REINOS" "$PASTA" 50 true true true
+              if [ "$CENARIO" = carga-mista ]; then
+                bash testes/paper/rodar-entregas-r04.sh runtime/paper.jar "$REINOS" "$RUNNER_TEMP/entregas-r04"
+              fi ;;
+            hut-melhorar)
+              bash testes/paper/rodar-sonda.sh runtime/paper.jar "$REINOS" "$PASTA" "$CENARIO"
+              bash testes/paper/rodar-sonda.sh runtime/paper.jar "$REINOS" "$RUNNER_TEMP/hut-beneficios" hut-beneficios ;;
             *) bash testes/paper/rodar-sonda.sh runtime/paper.jar "$REINOS" "$PASTA" "$CENARIO" ;;
           esac
       - name: Mostrar o log em caso de falha
         if: failure()
-        run: tail -n 120 "$RUNNER_TEMP"/cenario/*.log || true
+        run: tail -n 120 "$RUNNER_TEMP"/{cenario,entregas-r04,hut-beneficios}/*.log || true
+  atualizacao:
+    name: Atualizar e desfazer com os dois plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Base publicada A08.1; verificar o servidor separadamente.
+      INSTALADO: ed2393db7912fabe8c63ba852554ba226dca525b
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - name: Compilar os dois plugins, instalado e novo
+        run: |
+          git worktree add -q ../instalado "$INSTALADO"
+          for par in "../instalado antigo" ". novo"; do set -- $par
+            mvn -q --batch-mode --no-transfer-progress -DskipTests -f "$1/pom.xml" package
+            mvn -q --batch-mode --no-transfer-progress -DskipTests -f "$1/mundo/pom.xml" package
+            mkdir -p "$RUNNER_TEMP/$2"; cp "$1"/target/Reinos-*.jar "$1"/mundo/target/ReinosMundo-*.jar "$RUNNER_TEMP/$2/"
+          done
+          curl -fsSL "$PAPER_URL" -o "$RUNNER_TEMP/paper.jar"; echo "$PAPER_SHA256  $RUNNER_TEMP/paper.jar" | sha256sum -c
+      - name: Ensaiar a montagem da release
+        run: bash scripts/montar_release.sh "$RUNNER_TEMP/release" "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+      - name: Guardar candidata e hashes (sem publicação)
+        uses: actions/upload-artifact@v4
+        with:
+          name: renaissance-a08-2-candidata
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+      - run: bash testes/paper/rodar-atualizacao.sh "$RUNNER_TEMP/paper.jar" "$RUNNER_TEMP/antigo" "$RUNNER_TEMP/novo" "$RUNNER_TEMP/ensaio"
+      - name: Decoração A07 no ReinosMundo
+        run: bash testes/paper/rodar-decoracao.sh "$RUNNER_TEMP/paper.jar" "$RUNNER_TEMP/novo" "$RUNNER_TEMP/decoracao"
+  dia-normal:
+    name: Dia inteiro com moradia física
+    if: github.head_ref == 'test/miguel-dia-normal-main' || github.head_ref == 'integracao/renaissance-a08-2' || github.head_ref == 'integracao/consolidacao-main-2026-12-29' || inputs.dia_normal == true
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: actions/download-artifact@v4
+        with: { name: reinos-homologacao, path: jar }
+      - name: Executar o dia sem acelerar o relógio
+        run: |
+          mkdir -p runtime
+          curl -fsSL "$PAPER_URL" -o runtime/paper.jar
+          echo "$PAPER_SHA256  runtime/paper.jar" | sha256sum -c
+          reinos=$(find jar -name 'Reinos-*.jar' -print -quit)
+          bash testes/paper/rodar-sonda.sh runtime/paper.jar "$reinos" "$RUNNER_TEMP/dia-normal" dia-normal
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dia-normal-log
+          path: ${{ runner.temp }}/dia-normal/partida-1.log

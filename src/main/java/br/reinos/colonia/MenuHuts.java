@@ -3,6 +3,7 @@ package br.reinos.colonia;
 import br.reinos.ReinosPlugin;
 import br.reinos.modelo.Dados;
 import br.reinos.regras.Regras;
+import br.reinos.servico.BarraAcao;
 import br.reinos.servico.EstoqueBau;
 import java.util.*;
 import net.kyori.adventure.text.Component;
@@ -89,7 +90,7 @@ public final class MenuHuts implements Listener {
 
     private void avisar(Player p, String texto) {
         p.sendMessage(Component.text(texto, NamedTextColor.YELLOW));
-        p.sendActionBar(Component.text(texto, NamedTextColor.YELLOW));
+        BarraAcao.enviar(p, Component.text(texto, NamedTextColor.YELLOW));
     }
 
     @EventHandler public void sair(PlayerQuitEvent e) {
@@ -129,7 +130,7 @@ public final class MenuHuts implements Listener {
         Dados.Reino r = jogo.reino(p);
         if (r != null && p.getUniqueId().equals(r.dono)
             && plugin.reinos.reinoEm(b.getWorld().getName(), b.getX(), b.getZ()) == r)
-            p.sendActionBar(Component.text("Clique com a mão vazia para abrir Construções", NamedTextColor.GOLD));
+            BarraAcao.enviar(p, Component.text("Clique com a mão vazia para abrir Construções", NamedTextColor.GOLD));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -192,7 +193,11 @@ public final class MenuHuts implements Listener {
             e.setCancelled(true);
             if (previa != null && previa.reino == r && previa.atril.equals(b))
                 confirmar(p, r, b, previa.tipo, previa.area);
-            else tipos(p, r, b);
+            else {
+                Hut.Tipo marcado = MarcadoresHuts.tipo(b);
+                if (marcado == null) tipos(p, r, b);
+                else confirmar(p, r, b, marcado, areaInicial(b, marcado));
+            }
         }
     }
 
@@ -209,6 +214,7 @@ public final class MenuHuts implements Listener {
             case LENHADOR -> "Lenhador";
             case ARMAZEM -> "Armazém";
             case CONSTRUTOR -> "Construtor";
+            case AGRICULTOR -> "Agricultor";
         };
     }
 
@@ -219,22 +225,28 @@ public final class MenuHuts implements Listener {
             case LENHADOR -> Material.IRON_AXE;
             case ARMAZEM -> Material.CHEST;
             case CONSTRUTOR -> Material.BRICKS;
+            case AGRICULTOR -> Material.WHEAT;
         };
+    }
+
+    private static Area areaInicial(Block b, Hut.Tipo tipo) {
+        int raio = tipo == Hut.Tipo.LENHADOR ? 10 : 4;
+        return Area.entre(b.getX() - raio, b.getY() - 1, b.getZ() - raio,
+            b.getX() + raio, b.getY() + 14, b.getZ() + raio);
     }
 
     private void tipos(Player p, Dados.Reino r, Block b) {
         Tela t = new Tela(p, r, "Registrar construção", 3);
         int slot = 11;
         for (Hut.Tipo tipo : Hut.Tipo.values()) {
-            int raio = tipo == Hut.Tipo.LENHADOR ? 10 : 4;
-            Area area = Area.entre(b.getX() - raio, b.getY() - 1, b.getZ() - raio,
-                b.getX() + raio, b.getY() + 14, b.getZ() + raio);
+            Area area = areaInicial(b, tipo);
             String dica = switch (tipo) {
                 case LENHADOR -> "Inclua árvores naturais no terreno.";
                 case ARMAZEM -> "Autorize baús e barris para o reino.";
                 case SEDE -> "Registre o centro do reino.";
                 case RESIDENCIA -> "Registre uma moradia existente.";
                 case CONSTRUTOR -> "Registre a oficina de construção.";
+                case AGRICULTOR -> "Inclua canteiros ou cultivo marinho na área.";
             };
             if (tipo == Hut.Tipo.ARMAZEM)
                 t.botao(slot++, Material.CHEST, "Estoque e armazém", () -> estoque(p, r, b), "Escolha um baú ou uma área.");
@@ -355,11 +367,16 @@ public final class MenuHuts implements Listener {
             dono ? "Escolha quem trabalha aqui." : "Consultar cidadãos vinculados.");
         t.botao(14, Material.OAK_LOG, "Madeira do reino", null, "Disponível no estoque: " + madeira,
             "Entregue no ciclo: " + producao);
-        if (h.nivel() < 5) {
+        var proxima = jogo.progresso(r, h).proxima();
+        if (proxima.isPresent() && !proxima.get().comGanho()) {
+            t.botao(16, Material.PAPER, "Nível " + h.nivel(), null, ResumoHuts.SEM_GANHO + ".", "Nenhuma madeira será cobrada.");
+        } else if (proxima.isPresent()) {
             t.botao(16, Material.ANVIL, "Melhorar para nível " + (h.nivel() + 1), dono ? () -> melhoria(p, r, h) : null,
-                "Reino de nível " + (h.nivel() + 1) + " ou maior", "Custo: " + (16 * h.nivel()) + " madeiras",
+                ganhoAgora(h), ganhoSeguinte(h), "Reino de nível " + (h.nivel() + 1) + " ou maior", "Custo: " + (16 * h.nivel()) + " madeiras",
                 dono ? "Clique para revisar." : "Apenas o soberano pode melhorar.");
-        } else t.botao(16, Material.NETHER_STAR, "Nível máximo", null);
+        } else t.botao(16, Material.NETHER_STAR, "Nível máximo", null,
+            ProgressoHut.Beneficios.ganhaAoSubir(h.tipo(), 1, plugin.vida.racaDo(r) == br.reinos.modelo.Raca.TRITAO)
+                ? ganhoAgora(h) : "Este nível não muda nada nesta construção.");
         String aviso = "Sem pendências de cadastro";
         if (h.tipo() == Hut.Tipo.ARMAZEM) {
             var resumo = plugin.estoqueBau.resumo(r, h);
@@ -372,6 +389,10 @@ public final class MenuHuts implements Listener {
             if (plugin.vida.racaDo(r) == br.reinos.modelo.Raca.TRITAO) aviso = "Tritões mantêm os ofícios aquáticos";
             else if (h.trabalhadores().isEmpty()) aviso = "Escolha um cidadão na equipe";
             else if (!plugin.estoqueBau.temBau(r)) aviso = "Falta um depósito no reino";
+        }
+        if (h.tipo() == Hut.Tipo.AGRICULTOR) {
+            if (h.trabalhadores().isEmpty()) aviso = "Escolha um cidadão na equipe";
+            else if (!plugin.estoqueBau.temBau(r)) aviso = "Falta um depósito acessível";
         }
         t.botao(23, aviso.startsWith("Sem pendências") ? Material.LIME_DYE : Material.ORANGE_DYE, aviso,
             () -> painel(p, r, jogo.listar(r).stream().filter(atual -> atual.id().equals(h.id())).findFirst()
@@ -387,10 +408,19 @@ public final class MenuHuts implements Listener {
         t.abrir();
     }
 
+    private static String ganhoAgora(Hut h) {
+        return "Agora: " + ResumoHuts.beneficio(h.tipo(), ProgressoHut.Beneficios.de(h.tipo(), h.nivel()));
+    }
+
+    private static String ganhoSeguinte(Hut h) {
+        return "Nível " + (h.nivel() + 1) + ": " + ResumoHuts.beneficio(h.tipo(), ProgressoHut.Beneficios.de(h.tipo(), h.nivel() + 1));
+    }
+
     private void melhoria(Player p, Dados.Reino r, Hut h) {
         Tela t = new Tela(p, r, "Confirmar melhoria", 3);
         t.botao(11, Material.LIME_CONCRETE, "Pagar " + (16 * h.nivel()) + " madeiras",
-            () -> painel(p, r, jogo.melhorar(p, r, h)), nome(h.tipo()) + " • Nível " + (h.nivel() + 1));
+            () -> painel(p, r, jogo.melhorar(p, r, h)), nome(h.tipo()) + " • Nível " + (h.nivel() + 1),
+            ganhoAgora(h), ganhoSeguinte(h));
         t.botao(15, Material.RED_CONCRETE, "Cancelar", () -> painel(p, r, h));
         t.abrir();
     }

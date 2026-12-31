@@ -175,14 +175,14 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                boolean var5 = var4 >= 0 && var4 < var9;
                if (!var5 && var1.isShiftClick()) {
                   var1.setCancelled(true);
-                  var2.sendActionBar(Component.text("\ud83d\udd12 Apenas retirada permitida! Retire seus itens do /echest.", NamedTextColor.RED));
+                  BarraAcao.enviar(var2, Component.text("\ud83d\udd12 Apenas retirada permitida! Retire seus itens do /echest.", NamedTextColor.RED));
                } else {
                   if (var5) {
                      ItemStack var6 = var1.getCursor();
                      boolean var7 = var6 != null && !var6.getType().isAir();
                      if (var7) {
                         var1.setCancelled(true);
-                        var2.sendActionBar(Component.text("\ud83d\udd12 Apenas retirada permitida! Não dá para guardar itens no /echest.", NamedTextColor.RED));
+                        BarraAcao.enviar(var2, Component.text("\ud83d\udd12 Apenas retirada permitida! Não dá para guardar itens no /echest.", NamedTextColor.RED));
                         return;
                      }
 
@@ -190,7 +190,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                         ItemStack var8 = var2.getInventory().getItem(var1.getHotbarButton());
                         if (var8 != null && !var8.getType().isAir()) {
                            var1.setCancelled(true);
-                           var2.sendActionBar(Component.text("\ud83d\udd12 Apenas retirada permitida!", NamedTextColor.RED));
+                           BarraAcao.enviar(var2, Component.text("\ud83d\udd12 Apenas retirada permitida!", NamedTextColor.RED));
                            return;
                         }
                      }
@@ -199,7 +199,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                         ItemStack var10 = var2.getInventory().getItemInOffHand();
                         if (var10 != null && !var10.getType().isAir()) {
                            var1.setCancelled(true);
-                           var2.sendActionBar(Component.text("\ud83d\udd12 Apenas retirada permitida!", NamedTextColor.RED));
+                           BarraAcao.enviar(var2, Component.text("\ud83d\udd12 Apenas retirada permitida!", NamedTextColor.RED));
                            return;
                         }
                      }
@@ -229,7 +229,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                for (int var5 : var1.getRawSlots()) {
                   if (var5 < var6) {
                      var1.setCancelled(true);
-                     var2.sendActionBar(Component.text("\ud83d\udd12 Apenas retirada permitida no /echest!", NamedTextColor.RED));
+                     BarraAcao.enviar(var2, Component.text("\ud83d\udd12 Apenas retirada permitida no /echest!", NamedTextColor.RED));
                      return;
                   }
                }
@@ -341,9 +341,9 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
             long var6 = (Long)var4.getValue() - var1;
             if (var6 <= 0L) {
                var3.remove();
-               var5.sendActionBar(Component.text("✔ Você saiu de combate.", NamedTextColor.GREEN));
+               BarraAcao.enviar(var5, Component.text("✔ Você saiu de combate.", NamedTextColor.GREEN));
             } else {
-               var5.sendActionBar(Component.text("⚔ Em combate: " + (var6 + 999L) / 1000L + "s — não desconecte!", NamedTextColor.RED));
+               BarraAcao.enviar(var5, Component.text("⚔ Em combate: " + (var6 + 999L) / 1000L + "s — não desconecte!", NamedTextColor.RED));
             }
          } else {
             var3.remove();
@@ -703,7 +703,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                               this.selTempo.put(var2.getUniqueId(), var9);
                               var15.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, var15.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0.0);
                               var2.playSound(var15, Sound.UI_BUTTON_CLICK, 0.7F, 1.3F);
-                              var2.sendActionBar(Component.text("✔ Canto 1 marcado! Dê Clique Direito no Canto 2 para escavar/planar", NamedTextColor.GREEN));
+                              BarraAcao.enviar(var2, Component.text("✔ Canto 1 marcado! Dê Clique Direito no Canto 2 para escavar/planar", NamedTextColor.GREEN));
                            }
                         }
                      } else {
@@ -714,8 +714,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                            this.selTempo.put(var2.getUniqueId(), System.currentTimeMillis());
                            var14.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, var14.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0.0);
                            var2.playSound(var14, Sound.UI_BUTTON_CLICK, 0.7F, 1.3F);
-                           var2.sendActionBar(
-                              Component.text(
+                           BarraAcao.enviar(var2, Component.text(
                                  "✔ Canto 1 marcado ("
                                     + var14.getBlockX()
                                     + ", "
@@ -734,7 +733,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                            this.selTempo.put(var2.getUniqueId(), System.currentTimeMillis());
                            var8.getWorld().spawnParticle(Particle.END_ROD, var8.clone().add(0.5, 1.1, 0.5), 10, 0.3, 0.3, 0.3, 0.0);
                            var2.playSound(var8, Sound.UI_BUTTON_CLICK, 0.7F, 1.5F);
-                           var2.sendActionBar(Component.text("✔ Canto 2 marcado! Clique Direito no AR com o graveto para abrir o menu", NamedTextColor.AQUA));
+                           BarraAcao.enviar(var2, Component.text("✔ Canto 2 marcado! Clique Direito no AR com o graveto para abrir o menu", NamedTextColor.AQUA));
                            this.mostrarResumoSelecao(var2);
                         } else if (var7 == Action.RIGHT_CLICK_AIR
                            && this.selPos1.containsKey(var2.getUniqueId())
@@ -1023,7 +1022,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                                        var1.playSound(var1.getLocation(), Sound.BLOCK_GRAVEL_BREAK, 0.35F, 1.0F);
                                     }
 
-                                    var1.sendActionBar(Component.text("⛏ Escavando: " + var23[0] + "/" + var22 + " blocos", NamedTextColor.GOLD));
+                                    BarraAcao.enviar(var1, Component.text("⛏ Escavando: " + var23[0] + "/" + var22 + " blocos", NamedTextColor.GOLD));
                                     if (var15.isEmpty()) {
                                        this.cancelarEscavacao(var1, null);
                                        var1.sendMessage(Component.text("✔ Escavação concluída! " + var23[0] + " blocos removidos.", NamedTextColor.GREEN));
@@ -1179,7 +1178,7 @@ public final class Utilidades implements Listener, CommandExecutor, TabCompleter
                                        var19.playSound(var19.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0F, 1.0F);
                                        var19.sendMessage(Component.text("✔ Teleportado até " + var5.getName() + "!", NamedTextColor.GREEN));
                                     } else {
-                                       var19.sendActionBar(Component.text("Teleportando em " + var13[0] + "s...", NamedTextColor.YELLOW));
+                                       BarraAcao.enviar(var19, Component.text("Teleportando em " + var13[0] + "s...", NamedTextColor.YELLOW));
                                     }
                                  } else {
                                     this.cancelarTeleporte(var19, "Teleporte cancelado porque você se mexeu!");

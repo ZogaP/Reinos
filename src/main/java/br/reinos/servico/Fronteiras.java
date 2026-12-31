@@ -82,7 +82,7 @@ public final class Fronteiras implements Listener {
          if (!id.equals(anterior)) {
             if (r == null) {
                if (anterior != null && !anterior.isEmpty()) {
-                  pl.sendActionBar(Component.text("Terras livres", NamedTextColor.GRAY));
+                  BarraAcao.enviar(pl, Component.text("Terras livres", NamedTextColor.GRAY));
                }
             } else {
                long agora = System.nanoTime();
@@ -107,10 +107,10 @@ public final class Fronteiras implements Listener {
                      )
                   );
                   if (this.p.getConfig().getBoolean("territorio.mostrar-combate", true)) {
-                     pl.sendActionBar(Component.text(this.combate(pl, r), cor));
+                     BarraAcao.enviar(pl, Component.text(this.combate(pl, r), cor));
                   }
 
-                  if (this.p.getConfig().getBoolean("territorio.som-entrada", true)) {
+                  if (this.p.getConfig().getBoolean("territorio.som-entrada", true) && !(rel.equals("Inimigo") && this.p.sons.alerta(pl))) {
                      pl.playSound(
                         pl.getLocation(),
                         rel.equals("Inimigo") ? Sound.EVENT_RAID_HORN : Sound.BLOCK_NOTE_BLOCK_CHIME,

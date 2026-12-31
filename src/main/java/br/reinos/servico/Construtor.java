@@ -670,7 +670,7 @@ public final class Construtor implements Listener {
 
                le.teleport(alvo);
                if (e instanceof Player pl) {
-                  pl.sendActionBar(Component.text("Cuidado: obra em andamento em " + r.nome + "!"));
+                  BarraAcao.enviar(pl, Component.text("Cuidado: obra em andamento em " + r.nome + "!"));
                }
             }
          }

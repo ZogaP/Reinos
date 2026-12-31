@@ -57,7 +57,7 @@ public final class RegrasPvp implements Listener {
          }
 
          if (barrados > 0) {
-            autor.sendActionBar(Component.text("A poção não afeta quem você não pode atacar (sem guerra, aliado ou reino pequeno).", NamedTextColor.RED));
+            BarraAcao.enviar(autor, Component.text("A poção não afeta quem você não pode atacar (sem guerra, aliado ou reino pequeno).", NamedTextColor.RED));
          }
       }
    }
@@ -96,7 +96,7 @@ public final class RegrasPvp implements Listener {
                      bicho.setTarget(null);
                   }
 
-                  dono.sendActionBar(Component.text("Seu animal não ataca " + alvo.getName() + ": vocês não estão em guerra.", NamedTextColor.RED));
+                  BarraAcao.enviar(dono, Component.text("Seu animal não ataca " + alvo.getName() + ": vocês não estão em guerra.", NamedTextColor.RED));
                }
             }
          }

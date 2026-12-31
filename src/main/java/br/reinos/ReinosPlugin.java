@@ -32,6 +32,7 @@ import br.reinos.servico.DiplomaciaGui;
 import br.reinos.servico.Discord;
 import br.reinos.servico.Duelos;
 import br.reinos.servico.Estacoes;
+import br.reinos.servico.EfeitosPoderes;
 import br.reinos.servico.EstoqueBau;
 import br.reinos.servico.Eventos;
 import br.reinos.servico.EventosMundo;
@@ -55,7 +56,9 @@ import br.reinos.servico.Mercado;
 import br.reinos.servico.MercadorVila;
 import br.reinos.servico.Monumentos;
 import br.reinos.servico.NecessidadesVila;
+import br.reinos.servico.BarraAcao;
 import br.reinos.servico.Painel;
+import br.reinos.servico.PainelPoderes;
 import br.reinos.servico.PassivasArmas;
 import br.reinos.servico.Perfil;
 import br.reinos.servico.Pets;
@@ -122,14 +125,20 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class ReinosPlugin extends JavaPlugin implements Listener {
    public br.reinos.colonia.HutsJogo huts;
    public br.reinos.colonia.MenuHuts menuHuts;
+   public br.reinos.colonia.PainelHuts painelHuts;
+   public br.reinos.colonia.SonsReino sons;
+   public br.reinos.colonia.SimbolosHuts simbolosHuts;
+   public br.reinos.servico.Brasoes brasoes;
    public Armazem armazem;
    public Reinos reinos;
    public Painel painel;
+   public PainelPoderes painelPoderes;
    public Casa casa;
    public BordaReino borda;
    public Perfil perfil;
    public Racas racas;
    public Skins skins;
+   public EfeitosPoderes efeitos;
    public Habilidades habilidades;
    public Menus menus;
    public Diplomacia diplomacia;
@@ -164,6 +173,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public FazendaCidadao fazendas;
    public ClimaLocal climaLocal;
    public DiplomaciaGui diplomaciaGui;
+   public br.reinos.menu.Confirmacao confirmacao;
+   public br.reinos.servico.ConfirmacaoDiplomacia confirmacaoDiplomacia;
    public EstoqueBau estoqueBau;
    public GuardasVila guardas;
    public Estacoes estacoes;
@@ -236,12 +247,13 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.construtor = new Construtor(this);
       this.materiais = new MateriaisObras(this);
       this.evolucao = new Evolucao(this);
-      Bukkit.getScheduler().runTaskTimer(this, this.materiais::tique, 100L, 100L);
+      Bukkit.getScheduler().runTaskTimer(this, this.materiais::tique, 100L, 5L);
       this.trabalho = new Trabalho(this);
       this.previaBase = new PreviaBase(this);
       this.racas = new Racas(this);
       this.exposicao = new Exposicao(this);
       this.skins = new Skins(this);
+      this.efeitos = new EfeitosPoderes(this);
       this.habilidades = new Habilidades(this);
       this.menus = new Menus(this);
       this.salao = new Salao(this);
@@ -298,6 +310,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Bukkit.getPluginManager().registerEvents(var13, this);
       this.painel = new Painel(this);
       Bukkit.getPluginManager().registerEvents(this.painel, this);
+      this.painelPoderes = new PainelPoderes(this);
+      Bukkit.getPluginManager().registerEvents(this.painelPoderes, this);
       Bukkit.getPluginManager().registerEvents(new Discord(this), this);
       this.casa = new Casa(this);
       Bukkit.getPluginManager().registerEvents(new Fronteiras(this), this);
@@ -330,6 +344,9 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.fazendas.iniciar();
       this.climaLocal = new ClimaLocal(this);
       this.climaLocal.iniciar();
+      this.confirmacao = new br.reinos.menu.Confirmacao(this);
+      Bukkit.getPluginManager().registerEvents(this.confirmacao, this);
+      this.confirmacaoDiplomacia = new br.reinos.servico.ConfirmacaoDiplomacia(this);
       this.diplomaciaGui = new DiplomaciaGui(this);
       Bukkit.getPluginManager().registerEvents(this.diplomaciaGui, this);
       this.estoqueBau = new EstoqueBau(this);
@@ -517,8 +534,16 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       }
 
       this.huts = new br.reinos.colonia.HutsJogo(this);
+      this.sons = new br.reinos.colonia.SonsReino(this, this.huts);
+      Bukkit.getScheduler().runTaskTimer(this, this.sons::tique, 60L, 40L);
       this.menuHuts = new br.reinos.colonia.MenuHuts(this, this.huts);
+      new br.reinos.colonia.MarcadoresHuts().iniciar(this);
       Bukkit.getPluginManager().registerEvents(this.menuHuts, this);
+      this.painelHuts = new br.reinos.colonia.PainelHuts(this, this.huts);
+      Bukkit.getPluginManager().registerEvents(this.painelHuts, this);
+      this.simbolosHuts = new br.reinos.colonia.SimbolosHuts(this, this.huts);
+      this.brasoes = new br.reinos.servico.Brasoes(this);
+      Bukkit.getPluginManager().registerEvents(this.brasoes, this);
       Comandos var18 = new Comandos(this);
 
       for (String var22 : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo", "pix", "acelerar"}) {
@@ -563,6 +588,10 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
 
    @Override
    public void onDisable() {
+      br.reinos.colonia.MarcadoresHuts.removerReceitas();
+      if (this.simbolosHuts != null) {
+         this.simbolosHuts.limpar();
+      }
       if (this.riosSangue != null) {
          this.riosSangue.desligar();
       }
@@ -585,6 +614,10 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
 
       if (this.poderes != null) {
          this.poderes.limpar();
+      }
+
+      if (this.efeitos != null) {
+         this.efeitos.limpar();
       }
 
       if (this.morcego != null) {
@@ -779,6 +812,11 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       }
    }
 
+   /** Aviso acima da barra de itens. O REINOS Mundo chama por reflexão para não apagar o painel de poderes. */
+   public void avisar(Player pl, Component aviso) {
+      BarraAcao.enviar(pl, aviso);
+   }
+
    private void pedirPack(Player pl, String url) {
       pl.setResourcePack(
          url,
@@ -922,9 +960,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Location var2 = var1.getBlock().getLocation();
       if (this.bloqueadoNoSpawn(var1.getPlayer(), var2)) {
          var1.setCancelled(true);
-         var1.getPlayer()
-            .sendActionBar(
-               Component.text(
+         BarraAcao.enviar(var1.getPlayer(), Component.text(
                   "Área do Spawn protegida! Afaste-se " + this.raioSpawnProtegido() + " blocos para construir (atual: " + this.distanciaDoSpawn(var2) + ").",
                   NamedTextColor.RED
                )
@@ -932,7 +968,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       } else {
          if (!this.podeMexer(var1.getPlayer(), var2)) {
             var1.setCancelled(true);
-            var1.getPlayer().sendActionBar(Component.text("Território de outro reino.", NamedTextColor.RED));
+            BarraAcao.enviar(var1.getPlayer(), Component.text("Território de outro reino.", NamedTextColor.RED));
          }
       }
    }
@@ -944,9 +980,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Location var2 = var1.getBlock().getLocation();
       if (this.bloqueadoNoSpawn(var1.getPlayer(), var2)) {
          var1.setCancelled(true);
-         var1.getPlayer()
-            .sendActionBar(
-               Component.text(
+         BarraAcao.enviar(var1.getPlayer(), Component.text(
                   "Área do Spawn protegida! Afaste-se " + this.raioSpawnProtegido() + " blocos para construir (atual: " + this.distanciaDoSpawn(var2) + ").",
                   NamedTextColor.RED
                )
@@ -954,7 +988,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       } else {
          if (!this.podeMexer(var1.getPlayer(), var2)) {
             var1.setCancelled(true);
-            var1.getPlayer().sendActionBar(Component.text("Território de outro reino.", NamedTextColor.RED));
+            BarraAcao.enviar(var1.getPlayer(), Component.text("Território de outro reino.", NamedTextColor.RED));
          }
       }
    }
@@ -970,7 +1004,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
                   this.lockpick.tentarAbrir(var1);
                } else {
                   var1.setCancelled(true);
-                  var1.getPlayer().sendActionBar(Component.text("Baú de outro reino. Só um Ladino consegue arrombar.", NamedTextColor.RED));
+                  BarraAcao.enviar(var1.getPlayer(), Component.text("Baú de outro reino. Só um Ladino consegue arrombar.", NamedTextColor.RED));
                }
             }
          }
@@ -995,13 +1029,12 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
                   || var9 != null && var10 != null && this.armazem.relacao(var9.id, var10.id) == Mundo.Relacao.GUERRA) {
                   if (var9 != null && var10 != null && var9.nivel - var10.nivel >= 2 && this.getConfig().getBoolean("guerra.proteger-pequenos", true)) {
                      var1.setCancelled(true);
-                     var4.sendActionBar(
-                        Component.text(var10.nome + " é pequeno demais para ser atacado por " + Regras.nomeNivel(var9.nivel) + ".", NamedTextColor.RED)
+                     BarraAcao.enviar(var4, Component.text(var10.nome + " é pequeno demais para ser atacado por " + Regras.nomeNivel(var9.nivel) + ".", NamedTextColor.RED)
                      );
                   }
                } else {
                   var1.setCancelled(true);
-                  var4.sendActionBar(Component.text("Seus reinos não estão em guerra.", NamedTextColor.RED));
+                  BarraAcao.enviar(var4, Component.text("Seus reinos não estão em guerra.", NamedTextColor.RED));
                }
             }
          }

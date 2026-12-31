@@ -199,7 +199,7 @@ public final class MaestriaForja implements Listener, CommandExecutor {
                double chance = Math.min(0.4, 0.06 + nv * 0.017);
                if (ThreadLocalRandom.current().nextDouble() < chance) {
                   pl.getInventory().addItem(new ItemStack[]{new ItemStack(res.getType(), 1)});
-                  pl.sendActionBar(Component.text("⚗ Maestria Alquimista: +1 item bônus!", NamedTextColor.AQUA));
+                  BarraAcao.enviar(pl, Component.text("⚗ Maestria Alquimista: +1 item bônus!", NamedTextColor.AQUA));
                }
 
                this.ganharXp(pl, MaestriaForja.Profissao.ALQUIMISTA, 6);

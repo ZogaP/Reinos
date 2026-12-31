@@ -211,14 +211,13 @@ public final class Exposicao implements Listener {
          }
 
          if (exp0 && pr != Exposicao.Protecao.TOTAL && exp > 0.0) {
-            pl.sendActionBar(
-               Component.text(
+            BarraAcao.enviar(pl, Component.text(
                   "☀ Ofuscado pelo sol" + (exp >= 20.0 * f ? ": a vista escurece!" : "") + (capacete ? " · o capacete ajuda um pouco" : " · procure sombra"),
                   NamedTextColor.YELLOW
                )
             );
          } else if (exp0 && n % 15 == 0) {
-            pl.sendActionBar(Component.text("☂ Protegido do sol (" + this.motivo(pl) + ")", NamedTextColor.GRAY));
+            BarraAcao.enviar(pl, Component.text("☂ Protegido do sol (" + this.motivo(pl) + ")", NamedTextColor.GRAY));
          }
       } else {
          int limite = capacete ? 10 : 3;
@@ -230,20 +229,18 @@ public final class Exposicao implements Listener {
                this.queimandoComCapacete.remove(pl.getUniqueId());
             }
 
-            pl.sendActionBar(
-               Component.text("☀ Queimando no sol!" + (capacete ? " O capacete reduz o dano pela metade." : " Procure sombra."), NamedTextColor.RED)
+            BarraAcao.enviar(pl, Component.text("☀ Queimando no sol!" + (capacete ? " O capacete reduz o dano pela metade." : " Procure sombra."), NamedTextColor.RED)
             );
          } else {
             this.queimandoComCapacete.remove(pl.getUniqueId());
             if (exp0 && pr != Exposicao.Protecao.TOTAL) {
-               pl.sendActionBar(
-                  Component.text(
+               BarraAcao.enviar(pl, Component.text(
                      "☀ Sol: queima em " + (int)Math.ceil((limite - exp) / (0.35 + 0.65 * forca)) + "s" + (capacete ? " (o capacete atrasa)" : ""),
                      NamedTextColor.GOLD
                   )
                );
             } else if (exp0 && n % 15 == 0) {
-               pl.sendActionBar(Component.text("☂ Protegido do sol (" + this.motivo(pl) + ")", NamedTextColor.GRAY));
+               BarraAcao.enviar(pl, Component.text("☂ Protegido do sol (" + this.motivo(pl) + ")", NamedTextColor.GRAY));
             }
          }
       }
@@ -339,8 +336,7 @@ public final class Exposicao implements Listener {
       if ((h < 100.0 || h < 100.0) && (n % 2 == 0 || h < 30.0 || h > h)) {
          int cheios = (int)Math.round(h / 10.0);
          NamedTextColor cor = h < 10.0 ? NamedTextColor.RED : (h < 30.0 ? NamedTextColor.GOLD : NamedTextColor.AQUA);
-         pl.sendActionBar(
-            Component.text("\ud83d\udca7 Hidratação " + (int)h + "% ", cor)
+         BarraAcao.enviar(pl, Component.text("\ud83d\udca7 Hidratação " + (int)h + "% ", cor)
                .append(Component.text("▮".repeat(cheios), cor))
                .append(Component.text("▯".repeat(10 - cheios), NamedTextColor.DARK_GRAY))
                .append(Component.text(h > h ? "  ↑" : (h < 30.0 ? "  procure água!" : ""), cor))
@@ -357,13 +353,12 @@ public final class Exposicao implements Listener {
          if (!marOuRio(e.getBlock())) {
             long falta = this.ate(pl, this.kBalde) - this.agora();
             if (falta > 0L) {
-               pl.sendActionBar(
-                  Component.text("\ud83d\udca7 A pele ainda está úmida: o balde só ajuda de novo em " + (falta / 1000L + 1L) + "s", NamedTextColor.GRAY)
+               BarraAcao.enviar(pl, Component.text("\ud83d\udca7 A pele ainda está úmida: o balde só ajuda de novo em " + (falta / 1000L + 1L) + "s", NamedTextColor.GRAY)
                );
             } else {
                this.hidratar(pl, this.hidratacao(pl) + 20.0);
                pl.getPersistentDataContainer().set(this.kBalde, PersistentDataType.LONG, this.agora() + 60000L);
-               pl.sendActionBar(Component.text("\ud83d\udca7 +20% de hidratação (água doce de balde ajuda pouco)", NamedTextColor.AQUA));
+               BarraAcao.enviar(pl, Component.text("\ud83d\udca7 +20% de hidratação (água doce de balde ajuda pouco)", NamedTextColor.AQUA));
             }
          }
       }
@@ -386,8 +381,7 @@ public final class Exposicao implements Listener {
                   }
 
                   if (!sofreComSol(this.raca(pl))) {
-                     pl.sendActionBar(
-                        Component.text("As ataduras protegem do sol quem sofre com ele (vampiros, mortos-vivos e elfos sombrios).", NamedTextColor.GRAY)
+                     BarraAcao.enviar(pl, Component.text("As ataduras protegem do sol quem sofre com ele (vampiros, mortos-vivos e elfos sombrios).", NamedTextColor.GRAY)
                      );
                      return;
                   }
@@ -414,34 +408,34 @@ public final class Exposicao implements Listener {
                   if (aguaSalgada && cargas < 3) {
                      this.cargas(it, 3);
                      pl.getWorld().playSound(pl.getLocation(), Sound.ITEM_BOTTLE_FILL, 1.0F, 1.0F);
-                     pl.sendActionBar(Component.text("Cantil cheio: 3 goles", NamedTextColor.AQUA));
+                     BarraAcao.enviar(pl, Component.text("Cantil cheio: 3 goles", NamedTextColor.AQUA));
                      return;
                   }
 
                   if (alvo != null && alvo.getType() == Material.WATER && !aguaSalgada) {
-                     pl.sendActionBar(Component.text("O cantil só se enche no mar ou num rio.", NamedTextColor.GRAY));
+                     BarraAcao.enviar(pl, Component.text("O cantil só se enche no mar ou num rio.", NamedTextColor.GRAY));
                      return;
                   }
 
                   if (cargas <= 0) {
-                     pl.sendActionBar(Component.text("Cantil vazio. Encha no mar ou num rio.", NamedTextColor.GRAY));
+                     BarraAcao.enviar(pl, Component.text("Cantil vazio. Encha no mar ou num rio.", NamedTextColor.GRAY));
                      return;
                   }
 
                   if (this.raca(pl) != Raca.TRITAO) {
-                     pl.sendActionBar(Component.text("Água salgada... só um tritão aproveita isso.", NamedTextColor.GRAY));
+                     BarraAcao.enviar(pl, Component.text("Água salgada... só um tritão aproveita isso.", NamedTextColor.GRAY));
                      return;
                   }
 
                   if (this.hidratacao(pl) >= 100.0) {
-                     pl.sendActionBar(Component.text("Você já está hidratado.", NamedTextColor.GRAY));
+                     BarraAcao.enviar(pl, Component.text("Você já está hidratado.", NamedTextColor.GRAY));
                      return;
                   }
 
                   this.cargas(it, cargas - 1);
                   this.hidratar(pl, this.hidratacao(pl) + 50.0);
                   pl.getWorld().playSound(pl.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0F, 1.0F);
-                  pl.sendActionBar(Component.text("\ud83d\udca7 +50% de hidratação · restam " + (cargas - 1) + " goles", NamedTextColor.AQUA));
+                  BarraAcao.enviar(pl, Component.text("\ud83d\udca7 +50% de hidratação · restam " + (cargas - 1) + " goles", NamedTextColor.AQUA));
             }
          }
       }
@@ -489,7 +483,7 @@ public final class Exposicao implements Listener {
    public void arco(EntityShootBowEvent e) {
       if (e.getEntity() instanceof Player pl && "sombrinha".equals(this.idMundo(pl.getInventory().getItemInOffHand()))) {
          e.setCancelled(true);
-         pl.sendActionBar(Component.text("Com a sombrinha na mão não dá para atirar.", NamedTextColor.GRAY));
+         BarraAcao.enviar(pl, Component.text("Com a sombrinha na mão não dá para atirar.", NamedTextColor.GRAY));
       }
    }
 
@@ -499,7 +493,7 @@ public final class Exposicao implements Listener {
    public void tridente(ProjectileLaunchEvent e) {
       if (e.getEntity() instanceof Trident t && t.getShooter() instanceof Player pl && "sombrinha".equals(this.idMundo(pl.getInventory().getItemInOffHand()))) {
          e.setCancelled(true);
-         pl.sendActionBar(Component.text("Com a sombrinha na mão não dá para arremessar.", NamedTextColor.GRAY));
+         BarraAcao.enviar(pl, Component.text("Com a sombrinha na mão não dá para arremessar.", NamedTextColor.GRAY));
       }
    }
 

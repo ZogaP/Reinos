@@ -2,6 +2,29 @@
 
 [Continuação da Renaissance R0.3.1](MIGUEL_R031.md)
 
+## Renaissance R0.6 — 28/12/2026, 14h50 BRT (UTC−03)
+
+- Miguel, [Issue #45](https://github.com/ZogaP/Reinos/issues/45), base `main` em `2a076bccddd8feb9d7af48299b9e98f40506fd5b`. Contratos de arte, painel e estoque discutidos na [Issue #51](https://github.com/ZogaP/Reinos/issues/51#issuecomment-8159134513).
+- `feat/miguel-r06-marcadores`, [PR #61](https://github.com/ZogaP/Reinos/pull/61), código `4b58d221e83fb75783c04329c77183c8480da0d3`. `MarcadoresHuts`, `MenuHuts` e `HutsJogo` registram receitas, preservam o PDC de tipo e usam a confirmação da A06. JUnit 155/155 e dois boots da sonda `marcadores-huts`.
+- `feat/miguel-r06-moradias`, [PR #62](https://github.com/ZogaP/Reinos/pull/62), código `355e7f94702b79c264e26050d1e8a118ec960b9c`. `Comandos`, `Reinos`, `Evolucao`, `Moradias` e `Vida` simplificam a fundação, reconhecem casa vanilla e preservam moradores. JUnit 159/159 e dois boots da sonda `moradias`, com o UUID do primeiro cidadão preservado após ampliação da casa.
+- Integração local compilada e homologada em Paper 26.3-273 e Java 25. JUnit 160/160. Passaram `painel-huts`, `rota-tritao`, `estoque-manual`, a pedreira com chunk descarregado e a atualização/rollback em quatro partidas com os dois plugins e seis cidadãos de fixture. A [auditoria R0.6](../RENAISSANCE-R06.md) inclui métricas e comandos de reprodução.
+- Para os SHAs de código acima, o workflow Verificar Reinos concluiu com sucesso e a homologação Paper do GitHub ainda estava em andamento ou na fila no último exame.
+- O próximo PR de rotina deve cobrir vínculo persistente de leitos, diagnóstico dos bloqueios e cenário com ciclo diário ativo. O estresse com 100 trabalhadores apresentou p95 acima de 50 ms. Revisar os rascunhos e a CI do SHA antes de integrar. Validar as casas representativas de um backup em homologação e o fluxo A06 num cliente. Sem deploy.
+## Renaissance R0.6 e preparação da R0.7 — 28/12/2026, 15h22 BRT (UTC−03)
+- Miguel, [Issue #45](https://github.com/ZogaP/Reinos/issues/45), base `main` em `2a076bccddd8feb9d7af48299b9e98f40506fd5b`. A coordenação do pack, graduações e painel está na [Issue #51](https://github.com/ZogaP/Reinos/issues/51).
+- `feat/miguel-r06-marcadores`, [PR #61](https://github.com/ZogaP/Reinos/pull/61), código `12eabf3c28cca29e9e1c2959588511d36c57ace1`. Troca dos ingredientes dos cinco marcadores. JUnit 156/156 e dois boots Paper usando grades reais.
+- `feat/miguel-r07-moradores`, [PR #63](https://github.com/ZogaP/Reinos/pull/63), base [#62](https://github.com/ZogaP/Reinos/pull/62) em `a2cb3499017c6a822324c8cc2c83f8073ee6cb8d`. Edita `Dados`, `Armazem`, `Vida`, `Evolucao`, `Moradias` e `Rotina`. Leitos/UUIDs fixos, reconstrução por PDC, escada de mão na vistoria e sono. JUnit 159/159 e dois boots da sonda residencial.
+- `feat/miguel-r07-construtor`, [PR #64](https://github.com/ZogaP/Reinos/pull/64), código `432f6db4d11b2a423569c1b35b7da0c73811f43d`. `MateriaisObras` e A06: redução de intervalo por nível após vistoria paga, com teste Paper de 100/80 tiques e sem alteração de recursos. JUnit 155/155.
+- `feat/miguel-r07-carga`, sonda `CargaCoreHomologacao` e [contratos e ensaios da R0.7](../RENAISSANCE-R07.md). Carga diária comprimida, 50/100 presentes, saldos fechados. Integração local com #59 e #60, JUnit 163/163 e Paper 26.3-273. Preserve os dois desligamentos em `ReinosPlugin`. Os registros por SHA distinguem CI e homologação local.
+- Próxima etapa reproduzível: rodar `simbolos-huts`, `marcadores-huts`, `moradias`, `construtor-nivel` e `rodar-carga-core.sh` com rotina ativa, depois validar visualmente cliente e pack. Falta validar grandes rotas com casas, caminho do NPC pela escada de mão e uso das graduações no corpo visual. Sem instalação.
+
+## Renaissance R0.4 — 28/12/2026, 10h14 BRT (UTC−03)
+
+- Miguel, [Issue #45](https://github.com/ZogaP/Reinos/issues/45), base `main` em `71af3d07d80a747d4f3a7aa9007dcfb244e0f9e4`.
+- `fix/miguel-r04-piso-tritao`, [PR #47](https://github.com/ZogaP/Reinos/pull/47), [SHA de código](https://github.com/ZogaP/Reinos/commit/8d7a56e287258c1dc225df17e42c984b857753cc). `NavegacaoTritao.java` e sonda Paper. A regressão falhou na base e passou na candidata. JUnit 144/144 nas duas árvores.
+- `docs/miguel-r04-auditoria`, [SHA da sonda](https://github.com/ZogaP/Reinos/commit/5324972ad028f1b2e5aaa3d9eb332c4917117194), sonda `CargaCoreHomologacao.java` e [auditoria R0.4](../RENAISSANCE_R04_REINOS_VIVOS.md). Paper 26.3-273 descartável confirmou conservação da colheita, madeira e minério com baú cheio, pedreira protegida e descarregada, entrega física de madeira, reinício e recarga do UUID em cenários distintos.
+- CI das branches registrado nos PRs. O próximo passo é alinhar com Felipe o recorte de retomada das entregas terrestres e da carga persistente da pedreira, com o teste agrícola em cúpula e reinício como critério. A preparação dos níveis ficou documentada para a R0.5.
+
 ## Validação em Paper do PR #15 — 24/12/2026, 09h37 BRT
 
 - **Responsável e base** — Miguel. [PR #15](https://github.com/ZogaP/Reinos/pull/15), branch `fix/miguel-orcamento-rota`, base da documentação `db556087cfee3414f37b652db56462d07a1e1ae6`. Nenhuma Issue associada. Paper `26.3-273`, mundo novo descartável, Java 25. [JAR do Actions](https://github.com/ZogaP/Reinos/actions/runs/51441938249/artifacts/17707308588) do código `e1e53e860782995e2f8a6208ddbb732b497efdcc`, SHA-256 `4a99d8712c7e50398f644ddb944b353705bccabbb3d2376c7110d7a0008c8f0c`. O CI desse código passou com 109 testes JUnit na sessão anterior.

@@ -91,7 +91,7 @@ public final class TritaoBlocos implements Listener {
          if (antes != null && agora - antes < intervalo) {
             e.setCancelled(true);
             if (agora - this.avisado.getOrDefault(pl.getUniqueId(), 0L) > 4000L) {
-               pl.sendActionBar(Component.text("Fora d'água suas mãos são desajeitadas: mais devagar.", NamedTextColor.AQUA));
+               BarraAcao.enviar(pl, Component.text("Fora d'água suas mãos são desajeitadas: mais devagar.", NamedTextColor.AQUA));
                this.avisado.put(pl.getUniqueId(), agora);
             }
          } else {

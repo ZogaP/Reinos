@@ -16,6 +16,14 @@ Codex, `feat/renaissance-huts`, [PR #37](https://github.com/ZogaP/Reinos/pull/37
 - CI consultado no SHA `23f9a575281bfc2518b39e353e2e7b574c50b1db` com 14/14. A entrada pelo estoque foi testada localmente depois. Conferir a nova execução no PR.
 - Próximo passo no [guia de testes](../RENAISSANCE_HUTS.md). Usar um atril vazio com duas contas para conferir as permissões e o contorno em desnível. Pendentes pedidos entre construções, desgaste de ferramentas e benefício por nível.
 
+## Poderes e tritões • 30/12/2026 às 11h10 BRT (UTC−03)
+
+Codex em fix/codex-poderes-raciais-ativos, [PR #91](https://github.com/ZogaP/Reinos/pull/91) em rascunho para a integração #89 na base 14b544f7eabcfecab3a87c59c0a4c3f4d3ca6afd. Sem Issue específica. Último SHA de código bc131b04dc29e173c44e5faacccc164ae9707fa7. CI consultado com três aprovações, 26 pendentes e o dia normal fora da seleção desta branch. Sem instalação.
+
+- Poderes.java ativa Saci, Anansi, Kitsune, Valhalla e Arbóreo. Reutiliza recargas, controle de combate e efeitos do #89. Anansi usa Lentidão III em cinco blocos e o impulso horizontal do Saci é 0,85. Rever o balanceamento com Felipe.
+- Maven verify offline em Java 25 passou em 188 testes. TridenteRacialHomologacao e rodar-tridente-racial.sh incluem as cinco ativações. Em duas partidas de Paper 26.3-273 com jogador sintético passaram recarga, duração, força, alcance, gesto do tridente, inventário cheio, retorno, reconexão, reinício, obra tritã, reunião e troféus. Correções dos tritões já vieram da integração #88.
+- Repetir a sonda com runtime Paper inicializado, JAR de teste e pasta nova. Em cópia da vila do Bila conferir o trajeto no Aquário e a vistoria. Com dois clientes em sobrevivência conferir invisibilidade e sons. A economia do #90 segue separada pelo risco de perda ou duplicação de refeições após queda.
+
 ## Revisão de gameplay · 28/12/2026, 22h34 BRT (UTC−03)
 
 Codex em `feat/renaissance-r04-obras`, PR #82, referência de coordenação #45. Base e último SHA verificado `cc2000c9e160452284d2c28a99277881cbc0e819`, 29 verificações aprovadas. Revisão documental de ROADMAP.md e ROADMAP_JOGAVEL.md contra a main em `ed2393db7912fabe8c63ba852554ba226dca525b`. Sem nova build ou alteração de produção. A Casa do Estoque é proposta. Próximo passo é reproduzir o roteiro com soberano e membro em Paper isolado.

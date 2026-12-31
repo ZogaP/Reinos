@@ -37,7 +37,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 public final class Comandos implements CommandExecutor, TabCompleter {
    private final ReinosPlugin p;
@@ -160,6 +159,9 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          case "painel":
             this.p.painel.alternar(pl);
             break;
+         case "poderes":
+            this.p.painelPoderes.alternar(pl);
+            break;
          case "ranking":
             this.p.painel.ranking(pl, a);
             break;
@@ -174,7 +176,10 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             this.p.borda.mapa(pl);
             break;
          case "hunt":
-            info(pl, "Para uma construção, clique no atril com a mão vazia ou use /reino hut. Para a caçada, use /contrato.");
+            info(pl, "Para cadastrar ou administrar uma construção, clique no atril com a mão vazia ou use /reino hut.");
+            break;
+         case "brasao":
+            this.p.brasoes.abrir(pl);
             break;
          case "huts":
          case "hut":
@@ -206,11 +211,12 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          case "base":
             this.p.previaBase.comando(pl, a.length > 1 ? a[1] : "ajuda");
             break;
+         case "moradia":
+            info(pl, r == null ? "Funde um reino para vistoriar uma moradia." : this.p.evolucao.diagnosticoMoradias(r));
+            break;
          case "fundar":
-            if (a.length < 2) {
-               info(pl, "Use /reino fundar <nome>");
-               return;
-            }
+            String nomeFundacao = a.length < 2 ? "Vila de " + pl.getName()
+               : String.join(" ", Arrays.copyOfRange(a, 1, a.length));
 
             Location lx = pl.getLocation();
             int raioSpawnx = this.p.raioSpawnProtegido();
@@ -236,7 +242,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                .fundar(
                   pl.getUniqueId(),
                   pl.getName(),
-                  String.join(" ", Arrays.copyOfRange(a, 1, a.length)),
+                  nomeFundacao,
                   lx.getWorld().getName(),
                   lx.getBlockX(),
                   lx.getBlockY(),
@@ -250,7 +256,8 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                   this.p.evolucao.comando(pl, novo, "requisitos", new String[]{"requisitos"});
                }
 
-               info(pl, "Dica: consulte a qualquer hora com /reino requisitos (e use /reino obra, /reino molde ou /reino ajudantes).");
+               if (novo != null) this.p.evolucao.examinar(novo, e -> info(pl, this.p.evolucao.diagnosticoMoradias(novo)));
+               info(pl, "Comece por uma cama em um cômodo com teto, piso e porta. Consulte /reino moradia.");
             }
             break;
          case "info":
@@ -399,7 +406,8 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             }
 
             int qtd = this.p.vida.reunirNoCentro(r);
-            info(pl, "✔ Todos os trabalhadores e guardas de " + r.nome + " foram desespawnados e respawnados no centro da vila (" + qtd + " moradores)!");
+            info(pl, "Reunião de " + r.nome + " — moradores reunidos: " + qtd
+               + (qtd == 0 ? ". Verifique se há moradores carregados e espaço livre no centro." : "."));
             break;
          case "diplomacia":
          case "guerra":
@@ -427,62 +435,34 @@ public final class Comandos implements CommandExecutor, TabCompleter {
             );
             break;
          case "depositar":
-            if (r == null) {
-               info(pl, "Você não tem reino.");
+            if (a.length != 1) {
+               info(pl, "Use /reino depositar sem argumentos.");
                return;
             }
-
-            LinkedHashMap<String, Integer> entrouDep = new LinkedHashMap<>();
-
-            for (ItemStack it : pl.getInventory().getStorageContents()) {
-               String cat;
-               if (it != null && (cat = Regras.categoria(it.getType().name())) != null) {
-                  if (this.p.estoqueBau != null && this.p.estoqueBau.temBau(r)) {
-                     this.p.estoqueBau.depositar(r, cat, it.getAmount());
-                  } else {
-                     this.p.reinos.depositar(r, cat, it.getAmount());
-                  }
-
-                  entrouDep.merge(cat, it.getAmount(), Integer::sum);
-                  it.setAmount(0);
-               }
+            if (r == null || this.p.estoqueBau == null) {
+               info(pl, r == null ? "Você não tem reino." : "O estoque está indisponível.");
+               return;
             }
-
-            msg(
-               pl,
-               new Reinos.R(
-                  !entrouDep.isEmpty(),
-                  entrouDep.isEmpty()
-                     ? "Nada no inventário serve ao reino (madeira, pedra, comida, ferro, ouro...)."
-                     : "Depositado" + (r.bauEstoque != null ? " no Baú de Estoque: " : ": ") + entrouDep
-               )
-            );
+            msg(pl, this.p.estoqueBau.depositarDoJogador(pl, r));
             break;
          case "retirar":
-            if (r == null || a.length < 3) {
-               info(pl, "Use /reino retirar <categoria> <quantidade>");
+            if (r == null || this.p.estoqueBau == null || a.length != 3) {
+               info(pl, "Use /reino retirar <categoria> <quantidade> em um reino com estoque disponível.");
                return;
             }
-
             String cat = a[1].toLowerCase(Locale.ROOT);
-            String mat = Regras.ITEM_DA_CATEGORIA.get(cat);
-            if (mat == null) {
+            if (!Regras.ITEM_DA_CATEGORIA.containsKey(cat)) {
                info(pl, "Categorias: " + Regras.ITEM_DA_CATEGORIA.keySet());
                return;
             }
-
-            int pedidoQtd = Math.max(0, Integer.parseInt(a[2]));
-            int qtdRet = this.p.estoqueBau != null && this.p.estoqueBau.temBau(r)
-               ? this.p.estoqueBau.retirar(r, cat, pedidoQtd)
-               : this.p.reinos.retirar(r, cat, pedidoQtd);
-            if (qtdRet > 0) {
-               pl.getInventory()
-                  .addItem(new ItemStack[]{new ItemStack(Material.valueOf(mat), qtdRet)})
-                  .values()
-                  .forEach(sobra -> pl.getWorld().dropItem(pl.getLocation(), sobra));
+            int pedidoQtd;
+            try {
+               pedidoQtd = Integer.parseInt(a[2]);
+            } catch (NumberFormatException erro) {
+               info(pl, "Informe uma quantidade inteira positiva.");
+               return;
             }
-
-            msg(pl, new Reinos.R(qtdRet > 0, "Retirou " + qtdRet + " de " + cat + "."));
+            msg(pl, this.p.estoqueBau.retirarParaJogador(pl, r, cat, pedidoQtd));
             break;
          case "tesouro":
             if (r == null) {
@@ -1168,7 +1148,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          default:
             info(
                pl,
-               "/reino fundar|info|hut|requisitos|obra|acelerar|trabalho|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda|mapa|roca"
+               "/reino fundar · info · reunir · hut · moradia · requisitos · obra · acelerar · trabalho · molde · ajudantes · cidadaos · recolher · depositar · retirar · tesouro · vender · comprar · evoluir · convidar · entrar · sair · lista · traidor · festa · impostos · investigar · espiao · rumores · pedreira · borda · mapa · roca"
             );
       }
    }
@@ -1535,13 +1515,15 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                info(pl, "/diplomacia lista | aliar|guerra|paz|aceitar|romper|presente|missao <reino> [valor]");
             } else if (!soberano && !sub.equals("missao")) {
                info(pl, "Só o soberano conduz a diplomacia.");
+            } else if (sub.equals("guerra")) {
+               this.p.confirmacaoDiplomacia.guerra(pl, alvo, () -> pl.closeInventory());
+            } else if (sub.equals("romper")) {
+               this.p.confirmacaoDiplomacia.romper(pl, alvo, () -> pl.closeInventory());
             } else {
                Reinos.R r = switch (sub) {
-                  case "guerra" -> d.declararGuerra(meu, alvo);
                   case "aliar" -> alvo.npc ? d.pedirAliancaNpc(meu, alvo) : d.propor(meu, alvo, "alianca");
                   case "paz" -> alvo.npc ? d.pedirPazNpc(meu, alvo, a.length > 2 && a[2].equalsIgnoreCase("pagar")) : d.propor(meu, alvo, "paz");
                   case "aceitar" -> d.aceitar(meu, alvo);
-                  case "romper" -> d.romperAlianca(meu, alvo);
                   case "presente" -> a.length > 2
                      ? d.pagar(meu, alvo, Integer.parseInt(a[2]))
                      : new Reinos.R(false, "Use /diplomacia presente <reino> <coroas>");
@@ -1572,12 +1554,12 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                   this.p.aventura.evento(pl, "encomenda");
                }
 
-               if (!r.ok() || !sub.equals("guerra") && !sub.equals("aceitar") && !sub.equals("romper") && (!sub.equals("aliar") || !alvo.npc)) {
+               if (!r.ok() || !sub.equals("aceitar") && (!sub.equals("aliar") || !alvo.npc)) {
                   if (r.ok() && !alvo.npc && (sub.equals("aliar") || sub.equals("paz")) && this.p.diplomaciaGui != null) {
                      this.p.diplomaciaGui.notificarProposta(meu, alvo, sub.equals("paz") ? "paz" : "alianca");
                   }
                } else {
-                  Bukkit.broadcast(Component.text("» " + r.msg(), sub.equals("guerra") ? NamedTextColor.RED : NamedTextColor.GOLD));
+                  Bukkit.broadcast(Component.text("» " + r.msg(), NamedTextColor.GOLD));
                }
 
                if (r.ok() && !alvo.npc && (sub.equals("aliar") || sub.equals("paz"))) {
@@ -1988,6 +1970,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                "reunir",
                "estoque",
                "hut",
+               "brasao",
                "monumentos",
                "festival",
                "diplomacia",
@@ -1995,6 +1978,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                "aliados",
                "expandir",
                "painel",
+               "poderes",
                "ranking",
                "casa",
                "requisitos",
@@ -2011,6 +1995,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                "base",
                "cidadaos",
                "recolher",
+               "moradia",
                "depositar",
                "retirar",
                "tesouro",

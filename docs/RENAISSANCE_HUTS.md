@@ -17,7 +17,7 @@ O [PR #37](https://github.com/ZogaP/Reinos/pull/37) continua o #12 e usa a cobra
 | Residência e armazém | 39 | 13 | 5 × 5 |
 | Lenhador | 33 | 7 | 15 × 15 incluindo o bosque atrás do posto |
 
-O atril e o piso são fornecidos pelo jogador. As plantas são estruturas abertas de quatro blocos de altura. Camas, baús e mobília ficam por conta do reino.
+O posto do agricultor ainda não tem planta. Prepare os canteiros e registre a construção existente. O atril e o piso são fornecidos pelo jogador. As plantas são estruturas abertas de quatro blocos de altura. Camas, baús e mobília ficam por conta do reino.
 
 ## Registrar uma construção existente
 
@@ -45,7 +45,7 @@ O lenhador terrestre vinculado recebe tarefas de corte na área sem apagar a pro
 
 A cobrança usa uma unidade da categoria por peça, primeiro dos recipientes acessíveis, depois do saldo pendente. Ainda não há viagem do construtor ao depósito nem reserva antecipada do lote. A retomada cobre desligamento normal. Mundo, estoque e ordem são gravados separadamente e uma queda abrupta pode exigir conferência. As plantas precisam de espaço livre em ar. A construção submersa permanece fora do ensaio.
 
-A melhoria verifica madeira física acessível e saldo pendente, grava a hut e só então cobra. A troca de arquivo, o saldo e os itens no mundo ainda não compõem uma transação única contra quedas de energia. No Windows o JDK não abre o diretório para sincronização. A gravação preserva o force do arquivo e a troca atômica. No Linux também sincroniza o diretório.
+O painel do atril mostra o ganho atual e o do próximo nível. Se o próximo nível não muda nada, a melhoria é recusada antes de qualquer cobrança. A melhoria verifica madeira física acessível e saldo pendente, grava a hut e só então cobra. A troca de arquivo, o saldo e os itens no mundo ainda não compõem uma transação única contra quedas de energia. No Windows o JDK não abre o diretório para sincronização. A gravação preserva o force do arquivo e a troca atômica. No Linux também sincroniza o diretório.
 
 ## Reproduzir
 

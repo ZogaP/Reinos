@@ -33,6 +33,8 @@ public final class Itens implements Listener {
     private final MundoPlugin p;
     public final NamespacedKey chave;
     private final List<NamespacedKey> receitas = new ArrayList<>();
+    private final Map<Material, List<NamespacedKey>> pistas = new EnumMap<>(Material.class);
+    private int total;
     private static final Set<String> SEM_BLOCO = Set.of("movel", "semente", "material", "bloco");
 
     public Itens(MundoPlugin p) {
@@ -55,7 +57,7 @@ public final class Itens implements Listener {
         // itens que viram bloco ou servem de ingrediente vanilla usam papel por baixo (não colocam bloco errado)
         if (base == null || SEM_BLOCO.contains(tipo) && base.isBlock() || tipo.equals("semente") || tipo.equals("movel") || tipo.equals("bloco")) base = Material.PAPER;
         ItemStack it = ItemStack.of(base, Math.max(1, qtd));
-        it.setData(DataComponentTypes.ITEM_MODEL, Key.key(MundoPlugin.NS, id));
+        aparencia(it, id, tipo);
         it.setData(DataComponentTypes.ITEM_NAME, Component.text(Catalogo.txt(d, "nome", id), cor(tipo)));
         List<Component> lore = new ArrayList<>();
         switch (tipo) {
@@ -94,6 +96,41 @@ public final class Itens implements Listener {
         it.editMeta(m -> m.getPersistentDataContainer().set(chave, PersistentDataType.STRING, id));
         return it;
     }
+
+    /**
+     * Móvel é papel com um texto que o pack reconhece: sem o pack aparece papel com o nome, e não o cubo roxo e preto.
+     * Se o servidor entrega um pack que não é o deste JAR, fica o jeito antigo, que o pack antigo entende.
+     */
+    private void aparencia(ItemStack it, String id, String tipo) {
+        if (tipo.equals("movel") && p.pack.doJar()) {
+            it.resetData(DataComponentTypes.ITEM_MODEL);
+            it.setData(DataComponentTypes.CUSTOM_MODEL_DATA, texto(id));
+        } else {
+            it.resetData(DataComponentTypes.CUSTOM_MODEL_DATA);
+            it.setData(DataComponentTypes.ITEM_MODEL, Key.key(MundoPlugin.NS, id));
+        }
+    }
+
+    static io.papermc.paper.datacomponent.item.CustomModelData texto(String caminho) {
+        return io.papermc.paper.datacomponent.item.CustomModelData.customModelData().addString(MundoPlugin.NS + ":" + caminho).build();
+    }
+
+    /** Móvel feito por uma versão anterior passa a ter a aparência de reserva. Devolve se mudou. */
+    boolean atualizar(ItemStack it) {
+        String id = id(it);
+        JsonObject d = id == null ? null : p.catalogo.itens.get(id);
+        if (d == null || !"movel".equals(Catalogo.txt(d, "tipo", "")) || it.isDataOverridden(DataComponentTypes.CUSTOM_MODEL_DATA) == p.pack.doJar()) return false;
+        aparencia(it, id, "movel");
+        return true;
+    }
+
+    private void atualizar(Inventory inv) {
+        ItemStack[] itens = inv.getContents();
+        for (int i = 0; i < itens.length; i++) if (itens[i] != null && atualizar(itens[i])) inv.setItem(i, itens[i]);
+    }
+
+    @EventHandler
+    public void abriu(org.bukkit.event.inventory.InventoryOpenEvent e) { atualizar(e.getInventory()); }
 
     private AttributeModifier mod(String nome, double v) {
         return new AttributeModifier(new NamespacedKey(p, "arma_" + nome), v, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND);
@@ -165,21 +202,56 @@ public final class Itens implements Listener {
                 String v = l.getValue().getAsString();
                 char c = l.getKey().charAt(0);
                 if (!forma.stream().anyMatch(s -> s.indexOf(c) >= 0)) continue;
-                if (v.equals(v.toLowerCase(Locale.ROOT))) sr.setIngredient(c, new RecipeChoice.ExactChoice(criar(v, 1)));
+                if (v.startsWith("#")) sr.setIngredient(c, new RecipeChoice.MaterialChoice(grupo(v)));
+                else if (v.equals(v.toLowerCase(Locale.ROOT))) sr.setIngredient(c, new RecipeChoice.ExactChoice(comoIngrediente(v)));
                 else sr.setIngredient(c, new RecipeChoice.MaterialChoice(Objects.requireNonNull(Material.matchMaterial(v), v)));
             }
+            if (r.has("grupo")) { sr.setGroup("reinos_mundo_" + Catalogo.txt(r, "grupo", "")); sr.setCategory(org.bukkit.inventory.recipe.CraftingBookCategory.BUILDING); }
             Bukkit.removeRecipe(k);
-            if (Bukkit.addRecipe(sr)) receitas.add(k);
+            if (!Bukkit.addRecipe(sr)) continue;
+            String pista = Catalogo.txt(r, "descoberta", "");
+            total++;
+            if (pista.isEmpty()) receitas.add(k);
+            else for (Material m : pista.startsWith("#") ? grupo(pista).getValues() : Set.of(Objects.requireNonNull(Material.matchMaterial(pista), pista))) pistas.computeIfAbsent(m, x -> new ArrayList<>()).add(k);
           } catch (RuntimeException ex) {
             p.getLogger().warning("Receita " + e.getKey() + " ignorada: " + ex.getMessage());
           }
         }
     }
 
-    public int totalReceitas() { return receitas.size(); }
+    /** Móvel usado como ingrediente vale também no formato antigo, que pode estar guardado em algum baú. */
+    private List<ItemStack> comoIngrediente(String id) {
+        ItemStack atual = criar(id, 1);
+        if (!atual.isDataOverridden(DataComponentTypes.CUSTOM_MODEL_DATA)) return List.of(atual);
+        ItemStack antigo = atual.clone();
+        aparencia(antigo, id, "");
+        return List.of(atual, antigo);
+    }
+
+    /** "#PLANKS" aceita qualquer tábua: o jogador usa a madeira que tem. */
+    private static Tag<Material> grupo(String nome) {
+        return Objects.requireNonNull(Bukkit.getTag(Tag.REGISTRY_ITEMS, NamespacedKey.minecraft(nome.substring(1).toLowerCase(Locale.ROOT)), Material.class), nome);
+    }
+
+    public int totalReceitas() { return total; }
+
+    /** Receitas que o livro mostra quando a pessoa consegue este item, como no jogo. */
+    public List<NamespacedKey> reveladasPor(Material m) { return List.copyOf(pistas.getOrDefault(m, List.of())); }
 
     @EventHandler
-    public void entrou(PlayerJoinEvent e) { e.getPlayer().discoverRecipes(receitas); }
+    public void conseguiu(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent e) {
+        List<NamespacedKey> novas = pistas.get(e.getNewItemStack().getType());
+        if (novas != null && id(e.getNewItemStack()) == null) e.getPlayer().discoverRecipes(novas);
+    }
+
+    @EventHandler
+    public void entrou(PlayerJoinEvent e) {
+        atualizar(e.getPlayer().getInventory());
+        e.getPlayer().discoverRecipes(receitas);
+        // quem já tinha o item antes da atualização
+        for (ItemStack it : e.getPlayer().getInventory().getContents())
+            if (it != null && pistas.containsKey(it.getType()) && id(it) == null) e.getPlayer().discoverRecipes(pistas.get(it.getType()));
+    }
 
     /** Item do REINOS Mundo não serve de ingrediente em receita vanilla (ex.: papel virando livro). */
     @EventHandler

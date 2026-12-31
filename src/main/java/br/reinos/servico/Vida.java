@@ -578,7 +578,8 @@ public final class Vida implements Listener {
                && outro.getLocation().distanceSquared(l) < 1.0)) continue;
             if (m.teleport(l)) {
                m.getPathfinder().stopPathfinding();
-               this.p.rotina.pararNaAgua(m);
+               this.p.trabalho.replanejarAposReuniao(m.getUniqueId());
+               this.p.rotina.replanejarAposReuniao(m);
                movidos++;
             }
             break;

@@ -71,6 +71,8 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
    private final NamespacedKey tipo;
    private final NamespacedKey tier;
    private final NamespacedKey versao;
+   private final NamespacedKey retornoEmergencial;
+   private final Set<UUID> tridentesVigiados = new java.util.HashSet<>();
    private final Map<UUID, List<ItemStack>> guardadasMorte = new HashMap<>();
    private final Map<UUID, EquipmentSlot> arremessosPreparados = new HashMap<>();
    public static final Set<String> TROFEUS_MUNDO = Set.of("coroa_lich", "coracao_bronze");
@@ -289,8 +291,10 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       this.tipo = new NamespacedKey(p, "arma_racial");
       this.tier = new NamespacedKey(p, "arma_tier");
       this.versao = new NamespacedKey(p, "arma_versao");
+      this.retornoEmergencial = new NamespacedKey(p, "tridente_emergencia");
       // Retenta também após login, recarga de chunk ou reinício limpo; não carrega chunks.
       Bukkit.getScheduler().runTaskTimer(p, this::retentarTridentes, 40L, 40L);
+      Bukkit.getScheduler().runTaskTimer(p, this::vigiarVazio, 1L, 1L);
    }
 
    public boolean ehArma(ItemStack it) {
@@ -617,12 +621,53 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
       this.arremessosPreparados.remove(e.getPlayer().getUniqueId());
    }
 
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void vigiarLancamento(PlayerLaunchProjectileEvent e) {
+      if (e.getProjectile() instanceof Trident tr && e.shouldConsume()
+         && e.getPlayer().getGameMode() != GameMode.CREATIVE && this.tridenteRacial(e.getItemStack())) {
+         this.tridentesVigiados.add(tr.getUniqueId());
+      }
+   }
+
+   private boolean tridenteRecuperavel(Trident tr) {
+      return tr.isValid() && !tr.isDead() && tr.getOwnerUniqueId() != null
+         && tr.getPickupStatus() == org.bukkit.entity.AbstractArrow.PickupStatus.ALLOWED
+         && this.tridenteRacial(tr.getItemStack()) && tr.getItemStack().getAmount() == 1;
+   }
+
+   // Só examina UUIDs conhecidos por tique. A descoberta dos carregados continua a cada 40 tiques.
+   private void vigiarVazio() {
+      var it = this.tridentesVigiados.iterator();
+      while (it.hasNext()) {
+         if (!(Bukkit.getEntity(it.next()) instanceof Trident tr) || !this.tridenteRecuperavel(tr)) {
+            it.remove();
+            continue;
+         }
+         boolean retido = tr.getPersistentDataContainer().has(this.retornoEmergencial, PersistentDataType.BYTE);
+         double limite = tr.getWorld().getMinHeight() + 4.0;
+         if (!retido && !(tr.getVelocity().getY() < 0
+            && tr.getLocation().getY() + 2.0 * tr.getVelocity().getY() <= limite)) continue;
+         Player dono = Bukkit.getPlayer(tr.getOwnerUniqueId());
+         if (dono != null && this.resgatarTridente(dono, tr, true)) {
+            it.remove();
+            continue;
+         }
+         // Sem destino de inventário: conservar a entidade original, não criar um Item nem outra arma.
+         tr.getPersistentDataContainer().set(this.retornoEmergencial, PersistentDataType.BYTE, (byte) 1);
+         tr.setGravity(false);
+         tr.setVelocity(new org.bukkit.util.Vector());
+      }
+   }
+
    // Retira apenas o projétil físico do dono. Não fabrica uma cópia a partir do nível.
    private boolean resgatarTridente(Player pl, Trident tr) {
-      if (!pl.isOnline() || pl.isDead() || !tr.isValid() || tr.isDead()
+      return this.resgatarTridente(pl, tr, false);
+   }
+
+   private boolean resgatarTridente(Player pl, Trident tr, boolean emergencia) {
+      if (!pl.isOnline() || pl.isDead() || !this.tridenteRecuperavel(tr)
          || !pl.getUniqueId().equals(tr.getOwnerUniqueId())
-         || tr.getPickupStatus() != org.bukkit.entity.AbstractArrow.PickupStatus.ALLOWED
-         || !this.tridenteRacial(tr.getItemStack()) || tr.getTicksLived() < 200) return false;
+         || !emergencia && tr.getTicksLived() < 200) return false;
       int slot = pl.getInventory().firstEmpty();
       if (slot < 0) return false;
       ItemStack arma = this.atualizar(tr.getItemStack().clone());
@@ -634,11 +679,11 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
    }
 
    private void retentarTridentes() {
-      if (Bukkit.getOnlinePlayers().isEmpty()) return;
       for (var mundo : Bukkit.getWorlds()) {
          for (Trident tr : mundo.getEntitiesByClass(Trident.class)) {
             UUID dono = tr.getOwnerUniqueId();
-            if (dono == null || !this.tridenteRacial(tr.getItemStack())) continue;
+            if (!this.tridenteRecuperavel(tr)) continue;
+            this.tridentesVigiados.add(tr.getUniqueId());
             Player pl = Bukkit.getPlayer(dono);
             if (pl != null) this.resgatarTridente(pl, tr);
          }

@@ -113,6 +113,12 @@ public final class Rotina {
       }
    }
 
+   void replanejarAposReuniao(Mob m) {
+      this.estados.remove(m.getUniqueId());
+      if (m instanceof Villager v && v.isSleeping()) v.wakeup();
+      this.pararNaAgua(m);
+   }
+
    public void pararNaAgua(Mob m) {
       this.habitat.pararNado(m);
    }

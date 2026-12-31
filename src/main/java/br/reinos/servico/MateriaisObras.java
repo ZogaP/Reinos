@@ -303,7 +303,7 @@ public final class MateriaisObras {
                      if (this.p.construtor.ocupadoEmObra(m.getUniqueId())) motivo = "em obra";
                      else if (!this.p.rotina.podeTrabalhar(m)) {
                         motivo = this.p.rotina.habitatPermiteTrabalho(m) ? "fora do expediente" : "habitat inválido";
-                     } else if (tritao && this.p.trabalho.temCargaColheita(m)) motivo = "colheita pendente";
+                     } else if (this.p.trabalho.temCargaPendente(m)) motivo = "entrega pendente";
                      if (motivo != null) {
                         motivos.merge(motivo, 1, Integer::sum);
                         continue;

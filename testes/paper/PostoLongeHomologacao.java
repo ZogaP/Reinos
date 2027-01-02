@@ -95,6 +95,9 @@ public final class PostoLongeHomologacao extends JavaPlugin {
             Hut.Tipo.LENHADOR, ax, Y, z + 2, 1, Area.entre(ax - 2, Y, z - 2, ax + 2, Y + 4, z + 2), List.of(0), List.of()));
         Villager morador = mundo.spawn(new Location(mundo, X + 0.5, Y, z + 0.5), Villager.class, v -> {
             v.setPersistent(true);
+            // Mesmos dados de Vida.criarCidadaoEm. Sem profissão, o aldeão procura emprego no barril.
+            v.setProfession(Villager.Profession.FLETCHER);
+            v.setVillagerLevel(2);
             var d = v.getPersistentDataContainer();
             d.set(reinos.vida.kReino, PersistentDataType.STRING, reino.id);
             d.set(reinos.vida.kPapel, PersistentDataType.STRING, "cidadao");

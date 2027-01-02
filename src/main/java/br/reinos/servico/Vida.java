@@ -219,16 +219,8 @@ public final class Vida implements Listener {
       }
    }
 
-   /**
-    * A porta de madeira aberta deixa 0,8125 de vão, deslocado para um lado. Quem anda pelo meio do
-    * bloco só passa com até 0,625 de largura. O corpo visível conserva o tamanho da raça.
-    */
-   public static double escalaDePassagem(double escala) {
-      return escala > 1.0 && escala <= 1.25 ? 1.0 : escala;
-   }
-
    private void ajustarPassagem(LivingEntity morador, Raca raca) {
-      double escala = this.p.corpos != null && this.p.corpos.ativo() ? escalaDePassagem(raca.escala) : raca.escala;
+      double escala = this.p.corpos != null && this.p.corpos.ativo() ? br.reinos.regras.PassagemPorta.escala(raca.escala) : raca.escala;
       AttributeInstance atual = morador.getAttribute(Attribute.SCALE);
       if (atual != null && Math.abs(atual.getValue() - escala) > 1.0E-6) this.escalar(morador, escala);
    }

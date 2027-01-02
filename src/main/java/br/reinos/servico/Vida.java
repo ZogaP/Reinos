@@ -219,6 +219,20 @@ public final class Vida implements Listener {
       }
    }
 
+   /**
+    * A porta de madeira aberta deixa 0,8125 de vão, deslocado para um lado. Quem anda pelo meio do
+    * bloco só passa com até 0,625 de largura. O corpo visível conserva o tamanho da raça.
+    */
+   public static double escalaDePassagem(double escala) {
+      return escala > 1.0 && escala <= 1.25 ? 1.0 : escala;
+   }
+
+   private void ajustarPassagem(LivingEntity morador, Raca raca) {
+      double escala = this.p.corpos != null && this.p.corpos.ativo() ? escalaDePassagem(raca.escala) : raca.escala;
+      AttributeInstance atual = morador.getAttribute(Attribute.SCALE);
+      if (atual != null && Math.abs(atual.getValue() - escala) > 1.0E-6) this.escalar(morador, escala);
+   }
+
    private static Profession prof(Regras.Profissao pr) {
       return switch (pr) {
          case LENHADOR -> Profession.FLETCHER;
@@ -476,6 +490,7 @@ public final class Vida implements Listener {
             for (Entity ex : this.entidades(r, null)) {
                String pa = this.papel(ex);
                if (ex instanceof Mob mob && ("cidadao".equals(pa) || "rei".equals(pa) || "mercador".equals(pa) || "guarda".equals(pa))) {
+                  if ("cidadao".equals(pa) || "guarda".equals(pa)) this.ajustarPassagem(mob, this.racaDo(r));
                   this.p.corpos.vestir(mob, r, pa, ex.getPersistentDataContainer().getOrDefault(this.kIndice, PersistentDataType.INTEGER, 0));
                   if ("mercador".equals(pa) && this.racaDo(r) == Raca.TRITAO && this.p.rotina != null
                      && (r.mercadorPos == null || r.mercadorPos.isBlank())) {
